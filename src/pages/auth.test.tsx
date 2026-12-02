@@ -129,7 +129,7 @@ test("verify without a token points at the missing code", () => {
 
 test("verify with a token reports progress in a persistent status region", () => {
   const $ = render(`/verify?token=${"a".repeat(64)}`, <VerifyPage />);
-  expect($("[role='status']").text()).toBe("Confirming...");
+  expect($("[role='status']").text()).toBe("Confirming…");
   expect($("[role='status']").attr("hidden")).toBeUndefined();
   expect($("[role='alert']").length).toBe(0);
 });

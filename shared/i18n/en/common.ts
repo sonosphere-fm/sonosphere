@@ -155,7 +155,7 @@ export default {
     "Certain actions such as posting, sending messages, and following users are restricted until you confirm your email address. Your account will be automatically purged if you do not verify your email address within {days}.",
   days: { one: "{count} day", other: "{count} days" },
   resendVerification: "Resend verification email",
-  sending: "Sending...",
+  sending: "Sending…",
   sentCheck: "Sent. Check {email}.",
   hideForNow: "Hide for now",
 
