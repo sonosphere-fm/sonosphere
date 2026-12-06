@@ -7,13 +7,31 @@ export type Billing = { artist: string; guests: string[] };
 
 // "Toby Fox feat. Camellia", "Bladee (ft. Ecco2K)"
 const FEAT = /^(.+?)\s+[([]?\s*(?:feat\.?|ft\.?|featuring)\s+(.+?)\s*[)\]]?$/i;
-// "Song (feat. Someone)", "Song [with Someone]", "Song ft. Someone"
-const TITLE_FEAT =
-  /(?:\s*(?:[-–—]\s+)?[([]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]|\s+(?:[-–—]\s+)?(?:feat\.?|ft\.?|featuring)\s+([^()[\]]+))$/i;
+const FEATURE_MARKER = /(?:(?:feat|ft)\.\s*|(?:feat|ft|featuring)\s+|w\/\s*)/i;
+const DELIMITED_MARKER = new RegExp(`(?:${FEATURE_MARKER.source}|with\\s+|hosted\\s+by\\s+|re:\\s*|ref\\.\\s*)`, "i");
+const BRACKETED_CREDIT = /\s*(?:[-–—]\s*)?(?:\(([^()]*)\)|\[([^\[\]]*)\]|\{([^{}]*)\})(?=$|\s+[-–—]\s+)/;
+const DASH_CREDIT = new RegExp(`(?:\\s+[-–—]\\s*|[-–—]\\s+)${DELIMITED_MARKER.source}([^()[\\]{}]+)$`, "i");
+const BARE_CREDIT = new RegExp(`\\s+${FEATURE_MARKER.source}([^()[\\]{}]+)$`, "i");
+const BRACKETED_MARKER = new RegExp(`^\\s*${DELIMITED_MARKER.source}`, "i");
+
+function titleFeature(title: string) {
+  const bracketed = BRACKETED_CREDIT.exec(title);
+  if (bracketed?.index) {
+    const content = bracketed[1] ?? bracketed[2] ?? bracketed[3]!;
+    const marker = BRACKETED_MARKER.exec(content);
+    const guest = marker && content.slice(marker[0].length).trim();
+    if (guest) return { index: bracketed.index, end: bracketed.index + bracketed[0].length, guest };
+  }
+  const suffix = DASH_CREDIT.exec(title) ?? BARE_CREDIT.exec(title);
+  const guest = suffix?.[1]?.trim();
+  if (!suffix?.index || !guest || /\s[-–—]\s/.test(guest)) return null;
+  if (/\d$/.test(title.slice(0, suffix.index)) && /^\s+ft\./i.test(suffix[0])) return null;
+  return { index: suffix.index, end: title.length, guest };
+}
 
 export function withoutTitleFeature(title: string): string {
-  const feature = TITLE_FEAT.exec(title);
-  return feature?.index ? title.slice(0, feature.index).trimEnd() : title;
+  const feature = titleFeature(title);
+  return feature ? title.slice(0, feature.index) + title.slice(feature.end) : title;
 }
 // "Bladee & Ecco2K", "Cynthoni, Sewerslvt", "Skrillex x Fred again..", "A / B"; the separators are kept
 const JOINT = /(\s*[,;]\s*|\s+(?:&|\/|\+|x|×|and|with|vs\.?)\s+)/i;
@@ -107,11 +125,11 @@ function apart({ name, parts, pairs }: ReturnType<typeof joint>, answers: Map<st
 
 export async function billing(artist: string, track: string): Promise<Billing> {
   const feat = FEAT.exec(artist);
-  const titled = TITLE_FEAT.exec(track);
+  const titled = titleFeature(track);
   const whole = feat ? null : joint(artist);
   const lead = feat && joint(feat[1]!);
   const featured = feat && joint(feat[2]!);
-  const named = titled && joint((titled[1] ?? titled[2])!.trim());
+  const named = titled && joint(titled.guest);
   const candidates = new Map<string, string>();
   if (feat) candidates.set(norm(artist), artist);
   for (const credit of [whole, lead, featured, named]) {

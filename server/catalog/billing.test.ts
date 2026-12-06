@@ -30,6 +30,37 @@ mock.module("../metadata/mbdb", () => ({
 
 const { billing, withoutTitleFeature } = await import("./billing");
 
+test("preserves measurements and version names reported in Bleh #533 and #534", async () => {
+  expect(withoutTitleFeature("5 Ft. Tall")).toBe("5 Ft. Tall");
+  expect((await billing("Ty Segall", "5 Ft. Tall")).guests).toEqual([]);
+
+  const title = "Final Credits (feat. Loaded Honey) - Loaded Honey Version";
+  expect(withoutTitleFeature(title)).toBe("Final Credits - Loaded Honey Version");
+  expect((await billing("The Avalanches", title)).guests).toEqual(["Loaded Honey"]);
+});
+
+test("normalizes additional guest markers and retains the guest credit", async () => {
+  const titles = [
+    "Song - with Guest",
+    "Song (w/ Guest)",
+    "Song w/ Guest",
+    "Song {feat. Guest}",
+    "Song {with Guest}",
+    "Song (feat.Guest)",
+    "Song -feat. Guest",
+    "Song (ft.Guest)",
+    "Song (hosted by Guest)",
+    "Song (re: Guest)",
+    "Song (ref. Guest)",
+  ];
+  for (const title of titles) {
+    expect(withoutTitleFeature(title)).toBe("Song");
+    expect(await billing("Lead", title)).toEqual({ artist: "Lead", guests: ["Guest"] });
+  }
+  expect(withoutTitleFeature("Song with Guest")).toBe("Song with Guest");
+  expect(withoutTitleFeature("Song w/ Guest - Live")).toBe("Song w/ Guest - Live");
+});
+
 test("feature formatting shares a title while retaining recording qualifiers", () => {
   expect(withoutTitleFeature("Theme (feat. Guest)")).toBe("Theme");
   expect(withoutTitleFeature("Theme - ft. Guest")).toBe("Theme");
