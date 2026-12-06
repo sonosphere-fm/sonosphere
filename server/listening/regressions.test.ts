@@ -286,6 +286,40 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     ).toBe(target.albumId);
   });
 
+  test("staff track merges deduplicate overlapping plays and keep distinct plays", async () => {
+    const user = await listener("track-merge");
+    const admin = await import("../admin/catalogue.repo");
+    const input = { artist: song.artist, album: song.album, timestamp: AT };
+    const [target, source] = await service.scrobbleMany(
+      user.id,
+      [
+        { ...input, track: "Merge target (feat. Guest)" },
+        { ...input, track: "Merge source (feat. Guest)" },
+        { ...input, track: "Merge source (feat. Guest)", timestamp: AT + 1 },
+      ],
+      "import"
+    );
+    if (!target?.accepted || !source?.accepted) throw new Error("Could not create merge fixtures");
+    const before = await tallies(user.id);
+    await admin.merge("track", source.trackId, target.trackId, { id: user.id, username: "staff" }, () => ({
+      action: "catalogue.merge",
+    }));
+    const plays = await db
+      .select({ trackId: scrobbles.trackId, at: scrobbles.playedAt })
+      .from(scrobbles)
+      .where(eq(scrobbles.userId, user.id))
+      .orderBy(scrobbles.playedAt);
+    expect(plays).toEqual([
+      { trackId: target.trackId, at: AT },
+      { trackId: target.trackId, at: AT + 1 },
+    ]);
+    expect(await tallies(user.id)).toEqual({
+      artist: before.artist.map((row) => ({ ...row, plays: 2 })),
+      album: before.album.map((row) => ({ ...row, plays: 2 })),
+      track: [{ id: target.trackId, plays: 2 }],
+    });
+  });
+
   test("staff can merge same-title albums under a new owner without changing performers", async () => {
     const user = await listener("album-queue");
     const admin = await import("../admin/catalogue.repo");

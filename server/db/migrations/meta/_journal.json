@@ -1191,6 +1191,13 @@
       "when": 1796560127998,
       "tag": "0169_album_identity_evidence",
       "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1796576559037,
+      "tag": "0170_bulk_scrobble_update_tallies",
+      "breakpoints": true
     }
   ]
 }

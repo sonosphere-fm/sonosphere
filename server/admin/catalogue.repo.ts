@@ -409,6 +409,7 @@ const atLeast = (column: AnyColumn, n: number) => sql`CASE WHEN ${column} < ${n}
 async function mergeTracksTx(tx: Tx, moves: ItemMove[]) {
   if (!moves.length) return;
   const pairs = movePairs(moves);
+  const sourceIds = sql`${sql.param(moves.map(({ source }) => source))}::int[]`;
   await tx.execute(sql`
     INSERT INTO ${trackArtists} (track_id, artist_id, position)
     SELECT move.target, credit.artist_id, credit.position FROM ${pairs}
@@ -418,16 +419,18 @@ async function mergeTracksTx(tx: Tx, moves: ItemMove[]) {
   `);
 
   await tx.execute(sql`
-    MERGE INTO ${scrobbles} AS play
-    USING (
-      SELECT move.source, move.target, d.artist_id
-      FROM ${pairs} JOIN ${tracks} d ON d.id = move.target
-    ) AS move ON play.track_id = move.source
-    WHEN MATCHED AND EXISTS (
+    DELETE FROM ${scrobbles} AS play USING ${pairs}
+    WHERE play.track_id = ANY(${sourceIds})
+    AND play.track_id = move.source AND EXISTS (
       SELECT 1 FROM ${scrobbles} AS saved
       WHERE saved.track_id = move.target AND saved.user_id = play.user_id AND saved.played_at = play.played_at
-    ) THEN DELETE
-    WHEN MATCHED THEN UPDATE SET track_id = move.target, artist_id = move.artist_id
+    )
+  `);
+  await tx.execute(sql`
+    UPDATE ${scrobbles} AS play SET track_id = move.target, artist_id = d.artist_id
+    FROM ${pairs} JOIN ${tracks} d ON d.id = move.target
+    WHERE play.track_id = ANY(${sourceIds})
+    AND play.track_id = move.source
   `);
 
   await moveRefsTx(tx, pairs, lovedTracks.trackId, undefined, [lovedTracks.userId]);
