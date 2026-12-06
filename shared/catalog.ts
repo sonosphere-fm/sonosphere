@@ -138,6 +138,7 @@ export type TrackPage = {
   guests?: string[];
   duration: number;
   album: string | null;
+  albumArtist?: string | null;
   image: string | null;
   artistImage: string | null;
   listeners: number;

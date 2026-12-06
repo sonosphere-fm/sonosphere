@@ -409,17 +409,19 @@ async function spotifyGet(link: repo.Link, path: string): Promise<Json | null> {
   return asObject(await res.json().catch(() => null));
 }
 
-function trackInput(track: unknown): ScrobbleInput | null {
+export function trackInput(track: unknown): ScrobbleInput | null {
   const t = asObject(track);
   // podcast episodes are not scrobbled
   if (!t || (t.type !== undefined && t.type !== "track")) return null;
   const artist = str(asObject(list(t.artists)[0])?.name);
   const name = str(t.name);
   if (!artist || !name) return null;
+  const album = asObject(t.album);
   return {
     artist,
     track: name,
-    album: str(asObject(t.album)?.name),
+    album: str(album?.name),
+    albumArtist: str(asObject(list(album?.artists)[0])?.name) || undefined,
     duration: Math.round(numOr(t.duration_ms) / 1000),
   };
 }

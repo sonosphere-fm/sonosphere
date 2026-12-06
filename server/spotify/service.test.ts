@@ -42,7 +42,18 @@ mock.module("./repo", () => ({
   updateLink: async () => false,
 }));
 
-const { finishConnect } = await import("./service");
+const { finishConnect, trackInput } = await import("./service");
+
+test("Spotify keeps the album artist separate from the track performer", () => {
+  const track = { name: "Theme", artists: [{ name: "Singer" }], duration_ms: 180000 };
+  expect(trackInput({ ...track, album: { name: "Soundtrack", artists: [{ name: "Composer" }] } })).toMatchObject({
+    artist: "Singer",
+    track: "Theme",
+    album: "Soundtrack",
+    albumArtist: "Composer",
+  });
+  expect(trackInput({ ...track, album: { name: "Soundtrack" } })?.albumArtist).toBeUndefined();
+});
 const realFetch = globalThis.fetch;
 const callback = new URLSearchParams({ state: "abc", code: "code" });
 

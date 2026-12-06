@@ -272,6 +272,7 @@ export async function trackPage(t: repo.TrackWithArtist, viewerId: number): Prom
     guests,
     duration: t.duration,
     album: t.albumTitle,
+    albumArtist: t.albumArtist,
     image: t.albumImage,
     artistImage: t.artistImage,
     listeners: stats.listeners,

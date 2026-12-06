@@ -207,11 +207,11 @@ export function TrackPage({ tab }: { tab: "overview" | "wiki" }) {
       : releaseTitle(q.data?.title ?? track, q.data?.artist ?? artist, tab === "wiki")
   );
 
-  const artwork = useTrackArtwork(q.data?.artist, q.data?.album, q.data?.image);
+  const artwork = useTrackArtwork(q.data?.albumArtist ?? q.data?.artist, q.data?.album, q.data?.image);
   const scrobbleNow = (item: TrackData) =>
     act.run(async () => {
       await api<ScrobbleResponse>("/scrobble", {
-        body: { artist: item.artist, track: item.title, album: item.album || "" },
+        body: { artist: item.artist, track: item.title, album: item.album || "", albumArtist: item.albumArtist },
       });
       q.reload();
       return t("music.scrobbled");
@@ -249,10 +249,10 @@ export function TrackPage({ tab }: { tab: "overview" | "wiki" }) {
               tab === "overview" && item.album ? (
                 <FeatureCard
                   label={t("music.fromTheAlbum")}
-                  to={albumUrl(item.artist, item.album)}
+                  to={albumUrl(item.albumArtist ?? item.artist, item.album)}
                   image={item.image}
                   title={item.album}
-                  sub={item.artist}
+                  sub={item.albumArtist ?? item.artist}
                 />
               ) : null
             }

@@ -19,6 +19,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { db, transact, type Tx } from "../db/client";
+import { alias } from "drizzle-orm/pg-core";
 import { pairsIn } from "../db/dialect";
 import {
   albumFolds,
@@ -67,6 +68,7 @@ export type TrackWithArtist = Track & {
   artist: string;
   artistImage: Artist["imageId"];
   albumTitle: Album["title"] | null;
+  albumArtist: string | null;
   albumImage: Album["imageId"];
 };
 export type ItemRows = {
@@ -112,6 +114,8 @@ export const findAlbum = (artist: string, title: string): Promise<AlbumWithArtis
       .limit(1)
   );
 
+const trackAlbumArtist = alias(artists, "track_album_artist");
+
 export const findTrack = (
   artist: string,
   title: string,
@@ -127,10 +131,12 @@ export const findTrack = (
         artistImage: artists.imageId,
         albumTitle: albums.title,
         albumImage: albums.imageId,
+        albumArtist: trackAlbumArtist.name,
       })
       .from(tracks)
       .innerJoin(artists, eq(artists.id, tracks.artistId))
       .leftJoin(albums, eq(albums.id, tracks.albumId))
+      .leftJoin(trackAlbumArtist, eq(trackAlbumArtist.id, albums.artistId))
       .where(alias ? or(exact, matches(alias.artist, alias.title)) : exact)
       .orderBy(...(alias ? [desc(exact)] : []))
       .limit(1)
@@ -152,10 +158,12 @@ export async function findTracks(pairs: { artist: string; title: string }[]): Pr
       artistImage: artists.imageId,
       albumTitle: albums.title,
       albumImage: albums.imageId,
+      albumArtist: trackAlbumArtist.name,
     })
     .from(tracks)
     .innerJoin(artists, eq(artists.id, tracks.artistId))
     .leftJoin(albums, eq(albums.id, tracks.albumId))
+    .leftJoin(trackAlbumArtist, eq(trackAlbumArtist.id, albums.artistId))
     // The pairs themselves, not their artist and title sets: those would multiply into every combination.
     .where(pairsIn(artists.nameNorm, tracks.titleNorm, [...wanted.values()]));
   const found = new Map<string, TrackWithArtist>();
