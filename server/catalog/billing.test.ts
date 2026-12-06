@@ -28,7 +28,14 @@ mock.module("../metadata/mbdb", () => ({
   },
 }));
 
-const { billing } = await import("./billing");
+const { billing, withoutTitleFeature } = await import("./billing");
+
+test("feature formatting shares a title while retaining recording qualifiers", () => {
+  expect(withoutTitleFeature("Theme (feat. Guest)")).toBe("Theme");
+  expect(withoutTitleFeature("Theme - ft. Guest")).toBe("Theme");
+  expect(withoutTitleFeature("Theme (Instrumental) [feat. Guest]")).toBe("Theme (Instrumental)");
+  expect(withoutTitleFeature("Theme feat. Guest (Live)")).toBe("Theme feat. Guest (Live)");
+});
 
 const settle = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();

@@ -1,7 +1,7 @@
 import { findItem, resolveTrack, type TrackNames, type TrackRef } from "../catalog/repo";
 import { transactRetry, type Tx } from "../db/client";
 import { clockOf, localDay, midnight, type Zone } from "../time";
-import { billing } from "../catalog/billing";
+import { billing, withoutTitleFeature } from "../catalog/billing";
 import { correct } from "../corrections/service";
 import { bad, HttpError, throttle } from "../http";
 import { tr, type ErrorKey } from "../i18n";
@@ -128,6 +128,7 @@ async function calculateNames(prepared: PreparedNames): Promise<TrackNames> {
   return {
     ...fixed,
     ...billed,
+    track: withoutTitleFeature(fixed.track),
     duration,
     artistMbid,
     releaseMbid,

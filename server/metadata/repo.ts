@@ -3,6 +3,7 @@ import { db, transact, transactRetry } from "../db/client";
 import { albumFolds, albums, albumTracks, artists, scrobbles, spotifyArtistPics, tracks } from "../db/schema";
 import { getOrCreateAlbumTx, getOrCreateArtistTx, getOrCreateTrackTx, withArtistEvidence } from "../catalog/repo";
 import { updateArtistMbid } from "../catalog/artist-mbid";
+import { withoutTitleFeature } from "../catalog/billing";
 import { offer } from "../images/gallery";
 import { clean, first, norm, now } from "../util";
 
@@ -138,7 +139,7 @@ export const albumByMbid = (artistId: number, mbid: string) =>
 /** "Song (Remix)", "Song - Remix" and "Song – Remix" are one track on the same album. */
 const played = sql<boolean>`EXISTS (SELECT 1 FROM ${scrobbles} WHERE ${scrobbles.trackId} = ${tracks.id})`;
 
-const titleKey = (s: string) => norm(s).replace(/[^\p{L}\p{N}]+/gu, "") || norm(s);
+const titleKey = (s: string) => norm(withoutTitleFeature(s)).replace(/[^\p{L}\p{N}]+/gu, "") || norm(s);
 const secondsOf = (duration: number) =>
   Number.isFinite(duration) && duration > 0 && duration <= 86_400 ? Math.round(duration) : 0;
 
@@ -172,9 +173,10 @@ export async function setTrackList(
     const pending = new Map<string, { title: string; seconds: number }>();
     for (const t of list) {
       if (known.has(titleKey(t.title))) continue;
-      const titleNorm = norm(t.title);
+      const title = withoutTitleFeature(t.title);
+      const titleNorm = norm(title);
       const entry = pending.get(titleNorm);
-      if (!entry) pending.set(titleNorm, { title: t.title, seconds: secondsOf(t.seconds) });
+      if (!entry) pending.set(titleNorm, { title, seconds: secondsOf(t.seconds) });
       else if (!entry.seconds) entry.seconds = secondsOf(t.seconds);
     }
 
@@ -254,7 +256,7 @@ export async function setTrackList(
     const ids: number[] = [];
     const seen = new Set<number>();
     for (const t of list) {
-      const id = known.get(titleKey(t.title)) ?? resolved.get(norm(t.title));
+      const id = known.get(titleKey(t.title)) ?? resolved.get(norm(withoutTitleFeature(t.title)));
       if (id === undefined) throw new Error("Track disappeared after concurrent creation");
       if (!seen.has(id)) {
         seen.add(id);

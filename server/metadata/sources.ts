@@ -738,8 +738,13 @@ export async function lfAlbum(artist: string, title: string): Promise<LfAlbum | 
   const raw = asObject(a.tracks)?.track;
   const single = asObject(raw);
   const rawTracks = Array.isArray(raw) ? objs(raw) : single ? [single] : [];
-  const tracks = rawTracks
-    .map((t) => ({ title: tidy(t.name), seconds: Math.round(Number(t.duration) || 0) }))
+  const ranked = rawTracks.map((track) => ({ track, rank: Number(asObject(track["@attr"])?.rank) }));
+  const ranks = new Set(ranked.map(({ rank }) => rank));
+  if (ranks.size === ranked.length && ranked.every(({ rank }) => Number.isInteger(rank) && rank > 0)) {
+    ranked.sort((a, b) => a.rank - b.rank);
+  }
+  const tracks = ranked
+    .map(({ track }) => ({ title: tidy(track.name), seconds: Math.round(Number(track.duration) || 0) }))
     .filter((t) => t.title);
   return { title: tidy(a.name), artist: tidy(a.artist), mbid: lfMbid(a.mbid), picture: lfPicture(a.image), tracks };
 }

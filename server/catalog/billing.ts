@@ -8,7 +8,13 @@ export type Billing = { artist: string; guests: string[] };
 // "Toby Fox feat. Camellia", "Bladee (ft. Ecco2K)"
 const FEAT = /^(.+?)\s+[([]?\s*(?:feat\.?|ft\.?|featuring)\s+(.+?)\s*[)\]]?$/i;
 // "Song (feat. Someone)", "Song [with Someone]", "Song ft. Someone"
-const TITLE_FEAT = /[([]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]|\s(?:feat\.?|ft\.?|featuring)\s+(.+)$/i;
+const TITLE_FEAT =
+  /(?:\s*(?:[-–—]\s+)?[([]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]|\s+(?:[-–—]\s+)?(?:feat\.?|ft\.?|featuring)\s+([^()[\]]+))$/i;
+
+export function withoutTitleFeature(title: string): string {
+  const feature = TITLE_FEAT.exec(title);
+  return feature?.index ? title.slice(0, feature.index).trimEnd() : title;
+}
 // "Bladee & Ecco2K", "Cynthoni, Sewerslvt", "Skrillex x Fred again..", "A / B"; the separators are kept
 const JOINT = /(\s*[,;]\s*|\s+(?:&|\/|\+|x|×|and|with|vs\.?)\s+)/i;
 const LIST = /^\s*[,;]\s*$/;

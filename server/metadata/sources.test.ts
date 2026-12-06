@@ -961,7 +961,7 @@ test("lfArtist needs the same name and validates the MusicBrainz id", async () =
   expect(await src.lfArtist("Artist")).toEqual({ name: "Artist", mbid: null });
 });
 
-test("lfAlbum reads an array track list, a picture and a release id", async () => {
+test("lfAlbum orders ranked tracks and reads a picture and a release id", async () => {
   state.responses = [
     json({
       album: {
@@ -974,8 +974,8 @@ test("lfAlbum reads an array track list, a picture and a release id", async () =
         ],
         tracks: {
           track: [
-            { name: "One", duration: 200 },
-            { name: "Two", duration: "215" },
+            { name: "Two", duration: "215", "@attr": { rank: "2" } },
+            { name: "One", duration: 200, "@attr": { rank: "1" } },
           ],
         },
       },
