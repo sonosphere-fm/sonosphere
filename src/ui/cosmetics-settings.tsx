@@ -1,5 +1,12 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { COSMETIC_SLOTS, PIXEL_COSMETIC_NAMES, type CosmeticSlot, type CosmeticsState } from "../../shared/cosmetics";
+import {
+  COSMETIC_SLOTS,
+  COSMETICS,
+  PIXEL_COSMETIC_NAMES,
+  type Cosmetic,
+  type CosmeticSlot,
+  type CosmeticsState,
+} from "../../shared/cosmetics";
 import type { UserRecent } from "../../shared/users";
 import { t, type MessageKey } from "../i18n";
 import { api, imageUrl, invalidateProfile, qs, useApi, useAuth } from "../lib";
@@ -34,6 +41,11 @@ const itemButtonClass =
   "border-0 [background:none] p-[28px_12px_0] text-center text-site-ink [font:inherit] aria-pressed:cursor-default " +
   "[&_.cos-avatar]:mb-[8px] [&>.cos-item-icon]:mb-[4px] [&>.cos-item-icon]:size-[36px]";
 
+const cosmeticName = (c: Cosmetic) => {
+  const key = PIXEL_COSMETIC_NAMES.get(c.id);
+  return key ? t(key) : c.name;
+};
+
 /** What the preview should look like once the server accepts the patch. */
 function applyPatch(view: View, patch: Patch): View {
   if ("showCosmetics" in patch) return { ...view, showCosmetics: patch.showCosmetics };
@@ -55,17 +67,20 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
   const [scrobbling, setScrobbling] = useState<boolean | null>(null);
   const recent = useApi<UserRecent>(`/user/recent${qs({ name: me!.username, limit: 1 })}`);
   const [local, setLocal] = useState<View | null>(null);
+  const [trial, setTrial] = useState<{ item: Cosmetic; color?: string } | null>(null);
   useEffect(() => setLocal(null), [d]);
   const view: View = local ?? {
     equipped: d.equipped,
     showCosmetics: d.showCosmetics,
   };
+  const shown = trial ? applyPatch(view, { slot: trial.item.slot, id: trial.item.id, color: trial.color }) : view;
   const appearance = {
-    cosmetics: view.equipped,
-    showCosmetics: view.showCosmetics,
+    cosmetics: shown.equipped,
+    showCosmetics: shown.showCosmetics,
   };
 
   const save = (patch: Patch) => {
+    setTrial(null);
     setLocal(applyPatch(view, patch));
     act.run(async () => {
       try {
@@ -89,9 +104,11 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
     document.getElementById(`cos-tab-${next}`)?.focus();
   };
 
+  const ownedIds = new Set(d.owned.map((c) => c.id));
   const owned = d.owned.filter((c) => c.slot === slot);
+  const items = [...owned, ...COSMETICS.filter((c) => c.slot === slot && !ownedIds.has(c.id))];
   const current = view.equipped.find((e) => e.slot === slot);
-  const nowPlaying = scrobbling ?? view.equipped.some((item) => item.slot === "scrobble_fx");
+  const nowPlaying = scrobbling ?? shown.equipped.some((item) => item.slot === "scrobble_fx");
   const latest = recent.data && !("hidden" in recent.data) ? (recent.data.nowPlaying ?? recent.data.items[0]) : null;
 
   return (
@@ -112,7 +129,7 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
           />
           <div className="cos-preview-details relative z-2 grid min-w-0 flex-1 gap-[10px] [&_table]:m-0 [&_table]:w-[min(100%,420px)]">
             <div className="hero-name flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-[28px] wrap-anywhere text-site-ink">
-              <Username user={{ ...me!, cosmetics: view.equipped }} font={me?.usernameFont ?? "default"} />
+              <Username user={{ ...me!, cosmetics: shown.equipped }} font={me?.usernameFont ?? "default"} />
             </div>
             {nowPlaying && latest && <TrackList items={[]} nowPlaying={latest} time compact />}
           </div>
@@ -133,13 +150,21 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
           <Button
             type="button"
             kind="btn ghost small"
-            disabled={!view.showCosmetics || !view.equipped.length}
+            disabled={!shown.showCosmetics || !shown.equipped.length}
             onClick={() => setReplay((value) => value + 1)}
           >
             {t("settings.cosmeticReplay")}
           </Button>
         </div>
       </div>
+      {trial && (
+        <div className="cos-trial flex flex-wrap items-center gap-[10px]">
+          <p className="muted small m-0">{t("settings.cosmeticTrying", { name: cosmeticName(trial.item) })}</p>
+          <Button type="button" kind="btn ghost small" onClick={() => setTrial(null)}>
+            {t("settings.cosmeticStopTrying")}
+          </Button>
+        </div>
+      )}
 
       <div className="cos-master grid justify-items-start gap-[4px]">
         <Button
@@ -212,19 +237,31 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
               </button>
             </div>
           )}
-          {owned.map((c) => {
-            const eq = view.equipped.find((e) => e.id === c.id);
-            const nameKey = PIXEL_COSMETIC_NAMES.get(c.id);
-            const name = nameKey ? t(nameKey) : c.name;
-            const sample: Equipped = { slot: c.slot, id: c.id, options: { color: eq?.options.color ?? c.colors[0] } };
+          {items.map((c) => {
+            const locked = !ownedIds.has(c.id);
+            const trying = trial?.item.id === c.id ? trial : null;
+            const eq = locked ? undefined : view.equipped.find((e) => e.id === c.id);
+            const color = trying ? trying.color : eq?.options.color;
+            const name = cosmeticName(c);
+            const sample: Equipped = { slot: c.slot, id: c.id, options: { color: color ?? c.colors[0] } };
+            const pick = (next: string | undefined) =>
+              locked ? setTrial({ item: c, color: next }) : save({ slot, id: c.id, color: next });
             return (
-              <div key={c.id} className={itemClass} data-equipped={eq ? "" : undefined}>
+              <div
+                key={c.id}
+                className={`${itemClass} data-locked:border-dashed`}
+                data-equipped={eq || trying ? "" : undefined}
+                data-locked={locked ? "" : undefined}
+              >
                 <button
                   type="button"
                   className={itemButtonClass}
-                  aria-pressed={!!eq}
+                  aria-pressed={!!(eq || trying)}
                   disabled={act.busy}
-                  onClick={() => !eq && save({ slot, id: c.id, color: c.colors[0] })}
+                  onClick={() => {
+                    if (locked) setTrial(trying ? null : { item: c, color: c.colors[0] });
+                    else if (!eq) save({ slot, id: c.id, color: c.colors[0] });
+                  }}
                 >
                   {c.slot === "accessory" || c.slot === "frame" ? (
                     <CosmeticAvatar
@@ -242,17 +279,18 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
                     </span>
                   )}
                   <b>{name}</b>
+                  {locked && <span className="muted small">{t("settings.cosmeticNotOwned")}</span>}
                 </button>
-                {eq && c.colors.length > 1 && (
+                {(eq || trying) && c.colors.length > 1 && (
                   <div
                     className="cos-swatches flex flex-wrap justify-center gap-[6px] px-[12px]"
                     role="group"
                     aria-label={t("settings.cosmeticColour", { name })}
                   >
-                    {c.colors.map((color) => (
+                    {c.colors.map((swatch) => (
                       <button
                         type="button"
-                        key={color}
+                        key={swatch}
                         className="cos-swatch size-[22px] cursor-pointer border-2 border-transparent bg-[var(--swatch,#888)] p-0
                           [box-shadow:inset_0_0_0_1px_rgba(0,0,0,0.3)] aria-pressed:border-[color:var(--text,#fff)]
                           aria-pressed:[outline:2px_solid_rgba(0,0,0,0.35)] aria-pressed:outline-offset-0
@@ -261,14 +299,14 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
                           aria-pressed:focus-visible:outline-offset-[2px]"
                         style={
                           {
-                            "--swatch": COSMETIC_COLORS[color] ?? "#888",
+                            "--swatch": COSMETIC_COLORS[swatch] ?? "#888",
                           } as CSSProperties
                         }
-                        aria-label={t(`settings.${color}` as MessageKey)}
-                        title={t(`settings.${color}` as MessageKey)}
-                        aria-pressed={eq.options.color === color}
+                        aria-label={t(`settings.${swatch}` as MessageKey)}
+                        title={t(`settings.${swatch}` as MessageKey)}
+                        aria-pressed={sample.options.color === swatch}
                         disabled={act.busy}
-                        onClick={() => save({ slot, id: c.id, color })}
+                        onClick={() => pick(swatch)}
                       />
                     ))}
                   </div>

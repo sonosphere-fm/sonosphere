@@ -7,7 +7,7 @@ import * as lib from "../lib";
 import type { ApiError } from "../lib";
 import { PlayerProvider } from "../player";
 import type { Me } from "../../shared/auth";
-import type { CosmeticsState } from "../../shared/cosmetics";
+import { COSMETICS, type CosmeticsState } from "../../shared/cosmetics";
 
 type Query = { data: CosmeticsState | null; error: ApiError | null; loading: boolean };
 let query: Query = { data: null, error: null, loading: false };
@@ -89,7 +89,7 @@ test("shows the preview, slot tabs and owned accessories with swatches", () => {
   expect(tabs.eq(1).attr("aria-selected")).toBe("false");
 
   expect($("[role=tabpanel]").attr("aria-labelledby")).toBe("cos-tab-accessory");
-  const items = $(".cos-item");
+  const items = $(".cos-item:not([data-locked])");
   expect(items.length).toBe(2);
   expect(items.eq(0).text()).toBe("None");
   expect(items.eq(0).attr("data-equipped")).toBeUndefined();
@@ -100,6 +100,13 @@ test("shows the preview, slot tabs and owned accessories with swatches", () => {
   expect(swatches.length).toBe(2);
   expect(swatches.eq(0).attr("aria-pressed")).toBe("true");
   expect(swatches.eq(1).attr("aria-pressed")).toBe("false");
+
+  const locked = $(".cos-item[data-locked]");
+  const accessories = COSMETICS.filter((c) => c.slot === "accessory");
+  expect(locked.length).toBe(accessories.length - 1);
+  expect(locked.eq(0).text()).toContain("Not owned");
+  expect(locked.eq(0).find("button.cos-item-main").attr("aria-pressed")).toBe("false");
+  expect($(".cos-trial").length).toBe(0);
 });
 
 test("an empty slot explains how to get cosmetics and preview replay is unavailable", () => {
@@ -112,8 +119,9 @@ test("an empty slot explains how to get cosmetics and preview replay is unavaila
   expect($(".cos-master button").text()).toBe("Show cosmetics: off");
   expect($(".cos-master button").attr("aria-pressed")).toBe("false");
   expect($(".cos-preview-controls button").eq(1).attr("aria-disabled")).toBe("true");
-  expect($("[role=tabpanel]").text()).toBe("Ask an admin to get something for this slot.");
-  expect($(".cos-item").length).toBe(0);
+  expect($(".cos-empty").text()).toBe("Ask an admin to get something for this slot.");
+  expect($(".cos-item:not([data-locked])").length).toBe(0);
+  expect($(".cos-item[data-locked]").length).toBe(COSMETICS.filter((c) => c.slot === "accessory").length);
 });
 
 test("a scrobble effect previews the latest track as now scrobbling", () => {
@@ -139,7 +147,7 @@ test("a slot with cosmetics but none equipped offers the none choice", () => {
     loading: false,
   };
   const $ = render();
-  const items = $(".cos-item");
+  const items = $(".cos-item:not([data-locked])");
   expect(items.length).toBe(2);
   expect(items.eq(0).find("button").attr("aria-pressed")).toBe("true");
   expect(items.eq(1).find("button").attr("aria-pressed")).toBe("false");
