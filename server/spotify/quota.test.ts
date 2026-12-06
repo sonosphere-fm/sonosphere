@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { setJson } from "../kv";
-import { quotaSnapshot, reserve } from "./quota";
+import { pace, quotaSnapshot, reserve } from "./quota";
 
 test("concurrent requests share a batch without exceeding either learned ceiling", async () => {
   const ceiling = (limit: number | null) => ({ limit, strikeAt: 0, raisedAt: 0 });
@@ -27,4 +27,16 @@ test("concurrent requests share a batch without exceeding either learned ceiling
     expect.objectContaining({ window: "burst", used: 6, budget: null }),
     expect.objectContaining({ window: "day", used: 6, budget: 6 }),
   ]);
+});
+
+test("pace holds back spare calls for the rest of the day", async () => {
+  const ceiling = (limit: number | null) => ({ limit, strikeAt: 0, raisedAt: 0 });
+  await setJson(
+    "spotify-quota",
+    { player: { burst: ceiling(null), day: ceiling(60) }, catalogue: { burst: ceiling(null), day: ceiling(null) } },
+    60_000
+  );
+  const client = crypto.randomUUID();
+  expect(await pace(client, "player")).toBe(1);
+  expect(await pace(client, "player", 1)).toBe(15);
 });

@@ -152,16 +152,20 @@ export async function refused(
   });
 }
 
-/** How much longer than usual to wait between polls, so this app's day lasts until its allowance renews. */
-export async function pace(clientId: string, group: Group): Promise<number> {
+/**
+ * How much longer than usual to wait between polls, so this app's day lasts until its allowance renews. `spareEvery`
+ * holds back one call per that many seconds for the rest of the day.
+ */
+export async function pace(clientId: string, group: Group, spareEvery = 0): Promise<number> {
   const day = (await model())[group].day;
   if (day.limit === null) return 1;
   const { key, ttlMs } = counter(clientId, group, "day", now());
   const used = await bump(key, 0, ttlMs);
-  const left = cap(day) - used;
-  if (left <= 0) return MAX_PACE;
   const elapsed = Math.max(60, now() % LENGTH.day);
   const remaining = LENGTH.day - (now() % LENGTH.day);
+  const spare = spareEvery ? Math.ceil(remaining / spareEvery) : 0;
+  const left = cap(day) - used - spare;
+  if (left <= 0) return MAX_PACE;
   return Math.min(MAX_PACE, Math.max(1, ((used / elapsed) * remaining) / left));
 }
 

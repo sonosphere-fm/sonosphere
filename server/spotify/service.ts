@@ -122,22 +122,22 @@ async function slowDown(clientId: string, group: Group, asked: number, reason: s
 }
 
 /** When the next poll is due: sooner while the listener is playing, later as the app's daily allowance runs low. */
-async function nextPoll(
-  link: repo.Link,
-  every: number,
-  idleEvery: number,
-  idleAfter: number,
-  check?: SpotifyCheck
-): Promise<number> {
+// Spotify lists only the last 50 plays, so history polls keep calls in reserve and never wait past the idle interval;
+// now playing slows down first when an app runs short.
+async function nextPoll(link: repo.Link, poll: "recent" | "playing", check?: SpotifyCheck): Promise<number> {
+  const recent = poll === "recent";
+  const idleEvery = recent ? IDLE_RECENT_EVERY : IDLE_PLAYING_EVERY;
   const active = await getJson<number>(activeKey(link.userId));
-  const base = active !== null && now() - active < idleAfter ? every : idleEvery;
+  const quiet = active === null || now() - active >= (recent ? QUIET_AFTER : IDLE_AFTER);
+  const base = quiet ? idleEvery : recent ? RECENT_EVERY : PLAYING_EVERY;
   const jitter = 0.85 + Math.random() * 0.3;
-  const multiplier = await pace(link.clientId, "player");
+  const multiplier = await pace(link.clientId, "player", recent ? 0 : IDLE_RECENT_EVERY);
   if (check) {
     check.baseSeconds = base;
     check.pace = multiplier;
   }
-  return now() + Math.round(base * multiplier * jitter);
+  const wait = recent ? Math.min(base * multiplier, IDLE_RECENT_EVERY) : base * multiplier;
+  return now() + Math.round(wait * jitter);
 }
 
 const markActive = (userId: number) => setJson(activeKey(userId), now(), 3600_000);
@@ -430,7 +430,7 @@ async function importRecent(link: repo.Link, wait = false): Promise<number | nul
   const check: SpotifyCheck = { at: startedAt, result: "checking", baseSeconds: null, pace: null };
   try {
     // claimed first, so a slow or failing account does not block the queue
-    const recentAt = await nextPoll(link, RECENT_EVERY, IDLE_RECENT_EVERY, QUIET_AFTER, check);
+    const recentAt = await nextPoll(link, "recent", check);
     await saveCheck(link, "recent", check);
     check.result = "superseded";
     if (!(await repo.updateLink(link, { recentAt }))) return null;
@@ -550,7 +550,7 @@ export async function followLocal(userId: number, reply: Json, input: ScrobbleIn
 async function mirrorPlaying(link: repo.Link) {
   const check: SpotifyCheck = { at: Date.now(), result: "checking", baseSeconds: null, pace: null };
   try {
-    const playingAt = await nextPoll(link, PLAYING_EVERY, IDLE_PLAYING_EVERY, IDLE_AFTER, check);
+    const playingAt = await nextPoll(link, "playing", check);
     await saveCheck(link, "playing", check);
     check.result = "superseded";
     if (!(await repo.updateLink(link, { playingAt }))) return;
@@ -568,7 +568,7 @@ async function mirrorPlaying(link: repo.Link) {
       }
       await markActive(link.userId);
       // Playback brings the next history sync forward after a quiet spell.
-      const recentDue = await nextPoll(link, RECENT_EVERY, IDLE_RECENT_EVERY, QUIET_AFTER);
+      const recentDue = await nextPoll(link, "recent");
       if (recentDue < current.recentAt) await repo.updateLink(link, { recentAt: recentDue });
       const input = trackInput(reply.item);
       const followUp = await followLocal(link.userId, reply, input);
