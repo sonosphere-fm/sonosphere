@@ -3521,7 +3521,7 @@
     inset-inline-end: 0;
     width: min(62%, 900px);
     background-size: cover;
-    background-position: center 22%;
+    background-position: center;
     -webkit-mask-image: linear-gradient(to right, transparent, #000 55%);
     mask-image: linear-gradient(to right, transparent, #000 55%);
   }
@@ -3530,7 +3530,7 @@
     mask-image: linear-gradient(to left, transparent, #000 55%);
   }
   .mhero-img > img {
-    object-position: center 22%;
+    object-position: center;
   }
   .mhero-img::after {
     content: "";
@@ -3800,10 +3800,6 @@
   .mpage .main > .section:last-child {
     padding-bottom: 0;
   }
-  .mhero-img.cover > img {
-    object-position: center;
-  }
-
   .near-form {
     margin-block: 8px 20px;
   }
