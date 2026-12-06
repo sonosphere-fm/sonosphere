@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { sidebarColumns } from "../ui/column-classes";
 import { Link } from "react-router-dom";
-import { type Block, developerDocs, interpolate, isNested, type Item, METHODS, type Span } from "../../shared/docs";
+import { type Block, developerDocs, interpolate, METHODS, type Span } from "../../shared/docs";
 import { t } from "../i18n";
 import { Arrow } from "../icons";
 import { TITLES, useTitle } from "../lib";
@@ -33,25 +33,6 @@ export function Inline({ span }: { span: Span }): ReactNode {
   return <Arrow say=", " />;
 }
 
-function ListItem({ item }: { item: Item }) {
-  if (!isNested(item))
-    return (
-      <li className="my-[6px]">
-        <Inline span={item} />
-      </li>
-    );
-  return (
-    <li className="my-[6px]">
-      <Inline span={item.text} />
-      <ul className="mt-[6px] mb-0 list-disc ps-[1.4em]">
-        {item.list.map((child, i) => (
-          <ListItem key={i} item={child} />
-        ))}
-      </ul>
-    </li>
-  );
-}
-
 function DocBlock({ block }: { block: Block }) {
   if ("h2" in block)
     return (
@@ -66,7 +47,11 @@ function DocBlock({ block }: { block: Block }) {
       </p>
     );
   if ("pre" in block) return <pre className="whitespace-pre">{block.pre}</pre>;
-  const items = ("ul" in block ? block.ul : block.ol).map((item, i) => <ListItem key={i} item={item} />);
+  const items = ("ul" in block ? block.ul : block.ol).map((item, i) => (
+    <li key={i} className="my-[6px]">
+      <Inline span={item} />
+    </li>
+  ));
   return "ul" in block ? (
     <ul className="[margin:0_0_12px] list-disc ps-[1.4em]">{items}</ul>
   ) : (

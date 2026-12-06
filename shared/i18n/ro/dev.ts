@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "Aplicații",
-  account: "Cont",
   apiDocumentation: "Documentație API",
   developers: "Dezvoltatori",
   onThisPage: "Pe această pagină",
@@ -98,19 +97,9 @@ export default {
   helpSpotifyFollow: "Urmează pașii pentru Spotify de acolo ca să-ți conectezi contul.",
   helpSpotifyPlay:
     "Ascultă muzică. Piesele noi apar în aproximativ un minut și nu trebuie să rămână nimic deschis pe dispozitivul tău.",
-  helpPanoServer: "În Pano, alege opțiunea „Last.fm-like instance”.",
-  helpPanoFields: "Completează cele trei câmpuri:",
-  helpPanoApiUrl: "URL API:",
-  helpPanoUsername: "{label} numele tău de utilizator Sonosphere",
-  helpPanoUsernameLabel: "Nume de utilizator:",
-  helpPanoPassword: "{label} parola ta Sonosphere",
-  helpPanoPasswordLabel: "Parolă:",
-  helpPanoLogIn: "Autentifică-te. Pano apare la {applications}, de unde îl poți deconecta oricând.",
-  helpPanoNote:
-    "Te-ai înscris prin alt serviciu? Setează mai întâi o parolă în {account}. Nu ai nevoie de un cont API: Pano folosește cheia și secretul integrate {secret}.",
   helpListenBrainz: "Aplicații ListenBrainz",
   helpLbIntro:
-    "Playerele și aplicațiile de scrobble care acceptă ListenBrainz (multi-scrobbler, Navidrome, pluginuri Jellyfin, Pano și altele) pot trimite ascultările aici.",
+    "Playerele și aplicațiile de scrobble care acceptă ListenBrainz (multi-scrobbler, Navidrome, pluginuri Jellyfin și altele) pot trimite ascultările aici.",
   helpLbOpen: "Deschide {applications} și alege {button}. Copiază tokenul: este afișat o singură dată.",
   helpLbCreateToken: "Creează token ListenBrainz",
   helpLbServer:

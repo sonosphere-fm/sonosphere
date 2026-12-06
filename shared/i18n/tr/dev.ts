@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "Uygulamalar",
-  account: "Hesap",
   apiDocumentation: "API belgeleri",
   developers: "Geliştiriciler",
   onThisPage: "Bu sayfada",
@@ -95,20 +94,9 @@ export default {
   helpSpotifyFollow: "Hesabını bağlamak için oradaki Spotify adımlarını izle.",
   helpSpotifyPlay:
     "Müzik çal. Yeni şarkılar yaklaşık bir dakika içinde görünür; cihazında hiçbir şeyin açık kalması gerekmez.",
-  helpPanoServer: "Pano’da “Last.fm-like instance” seçeneğini seç.",
-  helpPanoFields: "Üç alanı doldur:",
-  helpPanoApiUrl: "API URL'si:",
-  helpPanoUsername: "{label} Sonosphere kullanıcı adın",
-  helpPanoUsernameLabel: "Kullanıcı adı:",
-  helpPanoPassword: "{label} Sonosphere şifren",
-  helpPanoPasswordLabel: "Şifre:",
-  helpPanoLogIn:
-    "Giriş yap. Pano, {applications} altında görünür; bağlantısını istediğin zaman oradan kaldırabilirsin.",
-  helpPanoNote:
-    "Başka bir hizmet üzerinden mi kaydoldun? Önce {account} bölümünde bir şifre belirle. API hesabına ihtiyacın yok: Pano yerleşik anahtarını ve gizli anahtarını {secret} kullanır.",
   helpListenBrainz: "ListenBrainz uygulamaları",
   helpLbIntro:
-    "ListenBrainz'i destekleyen oynatıcılar ve scrobbler'lar (multi-scrobbler, Navidrome, Jellyfin eklentileri, Pano ve diğerleri) dinlemeleri bunun yerine buraya gönderebilir.",
+    "ListenBrainz'i destekleyen oynatıcılar ve scrobbler'lar (multi-scrobbler, Navidrome, Jellyfin eklentileri ve diğerleri) dinlemeleri bunun yerine buraya gönderebilir.",
   helpLbOpen: "{applications} sayfasını aç ve {button} seçeneğini seç. Token'ı kopyala: yalnızca bir kez gösterilir.",
   helpLbCreateToken: "ListenBrainz token'ı oluştur",
   helpLbServer:

@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "애플리케이션",
-  account: "계정",
   apiDocumentation: "API 문서",
   developers: "개발자",
   onThisPage: "이 페이지의 내용",
@@ -92,19 +91,9 @@ export default {
   helpSpotifyOpen: "{applications}을(를) 여세요.",
   helpSpotifyFollow: "안내된 Spotify 단계를 따라 계정을 연결하세요.",
   helpSpotifyPlay: "음악을 재생하세요. 새 곡은 1분 정도 안에 표시되며, 기기에서 아무것도 켜 둘 필요가 없어요.",
-  helpPanoServer: "Pano에서 “Last.fm-like instance” 옵션을 선택하세요.",
-  helpPanoFields: "세 가지 항목을 입력하세요.",
-  helpPanoApiUrl: "API URL:",
-  helpPanoUsername: "{label} Sonosphere 사용자 이름",
-  helpPanoUsernameLabel: "사용자 이름:",
-  helpPanoPassword: "{label} Sonosphere 비밀번호",
-  helpPanoPasswordLabel: "비밀번호:",
-  helpPanoLogIn: "로그인하세요. Pano는 {applications}에 표시되며, 언제든지 연결을 해제할 수 있어요.",
-  helpPanoNote:
-    "다른 서비스로 가입했나요? 먼저 {account}에서 비밀번호를 설정하세요. API 계정은 필요 없어요. Pano는 내장된 키와 시크릿 {secret}을 사용해요.",
   helpListenBrainz: "ListenBrainz 앱",
   helpLbIntro:
-    "ListenBrainz를 지원하는 플레이어와 스크로블러(multi-scrobbler, Navidrome, Jellyfin 플러그인, Pano 등)는 대신 여기로 재생 기록을 보낼 수 있어요.",
+    "ListenBrainz를 지원하는 플레이어와 스크로블러(multi-scrobbler, Navidrome, Jellyfin 플러그인 등)는 대신 여기로 재생 기록을 보낼 수 있어요.",
   helpLbOpen: "{applications}을(를) 열고 {button}을(를) 선택하세요. 토큰은 한 번만 표시되니 복사해 두세요.",
   helpLbCreateToken: "ListenBrainz 토큰 만들기",
   helpLbServer:

@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "アプリケーション",
-  account: "アカウント",
   apiDocumentation: "APIドキュメント",
   developers: "開発者",
   onThisPage: "このページの内容",
@@ -95,19 +94,9 @@ export default {
   helpSpotifyOpen: "{applications}を開きます。",
   helpSpotifyFollow: "そこにあるSpotifyの手順に従ってアカウントを接続します。",
   helpSpotifyPlay: "音楽を再生します。新しい曲は1分ほどで表示され、端末で何かを開いたままにしておく必要もありません。",
-  helpPanoServer: "Panoで「Last.fm-like instance」オプションを選びます。",
-  helpPanoFields: "3つの項目を入力します:",
-  helpPanoApiUrl: "API URL:",
-  helpPanoUsername: "{label} Sonosphereのユーザー名",
-  helpPanoUsernameLabel: "ユーザー名:",
-  helpPanoPassword: "{label} Sonosphereのパスワード",
-  helpPanoPasswordLabel: "パスワード:",
-  helpPanoLogIn: "ログインします。Panoは{applications}に表示され、いつでも接続を解除できます。",
-  helpPanoNote:
-    "ほかのサービス経由で登録した場合は、先に{account}でパスワードを設定してください。APIアカウントは不要です。Panoは組み込みのキーとシークレット{secret}を使います。",
   helpListenBrainz: "ListenBrainzアプリ",
   helpLbIntro:
-    "ListenBrainzに対応したプレーヤーやスクロブラー（multi-scrobbler、Navidrome、Jellyfinプラグイン、Panoなど）は、代わりにここへ再生を送信できます。",
+    "ListenBrainzに対応したプレーヤーやスクロブラー（multi-scrobbler、Navidrome、Jellyfinプラグインなど）は、代わりにここへ再生を送信できます。",
   helpLbOpen: "{applications}を開き、{button}を選びます。トークンは一度しか表示されないのでコピーしてください。",
   helpLbCreateToken: "ListenBrainzトークンを作成",
   helpLbServer:

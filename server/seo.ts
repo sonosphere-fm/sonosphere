@@ -44,7 +44,7 @@ export const landing = {
   "/events": [TITLES.events, "Find upcoming concerts and festivals, browse lineups, and see who’s going."],
   "/help": [
     TITLES.help,
-    "Set up scrobbling to Sonosphere from Spotify, Pano Scrobbler, and other Last.fm-compatible players.",
+    "Set up scrobbling to Sonosphere with Spotify and apps compatible with ListenBrainz or Last.fm.",
   ],
   "/developers": [
     TITLES.developers,

@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "التطبيقات",
-  account: "الحساب",
   apiDocumentation: "وثائق API",
   developers: "المطورون",
   onThisPage: "في هذه الصفحة",
@@ -89,19 +88,9 @@ export default {
   helpSpotifyOpen: "افتح {applications}.",
   helpSpotifyFollow: "اتبع خطوات Spotify هناك لربط حسابك.",
   helpSpotifyPlay: "شغّل الموسيقى. تظهر الأغاني الجديدة خلال دقيقة تقريبًا، ولا حاجة لإبقاء أي شيء مفتوحًا على جهازك.",
-  helpPanoServer: "في Pano، اختر خيار “Last.fm-like instance”.",
-  helpPanoFields: "املأ الحقول الثلاثة:",
-  helpPanoApiUrl: "عنوان API:",
-  helpPanoUsername: "{label} اسم المستخدم على Sonosphere",
-  helpPanoUsernameLabel: "اسم المستخدم:",
-  helpPanoPassword: "{label} كلمة مرورك على Sonosphere",
-  helpPanoPasswordLabel: "كلمة المرور:",
-  helpPanoLogIn: "سجّل الدخول. يظهر Pano في {applications}، حيث يمكنك فصله في أي وقت.",
-  helpPanoNote:
-    "سجّلت عبر خدمة أخرى؟ عيّن كلمة مرور في {account} أولًا. لا تحتاج إلى حساب API: يستخدم Pano مفتاحه وسرّه المدمجين {secret}.",
   helpListenBrainz: "تطبيقات ListenBrainz",
   helpLbIntro:
-    "يمكن للمشغّلات وتطبيقات السكروبل التي تدعم ListenBrainz (multi-scrobbler وNavidrome وإضافات Jellyfin وPano وغيرها) إرسال التشغيلات إلى هنا بدلًا من ذلك.",
+    "يمكن للمشغّلات وتطبيقات السكروبل التي تدعم ListenBrainz (multi-scrobbler وNavidrome وإضافات Jellyfin وغيرها) إرسال التشغيلات إلى هنا بدلًا من ذلك.",
   helpLbOpen: "افتح {applications} واختر {button}. انسخ الرمز: يظهر مرة واحدة فقط.",
   helpLbCreateToken: "إنشاء رمز ListenBrainz",
   helpLbServer:

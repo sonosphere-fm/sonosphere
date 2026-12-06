@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "应用",
-  account: "账号",
   apiDocumentation: "API 文档",
   developers: "开发者",
   onThisPage: "本页内容",
@@ -88,19 +87,9 @@ export default {
   helpSpotifyOpen: "打开{applications}。",
   helpSpotifyFollow: "按照那里的 Spotify 步骤关联你的账号。",
   helpSpotifyPlay: "播放音乐。新歌会在大约一分钟内出现，你的设备上不需要保持任何东西打开。",
-  helpPanoServer: "在 Pano 中，选择“Last.fm-like instance”选项。",
-  helpPanoFields: "填写这三个字段：",
-  helpPanoApiUrl: "API URL：",
-  helpPanoUsername: "{label}你的 Sonosphere 用户名",
-  helpPanoUsernameLabel: "用户名：",
-  helpPanoPassword: "{label}你的 Sonosphere 密码",
-  helpPanoPasswordLabel: "密码：",
-  helpPanoLogIn: "登录。Pano 会出现在{applications}中，你可以随时解除关联。",
-  helpPanoNote:
-    "通过其他服务注册的？请先在{account}中设置密码。你不需要 API 账号：Pano 使用其内置的密钥和共享密钥 {secret}。",
   helpListenBrainz: "ListenBrainz 应用",
   helpLbIntro:
-    "支持 ListenBrainz 的播放器和记录器（multi-scrobbler、Navidrome、Jellyfin 插件、Pano 等）也可以把播放发送到这里。",
+    "支持 ListenBrainz 的播放器和记录器（multi-scrobbler、Navidrome、Jellyfin 插件等）也可以把播放发送到这里。",
   helpLbOpen: "打开{applications}并选择{button}。复制令牌：它只会显示一次。",
   helpLbCreateToken: "创建 ListenBrainz 令牌",
   helpLbServer:

@@ -79,7 +79,9 @@ test("docMarkdown negotiates header based caching", async () => {
 
   const plain = await docMarkdown(request("/help"), "/help");
   expect(plain.headers.get("vary")).toBe("Accept-Language");
-  expect(await plain.text()).toContain(`# ${enDev.helpHeading}`);
+  const body = await plain.text();
+  expect(body).toContain(`# ${enDev.helpHeading}`);
+  expect(body).not.toMatch(/\bpano(?:scrobbler)?\b/i);
 });
 
 test("llms.txt lists every page in Markdown and the full corpus link", async () => {

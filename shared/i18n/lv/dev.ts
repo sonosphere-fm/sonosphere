@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "Lietotnes",
-  account: "Konts",
   apiDocumentation: "API dokumentācija",
   developers: "Izstrādātājiem",
   onThisPage: "Šajā lapā",
@@ -96,19 +95,9 @@ export default {
   helpSpotifyFollow: "Izpildi tur norādītos Spotify soļus, lai savienotu savu kontu.",
   helpSpotifyPlay:
     "Klausies mūziku. Jaunas dziesmas parādās aptuveni minūtes laikā, un ierīcē nekam nav jābūt atvērtam.",
-  helpPanoServer: "Pano izvēlies opciju “Last.fm-like instance”.",
-  helpPanoFields: "Aizpildi trīs laukus:",
-  helpPanoApiUrl: "API URL:",
-  helpPanoUsername: "{label} tavs Sonosphere lietotājvārds",
-  helpPanoUsernameLabel: "Lietotājvārds:",
-  helpPanoPassword: "{label} tava Sonosphere parole",
-  helpPanoPasswordLabel: "Parole:",
-  helpPanoLogIn: "Piesakies. Pano parādīsies sadaļā {applications}, kur to jebkurā laikā vari atvienot.",
-  helpPanoNote:
-    "Reģistrējies caur citu pakalpojumu? Vispirms iestati paroli sadaļā {account}. API konts nav vajadzīgs: Pano izmanto savu iebūvēto atslēgu un noslēpumu {secret}.",
   helpListenBrainz: "ListenBrainz lietotnes",
   helpLbIntro:
-    "Atskaņotāji un skrobleri, kas atbalsta ListenBrainz (multi-scrobbler, Navidrome, Jellyfin spraudņi, Pano un citi), var sūtīt atskaņojumus arī šeit.",
+    "Atskaņotāji un skrobleri, kas atbalsta ListenBrainz (multi-scrobbler, Navidrome, Jellyfin spraudņi un citi), var sūtīt atskaņojumus arī šeit.",
   helpLbOpen: "Atver {applications} un izvēlies {button}. Nokopē žetonu: tas tiek parādīts tikai vienu reizi.",
   helpLbCreateToken: "Izveidot ListenBrainz žetonu",
   helpLbServer:

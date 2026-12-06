@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "אפליקציות",
-  account: "חשבון",
   apiDocumentation: "תיעוד API",
   developers: "מפתחים",
   onThisPage: "בדף הזה",
@@ -89,19 +88,9 @@ export default {
   helpSpotifyOpen: "פותחים את {applications}.",
   helpSpotifyFollow: "עוקבים שם אחרי השלבים של Spotify כדי לחבר את החשבון.",
   helpSpotifyPlay: "מנגנים מוזיקה. שירים חדשים מופיעים תוך כדקה, ואין צורך להשאיר שום דבר פתוח במכשיר.",
-  helpPanoServer: "ב־Pano, בוחרים באפשרות “Last.fm-like instance”.",
-  helpPanoFields: "ממלאים את שלושת השדות:",
-  helpPanoApiUrl: "כתובת API:",
-  helpPanoUsername: "{label} שם המשתמש שלך ב־Sonosphere",
-  helpPanoUsernameLabel: "שם משתמש:",
-  helpPanoPassword: "{label} הסיסמה שלך ב־Sonosphere",
-  helpPanoPasswordLabel: "סיסמה:",
-  helpPanoLogIn: "מתחברים. Pano יופיע תחת {applications}, ושם אפשר לנתק אותו בכל עת.",
-  helpPanoNote:
-    "נרשמת דרך שירות אחר? קודם מגדירים סיסמה ב{account}. אין צורך בחשבון API: Pano משתמש במפתח ובסוד המובנים שלו {secret}.",
   helpListenBrainz: "אפליקציות ListenBrainz",
   helpLbIntro:
-    "נגנים ואפליקציות סקרובל שתומכים ב־ListenBrainz (multi-scrobbler, Navidrome, תוספים ל־Jellyfin, Pano ועוד) יכולים לשלוח השמעות לכאן.",
+    "נגנים ואפליקציות סקרובל שתומכים ב־ListenBrainz (multi-scrobbler, Navidrome, תוספים ל־Jellyfin ועוד) יכולים לשלוח השמעות לכאן.",
   helpLbOpen: "פותחים את {applications} ובוחרים {button}. מעתיקים את הטוקן: הוא מוצג רק פעם אחת.",
   helpLbCreateToken: "יצירת טוקן ListenBrainz",
   helpLbServer:

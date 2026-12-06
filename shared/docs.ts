@@ -14,18 +14,13 @@ export type Span =
   | { to: string; label: Span }
   | { href: string; label: Span }
   | { arrow: true };
-type Nested = { text: Span; list: Item[] };
-export type Item = Span | Nested;
 export type Block =
   | { h2: Span; id?: string }
   | { p: Span; note?: boolean }
-  | { ul: Item[] }
-  | { ol: Item[] }
+  | { ul: Span[] }
+  | { ol: Span[] }
   | { pre: string; lang: string };
 export type DocPage = { path: "/developers" | "/help"; title: DocKey; body: Block[]; reference: Block[] };
-
-export const isNested = (item: Item): item is Nested =>
-  typeof item === "object" && !Array.isArray(item) && "list" in item;
 
 export function interpolate(template: string, params?: Record<string, Span>): Span[] {
   if (!params) return [template];
@@ -48,7 +43,7 @@ const settingsLink = (to: string, page: DocKey): Span => ({
 const applications = settingsLink("/settings/applications", "dev.applications");
 const listenToken = tr("dev.helpLbOpen", { applications, button: b(tr("dev.helpLbCreateToken")) });
 const codeList = (list: string[]) => list.flatMap((item, i) => (i ? [", ", code(item)] : [code(item)]));
-const groups = (list: [DocKey, string[]][]): Item[] =>
+const groups = (list: [DocKey, string[]][]): Span[] =>
   list.map(([group, items]) => [b(tr("dev.groupLabel", { group: tr(group) })), " ", ...codeList(items)]);
 
 export const METHODS: [DocKey, string[]][] = [
@@ -320,28 +315,6 @@ export function helpDocs(origin: string): DocPage {
       { p: tr("dev.helpIntro") },
       { h2: "Spotify", id: "spotify" },
       { ol: [tr("dev.helpSpotifyOpen", { applications }), tr("dev.helpSpotifyFollow"), tr("dev.helpSpotifyPlay")] },
-      { h2: "Pano Scrobbler", id: "pano-scrobbler" },
-      {
-        ol: [
-          tr("dev.helpPanoServer"),
-          {
-            text: tr("dev.helpPanoFields"),
-            list: [
-              [b(tr("dev.helpPanoApiUrl")), " ", code(`${origin}/2.0/`)],
-              tr("dev.helpPanoUsername", { label: b(tr("dev.helpPanoUsernameLabel")) }),
-              tr("dev.helpPanoPassword", { label: b(tr("dev.helpPanoPasswordLabel")) }),
-            ],
-          },
-          tr("dev.helpPanoLogIn", { applications }),
-        ],
-      },
-      {
-        note: true,
-        p: tr("dev.helpPanoNote", {
-          account: settingsLink("/settings/account", "dev.account"),
-          secret: code("panoScrobbler"),
-        }),
-      },
       { h2: tr("dev.helpListenBrainz"), id: "listenbrainz" },
       { p: tr("dev.helpLbIntro") },
       {

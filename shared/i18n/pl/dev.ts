@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "Aplikacje",
-  account: "Konto",
   apiDocumentation: "Dokumentacja API",
   developers: "Dla deweloperów",
   onThisPage: "Na tej stronie",
@@ -96,19 +95,9 @@ export default {
   helpSpotifyFollow: "Wykonaj tam kroki dla Spotify, aby połączyć konto.",
   helpSpotifyPlay:
     "Słuchaj muzyki. Nowe utwory pojawiają się w ciągu mniej więcej minuty i nic nie musi być otwarte na Twoim urządzeniu.",
-  helpPanoServer: "W Pano wybierz opcję „Last.fm-like instance”.",
-  helpPanoFields: "Wypełnij trzy pola:",
-  helpPanoApiUrl: "URL API:",
-  helpPanoUsername: "{label} Twoja nazwa użytkownika w Sonosphere",
-  helpPanoUsernameLabel: "Nazwa użytkownika:",
-  helpPanoPassword: "{label} Twoje hasło w Sonosphere",
-  helpPanoPasswordLabel: "Hasło:",
-  helpPanoLogIn: "Zaloguj się. Pano pojawi się w sekcji {applications}, gdzie możesz je w każdej chwili rozłączyć.",
-  helpPanoNote:
-    "Konto założone przez inny serwis? Najpierw ustaw hasło w sekcji {account}. Konto API nie jest potrzebne: Pano używa wbudowanego klucza i sekretu {secret}.",
   helpListenBrainz: "Aplikacje ListenBrainz",
   helpLbIntro:
-    "Odtwarzacze i scrobblery obsługujące ListenBrainz (multi-scrobbler, Navidrome, wtyczki Jellyfin, Pano i inne) mogą zamiast tego wysyłać odtworzenia tutaj.",
+    "Odtwarzacze i scrobblery obsługujące ListenBrainz (multi-scrobbler, Navidrome, wtyczki Jellyfin i inne) mogą zamiast tego wysyłać odtworzenia tutaj.",
   helpLbOpen: "Otwórz {applications} i wybierz {button}. Skopiuj token: jest pokazywany tylko raz.",
   helpLbCreateToken: "Utwórz token ListenBrainz",
   helpLbServer:

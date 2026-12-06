@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "Applikationer",
-  account: "Konto",
   apiDocumentation: "API-dokumentation",
   developers: "Utvecklare",
   onThisPage: "På den här sidan",
@@ -94,19 +93,9 @@ export default {
   helpSpotifyOpen: "Öppna {applications}.",
   helpSpotifyFollow: "Följ stegen för Spotify där för att koppla ditt konto.",
   helpSpotifyPlay: "Spela musik. Nya låtar dyker upp inom ungefär en minut, och inget behöver vara öppet på din enhet.",
-  helpPanoServer: "I Pano, välj alternativet ”Last.fm-like instance”.",
-  helpPanoFields: "Fyll i de tre fälten:",
-  helpPanoApiUrl: "API-URL:",
-  helpPanoUsername: "{label} ditt användarnamn på Sonosphere",
-  helpPanoUsernameLabel: "Användarnamn:",
-  helpPanoPassword: "{label} ditt lösenord på Sonosphere",
-  helpPanoPasswordLabel: "Lösenord:",
-  helpPanoLogIn: "Logga in. Pano dyker upp under {applications}, där du kan koppla bort den när som helst.",
-  helpPanoNote:
-    "Registrerade du dig via en annan tjänst? Välj först ett lösenord under {account}. Du behöver inget API-konto: Pano använder sin inbyggda nyckel och hemlighet {secret}.",
   helpListenBrainz: "ListenBrainz-appar",
   helpLbIntro:
-    "Spelare och scrobblers som stöder ListenBrainz (multi-scrobbler, Navidrome, Jellyfin-plugins, Pano med flera) kan skicka spelningar hit i stället.",
+    "Spelare och scrobblers som stöder ListenBrainz (multi-scrobbler, Navidrome, Jellyfin-plugins med flera) kan skicka spelningar hit i stället.",
   helpLbOpen: "Öppna {applications} och välj {button}. Kopiera token: den visas bara en gång.",
   helpLbCreateToken: "Skapa ListenBrainz-token",
   helpLbServer:

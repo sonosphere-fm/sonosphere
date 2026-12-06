@@ -1,15 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-  catalogText,
-  developerDocs,
-  docPages,
-  helpDocs,
-  interpolate,
-  isNested,
-  METHODS,
-  type DocPage,
-  type Item,
-} from "./docs";
+import { catalogText, developerDocs, docPages, helpDocs, interpolate, METHODS, type DocPage } from "./docs";
 
 const ORIGIN = "https://music.test";
 
@@ -20,20 +10,8 @@ const codeSpans = (value: unknown): string[] => {
   return [...(typeof record.code === "string" ? [record.code] : []), ...Object.values(record).flatMap(codeSpans)];
 };
 
-const listItems = (doc: DocPage): Item[] =>
-  doc.body.flatMap((block) => ("ul" in block ? block.ul : "ol" in block ? block.ol : []));
-
 const headingIds = (doc: DocPage): string[] =>
   doc.body.flatMap((block) => ("h2" in block && block.id ? [block.id] : []));
-
-test("recognises nested list items but not spans", () => {
-  expect(isNested({ text: "Fields", list: [] })).toBe(true);
-  expect(isNested({ text: "Fields", list: ["value"] })).toBe(true);
-  expect(isNested("text")).toBe(false);
-  expect(isNested([])).toBe(false);
-  expect(isNested({ t: "dev.helpIntro" })).toBe(false);
-  expect(isNested({ code: "value" })).toBe(false);
-});
 
 test("returns the template untouched without params", () => {
   expect(interpolate("Open {applications}")).toEqual(["Open {applications}"]);
@@ -103,18 +81,15 @@ test("gives the developer page unique section anchors", () => {
   expect(new Set(ids).size).toBe(ids.length);
 });
 
-test("describes the help page with nested setup steps", () => {
+test("describes the help page for the given origin", () => {
   const doc = helpDocs(ORIGIN);
   expect(doc.path).toBe("/help");
   expect(doc.title).toBe("dev.helpHeading");
   expect(doc.body.length).toBeGreaterThan(0);
   expect(doc.reference).toEqual([]);
-  const items = listItems(doc);
-  expect(items.some(isNested)).toBe(true);
   const codes = codeSpans(doc.body);
   expect(codes).toContain(`${ORIGIN}/2.0/`);
   expect(codes).toContain(`${ORIGIN}/1/`);
-  expect(codes).toContain("panoScrobbler");
 });
 
 test("gives the help page unique section anchors", () => {
@@ -122,6 +97,7 @@ test("gives the help page unique section anchors", () => {
   expect(ids).toContain("spotify");
   expect(ids).toContain("listenbrainz");
   expect(ids).toContain("manual");
+  expect(ids).not.toContain("pano-scrobbler");
   expect(new Set(ids).size).toBe(ids.length);
 });
 

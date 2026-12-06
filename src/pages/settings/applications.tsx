@@ -1034,7 +1034,7 @@ export function AppSettings() {
           </Suspense>
           <Link
             className="mt-auto inline-flex items-center gap-[6px] font-semibold text-site-link"
-            to="/help#pano-scrobbler"
+            to="/help#listenbrainz"
           >
             {t("settings.setupDetails")} <Arrow />
           </Link>

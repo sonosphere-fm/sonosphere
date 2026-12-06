@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "Applications",
-  account: "Compte",
   apiDocumentation: "Documentation de l'API",
   developers: "Développeurs",
   onThisPage: "Sur cette page",
@@ -99,19 +98,9 @@ export default {
   helpSpotifyFollow: "Suis les étapes Spotify indiquées pour connecter ton compte.",
   helpSpotifyPlay:
     "Écoute de la musique. Les nouveaux morceaux apparaissent en une minute environ, et rien n'a besoin de rester ouvert sur ton appareil.",
-  helpPanoServer: "Dans Pano, choisis l’option « Last.fm-like instance ».",
-  helpPanoFields: "Remplis les trois champs :",
-  helpPanoApiUrl: "URL de l'API :",
-  helpPanoUsername: "{label} ton nom d'utilisateur Sonosphere",
-  helpPanoUsernameLabel: "Nom d'utilisateur :",
-  helpPanoPassword: "{label} ton mot de passe Sonosphere",
-  helpPanoPasswordLabel: "Mot de passe :",
-  helpPanoLogIn: "Connecte-toi. Pano apparaît dans {applications}, où tu peux le déconnecter à tout moment.",
-  helpPanoNote:
-    "Inscrit via un autre service ? Définis d'abord un mot de passe dans {account}. Pas besoin de compte API : Pano utilise sa clé et son secret intégrés {secret}.",
   helpListenBrainz: "Applis ListenBrainz",
   helpLbIntro:
-    "Les lecteurs et scrobblers compatibles ListenBrainz (multi-scrobbler, Navidrome, plugins Jellyfin, Pano et d'autres) peuvent envoyer leurs écoutes ici à la place.",
+    "Les lecteurs et scrobblers compatibles ListenBrainz (multi-scrobbler, Navidrome, plugins Jellyfin et d'autres) peuvent envoyer leurs écoutes ici à la place.",
   helpLbOpen: "Ouvre {applications} et choisis {button}. Copie le jeton : il ne s'affiche qu'une fois.",
   helpLbCreateToken: "Créer un jeton ListenBrainz",
   helpLbServer:

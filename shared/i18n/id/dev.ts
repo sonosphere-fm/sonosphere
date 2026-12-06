@@ -3,7 +3,6 @@ import type { Translation } from "#locale-types";
 
 export default {
   applications: "Aplikasi",
-  account: "Akun",
   apiDocumentation: "Dokumentasi API",
   developers: "Pengembang",
   onThisPage: "Di halaman ini",
@@ -95,19 +94,9 @@ export default {
   helpSpotifyFollow: "Ikuti langkah Spotify di sana untuk menghubungkan akunmu.",
   helpSpotifyPlay:
     "Putar musik. Lagu baru muncul dalam sekitar satu menit, dan tidak ada yang perlu tetap terbuka di perangkatmu.",
-  helpPanoServer: "Di Pano, pilih opsi “Last.fm-like instance”.",
-  helpPanoFields: "Isi tiga kolom:",
-  helpPanoApiUrl: "URL API:",
-  helpPanoUsername: "{label} nama pengguna Sonospheremu",
-  helpPanoUsernameLabel: "Nama pengguna:",
-  helpPanoPassword: "{label} kata sandi Sonospheremu",
-  helpPanoPasswordLabel: "Kata sandi:",
-  helpPanoLogIn: "Masuk. Pano muncul di bawah {applications}, tempat kamu dapat memutuskannya kapan saja.",
-  helpPanoNote:
-    "Mendaftar melalui layanan lain? Atur kata sandi di {account} dulu. Kamu tidak memerlukan akun API: Pano menggunakan kunci dan rahasia bawaannya {secret}.",
   helpListenBrainz: "Aplikasi ListenBrainz",
   helpLbIntro:
-    "Pemutar dan scrobbler yang mendukung ListenBrainz (multi-scrobbler, Navidrome, plugin Jellyfin, Pano dan lainnya) dapat mengirim putaran ke sini.",
+    "Pemutar dan scrobbler yang mendukung ListenBrainz (multi-scrobbler, Navidrome, plugin Jellyfin, dan lainnya) dapat mengirim putaran ke sini.",
   helpLbOpen: "Buka {applications} dan pilih {button}. Salin token: hanya ditampilkan sekali.",
   helpLbCreateToken: "Buat token ListenBrainz",
   helpLbServer:

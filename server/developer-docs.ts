@@ -1,16 +1,6 @@
 import en from "../shared/i18n/en";
 import { acceptLanguage, type Locale, type Namespace } from "../shared/i18n/core";
-import {
-  type Block,
-  catalogText,
-  type DocKey,
-  type DocPage,
-  docPages,
-  interpolate,
-  isNested,
-  type Item,
-  type Span,
-} from "../shared/docs";
+import { type Block, catalogText, type DocKey, type DocPage, docPages, interpolate, type Span } from "../shared/docs";
 import { SITE_URL } from "./mail";
 import { absolute, landing } from "./seo";
 import { revalidate, weakEtag } from "./etag";
@@ -33,21 +23,16 @@ function inline(span: Span, text: Text): string {
   return " > ";
 }
 
-function items(list: Item[], ordered: boolean, indent: string, text: Text): string[] {
-  return list.flatMap((item, i) => {
-    const marker = ordered ? `${i + 1}.` : "-";
-    if (!isNested(item)) return [`${indent}${marker} ${inline(item, text)}`];
-    const inner = `${indent}${" ".repeat(marker.length + 1)}`;
-    return [`${indent}${marker} ${inline(item.text, text)}`, ...items(item.list, false, inner, text)];
-  });
+function items(list: Span[], ordered: boolean, text: Text): string {
+  return list.map((item, i) => `${ordered ? `${i + 1}.` : "-"} ${inline(item, text)}`).join("\n");
 }
 
 function block(b: Block, text: Text): string {
   if ("h2" in b) return `## ${inline(b.h2, text)}`;
   if ("p" in b) return inline(b.p, text);
   if ("pre" in b) return `\`\`\`${b.lang}\n${b.pre}\n\`\`\``;
-  if ("ul" in b) return items(b.ul, false, "", text).join("\n");
-  return items(b.ol, true, "", text).join("\n");
+  if ("ul" in b) return items(b.ul, false, text);
+  return items(b.ol, true, text);
 }
 
 const markdown = (doc: DocPage, text: Text) =>
