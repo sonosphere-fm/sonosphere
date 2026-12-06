@@ -35,22 +35,22 @@ test("defaults to duplicate artists and marks that tab active", () => {
     tabs($)
       .map((_, tab) => $(tab).text())
       .get()
-  ).toEqual(["Duplicate artists", "Edit and merge", "Orphans", "Tags"]);
+  ).toEqual(["Duplicate artists", "Duplicate albums", "Edit and merge", "Orphans", "Tags"]);
   expect(
     tabs($)
       .map((_, tab) => $(tab).hasClass("active"))
       .get()
-  ).toEqual([true, false, false, false]);
+  ).toEqual([true, false, false, false, false]);
   expect($(".muted.small").text()).toContain("Loading");
 });
 
 test("honours the tab query parameter", () => {
-  const $ = render("/admin/catalogue?tab=browse");
+  const $ = render("/admin/catalogue?tab=duplicate-albums");
   expect(
     $(".tabs button")
       .map((_, tab) => $(tab).hasClass("active"))
       .get()
-  ).toEqual([false, true, false, false]);
+  ).toEqual([false, true, false, false, false]);
   expect($(".muted.small").text()).toContain("Loading");
 });
 
@@ -60,6 +60,6 @@ test("an unknown tab falls back to tags without marking a tab active", () => {
     tabs($)
       .map((_, tab) => $(tab).hasClass("active"))
       .get()
-  ).toEqual([false, false, false, false]);
+  ).toEqual([false, false, false, false, false]);
   expect($(".muted.small").text()).toContain("Loading");
 });

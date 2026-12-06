@@ -4,12 +4,16 @@ import { TOOLBAR, useQuery } from "./common";
 import { t } from "./i18n";
 
 const Duplicates = lazy(() => import("./catalogue/duplicates").then((m) => ({ default: m.Duplicates })));
+const DuplicateAlbums = lazy(() =>
+  import("./catalogue/duplicate-albums").then((m) => ({ default: m.DuplicateAlbums }))
+);
 const Browse = lazy(() => import("./catalogue/browse").then((m) => ({ default: m.Browse })));
 const Orphans = lazy(() => import("./catalogue/orphans").then((m) => ({ default: m.Orphans })));
 const Tags = lazy(() => import("./catalogue/tags").then((m) => ({ default: m.Tags })));
 
 function CatalogueTab({ tab }: { tab: string }) {
   if (tab === "duplicates") return <Duplicates />;
+  if (tab === "duplicate-albums") return <DuplicateAlbums />;
   if (tab === "browse") return <Browse />;
   if (tab === "orphans") return <Orphans />;
   return <Tags />;
@@ -26,6 +30,7 @@ export function Catalogue() {
           {(
             [
               ["duplicates", "admin.tabDuplicates"],
+              ["duplicate-albums", "admin.tabDuplicateAlbums"],
               ["browse", "admin.tabBrowse"],
               ["orphans", "admin.tabOrphans"],
               ["tags", "admin.tabTags"],
@@ -35,7 +40,7 @@ export function Catalogue() {
               key={k}
               type="button"
               className={tab === k ? "active" : ""}
-              onClick={() => set({ tab: k === "duplicates" ? "" : k, kind: "", q: "" })}
+              onClick={() => set({ tab: k === "duplicates" ? "" : k, kind: "", q: "", page: "" })}
             >
               {t(l)}
             </button>

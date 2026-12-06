@@ -417,4 +417,9 @@ export default {
   pickMusicServerKind: "Pick a music server type.",
   periodWeekMonthYearOverall: "period must be 7day, 1month, 12month or overall",
   leaderboardWarming: "The leaderboard is updating. Try again shortly.",
+  albumMergeNoteRequired: "Add a note explaining how you verified the album credit.",
+  albumMergeDifferentTitles: "These albums no longer share the same title. Refresh the review queue.",
+  albumMergeDifferentGroups: "These albums have different MusicBrainz release groups and cannot be merged here.",
+  albumMergeIncludeCanonical:
+    "An album or alias already uses that artist and title. Include the existing album in the merge.",
 };

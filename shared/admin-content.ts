@@ -86,3 +86,8 @@ export type TagDeleted = { ok: true; uses: number };
 export type AuditList = { items: AuditRow[] } & Paged & { total: number; actors: string[]; actions: string[] };
 
 export type AdminSettings = Settings;
+export type DuplicateAlbumGroup = {
+  key: string;
+  title: string;
+  albums: { id: number; title: string; artist: string; mbid: string | null }[];
+};

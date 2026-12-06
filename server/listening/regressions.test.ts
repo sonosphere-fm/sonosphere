@@ -274,6 +274,54 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     ).toBe(target.albumId);
   });
 
+  test("staff can merge same-title albums under a new owner without changing performers", async () => {
+    const user = await listener("album-queue");
+    const admin = await import("../admin/catalogue.repo");
+    const catalog = await import("../catalog/repo");
+    const title = `Review ${runId}`;
+    const inputs = [0, 1, 2].map((index) => ({
+      artist: `Performer ${index} ${runId}`,
+      track: "Theme",
+      album: index === 2 ? `${title} (Jhankar)` : title,
+      timestamp: AT + index,
+    }));
+    await service.scrobbleMany(user.id, inputs, "import");
+    const before = await db.select().from(scrobbles).where(eq(scrobbles.userId, user.id)).orderBy(scrobbles.playedAt);
+    const [target, source, edition] = before.map((play) => play.albumId!);
+    const composer = await catalog.resolveTrack({ artist: `Composer ${runId}`, track: "Score" });
+    const actor = { id: user.id, username: "review" };
+    const groups = await admin.duplicateAlbumGroups(`%${runId}%`, { limit: 20, offset: 0 });
+    expect(groups.map((group) => group.albums.map((album) => album.id))).toEqual([
+      [target!, source!].sort((a, b) => a - b),
+    ]);
+    await expect(
+      admin.mergeAlbumGroup(target!, [edition!], composer.artistId, actor, "Verified credits")
+    ).rejects.toMatchObject({ status: 409 });
+    expect(await admin.mergeAlbumGroup(target!, [source!], composer.artistId, actor, "Verified credits")).toEqual({
+      merged: 1,
+    });
+    const after = await db.select().from(scrobbles).where(eq(scrobbles.userId, user.id)).orderBy(scrobbles.playedAt);
+    expect(after.map((play) => play.albumId)).toEqual([target, target, edition]);
+    expect(after.map((play) => play.artistId)).toEqual(before.map((play) => play.artistId));
+    expect((await catalog.findItem("album", target!))?.artistId).toBe(composer.artistId);
+    expect((await catalog.resolveTrack(inputs[0]!)).albumId).toBe(target);
+    expect((await catalog.resolveTrack(inputs[1]!)).albumId).toBe(target);
+    expect(await admin.duplicateAlbumGroups(`%${runId}%`, { limit: 20, offset: 0 })).toHaveLength(0);
+
+    const oldMergeTitle = `${title} legacy`;
+    const legacy = await Promise.all(
+      inputs.slice(0, 2).map((input) => catalog.resolveTrack({ ...input, album: oldMergeTitle }))
+    );
+    const legacyTarget = legacy[0]!.albumId!;
+    await admin.merge("album", legacy[1]!.albumId!, legacyTarget, actor, () => ({ action: "catalogue.merge" }));
+    const legacyQueue = await admin.duplicateAlbumGroups(`%${runId}% legacy`, { limit: 20, offset: 0 });
+    expect(legacyQueue.map((group) => group.albums.map((album) => album.id))).toEqual([[legacyTarget]]);
+    expect(await admin.mergeAlbumGroup(legacyTarget, [], composer.artistId, actor, "Verified credits")).toEqual({
+      merged: 0,
+    });
+    expect((await catalog.findItem("album", legacyTarget))?.artistId).toBe(composer.artistId);
+  });
+
   test("inferred album cleanup keeps mapped albums and detaches tracks from unused albums", async () => {
     const catalog = await import("../catalog/repo");
     const admin = await import("../admin/catalogue.repo");

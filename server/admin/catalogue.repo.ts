@@ -883,6 +883,74 @@ export async function saveAlbumIdentity(
   });
 }
 
+export async function duplicateAlbumGroups(pattern: string, page: Page) {
+  return db.execute<import("../../shared/admin-content").DuplicateAlbumGroup>(sql`
+    WITH groups AS (
+      SELECT title_norm FROM ${albums} WHERE title_norm LIKE ${pattern} ESCAPE '\'
+      GROUP BY title_norm HAVING count(*) > 1 OR bool_or(provenance IS DISTINCT FROM 'curated' AND EXISTS (
+        SELECT 1 FROM ${albumFolds} f WHERE f.album_id = albums.id AND f.artist_id <> albums.artist_id
+      ))
+      ORDER BY title_norm LIMIT ${page.limit} OFFSET ${page.offset}
+    )
+    SELECT a.title_norm AS "key", min(a.title) AS title,
+      json_agg(json_build_object('id', a.id, 'title', a.title, 'artist', ar.name, 'mbid', a.mbid) ORDER BY a.id) AS albums
+    FROM groups JOIN ${albums} a USING (title_norm) JOIN ${artists} ar ON ar.id = a.artist_id
+    GROUP BY a.title_norm ORDER BY a.title_norm
+  `);
+}
+
+export async function mergeAlbumGroup(target: number, sources: number[], artistId: number, actor: Actor, note: string) {
+  return transactRetry(async (tx) => {
+    const [artist] = await tx.select({ id: artists.id }).from(artists).where(eq(artists.id, artistId)).for("key share");
+    if (!artist) missing("artistNotFound");
+    const ids = [target, ...sources];
+    const rows = await tx.select().from(albums).where(inArray(albums.id, ids)).orderBy(albums.id).for("update");
+    const keep = rows.find((row) => row.id === target);
+    if (!keep || rows.length !== ids.length) return missing("albumNotFound");
+    if (rows.some((row) => row.titleNorm !== keep.titleNorm)) fail(409, "albumMergeDifferentTitles");
+    const groups = new Set(rows.flatMap((row) => (row.mbid ? [row.mbid] : [])));
+    if (groups.size > 1) fail(409, "albumMergeDifferentGroups");
+    const clash = await tx
+      .select({ id: albums.id })
+      .from(albums)
+      .where(and(eq(albums.artistId, artistId), eq(albums.titleNorm, keep.titleNorm), notInArray(albums.id, ids)));
+    if (clash.length) fail(409, "albumMergeIncludeCanonical");
+    const aliases = await tx
+      .select({ id: albumFolds.albumId })
+      .from(albumFolds)
+      .where(
+        and(
+          eq(albumFolds.titleNorm, keep.titleNorm),
+          inArray(albumFolds.artistId, [...rows.map((row) => row.artistId), artistId]),
+          notInArray(albumFolds.albumId, ids)
+        )
+      );
+    if (aliases.length) fail(409, "albumMergeIncludeCanonical");
+
+    // The existing merge moves one source at a time to resolve overlapping community and track references.
+    for (const source of sources) await mergeAlbumsTx(tx, [{ source, target }]);
+    await tx
+      .update(albums)
+      .set({ artistId, mbid: keep.mbid ?? [...groups][0] ?? null, provenance: "curated" })
+      .where(eq(albums.id, target));
+    if (keep.artistId !== artistId) {
+      await tx
+        .insert(albumFolds)
+        .values({ artistId: keep.artistId, titleNorm: keep.titleNorm, albumId: target })
+        .onConflictDoNothing();
+    }
+    await auditTx(tx, actor, {
+      action: "catalogue.merge",
+      targetType: "album",
+      targetId: target,
+      label: keep.title,
+      note,
+      data: { sources, fromArtistId: keep.artistId, artistId },
+    });
+    return { merged: sources.length };
+  });
+}
+
 export async function albumReconciliationPage(after: number, limit: number) {
   return db.execute<{ source: number; target: number; plays: number }>(sql`
     WITH candidates AS (

@@ -88,6 +88,7 @@ type Ask = {
   danger?: boolean;
   typed?: string;
   note?: false | string;
+  requireNote?: boolean;
   run: (note: string) => Promise<unknown>;
 };
 const CODE = "bg-site-panel py-px px-[5px] border border-site-line";
@@ -100,7 +101,7 @@ function Confirm({ ask, close }: { ask: Ask; close: () => void }) {
   const [note, setNote] = useState("");
   const [typed, setTyped] = useState("");
   const act = useAction2();
-  const blocked = !!ask.typed && typed !== ask.typed;
+  const blocked = (!!ask.typed && typed !== ask.typed) || (!!ask.requireNote && !note.trim());
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (blocked) return;
@@ -127,13 +128,15 @@ function Confirm({ ask, close }: { ask: Ask; close: () => void }) {
         )}
         {ask.note !== false && (
           <label>
-            {ask.note || t("admin.auditNote")} <span className="muted small">{t("admin.optional")}</span>
+            {ask.note || t("admin.auditNote")}{" "}
+            {!ask.requireNote && <span className="muted small">{t("admin.optional")}</span>}
             <Textarea
               rows={2}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={1000}
               aria-label={t("admin.note")}
+              required={ask.requireNote}
             />
           </label>
         )}

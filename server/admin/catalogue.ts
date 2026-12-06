@@ -24,6 +24,40 @@ import type {
 
 export const router = new Router({ jsonOnly: true });
 
+router.get("/api/admin/catalogue/duplicate-albums", async (c) => {
+  adminOnly(c, "catalogue.manage");
+  const pg = paging(c.q, 20);
+  const pattern = like(norm(clean(c.q.get("q"))));
+  const rows = await repo.duplicateAlbumGroups(pattern, { ...pg, limit: pg.limit + 1 });
+  return { items: rows.slice(0, pg.limit), more: rows.length > pg.limit };
+});
+
+router.post("/api/admin/catalogue/duplicate-albums/merge", async (c) => {
+  const me = adminOnly(c, "catalogue.manage");
+  const { target, artistId } = c.body;
+  if (
+    typeof target !== "number" ||
+    !Number.isSafeInteger(target) ||
+    target < 1 ||
+    typeof artistId !== "number" ||
+    !Number.isSafeInteger(artistId) ||
+    artistId < 1
+  )
+    return bad("invalidItemType");
+  const sources = c.body.sources;
+  if (
+    !Array.isArray(sources) ||
+    sources.length > 50 ||
+    new Set(sources).size !== sources.length ||
+    sources.some((id) => typeof id !== "number" || !Number.isSafeInteger(id) || id < 1)
+  )
+    return bad("invalidItemType");
+  if (sources.includes(target)) bad("pickTwoDifferentItems");
+  if (typeof c.body.note !== "string" || !c.body.note.trim()) return bad("albumMergeNoteRequired");
+  const why = note(c);
+  return repo.mergeAlbumGroup(target, sources, artistId, me, why);
+});
+
 const KINDS: readonly repo.Kind[] = ["artist", "album", "track"];
 const kindOf = (k: unknown): repo.Kind => KINDS.find((kind) => kind === k) ?? bad("pickArtistAlbumTrack");
 const NOT_FOUND: Record<repo.Kind, ErrorKey> = {
