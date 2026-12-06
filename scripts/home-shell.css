@@ -26,6 +26,8 @@
   color: #ffcf33;
 }
 .guest-home-header .wordmark {
+  --ring-mid: #e3b532;
+  --ring-dark: #cca035;
   display: flex;
   align-items: center;
   font-size: 34px;

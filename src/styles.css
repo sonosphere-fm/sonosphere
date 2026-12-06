@@ -3489,6 +3489,12 @@
     font-size: 34px;
     line-height: 1;
   }
+  :root:not([data-profile-shell="custom"]) .wordmark,
+  .ob-planet,
+  .orbit-banner-mark {
+    --ring-mid: #e3b532;
+    --ring-dark: #cca035;
+  }
   .logo .wordmark svg.brand-logo {
     height: 0.935em;
     width: auto;

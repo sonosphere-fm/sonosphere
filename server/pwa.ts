@@ -1,4 +1,4 @@
-import { createCanvas } from "@napi-rs/canvas";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { acceptLanguage, isLocale, RTL, type Locale } from "../shared/i18n/core";
 import { xml } from "./feeds/xml";
 
@@ -31,6 +31,9 @@ const manifest = await Bun.file(
   )
 ).text();
 
+const brand = new URL(process.env.NODE_ENV === "production" ? "../dist/icons/" : "../brand/", import.meta.url);
+const planet = await loadImage(Buffer.from(await Bun.file(new URL("icon.svg", brand)).arrayBuffer()));
+const logo = await Bun.file(new URL("logo-on-blue.svg", brand)).text();
 const icons = new Map<string, Uint8Array<ArrayBuffer>>();
 function icon(size: number, maskable = false): Uint8Array<ArrayBuffer> {
   const key = `${size}:${maskable}`;
@@ -40,17 +43,9 @@ function icon(size: number, maskable = false): Uint8Array<ArrayBuffer> {
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#2438d6";
   ctx.fillRect(0, 0, size, size);
-  ctx.translate(size / 2, size / 2);
-  ctx.scale((size / 40) * (maskable ? 0.68 : 0.77), (size / 40) * (maskable ? 0.68 : 0.77));
-  ctx.fillStyle = "#ffcf33";
-  ctx.beginPath();
-  ctx.arc(0, 0, 11, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = "#ffcf33";
-  ctx.lineWidth = 3.6;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 18.5, 7, (-22 * Math.PI) / 180, 0, 2 * Math.PI);
-  ctx.stroke();
+  const width = maskable ? (size * 0.68) / 0.77 : size;
+  const inset = (size - width) / 2;
+  ctx.drawImage(planet, inset, inset, width, width);
   const png = new Uint8Array(canvas.toBuffer("image/png"));
   icons.set(key, png);
   return png;
@@ -66,8 +61,8 @@ async function offline(req: Request): Promise<Response> {
 <html lang="${locale}" dir="${RTL.has(locale) ? "rtl" : "ltr"}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2438d6"><title>${xml(title)} | Sonosphere</title>
-<style>:root{color-scheme:light dark;font-family:system-ui,sans-serif;background:light-dark(#f6f2e9,#0c0f27);color:light-dark(#161616,#f6f2e9)}body{margin:0}header{padding:1rem 1.5rem;background:#2438d6;color:#ffcf33;font-weight:700}main{max-width:36rem;margin:12vh auto;padding:1.5rem}h1{font-size:2rem;letter-spacing:-.03em}p{line-height:1.6}button{font:inherit;border:0;padding:.75rem 1.25rem;background:#2438d6;color:white;cursor:pointer}button:focus-visible{outline:3px solid light-dark(#161616,#ffcf33);outline-offset:4px}</style>
-</head><body><header>Sonosphere</header><main><h1>${xml(title)}</h1><p>${xml(message)}</p>
+<style>:root{color-scheme:light dark;font-family:system-ui,sans-serif;background:light-dark(#f6f2e9,#0c0f27);color:light-dark(#161616,#f6f2e9)}body{margin:0}header{padding:1rem 1.5rem;background:#2438d6}header svg{display:block;width:13rem;max-width:100%;height:auto}main{max-width:36rem;margin:12vh auto;padding:1.5rem}h1{font-size:2rem;letter-spacing:-.03em}p{line-height:1.6}button{font:inherit;border:0;padding:.75rem 1.25rem;background:#2438d6;color:white;cursor:pointer}button:focus-visible{outline:3px solid light-dark(#161616,#ffcf33);outline-offset:4px}</style>
+</head><body><header><span role="img" aria-label="Sonosphere">${logo}</span></header><main><h1>${xml(title)}</h1><p>${xml(message)}</p>
 <button type="button" onclick="location.reload()">${xml(common.tryAgain)}</button></main></body></html>`;
   return new Response(html, {
     headers: {

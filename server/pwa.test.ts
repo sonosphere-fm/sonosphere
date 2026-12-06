@@ -50,6 +50,7 @@ test("renders the offline page in English by default", async () => {
   const html = await response.text();
   expect(html).toContain('<html lang="en" dir="ltr">');
   expect(html).toContain("<title>You&apos;re offline | Sonosphere</title>");
+  expect(html).toContain(await Bun.file(new URL("../brand/logo-on-blue.svg", import.meta.url)).text());
   expect(html).toContain("Reconnect to use Sonosphere, then try again.");
   expect(html).toContain(`>${enCommon.tryAgain}</button>`);
 });

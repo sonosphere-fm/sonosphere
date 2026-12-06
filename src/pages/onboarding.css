@@ -79,6 +79,7 @@
   transform: rotateX(67.8deg);
 }
 .ob-planet {
+  color: var(--ob-sun);
   position: absolute;
   left: 110px;
   top: 110px;
@@ -87,8 +88,7 @@
   overflow: visible;
   transform: rotateX(-67.8deg) rotate(22deg);
 }
-.ob-sphere {
-  fill: var(--ob-sun);
+.ob-planet .planet-sphere {
   transform-box: fill-box;
   transform-origin: center;
   animation: ob-pop 1s var(--ob-spring) 0.1s both;
@@ -98,14 +98,7 @@
     transform: scale(0);
   }
 }
-.ob-ring-tilt {
-  transform-origin: 20px 20px;
-  transform: rotate(-22deg);
-}
-.ob-ring {
-  fill: none;
-  stroke: var(--ob-sun);
-  stroke-width: 3.6;
+.ob-planet .planet-ring {
   stroke-dasharray: 1.02 1.02;
   animation: ob-draw 1.2s var(--ob-out) 0.4s both;
 }

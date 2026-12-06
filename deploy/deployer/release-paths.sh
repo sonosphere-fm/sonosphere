@@ -9,7 +9,6 @@ docs_only() {
     ':(exclude,top,glob)deploy/**/*.md' \
     ':(exclude,top).github/ISSUE_TEMPLATE' \
     ':(exclude,top).github/PULL_REQUEST_TEMPLATE.md' \
-    ':(exclude,top)brand/logo-on-blue.svg' \
     ':(exclude,top)brand/logo.svg' \
     ':(exclude,top)brand/mark.svg' \
     ':(exclude,top)brand/readme-banner.svg' \

@@ -1,4 +1,7 @@
 import { useEffect } from "react";
+import icon from "../../brand/icon.svg" with { type: "text" };
+import { isProfileAccent } from "../../shared/profile-accent";
+import { contrast } from "./profile-accent";
 
 function isDarkMode() {
   const root = document.documentElement;
@@ -12,21 +15,18 @@ function currentBackground() {
   const root = document.documentElement;
   if (root.dataset.profileShell === "custom") {
     const accent = root.style.getPropertyValue("--profile-accent-raw").trim();
-    if (accent) return accent;
+    if (isProfileAccent(accent)) return accent;
   }
   return isDarkMode() ? "#101114" : "#2438d6";
 }
 
 function buildHref() {
   const bg = currentBackground();
-  const svg =
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'>` +
-    `<circle cx='20' cy='20' r='20' fill='${bg}'/>` +
-    `<g transform='translate(4.6 4.6) scale(.77)'>` +
-    `<g fill='#ffcf33' stroke='#ffcf33' stroke-width='0'>` +
-    `<circle cx='20' cy='20' r='11' stroke='none'/>` +
-    `<ellipse cx='20' cy='20' rx='18.5' ry='7' fill='none' stroke-width='3.6' transform='rotate(-22 20 20)'/>` +
-    `</g></g></svg>`;
+  const artwork =
+    contrast(bg, "#ffcf33") < 3
+      ? icon.replaceAll("#ffcf33", "#1a299f").replaceAll("#e3b532", "#172486").replaceAll("#cca035", "#131e73")
+      : icon;
+  const svg = artwork.replace('color="#2438d6"', `color="${bg}"`);
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
@@ -34,10 +34,12 @@ export function Favicon() {
   useEffect(() => {
     const update = () => {
       const href = buildHref();
-      let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      let link = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
       if (!link) {
         link = document.createElement("link");
         link.rel = "icon";
+        link.type = "image/svg+xml";
+        link.setAttribute("sizes", "any");
         document.head.appendChild(link);
       }
       if (link.getAttribute("href") !== href) link.setAttribute("href", href);

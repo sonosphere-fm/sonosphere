@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { imageUrl, useApi } from "../../lib";
+import { Planet } from "../../ui/brand";
 import type { Step } from "./parts";
 
 export type Album = { id: number; title: string; artist: string; image: string | null };
@@ -32,28 +33,6 @@ export function Sky() {
         <i key={i} style={{ left: s.left, top: s.top, width: s.size, height: s.size, opacity: s.opacity }} />
       ))}
     </div>
-  );
-}
-
-function Planet() {
-  return (
-    <svg className="ob-planet" viewBox="-6 -6 52 52" aria-hidden="true">
-      <defs>
-        <clipPath id="ob-back">
-          <rect x="-10" y="-10" width="60" height="30.6" />
-        </clipPath>
-        <clipPath id="ob-front">
-          <rect x="-10" y="19.4" width="60" height="30.6" />
-        </clipPath>
-      </defs>
-      <g className="ob-ring-tilt">
-        <ellipse className="ob-ring" clipPath="url(#ob-back)" cx="20" cy="20" rx="18.5" ry="7" pathLength="1" />
-      </g>
-      <circle className="ob-sphere" cx="20" cy="20" r="11" />
-      <g className="ob-ring-tilt">
-        <ellipse className="ob-ring" clipPath="url(#ob-front)" cx="20" cy="20" rx="18.5" ry="7" pathLength="1" />
-      </g>
-    </svg>
   );
 }
 
@@ -118,7 +97,9 @@ export function System({ step }: { step: Step }) {
               <i />
             </div>
           )}
-          <Planet />
+          <svg className="ob-planet" viewBox="-6 -6 52 52" aria-hidden="true">
+            <Planet />
+          </svg>
           <Suspense fallback={null}>
             {step !== "hello" && step !== "origin" && <Satellites count={ORBIT_SIZE[step]} />}
           </Suspense>

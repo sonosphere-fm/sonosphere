@@ -1,6 +1,7 @@
 import { afterAll, expect, mock, test } from "bun:test";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import artwork from "../../brand/icon.svg" with { type: "text" };
 import { Favicon } from "./favicon";
 import { setupDom, teardownDom } from "./test-dom";
 
@@ -8,8 +9,9 @@ type Observer = { callback: () => void; disconnect: ReturnType<typeof mock>; obs
 
 let root: Root | null = null;
 
-async function mount() {
+async function mount(head = "") {
   const { document } = setupDom();
+  document.head.innerHTML = head;
   const observers: Observer[] = [];
   class MutationObserver {
     callback: () => void = () => {};
@@ -38,16 +40,20 @@ async function cleanup() {
   root = null;
 }
 
-const icon = (document: Document) => document.querySelector<HTMLLinkElement>('link[rel="icon"]')!;
+const icon = (document: Document) => document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]')!;
 const svgOf = (href: string) => decodeURIComponent(href.slice("data:image/svg+xml,".length));
 
 test("installs a light favicon and follows theme attributes", async () => {
-  const { document, observers, media } = await mount();
+  const { document, observers, media } = await mount(
+    '<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/icon.svg">'
+  );
   document.documentElement.dataset.scheme = "light";
   observers[0].callback();
   const link = icon(document);
   expect(link).not.toBeNull();
-  expect(svgOf(link.href)).toContain("fill='#2438d6'");
+  expect(svgOf(link.href)).toBe(artwork);
+  expect(document.head.querySelector('[sizes="48x48"]')?.getAttribute("href")).toBe("/favicon.ico");
+  expect(document.head.querySelectorAll('link[rel="icon"]').length).toBe(2);
   expect(observers[0].observe).toHaveBeenCalledWith(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-scheme", "data-profile-shell", "style"],
@@ -56,10 +62,10 @@ test("installs a light favicon and follows theme attributes", async () => {
 
   document.documentElement.dataset.scheme = "dark";
   observers[0].callback();
-  expect(svgOf(link.href)).toContain("fill='#101114'");
+  expect(svgOf(link.href)).toContain('color="#101114"');
 
   media.listeners.forEach((listener) => listener());
-  expect(svgOf(link.href)).toContain("fill='#101114'");
+  expect(svgOf(link.href)).toContain('color="#101114"');
 
   await cleanup();
   expect(observers[0].disconnect).toHaveBeenCalledTimes(1);
@@ -75,12 +81,13 @@ test("uses the profile accent for a custom profile shell", async () => {
   });
   observers[0].callback();
   const link = icon(document);
-  expect(svgOf(link.href)).toContain("fill='#ffcf33'");
+  expect(svgOf(link.href)).toContain('color="#ffcf33"');
+  expect(svgOf(link.href)).not.toContain('fill="#ffcf33"');
 
   document.documentElement.dataset.profileShell = "default";
   document.documentElement.dataset.scheme = "dark";
   observers[0].callback();
-  expect(svgOf(link.href)).toContain("fill='#101114'");
+  expect(svgOf(link.href)).toContain('color="#101114"');
   await cleanup();
 });
 
@@ -118,7 +125,7 @@ test("follows the system colour scheme when no explicit scheme is set", async ()
   };
   Object.defineProperty(globalThis, "matchMedia", { configurable: true, value: () => dark });
   first.observers[0].callback();
-  expect(svgOf(icon(first.document).href)).toContain("fill='#101114'");
+  expect(svgOf(icon(first.document).href)).toContain('color="#101114"');
   await cleanup();
 });
 

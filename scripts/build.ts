@@ -217,7 +217,10 @@ const offlineCopy = await Promise.all(
     return [path, common.tryAgain];
   })
 );
-const offlineVersion = Bun.hash((await Bun.file("server/pwa.ts").text()) + JSON.stringify(offlineCopy)).toString(36);
+const offlineLogo = await Bun.file("brand/logo-on-blue.svg").text();
+const offlineVersion = Bun.hash(
+  (await Bun.file("server/pwa.ts").text()) + offlineLogo + JSON.stringify(offlineCopy)
+).toString(36);
 await Bun.write(
   `${out}/sw.js`,
   sw.replace("/* build asset manifest */ null", JSON.stringify({ ...assetConfig, cacheVersion, offlineVersion }))
@@ -225,6 +228,8 @@ await Bun.write(
 await Bun.write(`${out}/manifest.webmanifest`, Bun.file("src/manifest.webmanifest"));
 await Bun.write(`${out}/${scalarAsset}`, scalarBundle());
 await Bun.write(`${out}/assets/social-card.png`, Bun.file("brand/social-card.png"));
+await Bun.write(`${out}/icons/logo-on-blue.svg`, offlineLogo);
+await Bun.write(`${out}/icons/icon.svg`, Bun.file("brand/icon.svg"));
 for (const [to, from] of Object.entries(ICONS)) await Bun.write(`${out}/icons${to}`, Bun.file(from));
 
 const size = (names: string[]) => {

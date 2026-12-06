@@ -16,8 +16,9 @@ test("known hosts get their brand mark", () => {
 test("sonosphere links use the site mark", () => {
   const $ = load(renderToStaticMarkup(<ProfileLinkIcon url="https://sonosphere.fm/user/owner" />));
   expect($("svg").attr("class")).toBe("ico shrink-0");
-  expect($("circle").length).toBe(1);
-  expect($("ellipse").length).toBe(1);
+  expect($("svg").attr("viewBox")).toBe("0 0 40 40");
+  expect($("circle[fill='currentColor']").attr("r")).toBe("11");
+  expect($("g > path").filter((_, path) => path.attribs.d?.endsWith("38.5 20")).length).toBe(2);
 });
 
 test("unknown and invalid links fall back to a plain link icon", () => {

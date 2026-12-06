@@ -14,18 +14,23 @@ import { Suspense, type CSSProperties } from "react";
 import { useApi } from "../lib";
 import type { LabelDirectory, UserLabel } from "../../shared/user-labels";
 
-const icons = {
-  star: Star,
-  shield: ShieldCheck,
-  heart: Heart,
-  music: MusicNotes,
-  chat: ChatCircle,
-  globe: Globe,
-  lightning: Lightning,
-  medal: Medal,
-  translate: Translate,
-  sparkle: Sparkle,
-};
+// Read at call time: the dev hot reloader patches these bindings after the module first evaluates.
+function iconFor(name: UserLabel["icon"]) {
+  return (
+    {
+      star: Star,
+      shield: ShieldCheck,
+      heart: Heart,
+      music: MusicNotes,
+      chat: ChatCircle,
+      globe: Globe,
+      lightning: Lightning,
+      medal: Medal,
+      translate: Translate,
+      sparkle: Sparkle,
+    }[name] ?? Star
+  );
+}
 const badge =
   "inline-flex items-center gap-1 max-w-full px-[7px] py-px " +
   "bg-[color:color-mix(in_srgb,var(--label-color)_16%,transparent)] " +
@@ -34,7 +39,7 @@ const badge =
 const sizes = { small: "text-[11px]", large: "text-[13px] sm:text-[15px] px-[9px] py-[2px] gap-[5px]" };
 
 export function UserLabelBadge({ label, large }: { label: UserLabel; large?: boolean }) {
-  const Icon = icons[label.icon] ?? Star;
+  const Icon = iconFor(label.icon);
   return (
     <span
       className={`${badge} ${sizes[large ? "large" : "small"]}`}
