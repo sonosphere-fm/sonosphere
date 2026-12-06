@@ -86,7 +86,6 @@
   width: 420px;
   height: 420px;
   overflow: visible;
-  transform: rotateX(-67.8deg) rotate(22deg);
 }
 .ob-planet .planet-sphere {
   transform-box: fill-box;

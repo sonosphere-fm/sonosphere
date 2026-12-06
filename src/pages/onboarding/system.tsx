@@ -97,14 +97,20 @@ export function System({ step }: { step: Step }) {
               <i />
             </div>
           )}
-          <svg className="ob-planet" viewBox="-6 -6 52 52" aria-hidden="true">
-            <Planet />
-          </svg>
-          <Suspense fallback={null}>
-            {step !== "hello" && step !== "origin" && <Satellites count={ORBIT_SIZE[step]} />}
-          </Suspense>
         </div>
       </div>
+      <svg className="ob-planet" viewBox="-6 -6 52 52" aria-hidden="true">
+        <Planet />
+      </svg>
+      {step !== "hello" && step !== "origin" && (
+        <div className="ob-orbit">
+          <div className="ob-plane">
+            <Suspense fallback={null}>
+              <Satellites count={ORBIT_SIZE[step]} />
+            </Suspense>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
