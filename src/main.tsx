@@ -52,6 +52,7 @@ import {
   api,
   AuthContext,
   dec,
+  imageUrl,
   invalidateAll,
   liveConnect,
   canPrefetch,
@@ -71,7 +72,9 @@ import { reportStart, reportType } from "../shared/listening";
 import { logger } from "../shared/log";
 import { applyDmEvent } from "./dm";
 import { PlayerProvider } from "./player";
-import { Art, Empty, Logo, avatarFrameClass, pageTitleClass } from "./ui/base";
+import { Empty, Logo, pageTitleClass } from "./ui/base";
+import { CosmeticAvatar } from "./ui/cosmetics";
+import { ImageWithFallback } from "./ui/image";
 import { NotFound } from "./pages/notfound";
 import { Private } from "./pages/private";
 import { ImpersonationBanner, OrbitBanner, SiteBanner, VerifyBanner } from "./banner";
@@ -399,6 +402,27 @@ function GuestNavMore() {
 
 function NavAvatar({ me }: { me: Me }) {
   const playing = useSelfNowPlaying(me.id);
+  const image = (
+    <ImageWithFallback
+      className="avatar size-[30px] flex-none rounded-full bg-transparent [clip-path:circle(50%)]"
+      src={me.image ? imageUrl(me.image, "small") : null}
+      alt=""
+      loading="eager"
+      fallback={
+        <svg className="size-full fill-current" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="39" r="17" />
+          <path d="M16 100c0-21 15-34 34-34s34 13 34 34Z" />
+        </svg>
+      }
+    />
+  );
+  const decorated = me.cosmetics?.some(({ slot }) => slot === "frame" || slot === "accessory");
+  if (decorated)
+    return (
+      <CosmeticAvatar name={me.username} size={30} appearance={me} nowPlaying={playing}>
+        {image}
+      </CosmeticAvatar>
+    );
   return (
     <span
       className="nav-avatar relative block data-[now-playing=on]:[&>.avatar]:[transform:scale(0.78)]
@@ -410,17 +434,15 @@ function NavAvatar({ me }: { me: Me }) {
         motion-safe:data-[now-playing=on]:before:animate-[cos-now-ring_4s_linear_infinite]"
       data-now-playing={playing ? "on" : "off"}
     >
-      <span className={`${avatarFrameClass} overflow-hidden`} style={{ width: 30, height: 30 }}>
-        <Art image={me.image} kind="user" loading="eager" />
-      </span>
+      {image}
     </span>
   );
 }
 
 const menuToggle =
-  "menu-toggle flex items-center gap-2 size-[38px] min-w-0 p-0 ms-1.5 rounded-[50%] border-none bg-transparent " +
+  "menu-toggle flex items-center justify-center gap-2 size-[38px] min-w-0 p-0 ms-1.5 rounded-[50%] border-none bg-transparent " +
   "text-white hover:bg-site-bar-hover aria-expanded:bg-site-bar-hover aria-expanded:[--color-overlay-pressed:transparent] " +
-  "[&>span>span]:flex [&>span>span]:items-center [&>span>span]:gap-2 " +
+  "[&>span>span]:flex [&>span>span]:items-center [&>span>span]:gap-2 [&>span>span]:overflow-visible " +
   "focus-visible:outline-none focus-visible:bg-[rgba(255,255,255,.12)] " +
   "[@media(max-width:520px)]:flex-none [@media(max-width:520px)]:whitespace-nowrap";
 
