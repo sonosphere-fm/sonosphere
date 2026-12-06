@@ -879,7 +879,7 @@ export function CosmeticAvatar({
       <span className="cos-media relative z-1 block size-full overflow-hidden rounded-[50%] [&>*]:size-full [&>*]:object-cover">
         {children ?? (
           <ImageWithFallback
-            className={`art art-user rounded-full ${artFallbackClass}`}
+            className={`art art-user rounded-[50%] ${artFallbackClass}`}
             src={image ? imageUrl(image, "small") : null}
             alt=""
           />

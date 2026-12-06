@@ -168,7 +168,7 @@ function ReportBody({ r, name, type, offset }: { r: ListeningReport; name: strin
           <p className="muted small">{t("user.peakHour", { hour: `${hh(peak.hour)}:00` })}</p>
         </Section>
       </div>
-      <div className="cols three [@media(max-width:900px)]:grid-cols-1 [@media(max-width:900px)]:gap-[8px]">
+      <div className="cols three upto-900:grid-cols-1 upto-900:gap-[8px]">
         <Section title={t("user.topArtists")}>
           <RankList
             kind="artist"

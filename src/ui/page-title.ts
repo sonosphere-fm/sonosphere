@@ -1,1 +1,1 @@
-export const pageTitleClass = "page-title text-[36px] tracking-[-0.025em] [@media(max-width:600px)]:text-[26px]";
+export const pageTitleClass = "page-title text-[36px] tracking-[-0.025em] upto-600:text-[26px]";

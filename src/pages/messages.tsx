@@ -103,12 +103,12 @@ export function MessagesPage({ view }: { view: View }) {
   const currentId = Number(p.id);
 
   return (
-    <div className="wrap page dm-page pt-[20px] pb-[20px] [@media(max-width:800px)]:p-0">
+    <div className="wrap page dm-page pt-[20px] pb-[20px] upto-800:p-0">
       <div
-        className={`dm grid min-h-[440px] h-[calc(100vh-var(--dm-offset))] grid-cols-[340px_minmax(0,1fr)] bg-site-card [--dm-offset:150px] supports-[height:100dvh]:h-[calc(100dvh-var(--dm-offset))] [@media(max-height:590px)]:min-h-0 [@media(max-width:800px)]:min-h-0 [@media(max-width:800px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:800px)]:[--dm-offset:56px] ${open ? "dm-open" : ""}`}
+        className={`dm grid min-h-[440px] h-[calc(100vh-var(--dm-offset))] grid-cols-[340px_minmax(0,1fr)] bg-site-card [--dm-offset:150px] supports-[height:100dvh]:h-[calc(100dvh-var(--dm-offset))] [@media(max-height:590px)]:min-h-0 upto-800:min-h-0 upto-800:grid-cols-[minmax(0,1fr)] upto-800:[--dm-offset:56px] ${open ? "dm-open" : ""}`}
       >
         <aside
-          className={`dm-side flex min-h-0 flex-col bg-site-panel ${open ? "[@media(max-width:800px)]:hidden" : ""}`}
+          className={`dm-side flex min-h-0 flex-col bg-site-panel ${open ? "upto-800:hidden" : ""}`}
           aria-label={t("messages.conversations")}
         >
           <div className="dm-title-row flex items-center justify-between gap-[8px] pe-[14px]">
@@ -169,7 +169,7 @@ export function MessagesPage({ view }: { view: View }) {
           )}
           {more.note}
         </aside>
-        <section className={`dm-pane flex min-h-0 min-w-0 flex-col${open ? "" : " [@media(max-width:800px)]:hidden"}`}>
+        <section className={`dm-pane flex min-h-0 min-w-0 flex-col${open ? "" : " upto-800:hidden"}`}>
           <Suspense fallback={null}>{pane}</Suspense>
         </section>
       </div>

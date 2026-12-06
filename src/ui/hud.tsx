@@ -17,9 +17,9 @@ const hudClass =
   "hud fixed bottom-(--hud-edge) start-(--hud-edge) z-45 m-0 flex w-[340px] max-w-[calc(100vw_-_48px)] " +
   "list-none flex-col gap-[8px] overflow-y-auto p-0 [scrollbar-width:thin] [--hud-edge:24px] " +
   "[--hud-max-height:calc(100dvh_-_var(--site-header-height)_-_2_*_var(--hud-edge))] " +
-  "[@media(max-width:767px)]:[--hud-edge:12px] [@media(max-width:767px)]:top-[calc(var(--site-header-height)_+_var(--hud-edge))] " +
-  "[@media(max-width:767px)]:bottom-auto [@media(max-width:767px)]:end-(--hud-edge) " +
-  "[@media(max-width:767px)]:w-auto [@media(max-width:767px)]:max-w-none";
+  "upto-767:[--hud-edge:12px] upto-767:top-[calc(var(--site-header-height)_+_var(--hud-edge))] " +
+  "upto-767:bottom-auto upto-767:end-(--hud-edge) " +
+  "upto-767:w-auto upto-767:max-w-none";
 
 const MAX = 3;
 const SHOWN_MS = 6000;

@@ -10,7 +10,7 @@ export default function Connect({ onNext }: { onNext: () => void }) {
       <Rise i={0}>
         <h2 className={titleClass}>{t("onboarding.connectTitle")}</h2>
       </Rise>
-      <div className="mt-6 grid grid-cols-2 gap-2.5 [@media(max-width:900px)]:grid-cols-1">
+      <div className="mt-6 grid grid-cols-2 gap-2.5 upto-900:grid-cols-1">
         <Rise i={1} className="flex">
           <Card
             tile

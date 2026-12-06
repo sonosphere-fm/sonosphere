@@ -92,7 +92,7 @@ function Recs() {
         const recs = mixRecs(d);
         if (!recs.length) return <Empty>{t("music.noRecommendationsYet")}</Empty>;
         return (
-          <div className="recs mb-[36px] columns-2 gap-x-[20px] [@media(max-width:600px)]:gap-x-[10px] [@media(min-width:601px)_and_(max-width:900px)]:columns-3 [@media(min-width:601px)_and_(max-width:900px)]:gap-x-[16px] [@media(width>1000px)]:columns-3">
+          <div className="recs mb-[36px] columns-2 gap-x-[20px] upto-600:gap-x-[10px] [@media(min-width:601px)_and_(max-width:900px)]:columns-3 [@media(min-width:601px)_and_(max-width:900px)]:gap-x-[16px] [@media(width>1000px)]:columns-3">
             {recs.map((r) => (
               <RecCard key={r.kind + r.item.id} {...r} />
             ))}
@@ -150,7 +150,7 @@ function HomeFeed({ name }: { name: string }) {
 const PLAY_ROWS = [
   "play-rows list-none m-0 mb-7 p-0 [&>li>span]:min-w-0",
   "[&>li]:flex [&>li]:cursor-pointer [&>li]:items-center [&>li]:gap-3 [&>li]:py-3 [&>li]:text-[16px] [&>li]:border-b [&>li]:border-site-line [&>li:first-child]:pt-0",
-  "[&_.play-btn]:size-[34px] [&_.play-btn]:rounded-full [&_.play-btn]:border [&_.play-btn]:border-[var(--edge)] [&_.play-btn]:bg-site-card [&_.play-btn]:text-site-ink",
+  "[&_.play-btn]:size-[34px] [&_.play-btn]:rounded-[50%] [&_.play-btn]:border [&_.play-btn]:border-[var(--edge)] [&_.play-btn]:bg-site-card [&_.play-btn]:text-site-ink",
   "[&_li:hover_.play-btn]:bg-site-accent [&_.play-btn.on]:bg-site-accent [&_li:hover_.play-btn]:border-site-accent [&_.play-btn.on]:border-site-accent [&_li:hover_.play-btn]:text-site-on-accent [&_.play-btn.on]:text-site-on-accent",
   "[&_small.form-error]:[margin:2px_0_0] [&_small.form-error]:block [&_small.form-error]:text-[13px] [&_small.form-error]:leading-[1.35] [&_small.form-error]:font-normal",
 ].join(" ");

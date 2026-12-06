@@ -13,7 +13,7 @@ import { WikiSummary } from "../../ui/wiki";
 import type { Listener, TrendPoint } from "../../../shared/catalog";
 import type { Charts } from "../../../shared/home";
 import type { WikiVersion } from "../../../shared/wiki";
-import { heroClass, heroHeadingClass, heroTabsClass } from "./shared";
+import { heroActionsClass, heroClass, heroHeadingClass, heroTabsClass } from "./shared";
 
 type MusicHeroProps = {
   artwork?: { kind: GalleryKind; id: number };
@@ -77,12 +77,12 @@ const MHERO_IMAGE = [
   "[--mhero-mask:linear-gradient(to_right,transparent,#000_55%)] rtl:[--mhero-mask:linear-gradient(to_left,transparent,#000_55%)]",
   "[mask-image:var(--mhero-mask)] [-webkit-mask-image:var(--mhero-mask)]",
   "after:absolute after:inset-0 after:bg-[rgb(0_0_0/var(--mhero-shade,0))] after:transition-[background-color] after:duration-500",
-  "[@media(max-width:700px)]:w-full [@media(max-width:700px)]:[--mhero-mask:linear-gradient(to_bottom,#000_40%,transparent)] [@media(max-width:700px)]:rtl:[--mhero-mask:linear-gradient(to_left,transparent,#000_55%)]",
-  "[@media(max-width:700px)]:after:bg-[rgb(0_0_0/calc(var(--mhero-shade,0)*1.4))]",
+  "upto-700:w-full upto-700:[--mhero-mask:linear-gradient(to_bottom,#000_40%,transparent)] upto-700:rtl:[--mhero-mask:linear-gradient(to_left,transparent,#000_55%)]",
+  "upto-700:after:bg-[rgb(0_0_0/calc(var(--mhero-shade,0)*1.4))]",
 ].join(" ");
 const MHERO_OPEN = [
   "mhero-open absolute inset-y-0 end-0 z-1 flex w-[min(28%,420px)] items-center justify-end px-[22px]",
-  "focus-visible:outline-offset-[-3px] [@media(max-width:700px)]:hidden",
+  "focus-visible:outline-offset-[-3px] upto-700:hidden",
   "after:absolute after:inset-0 after:bg-[linear-gradient(to_left,rgb(0_0_0/0.8),rgb(0_0_0/0.45)_45%,transparent)]",
   "rtl:after:bg-[linear-gradient(to_right,rgb(0_0_0/0.8),rgb(0_0_0/0.45)_45%,transparent)]",
   "after:opacity-0 after:transition-opacity after:duration-[350ms] after:ease-[ease] [&:hover]:after:opacity-100 focus-visible:after:opacity-100",
@@ -95,16 +95,16 @@ const MHERO_OPEN_LABEL = [
 ].join(" ");
 
 export const musicColumnsClass =
-  "cols grid-cols-[minmax(0,1fr)_300px] gap-[44px] has-[>.side:empty]:grid-cols-[minmax(0,1fr)] [@media(max-width:900px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:900px)]:gap-0";
+  "cols grid-cols-[minmax(0,1fr)_300px] gap-[44px] has-[>.side:empty]:grid-cols-[minmax(0,1fr)] upto-900:grid-cols-[minmax(0,1fr)] upto-900:gap-0";
 export const musicPageClass =
   "wrap page mpage [&_.section-head]:items-center [&_.section-head:not(.section.sub_*)]:mb-4 [&_.section-head_h2_a]:text-inherit";
 export const musicMainClass = [
-  "main [&>.section]:mbe-0 [&>.section]:px-0 [&>.section]:pt-0 [&>.section]:pb-[34px] [&>.section:last-child]:pb-0",
-  "[@media(max-width:700px)]:[&_.cardgrid.below[data-cols='4']]:grid-cols-2 [@media(max-width:700px)]:[&_.cardgrid.below[data-cols='6']]:grid-cols-3",
+  "main [&>.section]:mb-0 [&>.section]:px-0 [&>.section]:pt-0 [&>.section]:pb-[34px] [&>.section:last-child]:pb-0",
+  "upto-700:[&_.cardgrid.below[data-cols='4']]:grid-cols-2 upto-700:[&_.cardgrid.below[data-cols='6']]:grid-cols-3",
 ].join(" ");
 export const musicSideClass =
-  `side [background:none] p-0 empty:hidden [@media(max-width:900px)]:pt-[26px] ` +
-  `[@media(max-width:900px)]:[&>.section:has(.cardgrid.below_.mcard.artist)]:hidden ${sidebarLayoutClass}`;
+  `side [background:none] p-0 empty:hidden upto-900:pt-[26px] ` +
+  `upto-900:[&>.section:has(.cardgrid.below_.mcard.artist)]:hidden ${sidebarLayoutClass}`;
 
 export function MusicHero({
   image: originalImage,
@@ -152,11 +152,9 @@ export function MusicHero({
       ) : null}
       <div className={MHERO_INNER}>
         {over && <div className={MHERO_OVER}>{over}</div>}
-        <h1 className={`${heroHeadingClass} text-[54px] leading-[1.05] [@media(max-width:900px)]:text-[32px]`}>
-          {title}
-        </h1>
+        <h1 className={`${heroHeadingClass} text-[54px] leading-[1.05] upto-900:text-[32px]`}>{title}</h1>
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3.5">
-          <div className="row">{actions}</div>
+          <div className={heroActionsClass}>{actions}</div>
           {loadedImageHref && <Link to={loadedImageHref}>{t("music.viewCurrentImage")}</Link>}
           {stats && <div className="flex gap-6">{stats}</div>}
         </div>
@@ -283,7 +281,7 @@ export function Listeners({ items, more }: { items: Listener[]; more?: string })
   if (!items.length) return null;
   return (
     <Section title={t("music.listeners")} more={more} moreLabel={t("music.viewAllListeners")} foot>
-      <div className="listeners2 [&>.userlist]:grid [&>.userlist]:grid-cols-2 [&>.userlist]:gap-x-7 [&_.userlist_li]:border-b-0 [&_.userlist_li]:px-0 [&_.userlist_li]:py-1.5 [@media(max-width:700px)]:[&>.userlist]:grid-cols-[minmax(0,1fr)]">
+      <div className="listeners2 [&>.userlist]:grid [&>.userlist]:grid-cols-2 [&>.userlist]:gap-x-7 [&_.userlist_li]:border-b-0 [&_.userlist_li]:px-0 [&_.userlist_li]:py-1.5 upto-700:[&>.userlist]:grid-cols-[minmax(0,1fr)]">
         <UserList items={items} avatar={44} />
       </div>
     </Section>

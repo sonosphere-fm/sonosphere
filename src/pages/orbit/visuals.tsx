@@ -8,7 +8,7 @@ export const vars = (v: Record<string, string | number>) => v as CSSProperties;
 const squareVisual = "relative aspect-square w-[min(100cqw,100cqh)]";
 const squareGraphic = "size-[min(100cqw,100cqh)]";
 const systemRank =
-  "absolute right-[-4%] bottom-[-4%] grid aspect-square place-items-center rounded-full bg-(--fg) text-(color:--bg)";
+  "absolute right-[-4%] bottom-[-4%] grid aspect-square place-items-center rounded-[50%] bg-(--fg) text-(color:--bg)";
 const binaryBody =
   "o-binary-body absolute top-1/2 aspect-square w-[36%] [translate:-50%_-50%] [animation:o-turn_16s_linear_infinite_reverse]";
 const wheelAccent = "fill-(--accent) [.t-paper_&]:fill-(--blue)";
@@ -33,7 +33,7 @@ export function Cover({
   const [broken, setBroken] = useState(false);
   return (
     <span
-      className={`o-cover relative grid place-items-center overflow-hidden text-(color:--bg) [container-type:inline-size] ${round ? "rounded-full" : ""} ${className}`}
+      className={`o-cover relative grid place-items-center overflow-hidden text-(color:--bg) [container-type:inline-size] ${round ? "rounded-[50%]" : ""} ${className}`}
     >
       {image && !broken ? (
         <img
@@ -98,7 +98,7 @@ export function PlanetRing({ items }: { items: { name: string; image: string | n
   const moons = items.slice(0, 6);
   return (
     <div className={`${squareVisual} transform-3d perspective-[1400px]`} aria-hidden="true">
-      <div className="o-ring-plane absolute inset-[2%] rounded-full border-2 border-[color-mix(in_srgb,var(--fg)_40%,transparent)] transform-3d [transform:rotateX(70deg)]">
+      <div className="o-ring-plane absolute inset-[2%] rounded-[50%] border-2 border-[color-mix(in_srgb,var(--fg)_40%,transparent)] transform-3d [transform:rotateX(70deg)]">
         <div className="o-ring-spin absolute inset-0 transform-3d [animation:o-turn_36s_linear_infinite]">
           {moons.map((m, i) => (
             <div
@@ -121,7 +121,7 @@ export function PlanetRing({ items }: { items: { name: string; image: string | n
           ))}
         </div>
       </div>
-      <div className="absolute top-[28%] left-[28%] grid aspect-square w-[44%] place-items-center rounded-full bg-(--accent) text-(color:--bg) [&>svg]:size-[72%]">
+      <div className="absolute top-[28%] left-[28%] grid aspect-square w-[44%] place-items-center rounded-[50%] bg-(--accent) text-(color:--bg) [&>svg]:size-[72%]">
         <Mark />
       </div>
     </div>
@@ -135,7 +135,7 @@ export function Vinyl({ image, label }: { image: string | null; label: string })
         <Cover image={image} label={label} className="aspect-square w-full bg-(--accent)" />
       </div>
       <div
-        className={`o-record absolute top-0 left-0 aspect-square w-[58%] rounded-full shadow-[0_0_0_2px_rgba(255,255,255,0.08),0_20px_60px_rgba(0,0,0,0.5)] [transition:left_1.4s_0.3s_cubic-bezier(0.2,0.8,0.2,1)] after:absolute after:inset-[48.5%] after:rounded-full after:bg-(--ink) after:content-[''] [:where(.o-slide.on)_&]:left-[42%] [:where(.o-slide.on)_&]:[animation:o-turn_3.6s_1.2s_linear_infinite] ${recordGrooves}`}
+        className={`o-record absolute top-0 left-0 aspect-square w-[58%] rounded-[50%] shadow-[0_0_0_2px_rgba(255,255,255,0.08),0_20px_60px_rgba(0,0,0,0.5)] [transition:left_1.4s_0.3s_cubic-bezier(0.2,0.8,0.2,1)] after:absolute after:inset-[48.5%] after:rounded-[50%] after:bg-(--ink) after:content-[''] [:where(.o-slide.on)_&]:left-[42%] [:where(.o-slide.on)_&]:[animation:o-turn_3.6s_1.2s_linear_infinite] ${recordGrooves}`}
       >
         <div className="o-record-label absolute inset-[31%]">
           <Cover image={image} label={label} round className="aspect-square w-full bg-(--accent)" />
@@ -183,7 +183,7 @@ export function System({ items }: { items: { name: string; image: string | null 
       {moons.map((m, i) => (
         <div
           key={m.name}
-          className="o-orbit absolute top-1/2 left-1/2 aspect-square w-[calc(44%+var(--r)*17%)] rounded-full border-2 border-dashed border-[color-mix(in_srgb,var(--fg)_30%,transparent)] [translate:-50%_-50%]"
+          className="o-orbit absolute top-1/2 left-1/2 aspect-square w-[calc(44%+var(--r)*17%)] rounded-[50%] border-2 border-dashed border-[color-mix(in_srgb,var(--fg)_30%,transparent)] [translate:-50%_-50%]"
           style={vars({ "--r": i, "--t": `${18 + i * 7}s`, "--a": `${i * 97}deg` })}
         >
           <div className="o-orbit-arm absolute inset-0 [transform:rotate(var(--a))] [animation:o-turn_var(--t)_linear_infinite]">
@@ -362,11 +362,11 @@ export function Target({ pct }: { pct: number }) {
 export function Binary({ me, them }: { me: string; them: { name: string; image: string | null } }) {
   return (
     <div className={squareVisual} aria-hidden="true">
-      <div className="absolute inset-[22%] rounded-full border-2 border-dashed border-[color-mix(in_srgb,var(--fg)_35%,transparent)]" />
+      <div className="absolute inset-[22%] rounded-[50%] border-2 border-dashed border-[color-mix(in_srgb,var(--fg)_35%,transparent)]" />
       <div className="o-binary-spin absolute inset-0 [animation:o-turn_16s_linear_infinite]">
         <div className={`${binaryBody} a left-[22%]`}>
           <span
-            className="o-binary-me grid aspect-square w-full place-items-center rounded-full bg-(--accent) text-(color:--bg) shadow-[0_0_0_6px_var(--bg)] [&>svg]:size-[68%]"
+            className="o-binary-me grid aspect-square w-full place-items-center rounded-[50%] bg-(--accent) text-(color:--bg) shadow-[0_0_0_6px_var(--bg)] [&>svg]:size-[68%]"
             title={me}
           >
             <Mark />

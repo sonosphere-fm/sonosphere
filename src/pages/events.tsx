@@ -196,7 +196,7 @@ export function EventsPage() {
           />
           <Button kind="btn ghost small">{t("events.filter")}</Button>
           {me && (
-            <label className="check ms-[10px] items-center gap-[8px] leading-[24px] [@media(max-width:640px)]:ms-0">
+            <label className="check ms-[10px] items-center gap-[8px] leading-[24px] upto-640:ms-0">
               <Input type="checkbox" checked={!!mine} onChange={(e) => setMine(e.target.checked ? "1" : "")} />{" "}
               {t("events.artistsIListenTo")}
             </label>

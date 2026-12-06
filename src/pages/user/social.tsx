@@ -288,7 +288,7 @@ export function Playlists({ name, mine }: { name: string; mine: boolean }) {
               <div className="template [&>:not(button)]:m-[4px_0_0] [&>:not(button)]:block" key={id}>
                 <button
                   type="button"
-                  className="grid w-full cursor-pointer content-start gap-[4px] rounded-[4px] border-0 bg-(--fill) px-[14px] py-[12px] text-start text-inherit [font:inherit] disabled:cursor-wait [&:hover:not(:disabled)]:bg-(--fill-hover)"
+                  className="grid w-full cursor-pointer content-start gap-[4px] rounded-[4px] border-0 bg-(--fill) px-[14px] py-[12px] text-start text-inherit disabled:cursor-wait [&:hover:not(:disabled)]:bg-(--fill-hover)"
                   disabled={act.busy || creatingTemplate}
                   onClick={() => fromTemplate(id)}
                 >

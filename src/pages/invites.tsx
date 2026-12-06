@@ -55,9 +55,9 @@ export function Invites() {
 
 export function YourInvites({ link, invited }: { link: string; invited: number }) {
   return (
-    <div className="invite-link grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[24px] [.main>&]:mb-[34px] [@media(max-width:560px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:560px)]:gap-[12px]">
+    <div className="invite-link grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[24px] [.main>&]:mb-[34px] upto-560:grid-cols-[minmax(0,1fr)] upto-560:gap-[12px]">
       <CopyField label={t("user.yourInviteLink")} value={link} />
-      <div className="stat text-end [@media(max-width:560px)]:text-start">
+      <div className="stat text-end upto-560:text-start">
         <div className={statLabelClass}>{t("user.joinedFromLink")}</div>
         <div className={statValueClass}>{num(invited)}</div>
       </div>

@@ -9,7 +9,7 @@ type EyeDropperApi = new () => { open: () => Promise<{ sRGBHex: string }> };
 const HEX = /^#[0-9a-f]{6}$/i;
 const colorFocus = "focus-visible:outline-2 focus-visible:outline-site-accent focus-visible:outline-offset-[2px]";
 const mobilePopup =
-  "[@media(max-width:480px)]:fixed [@media(max-width:480px)]:inset-x-0 [@media(max-width:480px)]:bottom-0 [@media(max-width:480px)]:top-auto [@media(max-width:480px)]:w-auto [@media(max-width:480px)]:border-0 [@media(max-width:480px)]:border-t-[3px] [@media(max-width:480px)]:border-site-accent [@media(max-width:480px)]:p-[16px] [@media(max-width:480px)]:pb-[calc(16px+env(safe-area-inset-bottom))] [@media(max-width:480px)]:[box-shadow:0_0_0_100vmax_rgba(0,0,0,0.4)]";
+  "upto-480:fixed upto-480:inset-x-0 upto-480:bottom-0 upto-480:top-auto upto-480:w-auto upto-480:border-0 upto-480:border-t-[3px] upto-480:border-site-accent upto-480:p-[16px] upto-480:pb-[calc(16px+env(safe-area-inset-bottom))] upto-480:[box-shadow:0_0_0_100vmax_rgba(0,0,0,0.4)]";
 const hueThumb =
   "[&::-webkit-slider-thumb]:h-[20px] [&::-webkit-slider-thumb]:w-[8px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-current [&::-webkit-slider-thumb]:[box-shadow:0_0_0_2px_#fff,0_0_0_3px_#0006] [&::-moz-range-thumb]:h-[20px] [&::-moz-range-thumb]:w-[8px] [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-current [&::-moz-range-thumb]:[box-shadow:0_0_0_2px_#fff,0_0_0_3px_#0006]";
 const SWATCHES = [
@@ -191,7 +191,7 @@ export function ColorPicker({
         onKeyDown={areaKey}
       >
         <span
-          className="cp-thumb pointer-events-none absolute m-[-8px_0_0_-8px] size-[16px] rounded-full [box-shadow:0_0_0_2px_#fff,0_0_0_3px_#0006]"
+          className="cp-thumb pointer-events-none absolute m-[-8px_0_0_-8px] size-[16px] rounded-[50%] [box-shadow:0_0_0_2px_#fff,0_0_0_3px_#0006]"
           style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }}
         />
       </div>
@@ -230,7 +230,7 @@ export function ColorPicker({
         {dropper && (
           <button
             type="button"
-            className="dp-nav grid size-[36px] place-items-center rounded-none [&_.ico]:size-[20px] [&:hover:not(:disabled)]:bg-site-panel [@media(max-width:480px)]:size-[44px]"
+            className="dp-nav grid size-[36px] place-items-center rounded-none [&_.ico]:size-[20px] [&:hover:not(:disabled)]:bg-site-panel upto-480:size-[44px]"
             aria-label={t("common.pickScreenColor")}
             onClick={sample}
           >

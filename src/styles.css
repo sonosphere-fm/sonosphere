@@ -38,6 +38,19 @@
 @import "./ui/username-particle-keyframes.css";
 @import "./ui/username-effect-keyframes.css";
 
+@custom-variant upto-1100 (@media (max-width: 1100px));
+@custom-variant upto-900 (@media (max-width: 900px));
+@custom-variant upto-860 (@media (max-width: 860px));
+@custom-variant upto-800 (@media (max-width: 800px));
+@custom-variant upto-767 (@media (max-width: 767px));
+@custom-variant upto-700 (@media (max-width: 700px));
+@custom-variant upto-640 (@media (max-width: 640px));
+@custom-variant upto-600 (@media (max-width: 600px));
+@custom-variant upto-560 (@media (max-width: 560px));
+@custom-variant upto-520 (@media (max-width: 520px));
+@custom-variant upto-480 (@media (max-width: 480px));
+@custom-variant upto-400 (@media (max-width: 400px));
+
 @layer reset {
   :root[data-cos-hidden],
   :root[data-cos-hidden] *,

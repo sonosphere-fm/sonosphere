@@ -26,4 +26,15 @@
     @apply text-[14px];
     @apply w-full;
   }
+  .form .pair {
+    @apply grid w-full grid-cols-2 gap-[14px];
+  }
+  .form .pair > label {
+    @apply flex min-w-0 flex-col gap-[4px] text-[14px] [font-weight:600];
+  }
+  @media (max-width: 560px) {
+    .form .pair {
+      @apply grid-cols-1;
+    }
+  }
 }

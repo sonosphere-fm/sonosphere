@@ -38,7 +38,7 @@ const itemClass =
   "hover:bg-site-card data-equipped:border-site-link data-equipped:bg-[var(--now)] data-equipped:hover:bg-[var(--now)]";
 const itemButtonClass =
   "cos-item-main grid min-h-[72px] w-full cursor-pointer content-start justify-items-center gap-[6px] " +
-  "border-0 [background:none] p-[28px_12px_0] text-center text-site-ink [font:inherit] aria-pressed:cursor-default " +
+  "border-0 [background:none] p-[28px_12px_0] text-center text-site-ink aria-pressed:cursor-default " +
   "[&_.cos-avatar]:mb-[8px] [&>.cos-item-icon]:mb-[4px] [&>.cos-item-icon]:size-[36px]";
 
 const cosmeticName = (c: Cosmetic) => {
@@ -136,7 +136,7 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
           <ProfileCosmetics user={appearance} contained nowPlaying={nowPlaying} />
         </div>
         <div
-          className="cos-preview-controls absolute end-[10px] top-[10px] z-3 flex flex-wrap justify-[end]
+          className="cos-preview-controls absolute end-[10px] top-[10px] z-3 flex flex-wrap justify-end
           gap-[6px] [&_[aria-pressed=true]]:bg-site-accent [&_[aria-pressed=true]]:text-site-on-accent"
         >
           <Button

@@ -15,8 +15,8 @@ const importRowClass =
   "import-row flex w-full items-end gap-[10px] [&_label]:flex [&_label]:min-w-0 [&_label]:flex-1 " +
   "[&_label]:flex-col [&_label]:gap-[4px] [&_label]:text-[14px] [&_label]:[font-weight:600] " +
   "[&_input[type=file]]:p-[3px] [&_.astryx-button]:flex-none " +
-  "[@media(max-width:600px)]:grid [@media(max-width:600px)]:justify-items-start " +
-  "[@media(max-width:600px)]:[&_label]:w-full";
+  "upto-600:grid upto-600:justify-items-start " +
+  "upto-600:[&_label]:w-full";
 
 export const active = (j: ImportJob | null | undefined) => !!j && ["uploading", "queued", "running"].includes(j.status);
 

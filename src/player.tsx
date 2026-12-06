@@ -1396,8 +1396,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               className={
                 "vplayer fixed end-[24px] bottom-[24px] z-40 w-[360px] max-w-[calc(100vw_-_24px)] " +
                 "shadow-[0_8px_28px_rgba(0,0,0,0.35)] [--player-focus:var(--sun)] " +
-                "[&_:focus-visible]:[outline-color:var(--player-focus)] [@media(max-width:600px)]:end-[12px] " +
-                "[@media(max-width:600px)]:bottom-[12px] [@media(max-width:600px)]:w-[260px]" +
+                "[&_:focus-visible]:[outline-color:var(--player-focus)] upto-600:end-[12px] " +
+                "upto-600:bottom-[12px] upto-600:w-[260px]" +
                 (track ? "" : " off hidden")
               }
               role="region"
@@ -1465,12 +1465,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                 <div
                   className={
                     "vplayer-bar flex items-center gap-[4px] min-h-[62px] py-[8px] ps-[16px] pe-[10px] bg-[#222] text-[#fff] " +
-                    "[@media(max-width:600px)]:min-h-[52px] [@media(max-width:600px)]:ps-[12px] [@media(max-width:600px)]:gap-0 " +
+                    "upto-600:min-h-[52px] upto-600:ps-[12px] upto-600:gap-0 " +
                     "[&>:is(button,a)]:flex-none [&>:is(button,a)]:w-[40px] [&>:is(button,a)]:h-[40px] [&>:is(button,a)]:grid " +
                     "[&>:is(button,a)]:place-items-center [&>:is(button,a)]:border-0 [&>:is(button,a)]:bg-none " +
                     "[&>:is(button,a)]:text-[#fff] [&>:is(button,a)]:cursor-pointer [&>:is(button,a):hover]:text-[#d4d4d4] " +
                     "[&>button:disabled]:text-[#6b6b6b] [&>button:disabled]:cursor-default [&_:where(svg)]:size-[20px] " +
-                    "[@media(max-width:600px)]:[&>:is(button,a)]:w-[34px]"
+                    "upto-600:[&>:is(button,a)]:w-[34px]"
                   }
                 >
                   <div
@@ -1649,7 +1649,7 @@ function SourceMenu({
   const label = t(SOURCE_LABELS[playing ?? usable(order, available)[0] ?? "youtube"]);
   const sourceItem =
     "flex flex-1 items-center justify-between gap-[12px] min-w-0 py-[7px] pe-[9px] ps-[2px] border-0 bg-none " +
-    "text-[#fff] [font:inherit] text-[13.5px] text-start no-underline cursor-pointer hover:bg-[#3b3b3b] " +
+    "text-[#fff] text-[13.5px] text-start no-underline cursor-pointer hover:bg-[#3b3b3b] " +
     "[&_svg]:size-[14px]";
   if (!canSwitch)
     return <span className="vplayer-source-label flex-none not-italic text-[#c8c8c8] text-[13.5px]">{label}</span>;
@@ -1671,7 +1671,7 @@ function SourceMenu({
       <button
         type="button"
         className={
-          "vplayer-source-btn inline-flex items-center gap-[3px] p-0 border-0 bg-none text-[#c8c8c8] [font:inherit] " +
+          "vplayer-source-btn inline-flex items-center gap-[3px] p-0 border-0 bg-none text-[#c8c8c8] " +
           "text-[13.5px] cursor-pointer hover:text-[#fff] [&_.ico]:size-[9px] [&_.ico]:text-[#9a9a9a]"
         }
         aria-expanded={open}
@@ -1966,7 +1966,7 @@ export function PlayButton({ queue, index = 0, label }: { queue: PTrack[]; index
 
 const playIconButtonClass =
   "play-btn inline-flex flex-none items-center justify-center p-0 text-[10px] leading-none [&_.ico]:size-[12px] " +
-  "size-[30px] min-h-[30px] rounded-full border border-[var(--edge)] bg-site-card text-site-ink shadow-none " +
+  "size-[30px] min-h-[30px] rounded-[50%] border border-[var(--edge)] bg-site-card text-site-ink shadow-none " +
   "[&:is(:hover,.on)]:bg-site-accent [&:is(:hover,.on)]:border-site-accent [&:is(:hover,.on)]:text-site-on-accent " +
   "pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:inset-[-6px]";
 

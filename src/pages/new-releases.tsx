@@ -36,7 +36,7 @@ export function NewReleases() {
   return (
     <>
       <HomeTabs at="releases" />
-      <div className="wrap page home-page pt-0 pb-[48px] [@media(max-width:600px)]:pt-[18px]">
+      <div className="wrap page home-page pt-0 pb-[48px] upto-600:pt-[18px]">
         <h1 className={`${pageTitleClass} mt-[28px] mb-[18px]`}>{t("music.newReleases")}</h1>
         <Async q={q}>{(d) => <ReleasesBody d={d} />}</Async>
       </div>

@@ -271,7 +271,7 @@ function Header() {
           <Button kind={navSearch} type="button" aria-label={t("common.search")} onClick={() => setOpen(true)}>
             <SearchIcon />
           </Button>
-          <NavLink to="/" className={`${navLink} [@media(max-width:520px)]:hidden`} end>
+          <NavLink to="/" className={`${navLink} upto-520:hidden`} end>
             {t("common.navHome")}
           </NavLink>
           <NavLink to="/charts" className={me ? navLink : guestNavLink}>
@@ -308,31 +308,29 @@ function Header() {
 }
 
 const siteHeader = "site-header sticky top-0 z-100 bg-site-bar text-white";
-const headerWrapResponsive =
-  "[@media(max-width:900px)]:flex-nowrap [@media(max-width:900px)]:py-0 [@media(max-width:860px)]:relative";
+const headerWrapResponsive = "upto-900:flex-nowrap upto-900:py-0 upto-860:relative";
 const headerWrap =
-  `wrap flex h-[var(--site-header-height)] items-center gap-2 ${headerWrapResponsive} ` +
-  "[@media(max-width:900px)]:h-auto [@media(max-width:900px)]:gap-x-3";
+  `wrap flex h-[var(--site-header-height)] items-center gap-2 ${headerWrapResponsive} ` + "upto-900:h-auto";
 const logo =
   "logo flex items-center gap-2 font-site-display font-bold tracking-[-0.02em] text-[26px] " +
-  "[@media(max-width:520px)]:text-[22px] [&_.wordmark]:inline-flex [&_.wordmark]:items-center [&_.wordmark]:leading-none " +
+  "upto-520:text-[22px] [&_.wordmark]:inline-flex [&_.wordmark]:items-center [&_.wordmark]:leading-none " +
   "[&_.brand-logo]:h-[0.935em] [&_.brand-logo]:w-auto [&_.brand-logo]:overflow-visible " +
   "[&_.logo-small]:hidden [&_.logo-small]:size-[1em] [&_.logo-small]:overflow-visible";
 const headerLogo =
   `${logo} text-site-sun [&:hover]:text-site-sun [&_.wordmark]:text-[34px] ` +
-  "[@media(max-width:520px)]:[&_.wordmark]:text-[30px] " +
-  "[@media(max-width:480px)]:[&_.brand-logo]:hidden [@media(max-width:480px)]:[&_.logo-small]:block";
+  "upto-520:[&_.wordmark]:text-[30px] " +
+  "upto-480:[&_.brand-logo]:hidden upto-480:[&_.logo-small]:block";
 const navLink =
   "flex h-full items-center px-3 text-[15px] font-medium text-white [&:not(.active):hover]:bg-site-bar-hover " +
   "[&.active]:[box-shadow:inset_0_-4px_0_var(--sun)] " +
-  "[@media(400px<width<=860px)]:px-2 [@media(max-width:860px)]:text-[14px] " +
-  "[@media(max-width:520px)]:flex-none [@media(max-width:520px)]:whitespace-nowrap [@media(max-width:400px)]:px-[7px]";
-const guestNavLink = `${navLink} [@media(max-width:400px)]:hidden`;
+  "[@media(400px<width<=860px)]:px-2 upto-860:text-[14px] " +
+  "upto-520:flex-none upto-520:whitespace-nowrap upto-400:px-[7px]";
+const guestNavLink = `${navLink} upto-400:hidden`;
 const navJoin =
   "join ms-2 flex h-[34px] items-center self-center bg-site-sun px-4 text-[13px] font-bold " +
   "[font-family:var(--mono)] uppercase tracking-[0.04em] text-site-on-sun [&:hover]:bg-white " +
-  "[@media(max-width:520px)]:ms-1 [@media(max-width:520px)]:flex-none " +
-  "[@media(max-width:520px)]:whitespace-nowrap [@media(max-width:520px)]:px-3";
+  "upto-520:ms-1 upto-520:flex-none " +
+  "upto-520:whitespace-nowrap upto-520:px-3";
 const searchForm = `flex items-center gap-0 h-[var(--site-header-height)] ${headerWrapResponsive}`;
 const searchInput =
   "flex-1 min-w-0 h-[38px] bg-site-card text-site-ink border-none outline-none [font-family:inherit] " +
@@ -346,7 +344,7 @@ const searchGo = "order-2 w-11 bg-site-sun text-site-on-sun hover:bg-site-sun-da
 
 const navSearch =
   "inline-flex items-center justify-center size-10 p-0 text-white text-[19px] rounded-[50%] hover:bg-site-bar-hover " +
-  "[@media(max-width:520px)]:flex-none [@media(max-width:520px)]:whitespace-nowrap";
+  "upto-520:flex-none upto-520:whitespace-nowrap";
 const guestMoreLink =
   "flex items-center min-h-11 px-4 text-site-ink font-semibold " +
   "hover:bg-[var(--accent-faint)] hover:text-site-link [&.active]:bg-[var(--accent-faint)] [&.active]:text-site-link";
@@ -358,7 +356,7 @@ function GuestNavMore() {
   const close = () => setOpen(false);
   return (
     <div
-      className="guest-more hidden flex-none [@media(max-width:400px)]:block"
+      className="guest-more hidden flex-none upto-400:block"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) close();
       }}
@@ -404,12 +402,12 @@ function NavAvatar({ me }: { me: Me }) {
   const playing = useSelfNowPlaying(me.id);
   const image = (
     <ImageWithFallback
-      className="avatar size-[30px] flex-none rounded-full bg-transparent [clip-path:circle(50%)]"
+      className="avatar size-[30px] flex-none rounded-[50%] bg-transparent [clip-path:circle(50%)]"
       src={me.image ? imageUrl(me.image, "small") : null}
       alt=""
       loading="eager"
       fallback={
-        <svg className="size-full fill-current" viewBox="0 0 100 100" aria-hidden="true">
+        <svg className="size-full bg-(--art-none) fill-(--art-glyph)" viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="39" r="17" />
           <path d="M16 100c0-21 15-34 34-34s34 13 34 34Z" />
         </svg>
@@ -444,7 +442,7 @@ const menuToggle =
   "text-white hover:bg-site-bar-hover aria-expanded:bg-site-bar-hover aria-expanded:[--color-overlay-pressed:transparent] " +
   "[&>span>span]:flex [&>span>span]:items-center [&>span>span]:gap-2 [&>span>span]:overflow-visible " +
   "focus-visible:outline-none focus-visible:bg-[rgba(255,255,255,.12)] " +
-  "[@media(max-width:520px)]:flex-none [@media(max-width:520px)]:whitespace-nowrap";
+  "upto-520:flex-none upto-520:whitespace-nowrap";
 
 type LinkColumn = [string, [string, string][]];
 

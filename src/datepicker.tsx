@@ -53,7 +53,7 @@ const bound = (b: Bound) => (b === "now" ? new Date() : parse(b));
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-site-accent focus-visible:outline-offset-[1px]";
 const popupNav =
-  "grid size-[36px] place-items-center rounded-none [&_.ico]:size-[20px] disabled:text-(color:--edge) [&:hover:not(:disabled)]:bg-site-panel [@media(max-width:480px)]:size-[44px]";
+  "grid size-[36px] place-items-center rounded-none [&_.ico]:size-[20px] disabled:text-(color:--edge) [&:hover:not(:disabled)]:bg-site-panel upto-480:size-[44px]";
 const amPmButton =
   "h-[36px] w-[42px] text-[14px] font-semibold text-site-ink-2 aria-pressed:bg-site-ink aria-pressed:text-site-bg";
 
@@ -329,7 +329,7 @@ export function DatePicker({
     : "";
   const popupDirection = at?.up ? "min-[481px]:-translate-y-full" : "";
   const mobilePopup =
-    "[@media(max-width:480px)]:fixed [@media(max-width:480px)]:inset-x-0 [@media(max-width:480px)]:bottom-0 [@media(max-width:480px)]:top-auto [@media(max-width:480px)]:w-auto [@media(max-width:480px)]:border-0 [@media(max-width:480px)]:border-t-[3px] [@media(max-width:480px)]:border-site-accent [@media(max-width:480px)]:p-[16px] [@media(max-width:480px)]:pb-[calc(16px+env(safe-area-inset-bottom))] [@media(max-width:480px)]:[box-shadow:0_0_0_100vmax_rgba(0,0,0,0.4)]";
+    "upto-480:fixed upto-480:inset-x-0 upto-480:bottom-0 upto-480:top-auto upto-480:w-auto upto-480:border-0 upto-480:border-t-[3px] upto-480:border-site-accent upto-480:p-[16px] upto-480:pb-[calc(16px+env(safe-area-inset-bottom))] upto-480:[box-shadow:0_0_0_100vmax_rgba(0,0,0,0.4)]";
 
   const popup = open && (
     <div
@@ -342,12 +342,12 @@ export function DatePicker({
       onKeyDown={trap}
     >
       {presets && (
-        <div className="mb-[10px] flex flex-wrap gap-[6px] border-b border-site-line pb-[12px] [@media(max-width:480px)]:flex-nowrap [@media(max-width:480px)]:overflow-x-auto min-[481px]:m-0 min-[481px]:flex-col min-[481px]:flex-nowrap min-[481px]:gap-[2px] min-[481px]:rounded-bl-[6px] min-[481px]:border-e min-[481px]:border-b-0 min-[481px]:bg-site-card min-[481px]:px-[8px] min-[481px]:py-[12px]">
+        <div className="mb-[10px] flex flex-wrap gap-[6px] border-b border-site-line pb-[12px] upto-480:flex-nowrap upto-480:overflow-x-auto min-[481px]:m-0 min-[481px]:flex-col min-[481px]:flex-nowrap min-[481px]:gap-[2px] min-[481px]:rounded-bl-[6px] min-[481px]:border-e min-[481px]:border-b-0 min-[481px]:bg-site-card min-[481px]:px-[8px] min-[481px]:py-[12px]">
           {presets.map(([l, f]) => (
             <button
               type="button"
               key={l}
-              className="rounded-none bg-site-panel px-[10px] py-[4px] text-[14px] font-medium [&:hover]:bg-site-line [@media(max-width:480px)]:flex-none [@media(max-width:480px)]:px-[12px] [@media(max-width:480px)]:py-[8px] min-[481px]:bg-transparent min-[481px]:py-[8px] min-[481px]:text-start min-[481px]:[&:hover]:bg-site-panel"
+              className="rounded-none bg-site-panel px-[10px] py-[4px] text-[14px] font-medium [&:hover]:bg-site-line upto-480:flex-none upto-480:px-[12px] upto-480:py-[8px] min-[481px]:bg-transparent min-[481px]:py-[8px] min-[481px]:text-start min-[481px]:[&:hover]:bg-site-panel"
               onClick={() => commit(f())}
             >
               {l}
@@ -368,7 +368,7 @@ export function DatePicker({
           </button>
           <button
             type="button"
-            className="inline-flex h-[36px] flex-1 items-center justify-center gap-[4px] rounded-none text-[16px] font-bold [&:hover]:bg-site-panel [&_.ico]:size-[16px] [&_.ico]:text-site-muted [@media(max-width:480px)]:h-[44px]"
+            className="inline-flex h-[36px] flex-1 items-center justify-center gap-[4px] rounded-none text-[16px] font-bold [&:hover]:bg-site-panel [&_.ico]:size-[16px] [&_.ico]:text-site-muted upto-480:h-[44px]"
             aria-live="polite"
             onClick={toggleMode}
           >
@@ -406,7 +406,7 @@ export function DatePicker({
                 aria-pressed={same(d, sel)}
                 aria-current={same(d, today) ? "date" : undefined}
                 aria-label={label}
-                className={`relative h-[38px] rounded-none tabular-nums aria-[current=date]:font-bold aria-[current=date]:after:absolute aria-[current=date]:after:start-1/2 aria-[current=date]:after:bottom-[5px] aria-[current=date]:after:ms-[-2px] aria-[current=date]:after:size-[4px] aria-[current=date]:after:rounded-full aria-[current=date]:after:bg-current aria-pressed:bg-site-accent aria-pressed:font-bold aria-pressed:focus-visible:outline-offset-[2px]! [&:hover:not(:disabled):not([aria-pressed=true])]:bg-site-panel [@media(max-width:480px)]:h-[44px] ${
+                className={`relative h-[38px] rounded-none tabular-nums aria-[current=date]:font-bold aria-[current=date]:after:absolute aria-[current=date]:after:start-1/2 aria-[current=date]:after:bottom-[5px] aria-[current=date]:after:ms-[-2px] aria-[current=date]:after:size-[4px] aria-[current=date]:after:rounded-[50%] aria-[current=date]:after:bg-current aria-pressed:bg-site-accent aria-pressed:font-bold aria-pressed:focus-visible:outline-offset-[2px]! [&:hover:not(:disabled):not([aria-pressed=true])]:bg-site-panel upto-480:h-[44px] ${
                   same(d, sel)
                     ? "text-site-on-accent"
                     : same(d, today)

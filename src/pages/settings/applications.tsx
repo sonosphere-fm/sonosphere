@@ -794,7 +794,7 @@ function Service({
     <div id={id} ref={cardRef} className={`card service p-0${shown ? " open" : ""}`}>
       <button
         type="button"
-        className="service-head flex w-full cursor-pointer items-center gap-[12px] border-0 bg-none px-[18px] py-[14px] text-start text-inherit [font:inherit] hover:bg-(--accent-faint) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-site-link [&>svg]:text-site-muted [&>svg]:transition-transform [&>svg]:duration-150 aria-expanded:[&>svg]:[transform:rotate(180deg)]"
+        className="service-head flex w-full cursor-pointer items-center gap-[12px] border-0 bg-none px-[18px] py-[14px] text-start text-inherit hover:bg-(--accent-faint) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-site-link [&>svg]:text-site-muted [&>svg]:transition-transform [&>svg]:duration-150 aria-expanded:[&>svg]:[transform:rotate(180deg)]"
         aria-expanded={shown}
         onClick={() => setShown((v) => !v)}
       >

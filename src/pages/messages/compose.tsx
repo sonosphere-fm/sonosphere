@@ -25,7 +25,7 @@ function PersonRow({ user, onPick }: { user: DmUser; onPick: (u: DmUser) => void
     <li>
       <button
         type="button"
-        className="dm-suggest flex min-w-0 flex-1 cursor-pointer items-center gap-[10px] border-0 bg-transparent p-[8px_6px] text-start text-inherit [font:inherit] [&:hover]:bg-(--fill)"
+        className="dm-suggest flex min-w-0 flex-1 cursor-pointer items-center gap-[10px] border-0 bg-transparent p-[8px_6px] text-start text-inherit [&:hover]:bg-(--fill)"
         onClick={() => onPick(user)}
       >
         <Avatar user={user} size={32} plain />

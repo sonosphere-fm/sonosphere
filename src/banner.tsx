@@ -262,10 +262,10 @@ export const OrbitBanner = memo(function OrbitBanner() {
       <div className="wrap orbit-banner-in flex items-center gap-[12px]">
         <Link
           to={`/user/${encodeURIComponent(me.username)}/full-orbit/${year}`}
-          className="orbit-banner-link group/orbit flex min-w-0 flex-1 items-center gap-[16px] py-[14px] text-inherit no-underline hover:text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-on-sun [@media(max-width:640px)]:flex-wrap [@media(max-width:640px)]:gap-[12px]"
+          className="orbit-banner-link group/orbit flex min-w-0 flex-1 items-center gap-[16px] py-[14px] text-inherit no-underline hover:text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-on-sun upto-640:flex-wrap upto-640:gap-[12px]"
         >
-          <span className="orbit-banner-mark grid size-[52px] flex-none place-items-center rounded-full [--ring-mid:#e3b532] [--ring-dark:#cca035] [background:var(--bar)] text-site-sun [@media(max-width:640px)]:size-[40px]">
-            <Mark className="brand-mark size-[34px] [@media(max-width:640px)]:size-[26px]" />
+          <span className="orbit-banner-mark grid size-[52px] flex-none place-items-center rounded-[50%] [--ring-mid:#e3b532] [--ring-dark:#cca035] [background:var(--bar)] text-site-sun upto-640:size-[40px]">
+            <Mark className="brand-mark size-[34px] upto-640:size-[26px]" />
           </span>
           <span className="orbit-banner-text grid min-w-0 flex-1 gap-[2px]">
             <small className="text-[12px] font-bold tracking-[0.08em] text-inherit uppercase">
@@ -275,7 +275,7 @@ export const OrbitBanner = memo(function OrbitBanner() {
               {t("common.orbitBannerTitle", { year })}
             </strong>
           </span>
-          <span className="orbit-banner-go inline-flex flex-none items-center gap-[8px] bg-site-on-sun px-[16px] py-[10px] font-bold text-site-sun group-hover/orbit:[background:var(--bar)] [@media(max-width:640px)]:w-full [@media(max-width:640px)]:justify-center">
+          <span className="orbit-banner-go inline-flex flex-none items-center gap-[8px] bg-site-on-sun px-[16px] py-[10px] font-bold text-site-sun group-hover/orbit:[background:var(--bar)] upto-640:w-full upto-640:justify-center">
             {t("common.orbitBannerOpen")} <Arrow say="" />
           </span>
         </Link>

@@ -54,7 +54,7 @@ const loadingButtonClass =
   "[&>span:first-child:has(.astryx-spinner)]:after:border-solid " +
   "[&>span:first-child:has(.astryx-spinner)]:after:[border-width:2.5px] " +
   "[&>span:first-child:has(.astryx-spinner)]:after:[border-inline-end-color:transparent] " +
-  "[&>span:first-child:has(.astryx-spinner)]:after:rounded-full [&>span:first-child:has(.astryx-spinner)]:after:size-[18px] " +
+  "[&>span:first-child:has(.astryx-spinner)]:after:rounded-[50%] [&>span:first-child:has(.astryx-spinner)]:after:size-[18px] " +
   "[&.play-btn>span:first-child:has(.astryx-spinner)]:after:size-[14px] " +
   "[&.play-btn>span:first-child:has(.astryx-spinner)]:after:[border-width:2px] " +
   "[&>span:first-child:has(.astryx-spinner)]:after:animate-[spin_0.7s_linear_infinite] " +

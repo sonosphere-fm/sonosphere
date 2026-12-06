@@ -17,7 +17,7 @@ import { t } from "../../i18n";
 // The country picker carries every flag, so it loads separately.
 const CountryInput = lazy(() => import("../../ui/country").then((m) => ({ default: m.CountryInput })));
 const removeImageButton =
-  "linklike muted [background:none] [border:0] p-[0] [font:inherit] [&.linklike]:text-[14px] cursor-pointer [&:hover]:underline";
+  "linklike muted [background:none] [border:0] p-[0] [&.linklike]:text-[14px] cursor-pointer [&:hover]:underline";
 const bannerPlaceholder =
   "image-placeholder absolute inset-0 grid size-full place-items-center text-[14px] text-site-muted";
 
@@ -90,10 +90,10 @@ export function ProfileSettings() {
         />
       )}
       <Section title={t("settings.avatar")}>
-        <div className="avatar-edit flex items-center gap-[20px] [@media(max-width:480px)]:items-start [@media(max-width:480px)]:gap-[14px]">
+        <div className="avatar-edit flex items-center gap-[20px] upto-480:items-start upto-480:gap-[14px]">
           <button
             type="button"
-            className={`${avatarFrameClass} avatar-pick size-[88px] cursor-pointer overflow-hidden border-0 p-0 [transition:opacity_0.15s] hover:opacity-[0.88] disabled:cursor-progress [@media(max-width:480px)]:size-[72px]`}
+            className={`${avatarFrameClass} avatar-pick size-[88px] cursor-pointer overflow-hidden border-0 p-0 [transition:opacity_0.15s] hover:opacity-[0.88] disabled:cursor-progress upto-480:size-[72px]`}
             aria-label={t("settings.changeAvatar")}
             onClick={() => file.current?.click()}
             disabled={img.busy}

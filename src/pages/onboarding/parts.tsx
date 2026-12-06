@@ -6,8 +6,7 @@ export type Step = "hello" | "origin" | "import" | "scrobble" | "connect" | "don
 
 export const titleClass =
   "ob-title m-0 mb-3.5 text-balance text-inherit [font:700_clamp(34px,4vw,56px)/1.15_var(--display)] tracking-[-0.035em]";
-export const ledeClass =
-  "ob-lede m-0 max-w-[540px] text-[20px]/[1.5] text-(--ob-soft) [@media(max-width:900px)]:text-[17px]";
+export const ledeClass = "ob-lede m-0 max-w-[540px] text-[20px]/[1.5] text-(--ob-soft) upto-900:text-[17px]";
 export const actionsClass = "mt-7 flex flex-wrap gap-2.5";
 export const eyebrowClass = "ob-eyebrow block [font:500_11px/1.45_var(--font)] tracking-[0.08em] uppercase";
 export const cardIconClass = "grid size-10 flex-none place-items-center [&_.ico]:size-5";
@@ -20,9 +19,9 @@ export const outlineButtonKind = "btn outline-invert [&:hover]:bg-white [&:hover
 
 const stageClass = [
   "ob-stage absolute inset-0 box-border flex overflow-y-auto px-(--ob-gutter) pt-16 pb-20",
-  "[@media(max-width:900px)]:px-4 [@media(max-width:900px)]:pt-0 [@media(max-width:900px)]:pb-[72px]",
+  "upto-900:px-4 upto-900:pt-0 upto-900:pb-[72px]",
 ].join(" ");
-const stepContent = "mx-0 my-auto [@media(max-width:900px)]:mt-[33vh] [@media(max-width:900px)]:w-full";
+const stepContent = "mx-0 my-auto upto-900:mt-[33vh] upto-900:w-full";
 
 export function Stage({ leaving, step, children }: { leaving: boolean; step?: Step; children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -73,7 +72,7 @@ export function Card({
   tile?: boolean;
 }) {
   const cardClass = [
-    "ob-card box-border flex w-full cursor-pointer bg-(--ob-paper)/86 p-4 text-start text-(--ob-ink) no-underline [font:inherit]",
+    "ob-card box-border flex w-full cursor-pointer bg-(--ob-paper)/86 p-4 text-start text-(--ob-ink) no-underline",
     "[&:hover]:bg-(--ob-paper) [&:hover]:text-(--ob-ink)",
     tile ? "flex-col items-start gap-1" : "items-center gap-4",
   ].join(" ");

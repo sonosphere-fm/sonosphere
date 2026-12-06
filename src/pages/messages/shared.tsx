@@ -29,7 +29,7 @@ import { applyDmEvent, type Msg } from "../../dm";
 export const conversationHeadClass =
   "dm-head relative z-1 flex items-center gap-[10px] bg-site-card px-[18px] py-[12px] [box-shadow:0_1px_0_var(--line)] [&>.astryx-button]:ms-auto";
 export const conversationBackClass = "dm-back ms-[-8px] p-[6px] text-site-ink";
-export const mobileConversationBackClass = `${conversationBackClass} hidden [@media(max-width:800px)]:inline-flex`;
+export const mobileConversationBackClass = `${conversationBackClass} hidden upto-800:inline-flex`;
 export const conversationWhoClass =
   "dm-who flex min-w-0 flex-1 items-center gap-[10px] text-site-ink [&:hover]:text-site-link [&:hover]:no-underline";
 export const conversationWhoLabelClass = "flex min-w-0 flex-col leading-[1.2]";
@@ -148,7 +148,7 @@ export function Composer({
       <div className="dm-composer-row flex items-end gap-[8px]">
         <textarea
           ref={box}
-          className="native-input max-h-[160px] min-h-[44px] min-w-0 flex-1 resize-none rounded-none p-[9px_12px] text-site-ink [font:inherit] [line-height:1.4] focus:[outline:none]"
+          className="native-input max-h-[160px] min-h-[44px] min-w-0 flex-1 resize-none rounded-none p-[9px_12px] text-site-ink [line-height:1.4] focus:[outline:none]"
           rows={1}
           value={text}
           maxLength={max}
@@ -394,7 +394,7 @@ function Reactions({
           <button
             type="button"
             key={r.emoji}
-            className="dm-reaction inline-flex h-[24px] cursor-pointer items-center gap-[4px] border-0 bg-(--fill) px-[8px] py-0 text-site-ink-2 [font:inherit] [font-size:13px] [font-weight:500] aria-pressed:bg-(--accent-faint) aria-pressed:text-site-ink disabled:cursor-default [&:not(:disabled):hover]:bg-[color-mix(in_srgb,var(--fill)_88%,var(--ink))] [&[aria-pressed=true]:not(:disabled):hover]:bg-[color-mix(in_srgb,var(--accent-faint)_85%,var(--ink))]"
+            className="dm-reaction inline-flex h-[24px] cursor-pointer items-center gap-[4px] border-0 bg-(--fill) px-[8px] py-0 text-site-ink-2 [font-size:13px] [font-weight:500] aria-pressed:bg-(--accent-faint) aria-pressed:text-site-ink disabled:cursor-default [&:not(:disabled):hover]:bg-[color-mix(in_srgb,var(--fill)_88%,var(--ink))] [&[aria-pressed=true]:not(:disabled):hover]:bg-[color-mix(in_srgb,var(--accent-faint)_85%,var(--ink))]"
             title={names}
             aria-label={`${r.emoji} ${names}`}
             aria-pressed={r.users.includes(myId)}
@@ -505,7 +505,7 @@ export const messageMetadataClass =
   "dm-meta muted small flex items-center gap-[6px] pt-[4px] pb-[2px] text-[13px] leading-[1.3]";
 const metadataActionKind = "link small h-auto min-h-0 p-0 text-[13px] font-medium leading-[1.3]";
 const bubbleClass =
-  "dm-bubble min-w-0 rounded-[4px] border-0 p-[8px_13px] text-start wrap-anywhere whitespace-pre-wrap [font:inherit] focus:not-focus-visible:[outline:none] focus-visible:[outline:2px_solid_var(--link)] focus-visible:outline-offset-[2px] [.dm-msgs>[data-message-target]_&]:[outline:2px_solid_var(--link)] [.dm-msgs>[data-message-target]_&]:outline-offset-[2px]";
+  "dm-bubble min-w-0 rounded-[4px] border-0 p-[8px_13px] text-start wrap-anywhere whitespace-pre-wrap focus:not-focus-visible:[outline:none] focus-visible:[outline:2px_solid_var(--link)] focus-visible:outline-offset-[2px] [.dm-msgs>[data-message-target]_&]:[outline:2px_solid_var(--link)] [.dm-msgs>[data-message-target]_&]:outline-offset-[2px]";
 
 export const Bubble = memo(function Bubble({
   m,

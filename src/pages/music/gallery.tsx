@@ -73,7 +73,7 @@ export function ImageGallery({ type, id, name, base }: Props) {
               {me && <UploadImage type={type} id={id} onDone={refresh} />}
             </header>
             {g.items.length ? (
-              <ul className="image-gallery grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-[20px] list-none m-[0] p-[0] [@media(max-width:560px)]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] [@media(max-width:560px)]:gap-[14px]">
+              <ul className="image-gallery grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-[20px] list-none m-[0] p-[0] upto-560:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] upto-560:gap-[14px]">
                 {g.items.map((item, i) => (
                   <GalleryItem
                     key={item.id}
@@ -379,7 +379,7 @@ function GalleryPhoto({
           </Link>
         )}
         <ImageWithFallback
-          className="photo-full relative block w-full h-[min(70vh,640px)] [@media(max-width:560px)]:h-[min(60vh,480px)] [&>img]:object-contain"
+          className="photo-full relative block w-full h-[min(70vh,640px)] upto-560:h-[min(60vh,480px)] [&>img]:object-contain"
           {...photoSource(item)}
           width={item.width ?? undefined}
           height={item.height ?? undefined}

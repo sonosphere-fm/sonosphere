@@ -38,7 +38,7 @@ function ThemeSettings() {
           <button
             key={v}
             type="button"
-            className="cursor-pointer border-0 bg-none px-[16px] py-[7px] [font:inherit] [font-size:15px] [font-weight:600] text-site-ink-2 hover:bg-(--fill-hover) hover:text-site-ink aria-pressed:cursor-default aria-pressed:bg-site-card aria-pressed:text-site-ink"
+            className="cursor-pointer border-0 bg-none px-[16px] py-[7px] [font-size:15px] [font-weight:600] text-site-ink-2 hover:bg-(--fill-hover) hover:text-site-ink aria-pressed:cursor-default aria-pressed:bg-site-card aria-pressed:text-site-ink"
             aria-pressed={me!.theme === v}
             onClick={() => pick(v)}
           >
@@ -54,7 +54,7 @@ function ThemeSettings() {
         disabled={profileTheme.act.busy}
         className={
           "profile-theme-check group/profile-theme-check flex min-h-[40px] w-fit cursor-pointer items-center " +
-          "gap-[10px] border-0 bg-transparent p-0 text-start text-site-ink [font:inherit] " +
+          "gap-[10px] border-0 bg-transparent p-0 text-start text-site-ink " +
           "focus-visible:outline-2 focus-visible:outline-offset-[4px] focus-visible:outline-site-accent " +
           "disabled:cursor-not-allowed disabled:opacity-50"
         }

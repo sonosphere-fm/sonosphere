@@ -43,35 +43,35 @@ export const chartTableClass =
   "[&_tr.now:nth-child(odd):not(:hover)_td]:bg-(--now) " +
   "[.profile-theme[data-profile-accent=custom]_&_tr.now:nth-child(even):not(:hover)_td]:bg-(--now) " +
   "[&_tr.now:hover_td]:bg-[var(--chart-now-hover,var(--now-hover))] " +
-  "[@media(max-width:600px)]:[&_td]:[padding:6px_4px]";
+  "upto-600:[&_td]:[padding:6px_4px]";
 const chartNumberClass = "font-site text-[14px] tracking-normal tabular-nums";
-export const chartRankCellClass = `c-rank ${chartNumberClass} w-[34px] text-end font-semibold text-site-muted [@media(max-width:600px)]:w-[22px]`;
+export const chartRankCellClass = `c-rank ${chartNumberClass} w-[34px] text-end font-semibold text-site-muted upto-600:w-[22px]`;
 export const chartArtCellClass =
-  "c-art w-[52px] [&_.art]:size-[38px] [&_.art]:[content-visibility:auto] [@media(max-width:600px)]:w-[44px]";
+  "c-art w-[52px] [&_.art]:size-[38px] [&_.art]:[content-visibility:auto] upto-600:w-[44px]";
 export const chartNameCellClass =
   "c-name w-full max-w-0 [.chartlist.compact_&]:w-auto " +
   "[&_:is(a,span)]:block [&_:is(a,span)]:truncate [&>a]:leading-[max(24px,1.45em)] [&_.muted]:text-[14px]";
-export const chartBarCellClass = "c-bar w-[1%] [@media(max-width:600px)]:text-end";
+export const chartBarCellClass = "c-bar w-[1%] upto-600:text-end";
 export const chartBarClass =
   "bar relative block h-[28px] w-[260px] whitespace-nowrap ps-[8px] text-[14px] leading-[28px] text-site-ink " +
   "[@media(width>600px)]:[:is(.side,.three)_&]:w-[130px] " +
   "[@media(601px<=width<=700px)]:w-[130px] " +
   "[@media(600px<width<601px),_(700px<width<=900px)]:[.c-bar_&:not(:is(.side,.three)_*)]:w-[200px] " +
-  "[@media(max-width:600px)]:w-auto [@media(max-width:600px)]:p-0 " +
-  "[@media(max-width:600px)]:text-[13px] [@media(max-width:600px)]:text-site-ink-2 " +
-  "[&>span]:absolute [&>span]:inset-y-0 [&>span]:start-0 [@media(max-width:600px)]:[&>span]:hidden " +
-  "[&:not(.profile-theme[data-profile-accent=custom]_*)>span]:bg-[#fbe4e2] " +
+  "upto-600:w-auto upto-600:p-0 " +
+  "upto-600:text-[13px] upto-600:text-site-ink-2 " +
+  "[&>span]:absolute [&>span]:inset-y-0 [&>span]:start-0 upto-600:[&>span]:hidden " +
+  "[&:not(.profile-theme[data-profile-accent=custom]_*)>span]:bg-site-accent-tint " +
   "[a&:hover:not(.profile-theme[data-profile-accent=custom]_*)>span]:bg-(--bar-fill-hover) " +
   "[&>:is(b,em)]:relative [&>em]:not-italic [&>em]:text-site-ink-2 " +
-  "[.chartlist_tr:not(:first-child)_&>em]:hidden [@media(max-width:700px)]:[&>em]:hidden " +
-  "[@media(max-width:600px)]:[&>b]:font-medium";
+  "[.chartlist_tr:not(:first-child)_&>em]:hidden upto-700:[&>em]:hidden " +
+  "upto-600:[&>b]:font-medium";
 
 const compactChartTableClass = `${chartTableClass} slim mb-[14px]`;
 
 export const chartTimeCellClass =
   `c-time ${chartNumberClass} whitespace-nowrap text-end text-site-muted [@media(width>900px)]:w-[150px] ` +
-  "[@media(max-width:900px)]:table-cell [@media(max-width:600px)]:w-[76px] [@media(max-width:600px)]:min-w-[76px] " +
-  "[@media(max-width:600px)]:whitespace-normal [@media(max-width:600px)]:leading-[1.25]";
+  "upto-900:table-cell upto-600:w-[76px] upto-600:min-w-[76px] " +
+  "upto-600:whitespace-normal upto-600:leading-[1.25]";
 
 export function LoveButton({
   track,
@@ -378,9 +378,7 @@ export function TrackListRow<R extends Row>({
         </td>
       )}
       {actions && (
-        <td className="c-actions whitespace-nowrap text-end [@media(max-width:600px)]:w-[1%] [@media(max-width:600px)]:px-[4px]">
-          {actions(r)}
-        </td>
+        <td className="c-actions whitespace-nowrap text-end upto-600:w-[1%] upto-600:px-[4px]">{actions(r)}</td>
       )}
       {count && (
         <CountCell
@@ -395,7 +393,7 @@ export function TrackListRow<R extends Row>({
         <td className={chartTimeCellClass}>
           <div className="track-tail relative flex items-center justify-end has-[.scrobble-menu-trigger]:[--scrobble-action-size:28px] has-[.scrobble-menu-trigger]:[--scrobble-action-space:calc(var(--scrobble-action-size)+8px)] has-[.scrobble-menu-trigger]:min-h-[var(--scrobble-action-size)] has-[.scrobble-menu-trigger]:ps-[var(--scrobble-action-space)]">
             {r._np ? (
-              <NowPlayingLabel className="[@media(max-width:600px)]:whitespace-normal" />
+              <NowPlayingLabel className="upto-600:whitespace-normal" />
             ) : (
               <>
                 <span className={trackTimeClass} title={dateTime(r.playedAt!)}>
@@ -590,8 +588,8 @@ const cardGridClass = [
   "[@media(min-width:701px)]:[.section:has(>_.section-head_>_.more)_&[data-cols='6']_>:is(:nth-child(6n+1):not(:first-child):nth-last-child(-n+5),:nth-child(6n+1):not(:first-child):nth-last-child(-n+5)~*)]:hidden",
   "[@media(min-width:701px)]:[.section:has(>_.section-head_>_.more)_&[data-cols='4']_>:is(:nth-child(4n+1):not(:first-child):nth-last-child(-n+3),:nth-child(4n+1):not(:first-child):nth-last-child(-n+3)~*)]:hidden",
   "[@media(601px<=width<=700px)]:[.section:has(>_.section-head_>_.more)_&:is([data-cols='6'],[data-cols='5'],[data-cols='4'])_>:is(:nth-child(4n+1):not(:first-child):nth-last-child(-n+3),:nth-child(4n+1):not(:first-child):nth-last-child(-n+3)~*)]:hidden",
-  "[@media(max-width:600px)]:[.section:has(>_.section-head_>_.more)_&[data-cols]:not([data-cols='6'],[data-cols='5'],[data-cols='4'])_>:nth-child(2n+1):not(:first-child):last-child]:hidden",
-  "[@media(max-width:600px)]:[.section:has(>_.section-head_>_.more)_&:is([data-cols='6'],[data-cols='5'],[data-cols='4'])_>:is(:nth-child(3n+1):not(:first-child):nth-last-child(-n+2),:nth-child(3n+1):not(:first-child):nth-last-child(-n+2)~*)]:hidden",
+  "upto-600:[.section:has(>_.section-head_>_.more)_&[data-cols]:not([data-cols='6'],[data-cols='5'],[data-cols='4'])_>:nth-child(2n+1):not(:first-child):last-child]:hidden",
+  "upto-600:[.section:has(>_.section-head_>_.more)_&:is([data-cols='6'],[data-cols='5'],[data-cols='4'])_>:is(:nth-child(3n+1):not(:first-child):nth-last-child(-n+2),:nth-child(3n+1):not(:first-child):nth-last-child(-n+2)~*)]:hidden",
 ].join(" ");
 const belowCardGridClass = `${cardGridClass} below [gap:22px_18px] [.side_&]:gap-3`;
 const releaseCardClass =
@@ -605,18 +603,17 @@ const mediaCaptionClass =
   `${releaseCaptionClass} start-3 end-3 bottom-2.5 ` +
   "[.cardgrid:is([data-cols='5'],[data-cols='6'])_&]:[inset-inline:9px] " +
   "[.cardgrid:is([data-cols='5'],[data-cols='6'])_&]:bottom-2 [.side_.cardgrid_&]:[inset-inline:9px] " +
-  "[.side_.cardgrid_&]:bottom-2 [.tiles_&]:[@media(max-width:600px)]:[inset-inline:8px] " +
-  "[.tiles_&]:[@media(max-width:600px)]:bottom-2";
+  "[.side_.cardgrid_&]:bottom-2 [.tiles_&]:upto-600:[inset-inline:8px] " +
+  "[.tiles_&]:upto-600:bottom-2";
 const mediaTitleClass =
   `${releaseTitleClass} truncate text-[18px] ` +
   "[.cardgrid:is([data-cols='5'],[data-cols='6'])_&]:text-[15px] [.side_.cardgrid_&]:text-[15px] " +
-  "[.cardgrid.lead>:first-child_&]:text-[24px] [.tiles_&]:text-[16px] [.tiles_&]:[@media(max-width:600px)]:text-[14px]";
+  "[.cardgrid.lead>:first-child_&]:text-[24px] [.tiles_&]:text-[16px] [.tiles_&]:upto-600:text-[14px]";
 const mediaSubtitleClass =
   `${releaseSubtitleClass} text-[13px] ` +
-  "[.cardgrid:is([data-cols='5'],[data-cols='6'])_&]:text-xs [.side_.cardgrid_&]:text-xs";
-const cardGridLargeColumns =
-  "[@media(min-width:601px)_and_(max-width:700px)]:grid-cols-4 [@media(max-width:600px)]:grid-cols-3";
-export const sixColumnBelowGridClass = `${belowCardGridClass} [@media(max-width:700px)]:grid-cols-3`;
+  "[.cardgrid:is([data-cols='5'],[data-cols='6'])_&]:text-[12px] [.side_.cardgrid_&]:text-[12px]";
+const cardGridLargeColumns = "[@media(min-width:601px)_and_(max-width:700px)]:grid-cols-4 upto-600:grid-cols-3";
+export const sixColumnBelowGridClass = `${belowCardGridClass} upto-700:grid-cols-3`;
 
 function MediaCard({ kind, item, sub, below }: { kind: CardKind; item: CardItem; sub?: ReactNode; below?: boolean }) {
   const name = cardName(item);
@@ -655,9 +652,9 @@ function MediaCard({ kind, item, sub, below }: { kind: CardKind; item: CardItem;
 }
 
 const tiles =
-  "tiles grid grid-cols-4 gap-0 [@media(max-width:700px)]:grid-cols-2 " +
-  "[@media(max-width:700px)]:[&>:last-child:nth-child(odd)]:col-span-full " +
-  "[@media(max-width:700px)]:[&>:last-child:nth-child(odd)_.art]:aspect-[2/1]";
+  "tiles grid grid-cols-4 gap-0 upto-700:grid-cols-2 " +
+  "upto-700:[&>:last-child:nth-child(odd)]:col-span-full " +
+  "upto-700:[&>:last-child:nth-child(odd)_.art]:aspect-[2/1]";
 
 export function Grid<T extends CardItem>({
   items,
@@ -691,13 +688,13 @@ export function Grid<T extends CardItem>({
   if (lead) {
     className =
       `${className} lead [&>:first-child]:col-span-2 [&>:first-child]:row-span-2 ` +
-      "[@media(max-width:700px)]:[&>:first-child]:row-auto [@media(max-width:600px)]:[&>:first-child]:col-auto";
+      "upto-700:[&>:first-child]:row-auto upto-600:[&>:first-child]:col-auto";
   } else if (below) className = belowCardGridClass;
   if (below && !lead && cols === 6) className = sixColumnBelowGridClass;
-  else if (below && !lead && cols === 4) className += " [@media(max-width:700px)]:grid-cols-2";
+  else if (below && !lead && cols === 4) className += " upto-700:grid-cols-2";
   else if (cols === 5 || cols === 6) className += ` ${cardGridLargeColumns}`;
-  else className += cols === 4 ? " [@media(max-width:600px)]:grid-cols-3" : " [@media(max-width:600px)]:grid-cols-2";
-  if (lead || !below) className += " [@media(max-width:600px)]:[gap:14px_10px]";
+  else className += cols === 4 ? " upto-600:grid-cols-3" : " upto-600:grid-cols-2";
+  if (lead || !below) className += " upto-600:[gap:14px_10px]";
   return (
     <div className={className} data-cols={cols} style={style}>
       {items.map((it) => (
@@ -727,23 +724,22 @@ const recWhy =
   "text-site-ink-2 [&_a]:text-site-link max-[600px]:py-2 max-[600px]:pe-[30px] max-[600px]:ps-2 max-[600px]:text-[12.5px] " +
   "[.rec:has(.dismiss.on)_&]:opacity-35";
 const recCaptionClass =
-  `${releaseCaptionClass} start-3 end-11 bottom-2.5 [@media(max-width:600px)]:start-2 ` +
-  "[@media(max-width:600px)]:end-[30px] [@media(max-width:600px)]:bottom-2";
-const recSubtitleClass = `${releaseSubtitleClass} text-[13px] [@media(max-width:600px)]:text-xs`;
+  `${releaseCaptionClass} start-3 end-11 bottom-2.5 upto-600:start-2 ` + "upto-600:end-[30px] upto-600:bottom-2";
+const recSubtitleClass = `${releaseSubtitleClass} text-[13px] upto-600:text-[12px]`;
 const recImageClass =
   "rec-img relative [&>.play-btn]:absolute [&>.play-btn]:start-2.5 [&>.play-btn]:top-2.5 [&>.play-btn]:z-2 " +
-  "[&>.play-btn]:size-9 [&>.play-btn]:min-h-9 [&>.play-btn]:rounded-full [&>.play-btn]:border-0 [&>.play-btn]:p-0 " +
+  "[&>.play-btn]:size-9 [&>.play-btn]:min-h-9 [&>.play-btn]:rounded-[50%] [&>.play-btn]:border-0 [&>.play-btn]:p-0 " +
   "[&>.play-btn]:bg-black/45 [&>.play-btn]:text-white [&>.play-btn]:shadow-none " +
   "[&>.play-btn]:transition-[background-color,opacity] [&>.play-btn]:duration-150 " +
   "[&>.play-btn:hover:not(.on)]:bg-black/65 [&>.play-btn:hover:not(.on)]:text-white " +
   "[&>.play-btn.on]:bg-site-accent [&>.play-btn.on]:text-site-on-accent " +
-  "[@media(max-width:600px)]:[&>.play-btn]:start-1.5 [@media(max-width:600px)]:[&>.play-btn]:top-1.5 " +
-  "[@media(max-width:600px)]:[&>.play-btn]:size-[30px] [@media(max-width:600px)]:[&>.play-btn]:min-h-[30px]";
+  "upto-600:[&>.play-btn]:start-1.5 upto-600:[&>.play-btn]:top-1.5 " +
+  "upto-600:[&>.play-btn]:size-[30px] upto-600:[&>.play-btn]:min-h-[30px]";
 const recDismissClass =
-  "absolute end-2.5 top-2.5 z-2 size-9 min-h-9 rounded-full border-0 bg-black/45 text-white " +
+  "absolute end-2.5 top-2.5 z-2 size-9 min-h-9 rounded-[50%] border-0 bg-black/45 text-white " +
   "transition-[background-color,opacity] duration-150 [&:hover]:bg-black/65 [&:hover]:text-white " +
-  "[@media(max-width:600px)]:end-1.5 [@media(max-width:600px)]:top-1.5 " +
-  "[@media(max-width:600px)]:size-[30px] [@media(max-width:600px)]:min-h-[30px]";
+  "upto-600:end-1.5 upto-600:top-1.5 " +
+  "upto-600:size-[30px] upto-600:min-h-[30px]";
 const trackDismissClass = "size-7 bg-transparent text-site-muted [&:is(:hover,.on)]:text-site-ink";
 const dismissVisibilityClass =
   "[@media(hover:hover)]:[&:not(.on)]:opacity-0 " +
@@ -835,7 +831,7 @@ export function RecCard({
             itemId={kind === "track" ? undefined : item.id}
           />
           <span className={recCaptionClass}>
-            <strong className={`${releaseTitleClass} line-clamp-2 text-lg [@media(max-width:600px)]:text-[14px]`}>
+            <strong className={`${releaseTitleClass} line-clamp-2 text-[18px] upto-600:text-[14px]`}>
               {name}
               {kind === "track" && duration > 0 && (
                 <i className="not-italic font-normal opacity-85"> ({dur(duration)})</i>
@@ -843,9 +839,7 @@ export function RecCard({
             </strong>
             {kind !== "artist" && <span className={recSubtitleClass}>{artist}</span>}
             {item.listeners != null && (
-              <span className={`${recSubtitleClass} [@media(max-width:600px)]:[span+&]:hidden`}>
-                {listeners(item.listeners)}
-              </span>
+              <span className={`${recSubtitleClass} upto-600:[span+&]:hidden`}>{listeners(item.listeners)}</span>
             )}
           </span>
         </Link>

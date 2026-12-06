@@ -9,8 +9,8 @@ const MAX_LINKS = 8;
 const LINK_ROW =
   "profile-link-row grid items-center gap-[8px] grid-cols-[auto_auto_minmax(0,11rem)_minmax(0,1fr)_auto] " +
   "[grid-template-areas:'grip_icon_label_url_remove'] " +
-  "[@media(max-width:560px)]:grid-cols-[auto_auto_minmax(0,1fr)_auto] " +
-  "[@media(max-width:560px)]:[grid-template-areas:'grip_icon_label_remove'_'._._url_.']";
+  "upto-560:grid-cols-[auto_auto_minmax(0,1fr)_auto] " +
+  "upto-560:[grid-template-areas:'grip_icon_label_remove'_'._._url_.']";
 
 function move(links: ProfileLink[], from: number, to: number) {
   const next = [...links];

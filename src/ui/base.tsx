@@ -30,7 +30,7 @@ export function Art({
   const favorite = useFavoriteArtwork(kind === "user" ? null : image, kind === "user" ? undefined : kind, itemId);
   const displayed = preferred ?? favorite ?? image;
   const src = displayed ? imageUrl(displayed, "small") : null;
-  const className = `art art-${kind} ${artFallbackClass}${kind === "user" ? " rounded-full" : ""}`;
+  const className = `art art-${kind} ${artFallbackClass}${kind === "user" ? " rounded-[50%]" : ""}`;
   const fallback = (
     <svg
       className="absolute inset-0 size-full object-cover [border-radius:inherit]"
@@ -102,12 +102,12 @@ export function Async<T>({
 export const sectionHeadingClass =
   "flex-1 text-[22px] [font-weight:700] tracking-[-0.015em] [.side_&]:text-[17px] " +
   "[.mpage_&]:flex-none [.mpage_&]:text-[24px] [.mpage_.side_&]:text-[20px] " +
-  "[@media(max-width:900px)]:[.mpage_&]:text-[20px]";
+  "upto-900:[.mpage_&]:text-[20px]";
 
 export const sectionHeadClass = "section-head flex items-baseline gap-[12px] border-t-0 pt-0";
 export const sectionMoreClass =
   "more whitespace-nowrap text-[14px] font-semibold normal-case tracking-normal text-site-link [font-family:var(--mono)] hover:[text-decoration:underline]";
-export const sectionMoreFooterClass = "more-link [margin:12px_0_0] text-end [&_svg]:size-[14px]";
+export const sectionMoreFooterClass = "more-link [margin:12px_0_0] text-end [&_svg]:size-[14px] [&_.more]:font-normal";
 const badgeBaseClass =
   "badge inline-block [padding:1px_6px] text-[11px] tracking-[0.05em] uppercase [font-family:var(--mono)] [font-weight:500]";
 export const badgeClass = `${badgeBaseClass} [background:var(--ink)] text-site-bg`;
@@ -118,18 +118,18 @@ export const statLabelClass =
 export const statValueClass =
   "stat-value font-site-display text-[24px]/[1.2] font-bold tracking-[-0.02em] " +
   "[&_a]:text-site-ink [&_a:hover]:text-site-link [.hero_&]:[&_a:hover]:underline " +
-  "[@media(max-width:600px)]:text-[20px]";
+  "upto-600:text-[20px]";
 export const boxedStatsClass =
   "stats boxed mb-[28px] flex flex-wrap gap-0 border-0 bg-site-panel " +
   "[&_.stat]:min-w-[140px] [&_.stat]:flex-1 [&_.stat]:p-[14px_18px] " +
-  "[@media(max-width:600px)]:[&_.stat]:min-w-[50%] [@media(max-width:600px)]:[&_.stat]:[border-bottom:1px_solid_var(--line)]";
-export const toolbarLayoutClass = "toolbar mb-[14px] flex flex-wrap items-center justify-between gap-[14px]";
-export const toolbarClass = `${toolbarLayoutClass} [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-stretch`;
+  "upto-600:[&_.stat]:min-w-[50%] upto-600:[&_.stat]:[border-bottom:1px_solid_var(--line)]";
+export const toolbarClass =
+  "toolbar mb-[14px] flex flex-wrap items-center justify-between gap-[14px] upto-600:flex-col upto-600:items-stretch";
 export const sidebarLayoutClass =
   "[:where(.cols)>&]:[@media(600px<width<=900px)]:grid [:where(.cols)>&]:[@media(600px<width<=900px)]:grid-cols-2 " +
   "[:where(.cols)>&]:[@media(600px<width<=900px)]:items-start [:where(.cols)>&]:[@media(600px<width<=900px)]:gap-x-[28px] " +
-  "[:where(.cols)>&]:[@media(max-width:600px)]:block [.cols>&]:[@media(max-width:900px)]:[&>:not(.section)]:col-span-full " +
-  "[.cols>&]:[@media(max-width:900px)]:[&>.section]:mb-[24px] [.cols>&]:[@media(max-width:900px)]:[&>.section]:min-w-0";
+  "[:where(.cols)>&]:upto-600:block [.cols>&]:upto-900:[&>:not(.section)]:col-span-full " +
+  "[.cols>&]:upto-900:[&>.section]:mb-[24px] [.cols>&]:upto-900:[&>.section]:min-w-0";
 export const sidebarClass = `side [background:none] p-0 ${sidebarLayoutClass}`;
 
 export function Section({
@@ -200,11 +200,11 @@ export function Tabs({ items }: { items: [string, string, boolean?][] }) {
 
 export const inlineFormClass =
   "inline-form my-[10px] flex flex-wrap items-center gap-[8px] pointer-coarse:[&>.astryx-button]:min-h-10 " +
-  "[@media(max-width:600px)]:[&>:is(.field,.astryx-text-input,div:has(>.astryx-text-input))]:flex-[1_1_180px] " +
-  "[@media(max-width:600px)]:[&>:is(.field,.astryx-text-input,div:has(>.astryx-text-input))]:min-w-0 " +
-  "[@media(max-width:600px)]:[&>.check]:basis-full [@media(max-width:600px)]:[&>.check]:min-h-10 " +
-  "[@media(max-width:600px)]:[&>.check]:flex [@media(max-width:600px)]:[&>.check]:items-center " +
-  "[@media(max-width:600px)]:[&>.check]:gap-2 " +
+  "upto-600:[&>:is(.field,.astryx-text-input,div:has(>.astryx-text-input))]:flex-[1_1_180px] " +
+  "upto-600:[&>:is(.field,.astryx-text-input,div:has(>.astryx-text-input))]:min-w-0 " +
+  "upto-600:[&>.check]:basis-full upto-600:[&>.check]:min-h-10 " +
+  "upto-600:[&>.check]:flex upto-600:[&>.check]:items-center " +
+  "upto-600:[&>.check]:gap-2 " +
   "[&:has(.astryx-text-input)>.astryx-button]:min-h-[40px] [&:has(.astryx-text-input)>.astryx-button]:px-[16px]";
 function PeriodPicker({ def }: { def: string }) {
   const [period, setPeriod] = useParam("period", def);
@@ -342,7 +342,7 @@ export function useAction({ immediate = false }: { immediate?: boolean } = {}) {
     );
   return { busy, run, note, error };
 }
-export const avatarFrameClass = "avatar block flex-none rounded-full bg-site-panel";
+export const avatarFrameClass = "avatar block flex-none rounded-[50%] bg-site-panel";
 
 export const Avatar = memo(function Avatar({
   user,

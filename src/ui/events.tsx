@@ -33,7 +33,7 @@ export function EventList({ items }: { items: (EventSummary | ArtistEvent)[] }) 
         return (
           <li
             key={e.id}
-            className="flex items-center gap-3 border-b border-site-line py-2.5 [.side_&]:items-start [@media(max-width:600px)]:flex-wrap"
+            className="flex items-center gap-3 border-b border-site-line py-2.5 [.side_&]:items-start upto-600:flex-wrap"
           >
             <div className="w-[50px] flex-none text-center border-none overflow-hidden bg-site-card leading-none pb-1.5">
               <span className={calMonth}>{part({ month: "short" })}</span>

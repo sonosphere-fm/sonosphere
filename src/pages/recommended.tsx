@@ -14,7 +14,7 @@ import type { RecommendedTrack } from "../../shared/recommend";
 type RecTab = Exclude<HomeTab, "home" | "dismissed" | "releases">;
 
 const recommendationGrid =
-  "recs four mb-[36px] columns-2 gap-x-[20px] [@media(max-width:600px)]:gap-x-[10px] [@media(min-width:601px)_and_(max-width:900px)]:columns-3 [@media(min-width:601px)_and_(max-width:900px)]:gap-x-[16px] [@media(width>1000px)]:columns-4";
+  "recs four mb-[36px] columns-2 gap-x-[20px] upto-600:gap-x-[10px] [@media(min-width:601px)_and_(max-width:900px)]:columns-3 [@media(min-width:601px)_and_(max-width:900px)]:gap-x-[16px] [@media(width>1000px)]:columns-4";
 
 const RECOMMENDED_TITLES: Record<RecTab, () => string> = {
   artists: () => t("music.recommendedArtists"),
@@ -81,7 +81,7 @@ function RecommendedPicks({ at }: { at: RecTab }) {
   return (
     <>
       <HomeTabs at={at} />
-      <div className="wrap page home-page pt-0 pb-[48px] [@media(max-width:600px)]:pt-[18px]">
+      <div className="wrap page home-page pt-0 pb-[48px] upto-600:pt-[18px]">
         <h1 className={`${pageTitleClass} mt-[28px] mb-[18px]`}>{RECOMMENDED_TITLES[at]()}</h1>
         <Async q={q}>{(d) => <RecommendedBody d={d} at={at} />}</Async>
       </div>

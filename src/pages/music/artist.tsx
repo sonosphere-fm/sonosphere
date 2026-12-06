@@ -412,7 +412,7 @@ function ArtistSimilar({ name }: { name: string }) {
                   <TagChips tags={s.tags.map((n) => ({ name: n }))} />
                 </div>
                 <div
-                  className="match block h-2 w-[160px] flex-none bg-site-line [@media(max-width:900px)]:w-[70px]"
+                  className="match block h-2 w-[160px] flex-none bg-site-line upto-900:w-[70px]"
                   title={t("music.match", { percent: Math.round(s.match * 100) })}
                 >
                   <span className="block h-full bg-site-accent" style={{ width: `${Math.min(100, s.match * 100)}%` }} />

@@ -235,13 +235,13 @@ export function ChartMaker() {
       >
         <div
           className="cm-bar mb-[32px] grid grid-cols-[minmax(160px,1.4fr)_repeat(2,minmax(120px,1fr))_84px_84px_minmax(120px,1fr)_auto] items-end gap-[12px] bg-site-panel p-[20px]
-            [@media(max-width:1100px)]:grid-cols-3 [@media(max-width:560px)]:grid-cols-2
+            upto-1100:grid-cols-3 upto-560:grid-cols-2
             [&_:is(.astryx-selector,.native-input,.astryx-button)]:box-border
             [&_:is(.astryx-selector,.native-input,.astryx-button):not(.dp-trigger)]:h-[40px]
             [&_:is(.astryx-selector,.native-input,.astryx-button):not(.dp-trigger)]:min-h-[40px]
             [&_.astryx-selector]:w-full"
         >
-          <label className="[@media(max-width:560px)]:col-span-full">
+          <label className="upto-560:col-span-full">
             {t("music.chartUsername")}
             <Input value={form.username} onChange={(e) => set("username", e.target.value)} maxLength={64} required />
           </label>
@@ -327,7 +327,7 @@ export function ChartMaker() {
           )}
         </div>
 
-        <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-[40px] [@media(max-width:900px)]:grid-cols-[minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-[40px] upto-900:grid-cols-[minmax(0,1fr)]">
           <div className="cm-stage grid min-w-0 gap-[12px]">
             {status && (
               <p className={error ? "form-error" : "text-site-muted"} role={error ? "alert" : "status"}>

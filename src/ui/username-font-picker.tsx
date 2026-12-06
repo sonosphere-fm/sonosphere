@@ -83,7 +83,7 @@ export function UsernameFontPicker({
           role="dialog"
           aria-label={t("settings.chooseUsernameFont")}
         >
-          <div className="username-font-grid grid grid-cols-3 gap-[6px] [@media(max-width:480px)]:grid-cols-2">
+          <div className="username-font-grid grid grid-cols-3 gap-[6px] upto-480:grid-cols-2">
             {USERNAME_FONTS.map((font) => (
               <button
                 type="button"

@@ -477,7 +477,7 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       hold: true,
       body: (
         <Scene layout="center">
-          <div className="grid aspect-square w-[min(30vh,40vw)] place-items-center rounded-full bg-(--accent) text-(color:--bg) [&>svg]:size-[70%]">
+          <div className="grid aspect-square w-[min(30vh,40vw)] place-items-center rounded-[50%] bg-(--accent) text-(color:--bg) [&>svg]:size-[70%]">
             <Mark />
           </div>
           <h2 className={huge}>{t("user.orbitOutro")}</h2>

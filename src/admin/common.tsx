@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button, Input, Modal, Textarea } from "../kit";
 import { useAuth } from "../lib";
-import { boxedStatsClass, errorText, toolbarLayoutClass } from "../ui/base";
+import { boxedStatsClass, errorText, toolbarClass } from "../ui/base";
 import type { Role } from "../../shared/site";
 import { t, tx } from "./i18n";
 import type { Permission } from "../../shared/access";
@@ -211,7 +211,7 @@ export const NOTE = "block text-site-ink-2 italic mt-0.5";
 export const RED = "text-site-accent-dark";
 export const TYPE_LABEL = "text-[12px] font-semibold uppercase tracking-[.05em] text-site-muted";
 export const TOOLBAR = cx(
-  toolbarLayoutClass,
+  toolbarClass,
   "[&_.astryx-selector]:min-h-10 [&_.astryx-selector]:text-[15px] [&_.astryx-selector]:font-normal"
 );
 export const TILES = `${boxedStatsClass} [&_.stat-value]:text-[22px]`;
@@ -231,7 +231,7 @@ export const QUOTE = cx(
 );
 export const PICKED_BG = "bg-[light-dark(#fff7f6,#1f2659)]";
 export const CHECK = "check items-center text-[14px] m-0";
-const BARE_BUTTON = "[background:none] [border:0] p-0 [font:inherit] cursor-pointer";
+const BARE_BUTTON = "[background:none] [border:0] p-0 cursor-pointer";
 export const LINKISH = `${BARE_BUTTON} text-site-link text-start hover:underline`;
 
 const FIELD_MIN = cx(

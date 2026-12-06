@@ -201,7 +201,7 @@ export function GroupConversation({ id }: { id: number }) {
         </Link>
         <button
           type="button"
-          className={`${conversationWhoClass} cursor-pointer border-0 p-0 text-start [background:none] [font:inherit]`}
+          className={`${conversationWhoClass} cursor-pointer border-0 p-0 text-start [background:none]`}
           onClick={() => setInfo(!info)}
           aria-expanded={info}
         >

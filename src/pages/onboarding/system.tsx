@@ -8,11 +8,10 @@ export const ALBUMS_PATH = "/charts?kind=albums&period=overall&limit=12";
 
 const ORBIT_SIZE = { import: 10, scrobble: 3, connect: 7, done: 12 };
 const systemPosition = {
-  hello:
-    "left-1/2 top-[26%] [transform:scale(0.46)] [@media(max-width:900px)]:top-[28%] [@media(max-width:900px)]:[transform:scale(0.48)]",
-  done: "left-1/2 top-[33%] [transform:scale(0.72)] [@media(max-width:900px)]:top-[30%] [@media(max-width:900px)]:[transform:scale(0.56)]",
+  hello: "left-1/2 top-[26%] [transform:scale(0.46)] upto-900:top-[28%] upto-900:[transform:scale(0.48)]",
+  done: "left-1/2 top-[33%] [transform:scale(0.72)] upto-900:top-[30%] upto-900:[transform:scale(0.56)]",
   middle:
-    "left-3/4 top-1/2 [transform:scale(0.86)] [@media(max-width:900px)]:left-1/2 [@media(max-width:900px)]:top-[16%] [@media(max-width:900px)]:[transform:scale(0.36)]",
+    "left-3/4 top-1/2 [transform:scale(0.86)] upto-900:left-1/2 upto-900:top-[16%] upto-900:[transform:scale(0.36)]",
 };
 const orbitClass = "ob-orbit absolute inset-0 [transform:rotate(-22deg)] [perspective:2400px]";
 const planeClass = "ob-plane absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(67.8deg)]";
@@ -131,7 +130,7 @@ export function System({ step }: { step: Step }) {
               {[0, 0.22, 0.44].map((delay) => (
                 <i
                   key={delay}
-                  className="absolute top-[30px] left-[30px] box-border size-[580px] animate-[ob-burst_2s_var(--ob-out)_both] rounded-full border-[3px] border-solid border-(--ob-sun) opacity-0"
+                  className="absolute top-[30px] left-[30px] box-border size-[580px] animate-[ob-burst_2s_var(--ob-out)_both] rounded-[50%] border-[3px] border-solid border-(--ob-sun) opacity-0"
                   style={{ animationDelay: `${delay}s` }}
                 />
               ))}

@@ -198,7 +198,7 @@ export function ImageCropper({
       }}
     >
       <div
-        className="flex-[1_1_auto] min-h-0 overflow-y-auto px-[24px] pb-[24px] text-site-ink [@media(max-width:520px)]:px-[14px] [@media(max-width:520px)]:pb-[18px]"
+        className="flex-[1_1_auto] min-h-0 overflow-y-auto px-[24px] pb-[24px] text-site-ink upto-520:px-[14px] upto-520:pb-[18px]"
         aria-busy={busy}
       >
         <div
@@ -280,8 +280,8 @@ export function ImageCropper({
             )}
           </div>
         </div>
-        <div className="flex items-center gap-[28px] pt-[22px] pb-[16px] [@media(max-width:520px)]:flex-wrap [@media(max-width:520px)]:gap-[18px] [@media(max-height:760px)]:pt-[14px] [@media(max-height:760px)]:pb-[10px]">
-          <label className="crop-zoom block min-w-0 flex-1 text-[13px] font-semibold [@media(max-width:520px)]:basis-full">
+        <div className="flex items-center gap-[28px] pt-[22px] pb-[16px] upto-520:flex-wrap upto-520:gap-[18px] [@media(max-height:760px)]:pt-[14px] [@media(max-height:760px)]:pb-[10px]">
+          <label className="crop-zoom block min-w-0 flex-1 text-[13px] font-semibold upto-520:basis-full">
             <span className="flex justify-between">
               {t("common.zoom")}{" "}
               <output className="font-normal text-site-muted tabular-nums">
@@ -299,7 +299,7 @@ export function ImageCropper({
               onChange={(e) => changeZoom(Number(e.target.value))}
             />
           </label>
-          <div className="flex gap-[8px] [@media(max-width:520px)]:mt-[-12px]">
+          <div className="flex gap-[8px] upto-520:mt-[-12px]">
             <button
               className={cropToolClass}
               type="button"

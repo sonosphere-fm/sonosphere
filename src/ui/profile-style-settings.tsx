@@ -142,9 +142,9 @@ export function ProfileStyleSettings({
             user={me!}
             font={value.usernameFont}
           />
-          <div className="bar">
-            <span className="w-[72%] group-not-data-[profile-accent=custom]/profile-preview:bg-[#fbe4e2]" />
-            <b>{t("settings.previewScrobbles", { count: 120 })}</b>
+          <div className="bar relative block h-[28px] whitespace-nowrap ps-[8px] text-[14px] leading-[28px] text-site-ink">
+            <span className="absolute inset-y-0 start-0 w-[72%] group-not-data-[profile-accent=custom]/profile-preview:bg-site-accent-tint" />
+            <b className="relative">{t("settings.previewScrobbles", { count: 120 })}</b>
           </div>
         </div>
       </div>

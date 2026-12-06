@@ -461,7 +461,7 @@ function Earworm({ name, obsession: o }: { name: string; obsession: ProfileDetai
         <Link className="w-[72px] flex-none" to={trackUrl(o.artist, o.title)} tabIndex={-1} aria-hidden="true">
           <Art image={o.image} />
         </Link>
-        <div>
+        <div className="[&>*]:block [&>*]:overflow-hidden [&>*]:text-ellipsis">
           <Link className="strong text-[17px]" to={trackUrl(o.artist, o.title)}>
             {o.title}
           </Link>
