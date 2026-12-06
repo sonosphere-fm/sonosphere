@@ -5,6 +5,50 @@ import { Button } from "../../kit";
 import { dateTime, num, useApi } from "../../lib";
 import { Async } from "../../ui/base";
 
+const stateLabels = {
+  scheduled: "settings.spotifyDebugState_scheduled",
+  due: "settings.spotifyDebugState_due",
+  cooldown: "settings.spotifyDebugState_cooldown",
+  budget: "settings.spotifyDebugState_budget",
+  broken: "settings.spotifyDebugState_broken",
+  banned: "settings.spotifyDebugState_banned",
+} as const;
+
+const workerLabels = {
+  running: "settings.spotifyDebugWorker_running",
+  complete: "settings.spotifyDebugWorker_complete",
+  failed: "settings.spotifyDebugWorker_failed",
+} as const;
+
+const checkLabels = {
+  recent: "settings.spotifyDebugCheck_recent",
+  playing: "settings.spotifyDebugCheck_playing",
+} as const;
+
+const resultLabels = {
+  checking: "settings.spotifyDebugResult_checking",
+  success: "settings.spotifyDebugResult_success",
+  cooldown: "settings.spotifyDebugResult_cooldown",
+  budget: "settings.spotifyDebugResult_budget",
+  quotaStoreUnavailable: "settings.spotifyDebugResult_quotaStoreUnavailable",
+  rateLimited: "settings.spotifyDebugResult_rateLimited",
+  unavailable: "settings.spotifyDebugResult_unavailable",
+  revoked: "settings.spotifyDebugResult_revoked",
+  timeout: "settings.spotifyDebugResult_timeout",
+  failed: "settings.spotifyDebugResult_failed",
+  superseded: "settings.spotifyDebugResult_superseded",
+} as const;
+
+const quotaLabels = {
+  player: "settings.spotifyDebugQuota_player",
+  catalogue: "settings.spotifyDebugQuota_catalogue",
+} as const;
+
+const windowLabels = {
+  burst: "settings.spotifyDebugWindow_burst",
+  day: "settings.spotifyDebugWindow_day",
+} as const;
+
 const timestamp = (at: number | null) => (at ? dateTime(at) : t("settings.spotifyDebugUnknown"));
 const count = (value: number | null) => (value === null ? t("settings.spotifyDebugUnknown") : num(value));
 
@@ -15,7 +59,7 @@ function Details() {
       {(d) => (
         <div className="grid gap-3 mt-2">
           <div className="row">
-            <strong>{t(`settings.spotifyDebugState_${d.state}`)}</strong>
+            <strong>{t(stateLabels[d.state])}</strong>
             <Button kind="btn ghost small" onClick={q.reload}>
               {t("settings.spotifyDebugRefresh")}
             </Button>
@@ -39,7 +83,7 @@ function Details() {
             <p>
               {d.worker
                 ? t("settings.spotifyDebugWorker", {
-                    result: t(`settings.spotifyDebugWorker_${d.worker.state}`),
+                    result: t(workerLabels[d.worker.state]),
                     time: timestamp(d.worker.at),
                   })
                 : t("settings.spotifyDebugNoWorker")}
@@ -51,11 +95,11 @@ function Details() {
               const check = d.checks[kind];
               return (
                 <div className="bg-site-panel p-3" key={kind}>
-                  <strong>{t(`settings.spotifyDebugCheck_${kind}`)}</strong>
+                  <strong>{t(checkLabels[kind])}</strong>
                   {check ? (
                     <>
                       <p>
-                        {timestamp(check.at / 1000)}: {t(`settings.spotifyDebugResult_${check.result}`)}
+                        {timestamp(check.at / 1000)}: {t(resultLabels[check.result])}
                       </p>
                       {check.baseSeconds !== null && check.pace !== null && (
                         <p className="text-sm">
@@ -77,13 +121,13 @@ function Details() {
           <div className="grid gap-2 sm:grid-cols-2">
             {(["player", "catalogue"] as const).map((group) => (
               <div className="bg-site-panel p-3" key={group}>
-                <strong>{t(`settings.spotifyDebugQuota_${group}`)}</strong>
+                <strong>{t(quotaLabels[group])}</strong>
                 {d.quotas[group].restUntil && (
                   <p>{t("settings.spotifyDebugRestUntil", { time: timestamp(d.quotas[group].restUntil) })}</p>
                 )}
                 {d.quotas[group].windows.map((w) => (
                   <div className="mt-2 text-sm" key={w.window}>
-                    <strong>{t(`settings.spotifyDebugWindow_${w.window}`)}</strong>
+                    <strong>{t(windowLabels[w.window])}</strong>
                     <p>
                       {t("settings.spotifyDebugUsage", {
                         used: count(w.used),
