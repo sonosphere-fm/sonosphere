@@ -56,7 +56,8 @@ export function UsernameFontPicker({
       ref={root}
       onKeyDown={keyboard}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        // Safari can blur the focused option without focusing the clicked button.
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
       <button
