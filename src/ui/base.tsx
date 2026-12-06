@@ -9,7 +9,7 @@ import { ImageWithFallback } from "./image";
 import { t } from "../i18n";
 import { CosmeticAvatar } from "./cosmetics";
 import type { UserAppearance } from "../../shared/username-fonts";
-import sonia from "../../brand/sonia.webp";
+import { Mascot } from "./sonia";
 
 export function Art({
   image,
@@ -48,7 +48,7 @@ export function Art({
 
 export const Empty = ({ children }: { children: ReactNode }) => (
   <div className="state empty">
-    <img className="mascot" src={sonia} alt="" width={400} height={519} loading="lazy" />
+    <Mascot />
     {children}
   </div>
 );
