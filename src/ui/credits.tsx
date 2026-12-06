@@ -80,12 +80,15 @@ function CreditList({ kind, artist, title = "" }: CreditsProps) {
   if (!q.data?.items.length) return null;
   return (
     <Section title={t("credits.credits")}>
-      <ul className="credits">
+      <ul className="credits m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-[8px] p-0">
         {byPerson(q.data.items).map((p) => (
           <li key={p.mbid}>
-            <Link to={artistUrl(p.name)}>
-              <b>{p.name}</b>
-              <span>{p.roles.join(", ")}</span>
+            <Link
+              to={artistUrl(p.name)}
+              className="flex h-full min-w-0 flex-col gap-[2px] bg-(--card) px-[12px] py-[10px] text-[13px] leading-[1.35] text-site-muted no-underline [&:hover]:bg-(--fill-hover) [&:hover]:no-underline"
+            >
+              <b className="text-[15px] font-semibold text-site-ink">{p.name}</b>
+              <span className="text-site-ink-2 first-letter:uppercase">{p.roles.join(", ")}</span>
               {p.notes.length > 0 && <span>{p.notes.join(", ")}</span>}
             </Link>
           </li>

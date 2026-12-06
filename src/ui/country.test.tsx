@@ -39,7 +39,7 @@ test("place inputs are labelled by field and never suggest before typing", () =>
 });
 
 test("flags render only for codes the icon set knows", () => {
-  expect(renderToStaticMarkup(<Flag code="JP" />)).toContain('class="flag"');
+  expect(load(renderToStaticMarkup(<Flag code="JP" />))("svg.flag").length).toBe(1);
   expect(renderToStaticMarkup(<Flag code="ZZ" />)).toBe("");
 });
 

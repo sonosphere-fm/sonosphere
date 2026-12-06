@@ -1,5 +1,0 @@
-@layer components {
-  .tiles .rcard-cap strong {
-    @apply text-[16px];
-  }
-}

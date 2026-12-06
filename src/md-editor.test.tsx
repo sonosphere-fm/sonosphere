@@ -40,7 +40,7 @@ test("renders the formatting toolbar and an accessible multiline textbox", () =>
   expect(box.attr("aria-label")).toBe("Body");
   expect(box.attr("aria-multiline")).toBe("true");
   expect(box.attr("data-placeholder")).toBe("Write something");
-  expect(box.attr("class")).toBe("md-input md");
+  expect(box.is(".md-input.md")).toBe(true);
   expect(box.attr("style")).toContain("4 * 1.6em + 22px");
 });
 

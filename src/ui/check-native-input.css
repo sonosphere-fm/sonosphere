@@ -1,5 +1,0 @@
-@layer components {
-  .check input[type="checkbox"]:not(:has(~ span .astryx-checkbox-indicator)) {
-    @apply h-[16px]! min-h-[0]! p-[0]!;
-  }
-}

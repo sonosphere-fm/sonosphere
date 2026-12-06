@@ -18,7 +18,17 @@ import {
 } from "../../lib";
 import { t } from "../../i18n";
 import { logger } from "../../../shared/log";
-import { Async, Avatar, Empty, Pager, Section, useAction } from "../../ui/base";
+import {
+  Async,
+  Avatar,
+  Empty,
+  Pager,
+  Section,
+  errorStateClass,
+  toolbarClass,
+  useAction,
+  pageTitleClass,
+} from "../../ui/base";
 import { UserLabels } from "../../ui/user-labels";
 import { Username } from "../../ui/username";
 import { ReportButton, Shoutbox } from "../../ui/shoutbox";
@@ -36,10 +46,12 @@ export function Journal({ name, mine }: { name: string; mine: boolean }) {
   const q = useApi<JournalList>(`/user/journal${qs({ name, page })}`);
   const empty = mine ? t("user.journalEmptyMine") : t("user.journalEmpty", { name });
   return (
-    <div className="narrow-col">
+    <div className="narrow-col [&:not(:has(>.state))]:max-w-[640px]">
       {mine && (
-        <div className="toolbar">
-          <h2>{t("user.yourJournal")}</h2>
+        <div className={toolbarClass}>
+          <h2 className="[.profile-theme[data-profile-accent=custom]_&]:text-(color:--profile-text)">
+            {t("user.yourJournal")}
+          </h2>
           <Button kind="btn" href={`${base}/new`}>
             <PlusIcon /> {t("user.writePost")}
           </Button>
@@ -49,16 +61,18 @@ export function Journal({ name, mine }: { name: string; mine: boolean }) {
         {(d) =>
           d.items.length ? (
             <>
-              <ul className="journal-list">
+              <ul className="journal-list m-0 list-none p-0">
                 {d.items.map((j) => (
-                  <li key={j.id}>
-                    <h3>
+                  <li key={j.id} className="border-b border-(--line) py-[18px] first:pt-0">
+                    <h3 className="m-[0_0_2px] text-[22px]">
                       <Link to={`${base}/${j.id}`}>{j.title}</Link>
                     </h3>
-                    <p className="muted small">
+                    <p className="muted small m-[0_0_8px]">
                       {date(j.createdAt)} · {t("user.commentCount", { count: j.comments })}
                     </p>
-                    <p className="prose">{plainMd(j.excerpt)}</p>
+                    <p className="prose m-[0_0_8px] max-w-[68ch] leading-[1.6] whitespace-pre-line">
+                      {plainMd(j.excerpt)}
+                    </p>
                   </li>
                 ))}
               </ul>
@@ -112,14 +126,14 @@ export function JournalPost({ name, id, mine }: { name: string; id: number; mine
   return (
     <Async q={q}>
       {(j) => (
-        <article className="narrow-col journal-post">
+        <article className="narrow-col journal-post [&:not(:has(>.state))]:max-w-[640px] [&_.row]:mb-[28px]">
           <p>
             <Link to={base}>
               <LeftIcon /> {t("user.nameJournal", { name })}
             </Link>
           </p>
-          <h1 className="page-title">{j.title}</h1>
-          <p className="muted small journal-by">
+          <h1 className={`${pageTitleClass} mb-[18px]`}>{j.title}</h1>
+          <p className="muted small journal-by flex flex-wrap items-center gap-[6px]">
             <Avatar user={j.author} size={28} />{" "}
             <Link to={userUrl(j.author.username)}>
               <Username user={j.author} />
@@ -127,7 +141,10 @@ export function JournalPost({ name, id, mine }: { name: string; id: number; mine
             <UserLabels name={j.author.username} /> · <span title={dateTime(j.createdAt)}>{date(j.createdAt)}</span>
             {j.updatedAt > j.createdAt + 60 && <> · {t("user.editedAgo", { ago: ago(j.updatedAt) })}</>}
           </p>
-          <Markdown text={j.body} />
+          <Markdown
+            text={j.body}
+            className="prose m-[18px_0_22px] max-w-[68ch] text-[17px]/[1.6] whitespace-pre-line"
+          />
           <div className="row">
             {mine ? (
               <>
@@ -266,7 +283,7 @@ export function JournalEditor({ name, id }: { name: string; id?: number }) {
 
   return (
     <form
-      className="form narrow-col journal-form"
+      className="form narrow-col journal-form [&:not(:has(>.state))]:max-w-[640px]"
       onSubmit={save}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) flushDraft();
@@ -279,7 +296,7 @@ export function JournalEditor({ name, id }: { name: string; id?: number }) {
         </p>
       )}
       {draftSaveFailed && (
-        <p className="state error" role="alert">
+        <p className={errorStateClass} role="alert">
           {t("user.draftSaveFailed")}
         </p>
       )}
@@ -293,8 +310,8 @@ export function JournalEditor({ name, id }: { name: string; id?: number }) {
           autoFocus={!id}
         />
       </label>
-      <div className="field-block">
-        <span className="field-label">{t("user.post")}</span>
+      <div className="flex w-full flex-col gap-[4px]">
+        <span className="text-[14px] font-semibold">{t("user.post")}</span>
         <MdEditor
           label={t("user.post")}
           rows={16}

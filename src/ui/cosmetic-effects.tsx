@@ -803,7 +803,9 @@ export default function CosmeticEffects({
   return (
     <canvas
       ref={ref}
-      className="cos-canvas"
+      className="cos-canvas pointer-events-none fixed inset-0 z-40 h-screen w-screen
+        data-contained:absolute data-contained:z-1 data-contained:size-full data-contained:rounded-[inherit]
+        [&[hidden]]:hidden [.cos-preview_&]:[clip-path:inset(0)]"
       data-contained={contained ? "" : undefined}
       hidden={!needed || !active}
       aria-hidden="true"

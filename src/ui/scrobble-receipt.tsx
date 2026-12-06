@@ -6,6 +6,11 @@ import { Button } from "../kit";
 import { api, invalidateAll, useAuth } from "../lib";
 import { useAction } from "./base";
 
+export const hudItemClass =
+  "hud-item flex flex-none items-start gap-[12px] border border-site-line bg-site-panel p-[12px] " +
+  "text-[14px] leading-[1.4] shadow-[0_8px_28px_rgba(0,0,0,0.35)]";
+export const hudBodyClass = "hud-body flex min-w-0 flex-1 flex-col gap-[2px] text-site-ink wrap-anywhere";
+
 type Result = ScrobblesDeleted | ScrobbleEdited;
 type Notice = { key: string; viewer: string; result: Result; until: number };
 const listeners = new Set<(notice: Notice) => void>();
@@ -73,8 +78,8 @@ export function ScrobbleReceiptItem({ notice, drop }: { notice: Notice; drop: (k
       : t("player.scrobblesEdited", { count: count(result.changed) });
 
   return (
-    <li className="hud-item">
-      <div className="hud-body">
+    <li className={hudItemClass}>
+      <div className={`${hudBodyClass} [&_.muted]:line-clamp-2`}>
         <b>{undone ? t("player.scrobbleChangeUndone") : summary}</b>
         {!undone && "changed" in result && !!receipt?.removed && (
           <span>{t("player.scrobbleDuplicatesRemoved", { count: count(receipt.removed) })}</span>

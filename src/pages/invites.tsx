@@ -1,8 +1,18 @@
 import { Link, Navigate, useParams } from "react-router-dom";
+import { sidebarColumns } from "../ui/column-classes";
 import { Button } from "../kit";
 import { num, useApi, useAuth, userUrl, useTitle } from "../lib";
 import { t } from "../i18n";
-import { Async, Avatar, Empty, Section } from "../ui/base";
+import {
+  Async,
+  Avatar,
+  Empty,
+  Section,
+  sidebarClass,
+  statLabelClass,
+  statValueClass,
+  pageTitleClass,
+} from "../ui/base";
 import { CopyField } from "../ui/copy-field";
 import { oauthStart } from "../ui/oauth";
 import { Username } from "../ui/username";
@@ -15,10 +25,10 @@ export function Invites() {
   useTitle(t("user.invitesTitle"));
   return (
     <div className="wrap page">
-      <h1 className="page-title">{t("user.invitesTitle")}</h1>
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("user.invitesTitle")}</h1>
       <Async q={q}>
         {(d) => (
-          <div className="cols">
+          <div className={sidebarColumns}>
             <div className="main">
               <p className="invite-intro mb-[16px] text-site-ink-2">{t("user.invitesIntro")}</p>
               {d.mine ? (
@@ -32,7 +42,7 @@ export function Invites() {
                 <Leaders items={d.items} />
               </Section>
             </div>
-            <aside className="side">
+            <aside className={sidebarClass}>
               <Rewards />
               <DiscordRoles signedIn={!!d.mine} />
             </aside>
@@ -48,8 +58,8 @@ export function YourInvites({ link, invited }: { link: string; invited: number }
     <div className="invite-link grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[24px] [.main>&]:mb-[34px] [@media(max-width:560px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:560px)]:gap-[12px]">
       <CopyField label={t("user.yourInviteLink")} value={link} />
       <div className="stat text-end [@media(max-width:560px)]:text-start">
-        <div className="stat-label">{t("user.joinedFromLink")}</div>
-        <div className="stat-value">{num(invited)}</div>
+        <div className={statLabelClass}>{t("user.joinedFromLink")}</div>
+        <div className={statValueClass}>{num(invited)}</div>
       </div>
     </div>
   );
@@ -114,10 +124,10 @@ function Role({ role, need, children }: { role: { role: string; color: string };
 function Leaders({ items }: { items: InviteLeader[] }) {
   if (!items.length) return <Empty>{t("user.noInvitesYet")}</Empty>;
   return (
-    <ol className="userlist invite-leaders">
+    <ol className="userlist invite-leaders m-0 list-none p-0">
       {items.map((u, i) => (
-        <li key={u.id}>
-          <span className="rank">{i + 1}</span>
+        <li key={u.id} className="flex items-center gap-3 border-b border-site-line py-2.5">
+          <span className="rank w-[24px] text-end font-bold text-site-muted tabular-nums">{i + 1}</span>
           <Avatar user={u} size={40} />
           <Link className="strong grow" to={userUrl(u.username)}>
             <Username user={u} />
@@ -141,7 +151,7 @@ export function InviteLanding() {
         {(d) => (
           <div className="mx-auto flex max-w-[720px] flex-col items-center gap-[14px] pt-[48px] pb-[24px] text-center">
             <Avatar user={d.inviter} size={88} />
-            <h1 className="page-title m-0">{t("user.invitedYou", { name: d.inviter.username })}</h1>
+            <h1 className={`${pageTitleClass} m-0`}>{t("user.invitedYou", { name: d.inviter.username })}</h1>
             <p className="mb-[8px] max-w-[560px] text-site-ink-2">{t("user.invitedYouBody")}</p>
             <Button kind="btn" href="/join">
               {t("common.join")}

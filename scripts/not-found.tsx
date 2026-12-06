@@ -9,9 +9,9 @@ export function notFoundTemplate() {
         title="@@pageNotFound@@"
         description="@@notFoundBody@@"
         search={
-          <form action="/search" role="search">
+          <form className="mt-[10px] w-full" action="/search" role="search">
             <input
-              className="not-found-search"
+              className="not-found-search w-full border border-site-line bg-site-panel p-[8px_12px]"
               type="search"
               name="q"
               aria-label="@@searchMusic@@"

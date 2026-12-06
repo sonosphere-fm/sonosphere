@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button, Input, Modal, Textarea } from "../kit";
 import { useAuth } from "../lib";
-import { errorText } from "../ui/base";
+import { boxedStatsClass, errorText, toolbarLayoutClass } from "../ui/base";
 import type { Role } from "../../shared/site";
 import { t, tx } from "./i18n";
 import type { Permission } from "../../shared/access";
@@ -211,10 +211,10 @@ export const NOTE = "block text-site-ink-2 italic mt-0.5";
 export const RED = "text-site-accent-dark";
 export const TYPE_LABEL = "text-[12px] font-semibold uppercase tracking-[.05em] text-site-muted";
 export const TOOLBAR = cx(
-  "toolbar items-center",
+  toolbarLayoutClass,
   "[&_.astryx-selector]:min-h-10 [&_.astryx-selector]:text-[15px] [&_.astryx-selector]:font-normal"
 );
-export const TILES = "stats boxed [&_.stat-value]:text-[22px]";
+export const TILES = `${boxedStatsClass} [&_.stat-value]:text-[22px]`;
 export const FACTS = cx(
   "grid grid-cols-[max-content_minmax(0,1fr)] gap-x-[14px] gap-y-1.5 m-0 text-[14px]",
   "[&_dt]:text-site-muted [&_dt]:font-semibold [&_dd]:m-0"

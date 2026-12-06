@@ -19,8 +19,16 @@
     @apply w-[16px]!;
     @apply mt-[3px] flex-none;
   }
+  .check input[type="checkbox"]:not(:has(~ span .astryx-checkbox-indicator)) {
+    @apply h-[16px]! min-h-[0]! p-[0]!;
+  }
+  /* Focused inputs make stacking layers; lift the field above later siblings. */
+  .form > :has(.suggest:focus-within),
+  .form .row > :has(.suggest:focus-within) {
+    @apply relative z-40;
+  }
   .form-error {
-    @apply text-site-accent-dark;
+    @apply text-site-bad;
     @apply [font-weight:600];
     @apply m-[0];
   }
@@ -28,5 +36,69 @@
     @apply text-site-ok;
     @apply [font-weight:600];
     @apply m-[0];
+  }
+}
+
+@layer components {
+  .row {
+    @apply flex gap-[10px];
+    @apply items-center;
+    @apply flex-wrap;
+  }
+  .row.between {
+    @apply justify-between;
+  }
+}
+
+@layer components {
+  .card {
+    border: 1px solid var(--line);
+    @apply p-[18px];
+    background: var(--card);
+    @apply mb-[16px];
+  }
+}
+
+@layer components {
+  .cols {
+    @apply grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    @apply gap-[40px];
+    @apply [align-items:start];
+  }
+  .cols.even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@layer components {
+  .cols.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    @apply gap-[28px];
+  }
+}
+
+@layer components {
+  .section {
+    @apply mb-[34px];
+  }
+}
+
+@layer components {
+  .plain {
+    @apply [list-style:none];
+    @apply m-[0] p-[0];
+  }
+  .plain li {
+    @apply [padding:7px_0];
+    border-bottom: 1px solid var(--line);
+  }
+  .plain li:last-child {
+    border-bottom: 0;
+  }
+  .plain li.card {
+    @apply p-[14px];
+    border: 1px solid var(--line);
+    @apply mb-[10px];
   }
 }

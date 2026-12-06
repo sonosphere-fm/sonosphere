@@ -7,26 +7,37 @@ export const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 const squareVisual = "relative aspect-square w-[min(100cqw,100cqh)]";
 const squareGraphic = "size-[min(100cqw,100cqh)]";
+const systemRank =
+  "absolute right-[-4%] bottom-[-4%] grid aspect-square place-items-center rounded-full bg-(--fg) text-(color:--bg)";
+const binaryBody =
+  "o-binary-body absolute top-1/2 aspect-square w-[36%] [translate:-50%_-50%] [animation:o-turn_16s_linear_infinite_reverse]";
+const wheelAccent = "fill-(--accent) [.t-paper_&]:fill-(--blue)";
+const emblemLine = "fill-none stroke-(--fg) [stroke-width:2.5]";
+const emblemSpin = "origin-center [transform-box:fill-box] [animation:o-turn_30s_linear_infinite]";
+const recordGrooves =
+  "[background:conic-gradient(from_30deg,transparent_0_10%,rgba(255,255,255,0.12)_14%,transparent_20%_60%,rgba(255,255,255,0.08)_64%,transparent_70%),repeating-radial-gradient(circle,#0d0d0d_0_2px,#1b1b1b_2px_4px)]";
 
 export function Cover({
   image,
   round,
   small,
   label,
+  className = "",
 }: {
   image: string | null;
   round?: boolean;
   small?: boolean;
   label: string;
+  className?: string;
 }) {
   const [broken, setBroken] = useState(false);
   return (
     <span
-      className={`o-cover relative grid aspect-square place-items-center overflow-hidden bg-(--accent) text-(color:--bg) [container-type:inline-size] ${round ? "rounded-full" : ""}`}
+      className={`o-cover relative grid place-items-center overflow-hidden text-(color:--bg) [container-type:inline-size] ${round ? "rounded-full" : ""} ${className}`}
     >
       {image && !broken ? (
         <img
-          className="absolute inset-0 size-full object-cover"
+          className="absolute inset-0 size-full object-cover [:where(.o-duo)_&]:mix-blend-multiply [:where(.o-duo)_&]:[filter:grayscale(1)_contrast(1.15)] [:where(.o-slide.on_.o-duo)_&]:[animation:o-zoom_9s_ease-out_both]"
           src={imageUrl(image, small ? "small" : "large")}
           alt=""
           onError={() => setBroken(true)}
@@ -62,7 +73,10 @@ export function Odometer({ value }: { value: string }) {
       {[...value].map((ch, i) =>
         /\d/.test(ch) ? (
           <span key={i} className="inline-block h-[1em] overflow-hidden" aria-hidden="true">
-            <span className="o-odo-strip flex flex-col" style={vars({ "--d": Number(ch), "--c": col++ })}>
+            <span
+              className="o-odo-strip flex flex-col [transition:transform_1.8s_cubic-bezier(0.2,0.8,0.2,1)] [transition-delay:calc(0.25s_+_var(--c)*0.09s)] [:where(.o-slide.on)_&]:[transform:translateY(calc(var(--d)*-1em))]"
+              style={vars({ "--d": Number(ch), "--c": col++ })}
+            >
               {"0123456789".split("").map((d) => (
                 <span className="h-[1em] leading-none" key={d}>
                   {d}
@@ -84,13 +98,23 @@ export function PlanetRing({ items }: { items: { name: string; image: string | n
   const moons = items.slice(0, 6);
   return (
     <div className={`${squareVisual} transform-3d perspective-[1400px]`} aria-hidden="true">
-      <div className="o-ring-plane">
-        <div className="o-ring-spin">
+      <div className="o-ring-plane absolute inset-[2%] rounded-full border-2 border-[color-mix(in_srgb,var(--fg)_40%,transparent)] transform-3d [transform:rotateX(70deg)]">
+        <div className="o-ring-spin absolute inset-0 transform-3d [animation:o-turn_36s_linear_infinite]">
           {moons.map((m, i) => (
-            <div key={m.name} className="o-ring-arm" style={vars({ "--a": `${(360 / moons.length) * i}deg` })}>
-              <div className="o-ring-face">
-                <div className="o-ring-up">
-                  <Cover image={m.image} label={m.name} round small />
+            <div
+              key={m.name}
+              className="o-ring-arm absolute top-1/2 left-1/2 aspect-square w-[17%] -mt-[8.5%] -ml-[8.5%] transform-3d [transform:rotate(var(--a))_translateY(-283%)]"
+              style={vars({ "--a": `${(360 / moons.length) * i}deg` })}
+            >
+              <div className="o-ring-face size-full transform-3d [animation:o-turn_36s_linear_infinite_reverse]">
+                <div className="o-ring-up size-full [transform:rotate(calc(-1*var(--a)))_rotateX(-70deg)]">
+                  <Cover
+                    image={m.image}
+                    label={m.name}
+                    round
+                    small
+                    className="aspect-square w-full bg-(--accent) shadow-[0_0_0_4px_var(--bg)]"
+                  />
                 </div>
               </div>
             </div>
@@ -107,12 +131,14 @@ export function PlanetRing({ items }: { items: { name: string; image: string | n
 export function Vinyl({ image, label }: { image: string | null; label: string }) {
   return (
     <div className="relative aspect-[1.72] w-[min(100cqw,172cqh)]" aria-hidden="true">
-      <div className="o-sleeve">
-        <Cover image={image} label={label} />
+      <div className="o-sleeve absolute top-0 left-0 z-2 aspect-square w-[58%] shadow-[0_30px_80px_rgba(0,0,0,0.5)]">
+        <Cover image={image} label={label} className="aspect-square w-full bg-(--accent)" />
       </div>
-      <div className="o-record">
+      <div
+        className={`o-record absolute top-0 left-0 aspect-square w-[58%] rounded-full shadow-[0_0_0_2px_rgba(255,255,255,0.08),0_20px_60px_rgba(0,0,0,0.5)] [transition:left_1.4s_0.3s_cubic-bezier(0.2,0.8,0.2,1)] after:absolute after:inset-[48.5%] after:rounded-full after:bg-(--ink) after:content-[''] [:where(.o-slide.on)_&]:left-[42%] [:where(.o-slide.on)_&]:[animation:o-turn_3.6s_1.2s_linear_infinite] ${recordGrooves}`}
+      >
         <div className="o-record-label absolute inset-[31%]">
-          <Cover image={image} label={label} round />
+          <Cover image={image} label={label} round className="aspect-square w-full bg-(--accent)" />
         </div>
       </div>
     </div>
@@ -125,11 +151,23 @@ export function Wall({ items }: { items: { name: string; image: string | null }[
     return [...shifted, ...shifted];
   });
   return (
-    <div className="o-wall" aria-hidden="true">
+    <div
+      className="o-wall absolute inset-0 flex flex-col justify-center gap-[2vmin] opacity-55 [transform:rotate(-6deg)_scale(1.2)]"
+      aria-hidden="true"
+    >
       {rows.map((row, r) => (
-        <div key={r} className={`o-wall-row${r % 2 ? " back" : ""}`}>
+        <div
+          key={r}
+          className={`o-wall-row flex w-max gap-[2vmin] ${r % 2 ? "back [animation:o-marquee_50s_linear_infinite_reverse]" : "[animation:o-marquee_50s_linear_infinite]"}`}
+        >
           {row.map((m, i) => (
-            <Cover key={`${m.name}-${i}`} image={m.image} label={m.name} small />
+            <Cover
+              key={`${m.name}-${i}`}
+              image={m.image}
+              label={m.name}
+              small
+              className="aspect-square w-[24vmin] flex-none bg-(--accent)"
+            />
           ))}
         </div>
       ))}
@@ -145,20 +183,31 @@ export function System({ items }: { items: { name: string; image: string | null 
       {moons.map((m, i) => (
         <div
           key={m.name}
-          className="o-orbit"
+          className="o-orbit absolute top-1/2 left-1/2 aspect-square w-[calc(44%+var(--r)*17%)] rounded-full border-2 border-dashed border-[color-mix(in_srgb,var(--fg)_30%,transparent)] [translate:-50%_-50%]"
           style={vars({ "--r": i, "--t": `${18 + i * 7}s`, "--a": `${i * 97}deg` })}
         >
-          <div className="o-orbit-arm">
-            <div className="o-orbit-moon">
-              <Cover image={m.image} label={m.name} round small />
-              <i>{i + 2}</i>
+          <div className="o-orbit-arm absolute inset-0 [transform:rotate(var(--a))] [animation:o-turn_var(--t)_linear_infinite]">
+            <div className="o-orbit-moon absolute top-0 left-1/2 w-[15cqw] [translate:-50%_-50%] [transform:rotate(calc(-1*var(--a)))] [animation:o-turn_var(--t)_linear_infinite_reverse]">
+              <Cover
+                image={m.image}
+                label={m.name}
+                round
+                small
+                className="aspect-square w-full bg-(--accent) shadow-[0_0_0_4px_var(--bg)]"
+              />
+              <i className={`${systemRank} min-w-[34%] [font:700_4cqw/1_var(--display)]`}>{i + 2}</i>
             </div>
           </div>
         </div>
       ))}
-      <div className="o-system-sun">
-        <Cover image={sun.image} label={sun.name} round />
-        <i>1</i>
+      <div className="o-system-sun absolute top-1/2 left-1/2 w-[30cqw] [translate:-50%_-50%]">
+        <Cover
+          image={sun.image}
+          label={sun.name}
+          round
+          className="aspect-square w-full bg-(--accent) shadow-[0_0_0_4px_var(--bg)]"
+        />
+        <i className={`${systemRank} min-w-[30%] [font:700_6cqw/1_var(--display)]`}>1</i>
       </div>
     </div>
   );
@@ -171,8 +220,12 @@ export function Fan({ items }: { items: { title: string; image: string | null }[
   return (
     <div className={squareVisual} aria-hidden="true">
       {cards.map((c, i) => (
-        <div key={`${c.title}-${i}`} className="o-fan-card" style={vars({ "--i": i, "--o": FAN[i] ?? 0 })}>
-          <Cover image={c.image} label={c.title} />
+        <div
+          key={`${c.title}-${i}`}
+          className="o-fan-card absolute top-1/2 left-1/2 z-[calc(10-var(--i))] w-[52%] first:w-[58%] shadow-[0_24px_60px_rgba(0,0,0,0.35)] [translate:-50%_-50%] [transition:transform_1.1s_cubic-bezier(0.2,0.8,0.2,1)] [transition-delay:calc(0.3s_+_var(--i)*0.06s)] [:where(.o-slide.on)_&]:[transform:translateX(calc(var(--o)*30%))_translateY(calc(var(--o)*var(--o)*3%))_rotate(calc(var(--o)*9deg))]"
+          style={vars({ "--i": i, "--o": FAN[i] ?? 0 })}
+        >
+          <Cover image={c.image} label={c.title} className="aspect-square w-full bg-(--accent)" />
         </div>
       ))}
     </div>
@@ -192,20 +245,32 @@ export function Wheel({ values, peak, labels }: { values: number[]; peak: number
   const inner = 36;
   return (
     <svg className={`o-wheel ${squareGraphic} overflow-visible`} viewBox="-100 -100 200 200" aria-hidden="true">
-      <circle r={inner - 6} className="o-wheel-core" />
+      <circle r={inner - 6} className={`o-wheel-core ${wheelAccent}`} />
       {values.map((v, i) => {
         const a0 = -Math.PI / 2 + i * step + gap;
         const a1 = -Math.PI / 2 + (i + 1) * step - gap;
         const r1 = inner + 4 + (v / max) * 50;
         return (
-          <path key={i} d={arc(inner, r1, a0, a1)} className={i === peak ? "peak" : ""} style={vars({ "--i": i })} />
+          <path
+            key={i}
+            d={arc(inner, r1, a0, a1)}
+            className={`origin-center [transform-box:view-box] [transform:scale(0.4)] motion-reduce:[transform:none] [:where(.o-slide.on)_&]:[animation:o-grow_0.9s_cubic-bezier(0.2,0.8,0.2,1)_calc(0.3s_+_var(--i)*0.035s)_both] ${i === peak ? `peak ${wheelAccent}` : "fill-(--fg) opacity-28"}`}
+            style={vars({ "--i": i })}
+          />
         );
       })}
       {labels.map((label, i) => {
         if (!label) return null;
         const a = -Math.PI / 2 + (i + 0.5) * step;
         return (
-          <text key={i} x={92 * Math.cos(a)} y={92 * Math.sin(a)} className={i === peak ? "peak" : ""}>
+          <text
+            key={i}
+            x={92 * Math.cos(a)}
+            y={92 * Math.sin(a)}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            className={`fill-(--fg) font-(family-name:--font) text-[7px] ${i === peak ? "peak font-extrabold" : "font-semibold opacity-75"}`}
+          >
             {label}
           </text>
         );
@@ -238,11 +303,14 @@ export function Calendar({
     return { date, level: (counts.get(date) ?? 0) / max, inStreak, i: i + lead };
   });
   return (
-    <div className="o-cal" aria-hidden="true">
+    <div
+      className="o-cal mt-[2vh] grid w-full grid-cols-[repeat(53,minmax(0,1fr))] grid-rows-[repeat(7,auto)] gap-[3px] [@media(max-aspect-ratio:1/1)]:gap-px"
+      aria-hidden="true"
+    >
       {cells.map((c) => (
         <i
           key={c.date}
-          className={c.inStreak ? "streak" : c.level ? "on" : ""}
+          className={`aspect-square opacity-0 motion-reduce:opacity-100 [:where(.o-slide.on)_&]:[animation:o-fade_0.4s_calc(0.4s_+_var(--w)*0.02s)_both] ${c.inStreak ? "streak bg-(--accent)" : c.level ? "on bg-[color-mix(in_srgb,var(--fg)_calc(var(--l)*100%),transparent)]" : "bg-[color-mix(in_srgb,var(--fg)_14%,transparent)]"}`}
           style={vars({
             "--l": c.level ? 0.3 + 0.7 * Math.sqrt(c.level) : 0,
             gridColumn: Math.floor(c.i / 7) + 1,
@@ -265,12 +333,28 @@ export function Target({ pct }: { pct: number }) {
   return (
     <svg className={squareGraphic} viewBox="-100 -100 200 200" aria-hidden="true">
       {[90, 70, 50, 30].map((r) => (
-        <circle key={r} r={r} className="o-target-ring" />
+        <circle
+          key={r}
+          r={r}
+          className="o-target-ring fill-none stroke-(--fg) [stroke-opacity:0.3] [stroke-width:1.5]"
+        />
       ))}
       {dots.map((d, i) => (
-        <circle key={i} cx={d.x} cy={d.y} r={1.6} className="o-target-dot" style={vars({ "--i": i })} />
+        <circle
+          key={i}
+          cx={d.x}
+          cy={d.y}
+          r={1.6}
+          className="o-target-dot fill-(--fg) opacity-45"
+          style={vars({ "--i": i })}
+        />
       ))}
-      <circle cx={you * 0.7} cy={-you * 0.7} r={7} className="o-target-you" />
+      <circle
+        cx={you * 0.7}
+        cy={-you * 0.7}
+        r={7}
+        className="o-target-you origin-center fill-(--accent) stroke-(--fg) [stroke-width:2] [transform-box:fill-box] [animation:o-pulse_1.6s_ease-in-out_infinite]"
+      />
     </svg>
   );
 }
@@ -279,17 +363,22 @@ export function Binary({ me, them }: { me: string; them: { name: string; image: 
   return (
     <div className={squareVisual} aria-hidden="true">
       <div className="absolute inset-[22%] rounded-full border-2 border-dashed border-[color-mix(in_srgb,var(--fg)_35%,transparent)]" />
-      <div className="o-binary-spin">
-        <div className="o-binary-body a">
+      <div className="o-binary-spin absolute inset-0 [animation:o-turn_16s_linear_infinite]">
+        <div className={`${binaryBody} a left-[22%]`}>
           <span
-            className="o-binary-me grid aspect-square place-items-center rounded-full bg-(--accent) text-(color:--bg) [&>svg]:size-[68%]"
+            className="o-binary-me grid aspect-square w-full place-items-center rounded-full bg-(--accent) text-(color:--bg) shadow-[0_0_0_6px_var(--bg)] [&>svg]:size-[68%]"
             title={me}
           >
             <Mark />
           </span>
         </div>
-        <div className="o-binary-body b">
-          <Cover image={them.image} label={them.name} round />
+        <div className={`${binaryBody} b left-[78%]`}>
+          <Cover
+            image={them.image}
+            label={them.name}
+            round
+            className="aspect-square w-full bg-(--accent) shadow-[0_0_0_6px_var(--bg)]"
+          />
         </div>
       </div>
     </div>
@@ -305,15 +394,15 @@ export function Emblem({ status }: { status: OrbitStatus }) {
     >
       {status === "singleStar" && (
         <>
-          <ellipse rx="86" ry="30" className="line" transform="rotate(-20)" />
-          <path className="fill spin" d="M0-52 12-16 50-16 19 6 31 44 0 21-31 44-19 6-50-16-12-16Z" />
-          <circle cx="78" cy="-30" r="7" className="accent" />
+          <ellipse rx="86" ry="30" className={emblemLine} transform="rotate(-20)" />
+          <path className={`fill-(--fg) ${emblemSpin}`} d="M0-52 12-16 50-16 19 6 31 44 0 21-31 44-19 6-50-16-12-16Z" />
+          <circle cx="78" cy="-30" r="7" className="fill-(--accent)" />
         </>
       )}
       {status === "nightSide" && (
         <>
-          <circle r="52" className="fill" />
-          <circle r="52" cx="22" cy="-10" className="bg" />
+          <circle r="52" className="fill-(--fg)" />
+          <circle r="52" cx="22" cy="-10" className="fill-(--bg)" />
           {[
             [60, -60],
             [-70, -40],
@@ -321,47 +410,62 @@ export function Emblem({ status }: { status: OrbitStatus }) {
             [-50, 70],
             [20, -80],
           ].map(([x, y]) => (
-            <circle key={`${x}${y}`} cx={x} cy={y} r="3" className="fill twinkle" />
+            <circle
+              key={`${x}${y}`}
+              cx={x}
+              cy={y}
+              r="3"
+              className="fill-(--fg) [animation:o-blink_2.4s_ease-in-out_infinite]"
+            />
           ))}
         </>
       )}
       {status === "explorer" && (
         <>
-          <path d="M-80 70C-40 70-60 10-10 10S30-50 70-60" className="line dash" />
-          <circle cx="-80" cy="70" r="8" className="fill" />
-          <circle cx="-10" cy="10" r="12" className="fill" />
-          <circle cx="70" cy="-60" r="18" className="accent" />
+          <path
+            d="M-80 70C-40 70-60 10-10 10S30-50 70-60"
+            className={`${emblemLine} [stroke-dasharray:6_8] [animation:o-march_2s_linear_infinite]`}
+          />
+          <circle cx="-80" cy="70" r="8" className="fill-(--fg)" />
+          <circle cx="-10" cy="10" r="12" className="fill-(--fg)" />
+          <circle cx="70" cy="-60" r="18" className="fill-(--accent)" />
         </>
       )}
       {status === "onRepeat" && (
-        <g className="spin">
+        <g className={emblemSpin}>
           {[30, 40, 50, 60, 70].map((r) => (
-            <ellipse key={r} rx={r} ry={r * 0.4} className="line" />
+            <ellipse key={r} rx={r} ry={r * 0.4} className={emblemLine} />
           ))}
-          <circle cx="70" r="8" className="accent" />
-          <circle r="18" className="fill" />
+          <circle cx="70" r="8" className="fill-(--accent)" />
+          <circle r="18" className="fill-(--fg)" />
         </g>
       )}
       {status === "dailyRotation" && (
-        <g className="spin">
+        <g className={emblemSpin}>
           {Array.from({ length: 7 }, (_, i) => {
             const a = (i / 7) * Math.PI * 2;
             return (
-              <circle key={i} cx={66 * Math.cos(a)} cy={66 * Math.sin(a)} r="13" className={i ? "fill" : "accent"} />
+              <circle
+                key={i}
+                cx={66 * Math.cos(a)}
+                cy={66 * Math.sin(a)}
+                r="13"
+                className={i ? "fill-(--fg)" : "fill-(--accent)"}
+              />
             );
           })}
-          <circle r="66" className="line" />
+          <circle r="66" className={emblemLine} />
         </g>
       )}
       {status === "wideOrbit" && (
         <>
           {[40, 62, 84].map((r, i) => (
-            <ellipse key={r} rx={r * 1.15} ry={r * 0.5} className="line" transform={`rotate(${-15 + i * 12})`} />
+            <ellipse key={r} rx={r * 1.15} ry={r * 0.5} className={emblemLine} transform={`rotate(${-15 + i * 12})`} />
           ))}
-          <circle r="16" className="fill" />
-          <circle cx="-90" cy="10" r="6" className="accent" />
-          <circle cx="60" cy="-30" r="5" className="fill" />
-          <circle cx="20" cy="40" r="7" className="fill" />
+          <circle r="16" className="fill-(--fg)" />
+          <circle cx="-90" cy="10" r="6" className="fill-(--accent)" />
+          <circle cx="60" cy="-30" r="5" className="fill-(--fg)" />
+          <circle cx="20" cy="40" r="7" className="fill-(--fg)" />
         </>
       )}
     </svg>

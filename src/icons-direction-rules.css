@@ -1,5 +1,0 @@
-@layer components {
-  [dir="rtl"] .flip-rtl {
-    transform: scaleX(-1);
-  }
-}

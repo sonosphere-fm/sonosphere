@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { clock, artistUrl, date, num, qs, trackUrl, useApi, userUrl } from "../../lib";
 import { locale, t, tx } from "../../i18n";
 import { Button } from "../../kit";
-import { Art, Empty, Section, Stat } from "../../ui/base";
+import { Art, Empty, Section, Stat, boxedStatsClass } from "../../ui/base";
 import { BarChart } from "../../ui/charts";
 import { Username } from "../../ui/username";
 import {
@@ -143,11 +143,11 @@ function MilestoneList({ name }: { name: string }) {
     <>
       {data.items.length > 0 && (
         <Section title={t("user.milestones")}>
-          <ul className="feed [&_.art]:w-[44px] [&_.art]:flex-none">
+          <ul className="feed m-0 list-none p-0 [&_.art]:w-[44px] [&_.art]:flex-none">
             {data.items.map(({ n, track }) => (
-              <li key={n}>
+              <li key={n} className="flex items-center gap-3 border-b border-site-line py-2.5">
                 <Art image={track.image} />
-                <div className="grow">
+                <div className="grow [&>*]:block [&>*]:overflow-hidden [&>*]:text-ellipsis">
                   <span className="strong">
                     {n === 1 ? t("user.firstScrobble") : t("user.scrobbleNumber", { n: num(n) })}
                   </span>
@@ -171,11 +171,11 @@ function MilestoneList({ name }: { name: string }) {
       )}
       {data.firsts.length > 0 && (
         <Section title={t("user.firstPlays")}>
-          <ul className="feed [&_.art]:w-[44px] [&_.art]:flex-none">
+          <ul className="feed m-0 list-none p-0 [&_.art]:w-[44px] [&_.art]:flex-none">
             {data.firsts.map(({ plays, track }) => (
-              <li key={track.id}>
+              <li key={track.id} className="flex items-center gap-3 border-b border-site-line py-2.5">
                 <Art image={track.image} />
-                <div className="grow">
+                <div className="grow [&>*]:block [&>*]:overflow-hidden [&>*]:text-ellipsis">
                   <Link className="strong" to={artistUrl(track.artist)}>
                     {track.artist}
                   </Link>
@@ -197,7 +197,7 @@ export function StatsBody({ s, name }: { s: ListeningStats; name: string }) {
   const language = locale();
   const plays = s.days.reduce((sum, d) => sum + d.count, 0);
   const title = (
-    <h2 className="report-title">
+    <h2 className="report-title mb-[16px] text-[26px] [.profile-theme[data-profile-accent=custom]_&]:text-(color:--profile-text)">
       {tx("user.statsTitle", { name: <Username name={name} /> })} <span className="muted">· {s.year}</span>
     </h2>
   );
@@ -228,7 +228,9 @@ export function StatsBody({ s, name }: { s: ListeningStats; name: string }) {
       <Section title={t("user.scrobblesByDay")}>
         <PixelGrid name={name} year={s.year} today={s.today} days={s.days} language={language} />
       </Section>
-      <div className="stats boxed">
+      <div
+        className={`${boxedStatsClass} [.profile-theme[data-profile-accent=custom]_&]:[background:var(--profile-surface)]`}
+      >
         <Stat
           label={t("user.daysListened")}
           value={num(s.days.length)}

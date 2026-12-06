@@ -9,6 +9,15 @@ export const orbitButton =
   "inline-flex min-h-[48px] cursor-pointer items-center justify-center border-2 border-(--fg) px-[22px] py-0 " +
   "tracking-[0.05em] uppercase no-underline [font:700_15px/1_var(--font)]";
 export const orbitPrimaryButton = "bg-(--fg) text-(color:--bg)!";
+export const orbitReveal = [
+  "[&>*]:opacity-0",
+  "motion-reduce:[&>*]:opacity-100",
+  "[:where(.o-slide.on)_&>*]:[animation:o-rise_0.8s_cubic-bezier(0.2,0.8,0.2,1)_both]",
+  "[:where(.o-slide.on)_&>:nth-child(2)]:[animation-delay:0.12s]",
+  "[:where(.o-slide.on)_&>:nth-child(3)]:[animation-delay:0.26s]",
+  "[:where(.o-slide.on)_&>:nth-child(4)]:[animation-delay:0.4s]",
+  "[:where(.o-slide.on)_&>:nth-child(5)]:[animation-delay:0.55s]",
+].join(" ");
 
 const posterImage = "absolute inset-0 size-full object-contain";
 
@@ -60,10 +69,14 @@ export function PosterPanel({ name, year }: { name: string; year: number }) {
   };
 
   return (
-    <div className="o-poster relative z-1 h-full">
-      <h2 className="o-big">{t("user.orbitPoster")}</h2>
+    <div
+      className={`o-poster relative z-1 grid h-full grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] grid-rows-[auto_auto_auto_1fr] content-center gap-x-[5vw] gap-y-[3vh] px-[calc(var(--pad-x)+56px)] pt-[96px] pb-[48px] [grid-template-areas:'stage_head'_'stage_picker'_'stage_actions'_'stage_.'] [@media(max-aspect-ratio:1/1)]:flex [@media(max-aspect-ratio:1/1)]:flex-col [@media(max-aspect-ratio:1/1)]:gap-[1.6vh] [@media(max-aspect-ratio:1/1)]:px-(--pad-x) [@media(max-aspect-ratio:1/1)]:pt-[76px] [@media(max-aspect-ratio:1/1)]:pb-[72px] ${orbitReveal}`}
+    >
+      <h2 className="o-big tracking-[-0.025em] [overflow-wrap:break-word] [font:700_min(var(--big),8svh)/0.98_var(--display)] [grid-area:head]">
+        {t("user.orbitPoster")}
+      </h2>
       <div
-        className={`o-poster-stage relative [&>svg]:absolute [&>svg]:inset-[35%] [&>svg]:text-(color:--accent) ${current && !rendered ? "loading" : ""}`}
+        className={`o-poster-stage relative h-[calc(100svh-160px)] [grid-area:stage] [@media(max-aspect-ratio:1/1)]:h-auto [@media(max-aspect-ratio:1/1)]:min-h-0 [@media(max-aspect-ratio:1/1)]:flex-1 [&>svg]:absolute [&>svg]:inset-[35%] [&>svg]:text-(color:--accent) ${current && !rendered ? "loading [&.loading]:[animation:o-blink_1.4s_ease-in-out_infinite]" : ""}`}
       >
         {rendered ? (
           <img
@@ -84,9 +97,15 @@ export function PosterPanel({ name, year }: { name: string; year: number }) {
         )}
       </div>
       {unreachable ? (
-        <p className="o-sub">{t("user.orbitPosterUnavailable")}</p>
+        <p className="o-sub max-w-[34ch] [font:500_var(--sub)/1.35_var(--font)] [grid-area:picker]">
+          {t("user.orbitPosterUnavailable")}
+        </p>
       ) : (
-        <div className="o-templates grid-cols-3 gap-[12px]" role="radiogroup" aria-label={t("user.orbitPosterStyle")}>
+        <div
+          className="o-templates grid max-w-[min(420px,40svh)] grid-cols-3 gap-[12px] [grid-area:picker] [@media(max-aspect-ratio:1/1)]:flex [@media(max-aspect-ratio:1/1)]:max-w-none [@media(max-aspect-ratio:1/1)]:overflow-x-auto [@media(max-aspect-ratio:1/1)]:[scrollbar-width:none]"
+          role="radiogroup"
+          aria-label={t("user.orbitPosterStyle")}
+        >
           {templates?.map((tpl) => {
             const ready = done[tpl.slug];
             return (
@@ -96,7 +115,7 @@ export function PosterPanel({ name, year }: { name: string; year: number }) {
                 role="radio"
                 aria-checked={tpl.slug === chosen}
                 aria-label={tpl.name}
-                className={`o-tpl aspect-[9/16] cursor-pointer border-[3px] border-transparent bg-none p-0 aria-checked:border-(--accent) ${!ready && failed[tpl.slug] ? "hidden" : ""}`}
+                className={`o-tpl aspect-[9/16] [@media(max-aspect-ratio:1/1)]:w-[13vw] [@media(max-aspect-ratio:1/1)]:flex-none cursor-pointer border-[3px] border-transparent bg-none p-0 aria-checked:border-(--accent) ${!ready && failed[tpl.slug] ? "hidden" : ""}`}
                 onClick={() => setChosen(tpl.slug)}
               >
                 <img

@@ -1,9 +1,0 @@
-@layer components {
-  @media (pointer: coarse) {
-    .chip {
-      @apply min-h-[32px];
-      @apply inline-flex;
-      @apply items-center;
-    }
-  }
-}

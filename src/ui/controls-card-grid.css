@@ -1,7 +1,0 @@
-@layer components {
-  .cardgrid {
-    @apply grid;
-    grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
-    @apply [gap:18px_14px];
-  }
-}

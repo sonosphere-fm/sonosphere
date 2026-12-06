@@ -44,6 +44,22 @@ type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & 
   loading?: boolean;
 };
 
+const loadingButtonClass =
+  "[&:where(:has(.astryx-spinner))]:relative aria-busy:cursor-progress [&_.astryx-spinner]:hidden! " +
+  "[&:has(.astryx-spinner)>span[aria-hidden=true]:not(:first-child)]:invisible " +
+  "[&>span:first-child:has(.astryx-spinner)]:absolute [&>span:first-child:has(.astryx-spinner)]:inset-0 " +
+  "[&>span:first-child:has(.astryx-spinner)]:grid [&>span:first-child:has(.astryx-spinner)]:place-items-center " +
+  "[&>span:first-child:has(.astryx-spinner)]:opacity-100 [&>span:first-child:has(.astryx-spinner)]:visible " +
+  "[&>span:first-child:has(.astryx-spinner)]:animate-none [&>span:first-child:has(.astryx-spinner)]:after:box-border " +
+  "[&>span:first-child:has(.astryx-spinner)]:after:border-solid " +
+  "[&>span:first-child:has(.astryx-spinner)]:after:[border-width:2.5px] " +
+  "[&>span:first-child:has(.astryx-spinner)]:after:[border-inline-end-color:transparent] " +
+  "[&>span:first-child:has(.astryx-spinner)]:after:rounded-full [&>span:first-child:has(.astryx-spinner)]:after:size-[18px] " +
+  "[&.play-btn>span:first-child:has(.astryx-spinner)]:after:size-[14px] " +
+  "[&.play-btn>span:first-child:has(.astryx-spinner)]:after:[border-width:2px] " +
+  "[&>span:first-child:has(.astryx-spinner)]:after:animate-[spin_0.7s_linear_infinite] " +
+  "motion-reduce:[&>span:first-child:has(.astryx-spinner)]:after:[animation-duration:1.4s]";
+
 /**
  * kind: "btn" (primary), "btn ghost", "btn danger", plus "small". Anything else is a bare control whose
  * look comes from its own class (love, play-btn, chip...).
@@ -56,7 +72,7 @@ export function Button({ kind = "", children, disabled, loading, type, title, hr
   else if (k.includes("ghost")) variant = "secondary";
   else if (k.includes("danger")) variant = "destructive";
   const extra = k.filter((c) => !["btn", "ghost", "danger", "small"].includes(c));
-  const className = [solid ? "" : "bare", ...extra].filter(Boolean).join(" ") || undefined;
+  const className = [solid ? "" : "bare", ...extra, loadingButtonClass].filter(Boolean).join(" ");
   const ariaLabel = rest["aria-label"];
   const text = useMemo(() => (ariaLabel ? "" : textOf(children).replace(/\s+/g, " ").trim()), [ariaLabel, children]);
   const label = ariaLabel || text || title || t("common.button");
@@ -81,6 +97,25 @@ export function Button({ kind = "", children, disabled, loading, type, title, hr
 
 const TEXT = new Set(["text", "password", "email", "search", "tel", "url"]);
 const isText = (t: string): t is TextInputType => TEXT.has(t);
+
+const controlSurfaceClass =
+  "rounded-none border border-[color:var(--control-edge)] bg-site-card " +
+  "[box-shadow:inset_0_1px_3px_var(--inset)] focus-within:border-site-accent " +
+  "focus-within:[box-shadow:inset_0_1px_3px_var(--inset),0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)] " +
+  "forced-colors:focus-within:[outline:2px_solid_Highlight] " +
+  "forced-colors:focus-within:outline-offset-[1px]";
+
+const insetControlClass = `${controlSurfaceClass} focus-within:[outline:0]`;
+
+export const textInputControlClass =
+  `${insetControlClass} min-h-[40px] [&_input:focus-visible]:[outline:0] ` +
+  "[&_input::placeholder]:text-site-muted [&_input::placeholder]:opacity-100";
+
+const fileInputClass =
+  "w-full cursor-pointer bg-site-card p-[6px] file:me-[12px] file:h-[32px] file:cursor-pointer file:[border:0] " +
+  "file:bg-[var(--fill)] file:px-[16px] file:py-0 file:[font-family:inherit] file:[line-height:inherit] " +
+  "file:text-[13px] file:font-semibold file:tracking-[0.06em] file:text-site-ink file:uppercase " +
+  "[&::file-selector-button:hover]:bg-[var(--fill-hover)]";
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> };
 
@@ -125,7 +160,7 @@ export function Input({
       <input
         {...rest}
         ref={ref}
-        className={"native-input " + (className || "")}
+        className={["native-input", type === "file" && fileInputClass, className].filter(Boolean).join(" ")}
         type={type}
         value={value}
         onChange={onChange}
@@ -160,7 +195,8 @@ export function Input({
       isRequired={required}
       htmlName={name}
       autoComplete={autoComplete}
-      containerClassName={"field " + (className || "")}
+      containerClassName={`field min-w-0 flex-1 ${className || ""}`}
+      controlClassName={textInputControlClass}
     />
   );
 }
@@ -174,6 +210,21 @@ type SearchFieldProps = {
   clearable?: boolean;
 };
 
+const searchInputClass =
+  "flex h-full [&>div]:flex [&>div]:h-full [&>div]:min-w-0 [&>div]:flex-1 " +
+  "[&_.astryx-text-input]:flex [&_.astryx-text-input]:h-full [&_.astryx-text-input]:min-h-0 " +
+  "[&_.astryx-text-input]:min-w-0 [&_.astryx-text-input]:flex-1 [&_.astryx-text-input]:rounded-none " +
+  "[&_.astryx-text-input]:px-[14px] [&_.astryx-text-input]:py-0 [&_.astryx-text-input]:[outline:0] [&_input]:w-full " +
+  "[&_.astryx-text-input.astryx-text-input]:border-0 [&_.astryx-text-input.astryx-text-input]:[background:transparent] " +
+  "[&_.astryx-text-input.astryx-text-input]:[box-shadow:none] " +
+  "forced-colors:[&_.astryx-text-input:focus-within]:[outline:0]";
+
+const searchButtonClass =
+  "search-go inline-flex h-auto w-[48px] flex-none items-center justify-center rounded-none p-0 text-[18px] " +
+  "[border-inline-start:1px_solid_var(--line)] [background:var(--card)] text-site-ink-2 " +
+  "[&:hover]:[background:var(--panel)] [&:hover]:text-site-ink " +
+  "[.profile-theme[data-profile-accent=custom]_&]:text-(color:--profile-text)";
+
 /** Put it inside a <form>. */
 export function SearchField({
   value,
@@ -184,8 +235,9 @@ export function SearchField({
   clearable,
 }: SearchFieldProps) {
   return (
-    <div className="search-field">
+    <div className={`search-field flex h-[46px] w-full items-stretch overflow-hidden ${controlSurfaceClass}`}>
       <Input
+        className={searchInputClass}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
@@ -193,11 +245,16 @@ export function SearchField({
         autoFocus={autoFocus}
       />
       {clearable && value && (
-        <Button kind="search-clear" type="button" aria-label={t("common.clearSearch")} onClick={() => onChange("")}>
+        <Button
+          kind="search-clear h-auto w-[36px] min-w-0 flex-none rounded-none border-0 p-0 text-site-muted [background:none] [&:hover]:text-site-ink [&:hover]:[background:none]"
+          type="button"
+          aria-label={t("common.clearSearch")}
+          onClick={() => onChange("")}
+        >
           <XCircleIcon />
         </Button>
       )}
-      <Button kind="search-go" aria-label={t("common.search")}>
+      <Button kind={searchButtonClass} aria-label={t("common.search")}>
         <SearchIcon />
       </Button>
     </div>
@@ -233,7 +290,8 @@ export function Textarea({
       isRequired={rest.required}
       htmlMaxLength={maxLength}
       htmlName={name}
-      containerClassName={"field " + (className || "")}
+      containerClassName={`field min-w-0 flex-1 ${className || ""}`}
+      controlClassName={`${insetControlClass} [&_textarea:focus-visible]:[outline:0] [&_textarea::placeholder]:text-site-muted [&_textarea::placeholder]:opacity-100`}
     />
   );
 }
@@ -271,6 +329,7 @@ export function Select({
       options={items}
       renderOption={custom}
       renderValue={custom}
+      controlClassName={`${insetControlClass} font-medium [&_:focus-visible]:[outline:0]`}
     />
   );
 }
@@ -294,8 +353,27 @@ export function Modal({
       }}
       width={width}
       purpose="form"
+      className={
+        "rounded-none bg-site-card text-site-ink [--astryx-dialog-padding:24px] [--astryx-dialog-padding-inline:24px] " +
+        "[&_.form>p:first-child]:mt-0 [&_:is(h1,h2,h3):focus]:[outline:none] " +
+        "[&_.astryx-heading[tabindex='-1']:is(:focus,:focus-visible)]:[outline:none] " +
+        "[&_.astryx-button[data-variant=secondary]:not(.bare):is(:not(:disabled,[aria-disabled=true]),[aria-busy=true])]:border-0 " +
+        "[&_.astryx-button[data-variant=secondary]:not(.bare):is(:not(:disabled,[aria-disabled=true]),[aria-busy=true])]:bg-(--fill) " +
+        "[&_.astryx-button[data-variant=secondary]:not(.bare):is(:not(:disabled,[aria-disabled=true]),[aria-busy=true])]:text-site-ink " +
+        "[&_.astryx-button[data-variant=secondary]:hover:not(.bare):is(:not(:disabled,[aria-disabled=true]),[aria-busy=true])]:bg-(--fill-hover)"
+      }
     >
-      <DialogHeader title={title} onOpenChange={() => onClose()} />
+      <DialogHeader
+        title={title}
+        onOpenChange={() => onClose()}
+        className={
+          "[&>div]:p-0! [&_.astryx-dialog-header]:p-0! [&_.astryx-dialog-header]:[margin:0_0_14px]! " +
+          "[&_.astryx-dialog-header]:min-h-0 [&_.astryx-dialog-header]:items-center " +
+          "[&_.astryx-dialog-header_:is(h1,h2,h3)]:m-0 [&_.astryx-dialog-header_:is(h1,h2,h3)]:text-[22px] " +
+          "[&_.astryx-dialog-header_:is(h1,h2,h3)]:font-bold [&_.astryx-dialog-header_:is(h1,h2,h3)]:leading-[1.2] " +
+          "[&_.astryx-dialog-header-end-content]:me-[-8px]"
+        }
+      />
       {children}
     </Dialog>
   );
@@ -352,10 +430,24 @@ function Confirm({ a, close }: { a: Ask; close: () => void }) {
   );
 }
 
+export const pagerClass =
+  "pager mt-[22px] flex flex-wrap items-center justify-center gap-[4px] " +
+  "[&_button]:border-2 [&_button]:border-site-line [&_button]:bg-none [&_button]:px-[11px] [&_button]:py-[4px] " +
+  "[&_button]:[font-weight:600] [&_button:hover:not(:disabled):not(.on)]:border-site-ink " +
+  "[&_button.on]:border-site-accent [&_button.on]:bg-site-accent [&_button.on]:text-site-on-accent " +
+  "[&_i]:px-[4px] [&_i]:not-italic [&_i]:text-site-muted";
+
 export function Pages({ page, pages, onChange }: { page: number; pages: number; onChange: (p: number) => void }) {
   return (
-    <div className="pager">
+    <div className={pagerClass}>
       <Pagination
+        className={
+          "[&_.astryx-button]:min-w-[38px] [&_.astryx-button]:[border:0] " +
+          "[&_.astryx-button]:rounded-none [&_.astryx-button]:tracking-[0] " +
+          "[&_.astryx-button:hover:not([aria-current=page],:disabled,[aria-disabled=true])]:[background:var(--panel)] " +
+          "[&_.astryx-button[aria-current=page]:not(:disabled,[aria-disabled=true])]:[background:var(--ink)] " +
+          "[&_.astryx-button[aria-current=page]:not(:disabled,[aria-disabled=true])]:text-site-bg"
+        }
         label={t("common.pagination")}
         page={page}
         totalPages={pages}

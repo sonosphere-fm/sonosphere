@@ -1,9 +1,0 @@
-@layer components {
-  .native-input {
-    border: 1px solid var(--edge);
-    @apply [background:var(--card)];
-    @apply p-[8px_10px];
-    @apply rounded-[0];
-    @apply max-w-full;
-  }
-}

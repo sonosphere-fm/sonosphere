@@ -51,7 +51,7 @@ export function SessionSettings() {
       <Async q={q}>
         {({ items }) => (
           <>
-            <ul className="feed">
+            <ul className="feed m-0 list-none p-0">
               {items
                 .toSorted((a, b) => Number(b.current) - Number(a.current))
                 .map((s) => (
@@ -93,8 +93,8 @@ function SessionRow({
     });
 
   return (
-    <li className="flex flex-wrap items-center gap-3">
-      <div className="grow min-w-0">
+    <li className="flex flex-wrap items-center gap-3 border-b border-site-line py-2.5">
+      <div className="grow min-w-0 [&>*]:block [&>*]:overflow-hidden [&>*]:text-ellipsis">
         <strong>{label}</strong>
         {s.current && <span> · {t("sessions.thisDevice")}</span>}
         <p className="muted small">{activity}</p>

@@ -22,7 +22,19 @@ import {
   userUrl,
   useTitle,
 } from "../../lib";
-import { Art, Async, DateRange, Empty, ErrorBox, Pager, Section, Tabs, Pane, useRange } from "../../ui/base";
+import {
+  Art,
+  Async,
+  DateRange,
+  Empty,
+  ErrorBox,
+  Pager,
+  Section,
+  Tabs,
+  Pane,
+  toolbarClass,
+  useRange,
+} from "../../ui/base";
 import { EventList } from "../../ui/events";
 import { Grid, TrackList, UserList } from "../../ui/lists";
 import { MoreMenu } from "../../ui/more-menu";
@@ -53,6 +65,10 @@ import {
   Listeners,
   TrendingBand,
   SIDE_LINKS,
+  musicColumnsClass,
+  musicPageClass,
+  musicMainClass,
+  musicSideClass,
 } from "./entity";
 
 type ArtistTab = "overview" | "tracks" | "albums" | "similar" | "images" | "wiki" | "listeners" | "shoutbox";
@@ -98,8 +114,8 @@ function albumSub(x: ArtistData["topAlbums"][number]) {
 function Overview({ a, base }: { a: ArtistData; base: string }) {
   const { me } = useAuth();
   return (
-    <div className="cols">
-      <div className="main">
+    <div className={musicColumnsClass}>
+      <div className={musicMainClass}>
         <YourScrobbles
           count={a.userPlaycount}
           to={me ? `${userUrl(me.username)}/library/music/${enc(a.name)}` : undefined}
@@ -138,7 +154,7 @@ function Overview({ a, base }: { a: ArtistData; base: string }) {
           <Grid below kind="artist" cols={6} items={a.similar} />
         </Section>
       </div>
-      <aside className="side">
+      <aside className={musicSideClass}>
         {a.similar.length > 0 && (
           <Section title={t("music.similarTo")}>
             <Grid
@@ -248,7 +264,7 @@ export function ArtistPage({ tab }: { tab: ArtistTab }) {
                 onDone={q.reload}
               />
             )}
-            <div className="wrap page mpage">
+            <div className={musicPageClass}>
               <Pane>
                 {tab === "overview" && <Overview a={a} base={base} />}
                 {tab === "tracks" && <ArtistTracks name={a.name} />}
@@ -314,7 +330,7 @@ function ArtistTracks({ name }: { name: string }) {
   const q = useApi<ArtistTracksData>(artistTracksPath(name, page, useRange()));
   return (
     <>
-      <div className="toolbar">
+      <div className={toolbarClass}>
         <h2>{t("music.topTracks")}</h2>
         <DateRange />
       </div>
@@ -339,7 +355,7 @@ function ArtistAlbums({ name }: { name: string }) {
   const pick = (v: string) => setSp(v === "singles" || v === "appearances" ? { type: v } : {});
   return (
     <>
-      <div className="toolbar">
+      <div className={toolbarClass}>
         <h2>
           {type === "appearances" ? t("music.appearsOn") : type === "singles" ? t("music.singles") : t("music.albums")}
         </h2>
@@ -382,21 +398,24 @@ function ArtistSimilar({ name }: { name: string }) {
     <Async q={q}>
       {(d) =>
         d.items.length ? (
-          <ul className="similar">
+          <ul className="similar m-0 list-none p-0">
             {d.items.map((s) => (
-              <li key={s.id}>
+              <li key={s.id} className="flex items-center gap-3 border-b border-site-line py-2.5">
                 <Link to={artistUrl(s.name)} className="w-[72px] flex-none max-[600px]:w-14">
                   <Art image={s.image} kind="artist" itemId={s.id} />
                 </Link>
-                <div className="grow">
+                <div className="grow [&>*]:block [&>*]:overflow-hidden [&>*]:text-ellipsis">
                   <Link className="strong" to={artistUrl(s.name)}>
                     {s.name}
                   </Link>
                   <span className="muted small">{t("music.listenerCount", { count: s.listeners })}</span>
                   <TagChips tags={s.tags.map((n) => ({ name: n }))} />
                 </div>
-                <div className="match" title={t("music.match", { percent: Math.round(s.match * 100) })}>
-                  <span style={{ width: `${Math.min(100, s.match * 100)}%` }} />
+                <div
+                  className="match block h-2 w-[160px] flex-none bg-site-line [@media(max-width:900px)]:w-[70px]"
+                  title={t("music.match", { percent: Math.round(s.match * 100) })}
+                >
+                  <span className="block h-full bg-site-accent" style={{ width: `${Math.min(100, s.match * 100)}%` }} />
                 </div>
               </li>
             ))}

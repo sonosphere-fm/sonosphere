@@ -4,7 +4,9 @@ import { Username } from "../../ui/username";
 import { Button } from "../../kit";
 import { Link } from "react-router-dom";
 import { clock, date, num, qs, tagUrl, useApi, useParam, userUrl } from "../../lib";
-import { Async, Empty, Section, Stat } from "../../ui/base";
+import { Async, Empty, Section, Stat, boxedStatsClass, toolbarClass } from "../../ui/base";
+import { subTabsClass } from "../../ui/tab-classes";
+import { evenColumns } from "../../ui/column-classes";
 import { locale, t, tx } from "../../i18n";
 import { BarChart } from "../../ui/charts";
 import { Grid, RankList, TrackList } from "../../ui/lists";
@@ -19,6 +21,8 @@ import { BlastsBody } from "./blasts";
 import { CompareReports } from "./report-comparison";
 import { StatsBody } from "./stats";
 
+const REPORT_TITLE =
+  "report-title mb-[16px] text-[26px] [.profile-theme[data-profile-accent=custom]_&]:text-(color:--profile-text)";
 const hh = (hour: number) => String(hour).padStart(2, "0");
 const most = <T extends { count: number }>(xs: T[]) => [...xs].sort((a, b) => b.count - a.count)[0];
 
@@ -87,7 +91,7 @@ function ReportBody({ r, name, type, offset }: { r: ListeningReport; name: strin
   if (!r.totals.playcount) {
     return (
       <>
-        <h2 className="report-title">{title}</h2>
+        <h2 className={REPORT_TITLE}>{title}</h2>
         <Empty>{emptyText(type)}</Empty>
       </>
     );
@@ -108,7 +112,7 @@ function ReportBody({ r, name, type, offset }: { r: ListeningReport; name: strin
   });
   return (
     <div className="report">
-      <h2 className="report-title">
+      <h2 className={REPORT_TITLE}>
         {headline(type, name)}{" "}
         <span className="muted">
           · {title}
@@ -122,7 +126,9 @@ function ReportBody({ r, name, type, offset }: { r: ListeningReport; name: strin
           </Link>
         </p>
       )}
-      <div className="stats boxed">
+      <div
+        className={`${boxedStatsClass} [.profile-theme[data-profile-accent=custom]_&]:[background:var(--profile-surface)]`}
+      >
         <Stat
           label={t("user.statScrobbles")}
           value={num(r.totals.playcount)}
@@ -149,7 +155,7 @@ function ReportBody({ r, name, type, offset }: { r: ListeningReport; name: strin
           hint={type !== "all" && <Delta now={r.totals.tracks} before={r.previous.tracks} />}
         />
       </div>
-      <div className="cols even">
+      <div className={evenColumns}>
         <Section title={type === "year" || type === "all" ? t("user.scrobblesByMonth") : t("user.scrobblesByDay")}>
           <BarChart
             data={byBucket}
@@ -162,7 +168,7 @@ function ReportBody({ r, name, type, offset }: { r: ListeningReport; name: strin
           <p className="muted small">{t("user.peakHour", { hour: `${hh(peak.hour)}:00` })}</p>
         </Section>
       </div>
-      <div className="cols three">
+      <div className="cols three [@media(max-width:900px)]:grid-cols-1 [@media(max-width:900px)]:gap-[8px]">
         <Section title={t("user.topArtists")}>
           <RankList
             kind="artist"
@@ -182,7 +188,7 @@ function ReportBody({ r, name, type, offset }: { r: ListeningReport; name: strin
           />
         </Section>
       </div>
-      <div className="cols even">
+      <div className={evenColumns}>
         <Section
           title={
             type === "all"
@@ -203,12 +209,22 @@ function ReportBody({ r, name, type, offset }: { r: ListeningReport; name: strin
         </Section>
         <Section title={t("user.topTags")}>
           {r.tags.length ? (
-            <ul className="tagbars">
+            <ul className="tagbars m-0 list-none p-0">
               {r.tags.map((tag) => (
-                <li key={tag.name}>
-                  <Link to={tagUrl(tag.name)}>{tag.name}</Link>
-                  <span>
-                    <i style={{ width: `${(tag.weight / r.tags[0].weight) * 100}%` }} />
+                <li key={tag.name} className="grid grid-cols-[130px_1fr] items-center gap-[12px] py-[5px]">
+                  <Link className="truncate" to={tagUrl(tag.name)}>
+                    {tag.name}
+                  </Link>
+                  <span className="block h-[8px] bg-(--line)">
+                    <i
+                      className={
+                        "block h-full bg-site-accent [.profile-theme[data-profile-accent=custom]_&]:[border-inline-start:3px_solid_var(--profile-text)] " +
+                        "[.profile-theme[data-profile-accent=custom]_&]:[background:linear-gradient(90deg,var(--profile-accent),var(--profile-accent-end))] " +
+                        "forced-colors:[.profile-theme[data-profile-accent=custom]_&]:[background:Highlight] " +
+                        "forced-colors:[.profile-theme[data-profile-accent=custom]_&]:[border-inline-start-color:Highlight]"
+                      }
+                      style={{ width: `${(tag.weight / r.tags[0].weight) * 100}%` }}
+                    />
                   </span>
                 </li>
               ))}
@@ -253,8 +269,8 @@ export function Report({ name, type }: { name: string; type: ReportTab }) {
   const base = `${userUrl(name)}/listening-report`;
   return (
     <>
-      <div className="toolbar">
-        <nav className="tabs sub">
+      <div className={toolbarClass}>
+        <nav className={subTabsClass}>
           <Link
             aria-current={type === "week" ? "page" : undefined}
             className={type === "week" ? "active" : ""}

@@ -23,7 +23,7 @@ import {
   userUrl,
   useTitle,
 } from "../../lib";
-import { Async, Section, Tabs, useAction, Pane } from "../../ui/base";
+import { Async, Section, Tabs, useAction, Pane, inlineFormClass } from "../../ui/base";
 import { Grid, LoveButton, TrackList } from "../../ui/lists";
 import { shortMusicUrl } from "../../../shared/paths";
 import { Shoutbox } from "../../ui/shoutbox";
@@ -48,6 +48,10 @@ import {
   Trend,
   Listeners,
   TrendingBand,
+  musicColumnsClass,
+  musicPageClass,
+  musicMainClass,
+  musicSideClass,
 } from "./entity";
 
 type ModalProps = { track: Pick<TrackData, "id" | "title">; onClose: () => void };
@@ -102,7 +106,7 @@ function AddToPlaylist({ track, onClose, username }: ModalProps & { username: st
           onPage={(page) => setFilter({ term: filter.term, page })}
         />
       </Suspense>
-      <form className="inline-form" onSubmit={create}>
+      <form className={inlineFormClass} onSubmit={create}>
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -292,13 +296,13 @@ export function TrackPage({ tab }: { tab: "overview" | "wiki" }) {
             <AddToPlaylist key={item.id} track={item} username={me.username} onClose={() => setModal(null)} />
           )}
           {modal === "obsession" && <SetObsession track={item} onClose={() => setModal(null)} />}
-          <div className="wrap page mpage">
+          <div className={musicPageClass}>
             <Pane>
               {tab === "wiki" ? (
                 <WikiPage key={item.id} type="track" id={item.id} title={item.title} />
               ) : (
-                <div className="cols">
-                  <div className="main">
+                <div className={musicColumnsClass}>
+                  <div className={musicMainClass}>
                     <YourScrobbles count={item.userPlaycount} />
                     <About
                       wiki={item.wiki}
@@ -325,7 +329,7 @@ export function TrackPage({ tab }: { tab: "overview" | "wiki" }) {
                       <Shoutbox type="track" id={item.id} limit={10} />
                     </Section>
                   </div>
-                  <aside className="side">
+                  <aside className={musicSideClass}>
                     <ByArtist name={item.artist} image={item.artistImage} />
                     <Trend data={item.trend} />
                   </aside>

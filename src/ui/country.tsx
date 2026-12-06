@@ -1,11 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { textInputControlClass } from "../kit";
 import { api, num } from "../lib";
 import { canSuggestEventPlace, type EventPlace, type EventPlaces } from "../../shared/events";
 import { COUNTRIES, COUNTRY_ALIASES, countryCode, countryName, countryNameOf } from "../../shared/countries";
 import { locale, t } from "../i18n";
 import { CountryLabel } from "./country-label";
 import { Flag } from "./flag";
+import { suggestClass, suggestListClass, suggestOptionClass } from "./suggest";
 
 type Row = { key: string; label: string; sub?: ReactNode; count: number; icon?: ReactNode; place?: EventPlace };
 
@@ -123,7 +125,7 @@ function Suggest({
     onBlur: leave,
   };
   return (
-    <div className="suggest">
+    <div className={suggestClass}>
       <TextInput
         label={label}
         isLabelHidden
@@ -132,13 +134,14 @@ function Suggest({
         isRequired={required}
         startIcon={icon}
         containerClassName="field"
+        controlClassName={textInputControlClass}
         autoComplete="off"
         onChange={type}
         onKeyDown={keys}
         {...combobox}
       />
       {shown && (
-        <ul className="suggest-list" role="listbox" id={id} ref={list} aria-label={label}>
+        <ul className={suggestListClass} role="listbox" id={id} ref={list} aria-label={label}>
           {rows.map((r, i) => (
             <li
               key={r.key}
@@ -146,18 +149,21 @@ function Suggest({
               data-i={i}
               role="option"
               aria-selected={i === hi}
-              className={i === hi ? "on" : undefined}
+              className={`${suggestOptionClass} cursor-pointer [&.on]:bg-(--accent-faint)${i === hi ? " on" : ""}`}
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setHi(i)}
               onClick={() => pick(r)}
             >
               {r.icon}
-              <span className="suggest-name">
+              <span className="suggest-name flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                 {r.label}
-                {r.sub && <small>{r.sub}</small>}
+                {r.sub && <small className="ms-[8px] text-[13px] font-normal text-site-muted">{r.sub}</small>}
               </span>
               {r.count > 0 && (
-                <span className="suggest-count" title={t("common.eventCount", { count: r.count })}>
+                <span
+                  className="suggest-count text-[13px] text-site-muted tabular-nums"
+                  title={t("common.eventCount", { count: r.count })}
+                >
                   {num(r.count)}
                 </span>
               )}

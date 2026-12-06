@@ -14,10 +14,18 @@ export function FeedLinks({ name, hidden, locked }: { name: string; hidden: bool
     tracks: "features.tracks",
   } as const;
   return (
-    <nav className="feed-links" aria-label={t("features.feeds")}>
+    <nav
+      className="feed-links mt-12 flex flex-wrap gap-[4px_16px] text-[14px] text-site-muted"
+      aria-label={t("features.feeds")}
+    >
       <span>{t("features.feeds")}</span>
       {kinds.map((kind) => (
-        <a key={kind} href={`/api/feeds/${encodeURIComponent(name)}/${kind}`} type="application/rss+xml">
+        <a
+          className="text-site-ink-2"
+          key={kind}
+          href={`/api/feeds/${encodeURIComponent(name)}/${kind}`}
+          type="application/rss+xml"
+        >
           {t(labels[kind as keyof typeof labels])}
         </a>
       ))}

@@ -88,8 +88,8 @@ function SettingsForm({ initial, saved }: { initial: AdminSettings; saved: (s: A
           </label>
         </Section>
         <Section title={t("admin.announcementBanner")}>
-          <label className="field-block">
-            <span className="field-label">{t("admin.message")}</span>
+          <label className="field-block flex w-full flex-col gap-[4px]">
+            <span className="text-[14px] font-semibold">{t("admin.message")}</span>
             <Textarea
               rows={2}
               value={f.announcement}
@@ -98,8 +98,8 @@ function SettingsForm({ initial, saved }: { initial: AdminSettings; saved: (s: A
               placeholder={t("admin.noBannerPlaceholder")}
             />
           </label>
-          <label className="field-block">
-            <span className="field-label">{t("admin.style")}</span>
+          <label className="field-block flex w-full flex-col gap-[4px]">
+            <span className="text-[14px] font-semibold">{t("admin.style")}</span>
             <Select
               label={t("admin.style")}
               value={f.announcementTone}
@@ -112,16 +112,18 @@ function SettingsForm({ initial, saved }: { initial: AdminSettings; saved: (s: A
           </label>
           <p className="muted small">{t("admin.bannerHint")}</p>
           {announcement && (
-            <div className={`site-banner ${f.announcementTone} preview`}>
-              <div className="site-banner-in">
+            <div
+              className={`site-banner ${f.announcementTone} preview mt-[4px] [border:1px_solid_light-dark(#c9d6f5,#2a3796)]`}
+            >
+              <div className="site-banner-in [padding:8px_12px]">
                 <span>{announcement}</span>
               </div>
             </div>
           )}
         </Section>
         <Section title={t("admin.wallPosts")}>
-          <label className="field-block">
-            <span className="field-label">{t("admin.longestWallPostChars")}</span>
+          <label className="field-block flex w-full flex-col gap-[4px]">
+            <span className="text-[14px] font-semibold">{t("admin.longestWallPostChars")}</span>
             <Input
               type="number"
               min={50}

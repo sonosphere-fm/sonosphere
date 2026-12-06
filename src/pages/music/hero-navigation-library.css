@@ -1,28 +1,27 @@
 @layer components {
-  .hero-tabs .tabs {
-    @apply gap-[4px] [border:0];
-  }
-  .hero-tabs .tabs a {
-    background: rgba(255, 255, 255, 0.1);
-    color: #ece7db;
-    @apply [border:0];
-  }
-  .hero-tabs .tabs a:hover {
-    @apply [background:var(--sun)];
-    @apply text-site-on-sun [border:0];
-  }
-  .hero-tabs .tabs a.active {
-    @apply [background:var(--bg)];
-    @apply text-site-ink [border:0];
-  }
-  .hero .chip {
+  .chip {
     @apply [background:none];
-    border-color: rgba(255, 255, 255, 0.5);
-    color: #fff;
+    border: 1.5px solid var(--ink);
+    @apply [padding:2px_8px] text-[12px] [font-weight:500];
+    letter-spacing: 0.01em;
+    @apply text-site-ink;
   }
-  .hero .chip:hover {
+  .chip:hover {
     @apply [background:var(--sun)];
-    border-color: var(--sun);
+    border-color: var(--ink);
     @apply text-site-on-sun;
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  .hero a {
+    @apply text-site-ink;
+  }
+  .hero a:hover {
+    @apply text-site-link underline;
+  }
+  .hero a.astryx-button:hover {
+    @apply no-underline;
   }
 }

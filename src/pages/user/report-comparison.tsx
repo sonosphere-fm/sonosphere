@@ -5,8 +5,9 @@ import { t } from "../../i18n";
 import { Spinner } from "../../icons";
 import { Button, Input } from "../../kit";
 import { artistUrl, clock, date, num, qs, useApi } from "../../lib";
-import { Async, Section, Stat } from "../../ui/base";
-import { Grid } from "../../ui/lists";
+import { Async, Section, Stat, boxedStatsClass } from "../../ui/base";
+import { chartTableClass, Grid } from "../../ui/lists";
+import { evenColumns } from "../../ui/column-classes";
 
 const calendarDate = (value: string) => date(Date.parse(value) / 1000, { timeZone: "UTC" });
 
@@ -35,7 +36,9 @@ function Volume({ period, label }: { period: ComparisonPeriod; label: string }) 
     <div>
       <h4>{label}</h4>
       <p className="muted">{range}</p>
-      <div className="stats boxed">
+      <div
+        className={`${boxedStatsClass} [.profile-theme[data-profile-accent=custom]_&]:[background:var(--profile-surface)]`}
+      >
         <Stat label={t("user.statScrobbles")} value={num(period.playcount)} />
         <Stat
           label={t("user.listeningTime")}
@@ -59,14 +62,14 @@ function ComparisonResults({ path }: { path: string }) {
       {({ baseline, compared, movers }) => (
         <>
           <Section title={t("user.comparisonVolume")}>
-            <div className="cols even">
+            <div className={evenColumns}>
               <Volume period={baseline} label={t("user.comparisonBaseline")} />
               <Volume period={compared} label={t("user.comparisonCompared")} />
             </div>
           </Section>
           <Section title={t("user.comparisonMovers")}>
             {movers.length ? (
-              <table className="chartlist">
+              <table className={chartTableClass}>
                 <thead>
                   <tr>
                     <th scope="col">{t("music.artist")}</th>
@@ -111,7 +114,7 @@ export function CompareReports({ name }: { name: string }) {
           setPath(`/user/report-comparison${qs({ name, ...ranges, ...clock() })}`);
         }}
       >
-        <div className="cols even w-full">
+        <div className={`${evenColumns} w-full`}>
           <RangeFields period="baseline" today={today} />
           <RangeFields period="compared" today={today} />
         </div>

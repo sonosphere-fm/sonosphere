@@ -1,9 +1,0 @@
-@layer components {
-  .shouts li {
-    @apply items-start;
-  }
-  .shouts p {
-    margin: 2px 0 0;
-    @apply whitespace-pre-line wrap-anywhere;
-  }
-}

@@ -16,6 +16,8 @@ import { useReportScrobbleReceipt } from "./scrobble-receipt";
 
 type Scope = "one" | EditScope;
 const toScope = (v: string): Scope => (v === "track" || v === "album" || v === "artist" ? v : "one");
+const menuItemClass =
+  "scrobble-menu-item min-h-[32px] px-[8px] py-[4px] pointer-coarse:min-h-[44px] [&_.ico]:size-[16px]";
 
 export function ScrobbleMenu({
   row,
@@ -60,13 +62,13 @@ export function ScrobbleMenu({
   const ownerItems = mine && (
     <>
       <DropdownMenuItem
-        className="scrobble-menu-item"
+        className={menuItemClass}
         icon={<EditIcon />}
         label={<span className="small">{t("player.editScrobble")}</span>}
         onClick={() => setEditing(true)}
       />
       <DropdownMenuItem
-        className="scrobble-menu-item"
+        className={menuItemClass}
         icon={<CheckIcon />}
         label={<span className="small">{t("player.selectScrobble")}</span>}
         onClick={() => {
@@ -75,7 +77,7 @@ export function ScrobbleMenu({
         }}
       />
       <DropdownMenuItem
-        className="scrobble-menu-item scrobble-menu-delete"
+        className={`${menuItemClass} scrobble-menu-delete`}
         icon={<DeleteIcon />}
         label={<span className="small">{t("player.deleteScrobble")}</span>}
         variant="destructive"
@@ -88,7 +90,7 @@ export function ScrobbleMenu({
     <>
       {shareable && (
         <DropdownMenuItem
-          className="scrobble-menu-item"
+          className={menuItemClass}
           label={<span className="small">{copied ? t("common.copied") : t("common.copyLink")}</span>}
           hasCloseOnSelect={false}
           onClick={copy}
@@ -115,7 +117,16 @@ export function ScrobbleMenu({
           variant: "ghost",
           size: "sm",
           type: "button",
-          className: "bare scrobble-menu-trigger",
+          className:
+            "bare scrobble-menu-trigger pointer-events-none relative size-[var(--scrobble-action-size)] " +
+            "min-h-[var(--scrobble-action-size)] min-w-[var(--scrobble-action-size)] p-0 opacity-0 " +
+            "[background:transparent] text-site-muted after:absolute after:inset-[-6px] " +
+            "pointer-coarse:after:inset-[-8px] [&_.ico]:size-[16px] " +
+            "[&:hover]:bg-(--fill-hover) [&:hover]:text-site-ink aria-expanded:bg-(--fill-hover) aria-expanded:text-site-ink " +
+            "aria-expanded:pointer-events-auto aria-expanded:opacity-100 " +
+            "[.chartlist_tr:is(:hover,:has(:focus-visible))_&]:pointer-events-auto " +
+            "[.chartlist_tr:is(:hover,:has(:focus-visible))_&]:opacity-100 " +
+            "[@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
           children: <MoreIcon />,
         }}
       >

@@ -8,6 +8,47 @@ type NamedUser = UserAppearance & { username: string | null };
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@?";
 
+const gradientName =
+  "bg-clip-text [-webkit-text-fill-color:transparent] [text-shadow:none] [background-size:200%_100%]";
+
+const nameClasses: Record<string, string> = {
+  rainbow: `${gradientName} [background-image:linear-gradient(100deg,#ff416c,#ff922b,#ffe34d,#38e884,#34cfff,#7480ff,#d85cff,#ff416c)]
+    data-[name-palette=pastel]:[background-image:linear-gradient(100deg,#f4a9c4,#f5d69b,#afe0c2,#a9d3f5,#cfb5ed,#f4a9c4)]`,
+  wave: `${gradientName} [background-image:linear-gradient(100deg,var(--ink),var(--accent),var(--ink))]`,
+  fire: `${gradientName} [background-image:linear-gradient(100deg,light-dark(#96320f,#ffc47c),light-dark(#b9600d,#ff9475))]`,
+  frost: `${gradientName} [background-image:linear-gradient(100deg,light-dark(#116273,#b7f1ff),light-dark(#48589e,#cdd0ff))]`,
+  chrome: `${gradientName} [background-image:linear-gradient(180deg,var(--ink)_0%,var(--muted)_45%,var(--ink)_50%,var(--muted)_90%)]`,
+  glitch: "[text-shadow:-1px_0_#cd5587,1px_0_#318995]",
+  neon: `text-[color:var(--_lit)] [text-shadow:var(--_glow)]
+    [--_lit:light-dark(color-mix(in_srgb,var(--link)_45%,var(--ink)),color-mix(in_srgb,#fff_70%,var(--link)))]
+    [--_glow:0_0_1px_light-dark(transparent,#fff),0_0_3px_light-dark(color-mix(in_srgb,var(--link)_50%,transparent),var(--link)),0_0_8px_light-dark(color-mix(in_srgb,var(--link)_45%,transparent),color-mix(in_srgb,var(--link)_75%,transparent)),0_0_18px_color-mix(in_srgb,var(--link)_45%,transparent),0_0_36px_color-mix(in_srgb,var(--link)_20%,transparent)]`,
+  vapor: "[text-shadow:-1px_0_#f27bb5b3,1px_0_#43e0f0b3]",
+  halo: `text-[color:color-mix(in_srgb,#fff_80%,var(--accent))]
+    [text-shadow:0_0_2px_color-mix(in_srgb,var(--accent)_80%,transparent),0_0_8px_color-mix(in_srgb,var(--accent)_45%,transparent),0_0_22px_color-mix(in_srgb,var(--accent)_20%,transparent)]`,
+  echo: "[text-shadow:0.06em_0.06em_0_color-mix(in_srgb,var(--accent)_50%,transparent),0.12em_0.12em_0_color-mix(in_srgb,var(--accent)_22%,transparent)]",
+  shimmer: `bg-clip-text [-webkit-text-fill-color:transparent] [text-shadow:none] bg-no-repeat
+    [background-image:linear-gradient(100deg,transparent_40%,#ffcf33_47%,#fff3b0_50%,#ffcf33_53%,transparent_60%),linear-gradient(var(--ink),var(--ink))]
+    [background-size:200%_100%,100%_100%] [background-position:150%_0,0_0]`,
+  spotlight: `bg-clip-text [-webkit-text-fill-color:transparent] [text-shadow:none] bg-no-repeat
+    [background-image:radial-gradient(circle_at_var(--cos-spot)_50%,var(--ink)_0_16%,var(--muted)_46%)]`,
+  decrypt: "inline-block",
+  eq: "[.hero-name_&]:inline-block",
+  "pixel-mixtape": "[--pixel-color:light-dark(#af3858,#f27683)] [--pixel-y:-0.2em] [--pixel-x:0em]",
+  "pixel-orbit": "[--pixel-color:light-dark(#4056b3,#aabaff)] [--pixel-y:0em] [--pixel-x:0.17em]",
+  "pixel-garden": "[--pixel-color:light-dark(#316c44,#74cb8f)] [--pixel-y:-0.29em] [--pixel-x:0em]",
+  "pixel-arcade": "[--pixel-color:light-dark(#9b36ae,#ed80f4)] [--pixel-y:0.12em] [--pixel-x:-0.15em]",
+};
+
+const particleClasses: Record<string, string> = {
+  sparkle: `size-[0.24em] [background:light-dark(#a46c0b,#ffe7a1)]
+    [clip-path:polygon(50%_0,62%_38%,100%_50%,62%_62%,50%_100%,38%_62%,0_50%,38%_38%)]
+    [filter:drop-shadow(0_0_1px_#fff8)_drop-shadow(0_0_3px_#ffcf33aa)]`,
+  frost: `size-[0.12em] rotate-45 [border:1px_solid_light-dark(#367ca5,#d5f7ff)]
+    [box-shadow:0_0_1px_#fff,0_0_4px_#8bdfff99,0_0_9px_#8bdfff40]`,
+  fire: `top-[80%] size-[0.12em] rounded-[50%] [background:light-dark(#d35d1d,#ffb85c)]
+    [box-shadow:0_0_1px_#ffe2b0,0_0_4px_#ff7529aa,0_0_10px_#ff752944]`,
+};
+
 const visibleNames = new Map<Element, () => void>();
 let fontObserver: IntersectionObserver | undefined;
 
@@ -71,6 +112,7 @@ export function Username({
   name,
   font,
   style,
+  className,
   ref,
   ...props
 }: Omit<ComponentProps<"span">, "children"> & {
@@ -95,12 +137,15 @@ export function Username({
     });
   }, [family, selected]);
   const nameEffect = user?.cosmetics?.find((c) => c.slot === "name_fx");
+  const effect = nameEffect?.id.replace("name.", "");
+  const particleClass = effect && particleClasses[effect];
   const pixel = nameEffect && pixelCollection(nameEffect.id);
   return (
     <span
       {...props}
       ref={target}
-      data-name-fx={nameEffect?.id.replace("name.", "")}
+      className={effect ? `relative ${nameClasses[effect] ?? ""} ${className ?? ""}`.trim() : className}
+      data-name-fx={effect}
       data-name-palette={nameEffect?.options.color}
       style={
         family && family === activeFamily
@@ -116,15 +161,15 @@ export function Username({
         <>
           {Array.from(text).map((letter, index) => (
             <span
-              className="cos-pixel-letter"
+              className="cos-pixel-letter relative inline-block"
               key={index}
               style={{ "--letter": index % 14 } as import("react").CSSProperties}
             >
-              <span>{letter}</span>
-              <i aria-hidden="true" />
+              <span className="inline-block">{letter}</span>
+              <i className="absolute inset-[22%_0] bg-(--pixel-color) opacity-0" aria-hidden="true" />
             </span>
           ))}
-          <span className="cos-pixel-name">
+          <span className="cos-pixel-name ms-[0.22em] inline-block size-[0.85em] align-[-0.03em]">
             <PixelSprite art={pixel} part="name" />
           </span>
         </>
@@ -134,34 +179,56 @@ export function Username({
         text ? (
         <>
           {Array.from(text).map((letter, i) => (
-            <span key={i} style={{ "--letter": i } as import("react").CSSProperties}>
+            <span
+              className="inline-block whitespace-pre"
+              key={i}
+              style={{ "--letter": i } as import("react").CSSProperties}
+            >
               {letter}
             </span>
           ))}
         </>
       ) : nameEffect?.id === "name.decrypt" && text ? (
         <>
-          <span className="cos-decrypt-real">{text}</span>
-          <span className="cos-decrypt-scramble" aria-hidden="true">
+          <span className="cos-decrypt-real relative">{text}</span>
+          <span
+            className="cos-decrypt-scramble pointer-events-none absolute inset-[0px] opacity-0 whitespace-pre select-none"
+            aria-hidden="true"
+          >
             {scrambled(text)}
           </span>
         </>
       ) : nameEffect?.id === "name.eq" ? (
         <>
           {text}
-          <span className="cos-eq" aria-hidden="true">
+          <span
+            className="cos-eq pointer-events-none absolute start-[0px] bottom-[-0.15em] hidden h-[0.12em] w-full gap-[3px] [.hero-name_&]:flex"
+            aria-hidden="true"
+          >
             {[0, 1, 2, 3, 4, 5, 6, 7].map((bar) => (
-              <i key={bar} style={{ "--bar-index": bar } as import("react").CSSProperties} />
+              <i
+                className="origin-bottom flex-1 bg-current [transform:scaleY(0.5)]"
+                key={bar}
+                style={{ "--bar-index": bar } as import("react").CSSProperties}
+              />
             ))}
           </span>
         </>
       ) : (
         text
       )}
-      {text && ["name.sparkle", "name.frost", "name.fire"].includes(nameEffect?.id ?? "") && (
-        <span className="cos-name-particles" aria-hidden="true">
+      {text && particleClass && (
+        <span
+          className="cos-name-particles pointer-events-none absolute inset-[0px] hidden [-webkit-text-fill-color:currentColor] [.hero-name_&]:block"
+          aria-hidden="true"
+        >
           {Array.from({ length: 9 }, (_, i) => (
-            <i key={i} style={{ "--particle": i } as import("react").CSSProperties} />
+            <i
+              className={`absolute left-[calc(5%+var(--particle)*11%)] opacity-65 [animation-play-state:paused]
+                ${effect === "fire" ? "" : "top-[calc(15%+mod(var(--particle)*37,70)*1%)]"} ${particleClass}`}
+              key={i}
+              style={{ "--particle": i } as import("react").CSSProperties}
+            />
           ))}
         </span>
       )}

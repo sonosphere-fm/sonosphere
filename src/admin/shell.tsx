@@ -2,7 +2,7 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { ShieldIcon } from "../icons";
 import { useAuth, useTitle } from "../lib";
-import { Empty, Pane } from "../ui/base";
+import { Empty, Pane, pageTitleClass } from "../ui/base";
 import { COUNT, cx, useRole, type AdminKey, type Role } from "./common";
 import { t } from "./i18n";
 import type { Permission } from "../../shared/access";
@@ -95,7 +95,7 @@ export function AdminPage() {
   return (
     <div className="wrap page">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h1 className="page-title mb-0">{t("admin.title")}</h1>
+        <h1 className={`${pageTitleClass} mb-0`}>{t("admin.title")}</h1>
         <span className={roleTag(role)}>
           <ShieldIcon /> {t(SIGNED_IN_AS[role])}
         </span>

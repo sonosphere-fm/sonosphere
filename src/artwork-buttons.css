@@ -1,3 +1,4 @@
+/* Shared Astryx button variants and sizes, including controls outside the kit. */
 @layer components {
   .astryx-button:not(.bare) {
     @apply rounded-none;
@@ -22,5 +23,42 @@
   .astryx-button[data-variant="secondary"]:hover {
     background: var(--line);
     @apply border-site-line text-site-ink;
+  }
+  .astryx-button.inverse {
+    background: var(--accent);
+    @apply border-site-accent;
+  }
+  .astryx-button.inverse.inverse {
+    @apply text-site-on-accent;
+  }
+  .astryx-button.inverse.inverse:hover {
+    background: var(--accent-dark);
+    @apply border-site-accent-dark text-site-on-accent;
+  }
+  .astryx-button.outline-invert.outline-invert:hover {
+    @apply text-site-ink;
+  }
+  .astryx-button.astryx-button:not(.bare):not(.play-btn) {
+    @apply [font-weight:600] rounded-none;
+  }
+}
+
+@layer components {
+  .section-head {
+    border-bottom: 0;
+    @apply pb-[0] mb-[14px];
+  }
+  .section.sub .section-head {
+    @apply mb-[10px];
+  }
+  .section.sub .section-head h3 {
+    @apply flex-1 text-[17px] text-site-ink-2;
+  }
+  .side {
+    background: var(--panel);
+    @apply p-[20px];
+  }
+  .side .section:last-child {
+    @apply mb-[0];
   }
 }

@@ -1,4 +1,5 @@
 import { CloseIcon, HeartIcon, Spinner } from "../../icons";
+import { sidebarColumns } from "../../ui/column-classes";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { SiteBanner } from "../../banner";
 import { t, tx } from "../../i18n";
@@ -19,13 +20,20 @@ import {
   userUrl,
   useTitle,
 } from "../../lib";
-import { Async, Avatar, Empty, Pane, Section } from "../../ui/base";
+import { Async, Avatar, Empty, Pane, Section, sidebarClass } from "../../ui/base";
 import { UserLabels } from "../../ui/user-labels";
-import { RecCard, Grid, RankList, TrackList } from "../../ui/lists";
+import { RecCard, Grid, NowPlayingLabel, RankList, TrackList } from "../../ui/lists";
 import { EventList } from "../../ui/events";
 import { TagChips } from "../../ui/tags";
 import { StationRow } from "../../player";
-import { HomeTabs, ImportPrompt, mixRecs } from "./shared";
+import {
+  HomeTabs,
+  ImportPrompt,
+  mixRecs,
+  homeSearchColumnsClass,
+  homeSearchMainClass,
+  homeSearchSideClass,
+} from "./shared";
 import type { FriendLove, Friends, Home as HomeData, Recommended } from "../../../shared/home";
 import type { Blasts } from "../../../shared/listening";
 import type { UserRecent } from "../../../shared/users";
@@ -84,7 +92,7 @@ function Recs() {
         const recs = mixRecs(d);
         if (!recs.length) return <Empty>{t("music.noRecommendationsYet")}</Empty>;
         return (
-          <div className="recs">
+          <div className="recs mb-[36px] columns-2 gap-x-[20px] [@media(max-width:600px)]:gap-x-[10px] [@media(min-width:601px)_and_(max-width:900px)]:columns-3 [@media(min-width:601px)_and_(max-width:900px)]:gap-x-[16px] [@media(width>1000px)]:columns-3">
             {recs.map((r) => (
               <RecCard key={r.kind + r.item.id} {...r} />
             ))}
@@ -120,8 +128,12 @@ function HomeFeed({ name }: { name: string }) {
           {t("common.navHome")}
         </h1>
       ) : (
-        <div className="welcome relative pe-10 mb-6">
-          <Button kind="bare welcome-x" aria-label={t("music.dismiss")} onClick={dismiss}>
+        <div className="welcome relative pe-10 mb-6 [&+.state]:mt-0">
+          <Button
+            kind="bare welcome-x absolute end-0 top-0 size-7 p-0 text-[#8a8a8a] [&_span]:overflow-visible [&_svg]:size-[18px]"
+            aria-label={t("music.dismiss")}
+            onClick={dismiss}
+          >
             <CloseIcon />
           </Button>
           <h1 className="text-[24px] m-0 mb-2 max-[600px]:text-[20px]">{t("music.welcome", { name })}</h1>
@@ -135,9 +147,17 @@ function HomeFeed({ name }: { name: string }) {
   );
 }
 
+const PLAY_ROWS = [
+  "play-rows list-none m-0 mb-7 p-0 [&>li>span]:min-w-0",
+  "[&>li]:flex [&>li]:cursor-pointer [&>li]:items-center [&>li]:gap-3 [&>li]:py-3 [&>li]:text-[16px] [&>li]:border-b [&>li]:border-site-line [&>li:first-child]:pt-0",
+  "[&_.play-btn]:size-[34px] [&_.play-btn]:rounded-full [&_.play-btn]:border [&_.play-btn]:border-[var(--edge)] [&_.play-btn]:bg-site-card [&_.play-btn]:text-site-ink",
+  "[&_li:hover_.play-btn]:bg-site-accent [&_.play-btn.on]:bg-site-accent [&_li:hover_.play-btn]:border-site-accent [&_.play-btn.on]:border-site-accent [&_li:hover_.play-btn]:text-site-on-accent [&_.play-btn.on]:text-site-on-accent",
+  "[&_small.form-error]:[margin:2px_0_0] [&_small.form-error]:block [&_small.form-error]:text-[13px] [&_small.form-error]:leading-[1.35] [&_small.form-error]:font-normal",
+].join(" ");
+
 function PlayRows() {
   return (
-    <ul className="play-rows list-none m-0 mb-7 p-0">
+    <ul className={PLAY_ROWS}>
       <StationRow type="library" label={t("music.playLibrary")} />
       <StationRow type="mix" label={t("music.playMix")} />
       <StationRow type="recommended" label={t("music.playRecommendations")} />
@@ -163,11 +183,11 @@ function FriendsListening({ me }: { me: string }) {
         </Button>
       )}
       {!!friends.length && (
-        <ul className="feed">
+        <ul className="feed m-0 list-none p-0">
           {friends.slice(0, 8).map((f) => (
-            <li key={f.user.username}>
+            <li key={f.user.username} className="flex items-center gap-3 border-b border-site-line py-2.5">
               <Avatar user={f.user} />
-              <div className="grow">
+              <div className="grow [&>*]:block [&>*]:overflow-hidden [&>*]:text-ellipsis">
                 <span>
                   <Link className="strong" to={userUrl(f.user.username)}>
                     <Username user={f.user} />
@@ -182,14 +202,7 @@ function FriendsListening({ me }: { me: string }) {
                 </span>
               </div>
               {f.nowPlaying ? (
-                <span className="np small">
-                  {t("music.scrobblingNow")}{" "}
-                  <i className="eq">
-                    <i />
-                    <i />
-                    <i />
-                  </i>
-                </span>
+                <NowPlayingLabel className="small" />
               ) : (
                 "playedAt" in f.track && (
                   <span className="muted small">{date(f.track.playedAt, { day: "numeric", month: "short" })}</span>
@@ -271,13 +284,13 @@ export function Home() {
 function HomeContent({ name }: { name?: string }) {
   const q = useApi<HomeData>("/home");
   return (
-    <div className={name ? "wrap page home-page" : "wrap page"}>
+    <div className={name ? "wrap page home-page pt-0 pb-0 [&:not(:has(>.cols))]:pb-12" : "wrap page"}>
       <Async q={q}>
         {(d) => {
           const week = d.trendingPeriod === "week";
           return (
-            <div className="cols">
-              <div className="main">
+            <div className={name ? homeSearchColumnsClass : sidebarColumns}>
+              <div className={name ? homeSearchMainClass : "main"}>
                 {name && (
                   <>
                     <HomeFeed name={name} />
@@ -300,7 +313,7 @@ function HomeContent({ name }: { name?: string }) {
                 </Section>
                 <HomeLeaderboard />
               </div>
-              <aside className="side">
+              <aside className={name ? homeSearchSideClass : sidebarClass}>
                 {name && <PlayRows />}
                 {name && (
                   <Suspense fallback={null}>

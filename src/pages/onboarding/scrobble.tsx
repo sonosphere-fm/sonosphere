@@ -29,12 +29,18 @@ function ScrobbleDemo() {
           <b className="truncate">{now.title}</b>
           <span className="ob-artist truncate text-[14px] text-(--ob-subtle-ink)">{now.artist}</span>
           <div className={progressTrackClass}>
-            <div className="ob-fill h-full bg-(--ob-blue)" onAnimationIteration={() => setPlays((p) => p + 1)} />
+            <div
+              className="ob-fill h-full origin-left animate-[ob-play_2.6s_linear_infinite] bg-(--ob-blue)"
+              onAnimationIteration={() => setPlays((p) => p + 1)}
+            />
           </div>
         </div>
       </div>
       <div className="ob-count grid min-w-[112px] place-content-center justify-items-center">
-        <b key={plays} className="ob-tick [font:700_40px/1.1_var(--display)] tracking-[-0.03em] tabular-nums">
+        <b
+          key={plays}
+          className="ob-tick animate-[ob-tick_0.45s_var(--ob-spring)] [font:700_40px/1.1_var(--display)] tracking-[-0.03em] tabular-nums"
+        >
           {num(plays)}
         </b>
         <span className={`${eyebrowClass} text-(--ob-soft)`}>{t("onboarding.scrobbleLabel", { count: plays })}</span>

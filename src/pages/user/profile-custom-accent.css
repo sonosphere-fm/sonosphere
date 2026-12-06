@@ -38,18 +38,12 @@
     --scroll-thin: var(--profile-edge);
     background: var(--profile-page);
   }
-  .profile-theme[data-profile-accent="custom"] .hero {
-    background: var(--profile-surface);
-    border-top: 3px solid var(--profile-accent);
+  .profile-theme[data-profile-accent="custom"] {
+    --chart-row-hover: var(--accent-faint);
+    --chart-now-hover: var(--now);
   }
-  .profile-theme[data-profile-accent="custom"] .hero-banner::after {
-    background: var(--profile-banner-shade);
-  }
-  .profile-theme[data-profile-accent="custom"] :is(.hero h1, .section-head h2, .toolbar h2, .report-title) {
+  .profile-theme[data-profile-accent="custom"] .section-head h2 {
     color: var(--profile-text);
-  }
-  .profile-theme[data-profile-accent="custom"] :is(.stats.boxed, .notice) {
-    background: var(--profile-surface);
   }
   .profile-theme[data-profile-accent="custom"] :is(.section-head, .tabs) {
     border-color: var(--profile-accent);
@@ -58,15 +52,12 @@
     box-shadow: inset 0 -1px color-mix(in srgb, var(--profile-accent) 28%, var(--bg));
     @apply pb-[8px];
   }
-  .profile-theme[data-profile-accent="custom"] :is(.section-head h2, .toolbar h2) a {
+  .profile-theme[data-profile-accent="custom"] .section-head h2 a {
     color: var(--profile-text);
   }
-  .profile-theme[data-profile-accent="custom"] :is(.bar > span, .taste-bar span, .tagbars i) {
+  .profile-theme[data-profile-accent="custom"] .bar > span {
     background: var(--profile-chart);
     border-inline-start: 3px solid var(--profile-text);
-  }
-  .profile-theme[data-profile-accent="custom"] :is(.taste-bar span, .tagbars i) {
-    background: linear-gradient(90deg, var(--profile-accent), var(--profile-accent-end));
   }
   .profile-theme[data-profile-accent="custom"] a.bar:hover > span {
     background: var(--now-hover);
@@ -75,12 +66,6 @@
   .profile-theme[data-profile-accent="custom"] figure .bg-site-accent-dark {
     background: linear-gradient(0deg, var(--profile-accent), var(--profile-accent-end));
     border-top: 2px solid var(--profile-text);
-  }
-  .profile-theme[data-profile-accent="custom"] .chartlist tr:hover td {
-    background: var(--accent-faint);
-  }
-  .profile-theme[data-profile-accent="custom"] .chartlist tr.now td {
-    background: var(--now);
   }
   .profile-theme[data-profile-accent="custom"] .astryx-button.bare:not(.play-btn):not(.love) {
     color: var(--profile-text);
@@ -94,5 +79,11 @@
   .profile-theme[data-profile-accent="custom"] ::selection {
     background: var(--profile-accent);
     color: var(--profile-on-accent);
+  }
+  @media (forced-colors: active) {
+    .profile-theme[data-profile-accent="custom"] :is(.bar > span, figure .bg-site-accent, figure .bg-site-accent-dark) {
+      background: Highlight;
+      border-color: Highlight;
+    }
   }
 }

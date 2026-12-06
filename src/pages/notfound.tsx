@@ -21,7 +21,7 @@ export const NotFound = memo(function NotFound() {
       title={t("common.pageNotFound")}
       description={t("common.notFoundBody")}
       search={
-        <form onSubmit={search} role="search">
+        <form className="mt-[10px] w-full" onSubmit={search} role="search">
           <SearchField
             value={q}
             onChange={setQ}

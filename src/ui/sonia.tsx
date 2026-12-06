@@ -58,7 +58,7 @@ export function Mascot({ className = "mascot" }: { className?: string }) {
   return (
     <>
       <img
-        className={className}
+        className={`${className} h-auto outline-none`}
         src={sonia}
         alt=""
         width={400}
@@ -68,7 +68,7 @@ export function Mascot({ className = "mascot" }: { className?: string }) {
       />
       <canvas
         ref={canvasRef}
-        className={className}
+        className={`${className} h-auto outline-none`}
         aria-hidden="true"
         style={ready ? undefined : { display: "none" }}
       />

@@ -1,9 +1,0 @@
-@layer components {
-  .site-banner.preview {
-    border: 1px solid light-dark(#c9d6f5, #2a3796);
-    @apply mt-[4px];
-  }
-  .site-banner.preview .site-banner-in {
-    @apply [padding:8px_12px];
-  }
-}

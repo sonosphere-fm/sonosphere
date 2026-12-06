@@ -12,6 +12,22 @@ import { UNVERIFIED_DAYS, type MeResponse, type Ok } from "../shared/auth";
 const DISMISSED = "spin.announcement.dismissed";
 const IDLE_MS = 6 * 60 * 60_000;
 const log = logger("banner");
+const banner =
+  "site-banner border-b text-[16px] leading-[1.45] " +
+  "[html[data-profile-shell=custom]_&]:[background:var(--profile-surface)] " +
+  "[html[data-profile-shell=custom]_&]:text-site-ink [html[data-profile-shell=custom]_&]:border-[color:var(--edge)] " +
+  "[html[data-profile-shell=custom]_&:is(.warning,.impersonation)]:[border-inline-start:4px_solid_var(--profile-text)]";
+const bannerTone = {
+  info: "bg-[light-dark(#e8eefc,#1b2466)] text-[color:light-dark(#1a2f63,#dfe3ff)] border-[color:light-dark(#c9d6f5,#2a3796)]",
+  warning:
+    "bg-[light-dark(#fff2d9,#2a2718)] text-[color:light-dark(#5c3900,#ffd98a)] border-[color:light-dark(#f0d9a8,#463f1f)]",
+};
+const bannerWrap = "wrap site-banner-in flex items-center justify-between gap-3 py-3";
+const bannerText = "flex-1 min-w-0 wrap-anywhere whitespace-pre-wrap";
+const bannerButton = "flex-none bg-transparent border-0 text-inherit cursor-pointer";
+const bannerDismiss = `site-banner-x ${bannerButton} p-1 opacity-75 hover:opacity-100`;
+const bannerLink = `banner-link ${bannerButton} p-0 font-semibold underline`;
+
 type Announcement = SiteInfo["announcement"];
 let announcement: Announcement = null;
 let checkedAt = 0;
@@ -90,10 +106,10 @@ export const SiteBanner = memo(function SiteBanner() {
     }
   };
   return (
-    <div className={`site-banner ${a.tone}`} role="status">
-      <div className="wrap site-banner-in">
-        <span>{a.text}</span>
-        <Button kind="site-banner-x" type="button" aria-label={t("common.dismissAnnouncement")} onClick={dismiss}>
+    <div className={`${banner} ${a.tone} ${bannerTone[a.tone]}`} role="status">
+      <div className={bannerWrap}>
+        <span className={bannerText}>{a.text}</span>
+        <Button kind={bannerDismiss} type="button" aria-label={t("common.dismissAnnouncement")} onClick={dismiss}>
           <CloseIcon />
         </Button>
       </div>
@@ -124,9 +140,9 @@ export const ImpersonationBanner = memo(function ImpersonationBanner() {
     }
   };
   return (
-    <div className="site-banner impersonation" role="status">
-      <div className="wrap site-banner-in">
-        <span>
+    <div className={`${banner} impersonation ${bannerTone.warning}`} role="status">
+      <div className={`${bannerWrap} flex-wrap`}>
+        <span className={bannerText}>
           {tx("common.actingAs", {
             user: (
               <strong>
@@ -137,7 +153,12 @@ export const ImpersonationBanner = memo(function ImpersonationBanner() {
           })}{" "}
           {error && <span role="alert">{error}</span>}
         </span>
-        <button type="button" className="banner-link" disabled={busy} onClick={stop}>
+        <button
+          type="button"
+          className={`${bannerLink} disabled:cursor-progress disabled:opacity-50`}
+          disabled={busy}
+          onClick={stop}
+        >
           {busy ? t("common.returning") : t("common.returnToAccount")}
         </button>
       </div>
@@ -181,18 +202,18 @@ export const VerifyBanner = memo(function VerifyBanner() {
     <> {tx("common.verifyRestrictions", { days: <strong>{t("common.days", { count: left })}</strong> })}</>
   );
   return (
-    <div className="site-banner warning" role="status">
-      <div className="wrap site-banner-in">
-        <span>
+    <div className={`${banner} warning ${bannerTone.warning}`} role="status">
+      <div className={bannerWrap}>
+        <span className={bannerText}>
           {tx("common.verifyPrompt", { email: <strong>{me.email}</strong> })}
           {!me.admin && restrictions}{" "}
           {note || (
-            <button type="button" className="banner-link" onClick={resend}>
+            <button type="button" className={bannerLink} onClick={resend}>
               {t("common.resendVerification")}
             </button>
           )}
         </span>
-        <Button kind="site-banner-x" type="button" aria-label={t("common.hideForNow")} onClick={dismiss}>
+        <Button kind={bannerDismiss} type="button" aria-label={t("common.hideForNow")} onClick={dismiss}>
           <CloseIcon />
         </Button>
       </div>
@@ -234,21 +255,36 @@ export const OrbitBanner = memo(function OrbitBanner() {
     }
   };
   return (
-    <section className="orbit-banner" aria-label={t("common.userTabFullOrbit")}>
-      <div className="wrap orbit-banner-in">
-        <Link to={`/user/${encodeURIComponent(me.username)}/full-orbit/${year}`} className="orbit-banner-link">
-          <span className="orbit-banner-mark">
-            <Mark />
+    <section
+      className="orbit-banner border-b [border-bottom-color:var(--sun-dark)] bg-site-sun text-site-on-sun"
+      aria-label={t("common.userTabFullOrbit")}
+    >
+      <div className="wrap orbit-banner-in flex items-center gap-[12px]">
+        <Link
+          to={`/user/${encodeURIComponent(me.username)}/full-orbit/${year}`}
+          className="orbit-banner-link group/orbit flex min-w-0 flex-1 items-center gap-[16px] py-[14px] text-inherit no-underline hover:text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-on-sun [@media(max-width:640px)]:flex-wrap [@media(max-width:640px)]:gap-[12px]"
+        >
+          <span className="orbit-banner-mark grid size-[52px] flex-none place-items-center rounded-full [--ring-mid:#e3b532] [--ring-dark:#cca035] [background:var(--bar)] text-site-sun [@media(max-width:640px)]:size-[40px]">
+            <Mark className="brand-mark size-[34px] [@media(max-width:640px)]:size-[26px]" />
           </span>
-          <span className="orbit-banner-text">
-            <small>{t("common.orbitBannerKicker")}</small>
-            <strong>{t("common.orbitBannerTitle", { year })}</strong>
+          <span className="orbit-banner-text grid min-w-0 flex-1 gap-[2px]">
+            <small className="text-[12px] font-bold tracking-[0.08em] text-inherit uppercase">
+              {t("common.orbitBannerKicker")}
+            </small>
+            <strong className="font-site-display text-[clamp(22px,3.2vw,34px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-inherit">
+              {t("common.orbitBannerTitle", { year })}
+            </strong>
           </span>
-          <span className="orbit-banner-go">
+          <span className="orbit-banner-go inline-flex flex-none items-center gap-[8px] bg-site-on-sun px-[16px] py-[10px] font-bold text-site-sun group-hover/orbit:[background:var(--bar)] [@media(max-width:640px)]:w-full [@media(max-width:640px)]:justify-center">
             {t("common.orbitBannerOpen")} <Arrow say="" />
           </span>
         </Link>
-        <Button kind="orbit-banner-x" type="button" aria-label={t("common.dismissAnnouncement")} onClick={dismiss}>
+        <Button
+          kind="orbit-banner-x flex-none border-0 [background:none] p-[4px] text-inherit cursor-pointer opacity-70 hover:opacity-100"
+          type="button"
+          aria-label={t("common.dismissAnnouncement")}
+          onClick={dismiss}
+        >
           <CloseIcon />
         </Button>
       </div>

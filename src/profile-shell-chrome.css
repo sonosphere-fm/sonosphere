@@ -1,3 +1,19 @@
+html[data-profile-shell="custom"] body {
+  background: var(--profile-page);
+  @apply text-site-ink;
+}
+html[data-profile-shell="custom"] [data-astryx-theme] {
+  --color-accent: var(--profile-accent);
+  --color-accent-hover: var(--profile-accent);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--ink-2);
+  --color-text-tertiary: var(--muted);
+  --color-background: var(--bg);
+  --color-surface: var(--card);
+  --color-border: var(--edge);
+  @apply text-site-ink;
+}
+
 html[data-profile-shell="custom"] :is(.site-header, #root > footer, footer.bg-site-bar, .vplayer-bar, .vplayer-x) {
   background: var(--profile-shell-bar);
   color: #fff;

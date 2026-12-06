@@ -1,6 +1,19 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { textInputControlClass } from "../kit";
 import { t } from "../i18n";
+
+export const suggestClass = "suggest relative w-full font-normal focus-within:z-40";
+export const suggestListClass =
+  "suggest-list absolute inset-x-0 top-[calc(100%+4px)] z-30 m-0 max-h-[280px] list-none " +
+  "overflow-y-auto rounded-none [border:1px_solid_var(--ink)] bg-(--card) px-0 py-[4px] " +
+  "[&_.art]:w-[38px] [&_.art]:flex-none [&_.art-artist]:rounded-none";
+export const suggestOptionClass =
+  "flex items-center gap-[10px] px-[12px] py-[7px] font-medium text-site-ink " +
+  "[&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:leading-[1.25] " +
+  "[&_strong]:truncate [&_strong]:text-[15px] [&_span_span]:truncate [&_span_span]:text-[13px] " +
+  "[&_span_span]:text-site-muted forced-colors:[&.on]:[outline:2px_solid_Highlight] " +
+  "forced-colors:[&.on]:outline-offset-[-2px]";
 
 export function Suggest<T>({
   value,
@@ -89,7 +102,7 @@ export function Suggest<T>({
     "aria-activedescendant": shown && hi >= 0 && !stale ? `${id}-${hi}` : undefined,
   };
   return (
-    <div className="suggest" onKeyDown={key} onFocus={() => setOpen(true)} onBlur={blur}>
+    <div className={suggestClass} onKeyDown={key} onFocus={() => setOpen(true)} onBlur={blur}>
       <TextInput
         label={label}
         isLabelHidden
@@ -99,12 +112,13 @@ export function Suggest<T>({
         hasAutoFocus={autoFocus}
         autoComplete="off"
         containerClassName="field"
+        controlClassName={textInputControlClass}
         {...combobox}
       />
       {shown && (
         <ul
           id={id}
-          className={stale ? "suggest-list stale" : "suggest-list"}
+          className={stale ? `${suggestListClass} stale` : suggestListClass}
           role="listbox"
           aria-label={t("common.suggestions", { label })}
           aria-busy={stale}
@@ -115,7 +129,10 @@ export function Suggest<T>({
               id={`${id}-${i}`}
               role="option"
               aria-selected={i === hi}
-              className={i === hi ? "on" : ""}
+              className={
+                `${suggestOptionClass}${i === hi ? " on" : ""}` +
+                (stale ? " cursor-default opacity-55" : " cursor-pointer [&.on]:bg-(--accent-faint)")
+              }
               onMouseEnter={() => {
                 if (!stale) setHi(i);
               }}

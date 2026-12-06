@@ -40,7 +40,7 @@ function Sessions({ rows, statements }: { rows: DatabaseActivity[]; statements: 
                 {row.pid}
                 {row.backendType === "parallel worker" && <Badge>{t("admin.databaseParallel")}</Badge>}
               </td>
-              <td className="nowrap">{row.state}</td>
+              <td className="whitespace-nowrap">{row.state}</td>
               <td className={row.waitType ? "" : "muted"}>
                 {[row.waitType, row.waitEvent].filter(Boolean).join(": ") || t("admin.databaseNoWait")}
               </td>

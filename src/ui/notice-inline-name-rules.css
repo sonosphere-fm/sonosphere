@@ -1,5 +1,0 @@
-@layer components {
-  .strong.inline {
-    @apply inline;
-  }
-}

@@ -4,7 +4,7 @@ import { Button } from "../kit";
 import { t, tx } from "../i18n";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, qs, TITLES, useApi, useAuth, userUrl, useTitle } from "../lib";
-import { Async, Empty, useAction } from "../ui/base";
+import { Async, Empty, useAction, pageTitleClass } from "../ui/base";
 import type { AppAuthorized, AppInfo } from "../../shared/apps";
 
 // Desktop sign-in arrives with the token the app asked for; web sign-in arrives with just api_key (and maybe cb),
@@ -107,8 +107,8 @@ export function Connect() {
   };
 
   return (
-    <div className="wrap page narrow">
-      <h1 className="page-title">{t("auth.connectTitle")}</h1>
+    <div className="wrap page narrow max-w-[560px]">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("auth.connectTitle")}</h1>
       {apiKey ? (
         <Async q={q}>{consent}</Async>
       ) : (

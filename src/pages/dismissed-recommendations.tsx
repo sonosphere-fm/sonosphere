@@ -4,7 +4,7 @@ import type { DismissedRecommendation, DismissedRecommendations as DismissedData
 import { t } from "../i18n";
 import { Button } from "../kit";
 import { albumUrl, api, artistUrl, date, invalidate, invalidateMatching, qs, trackUrl, useApi, useTitle } from "../lib";
-import { Async, Empty, Pager, useAction } from "../ui/base";
+import { Async, Empty, Pager, useAction, pageTitleClass } from "../ui/base";
 import { HomeTabs } from "./music/shared";
 
 const ENDPOINT = "/recommended/dismissed";
@@ -25,8 +25,8 @@ function DismissedRow({ item }: { item: DismissedRecommendation }) {
     });
 
   return (
-    <li>
-      <div className="grow min-w-0 break-words">
+    <li className="flex items-center gap-3 border-b border-site-line py-2.5">
+      <div className="grow min-w-0 break-words [&>*]:block [&>*]:overflow-hidden [&>*]:text-ellipsis">
         <span id={labelId}>
           {name === null ? t("music.dismissedItemUnavailable") : <Link to={itemUrl[kind](artist, name)}>{name}</Link>}
         </span>
@@ -67,13 +67,13 @@ export function DismissedRecommendations() {
   return (
     <>
       <HomeTabs at="dismissed" />
-      <div className="wrap page narrow">
-        <h1 className="page-title">{title}</h1>
+      <div className="wrap page narrow max-w-[560px]">
+        <h1 className={`${pageTitleClass} mb-[18px]`}>{title}</h1>
         <Async q={q}>
           {(d) => (
             <>
               {d.items.length > 0 ? (
-                <ul className="feed">
+                <ul className="feed m-0 list-none p-0">
                   {d.items.map((item) => (
                     <DismissedRow key={`${item.kind}:${item.id}`} item={item} />
                   ))}

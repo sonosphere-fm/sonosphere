@@ -1,6 +1,0 @@
-@layer components {
-  .cols.three {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    @apply gap-[28px];
-  }
-}

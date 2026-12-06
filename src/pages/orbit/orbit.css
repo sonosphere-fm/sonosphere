@@ -1,0 +1,111 @@
+html.orbit-on,
+html.orbit-on body {
+  background: #17150f;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+@keyframes o-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes o-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes o-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes o-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes o-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes o-zoom {
+  from {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes o-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes o-sway {
+  to {
+    transform: rotateY(12deg) rotateX(-3deg);
+  }
+}
+
+@keyframes o-grow {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes o-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes o-pulse {
+  50% {
+    transform: scale(1.4);
+  }
+}
+
+@keyframes o-march {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes o-drift {
+  to {
+    background-position: -320px 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit *,
+  .orbit *::before,
+  .orbit *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

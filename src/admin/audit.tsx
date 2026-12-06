@@ -244,7 +244,7 @@ export function AuditList({ items, empty }: { items: AuditRow[]; empty: string }
                 <RunToggle run={run} open={isOpen} onToggle={() => toggle(a.id)} />
                 {a.note && <span className={NOTE}>“{a.note}”</span>}
               </span>
-              <span className="muted small nowrap" title={dateTime(a.createdAt)}>
+              <span className="muted small whitespace-nowrap" title={dateTime(a.createdAt)}>
                 {a.actor} · {ago(a.createdAt)}
               </span>
             </div>
@@ -281,7 +281,7 @@ function AuditItem({ a }: { a: AuditRow }) {
         {extra && <span className="muted"> · {extra}</span>}
         {a.note && <span className={NOTE}>“{a.note}”</span>}
       </span>
-      <span className="muted small nowrap" title={dateTime(a.createdAt)}>
+      <span className="muted small whitespace-nowrap" title={dateTime(a.createdAt)}>
         {a.actor} · {ago(a.createdAt)}
       </span>
     </li>
@@ -333,7 +333,7 @@ export function Audit() {
     const extra = details(a);
     return (
       <tr key={a.id} className={child ? RUN_CHILD : undefined}>
-        <td className="nowrap small" title={dateTime(a.createdAt)}>
+        <td className="whitespace-nowrap small" title={dateTime(a.createdAt)}>
           {dateTime(a.createdAt)}
         </td>
         <td>{actorCell(a)}</td>
@@ -454,7 +454,7 @@ export function Audit() {
                       return (
                         <Fragment key={a.id}>
                           <tr>
-                            <td className="nowrap small" title={dateTime(a.createdAt)}>
+                            <td className="whitespace-nowrap small" title={dateTime(a.createdAt)}>
                               {dateTime(a.createdAt)}
                             </td>
                             <td>{actorCell(a)}</td>

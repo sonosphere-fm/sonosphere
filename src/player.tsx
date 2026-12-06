@@ -1955,7 +1955,7 @@ export function PlayButton({ queue, index = 0, label }: { queue: PTrack[]; index
     );
   return (
     <Button
-      kind={"play-btn" + (current ? " on" : "")}
+      kind={`${playIconButtonClass}${current ? " on" : ""}`}
       aria-label={active ? t("player.pause") : t("player.playTitle", { title: track.title })}
       onClick={click}
     >
@@ -1963,6 +1963,12 @@ export function PlayButton({ queue, index = 0, label }: { queue: PTrack[]; index
     </Button>
   );
 }
+
+const playIconButtonClass =
+  "play-btn inline-flex flex-none items-center justify-center p-0 text-[10px] leading-none [&_.ico]:size-[12px] " +
+  "size-[30px] min-h-[30px] rounded-full border border-[var(--edge)] bg-site-card text-site-ink shadow-none " +
+  "[&:is(:hover,.on)]:bg-site-accent [&:is(:hover,.on)]:border-site-accent [&:is(:hover,.on)]:text-site-on-accent " +
+  "pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:inset-[-6px]";
 
 type StationType = "library" | "recommended" | "mix" | "artist" | "tag";
 
@@ -2033,7 +2039,7 @@ export function StationRow({ type, label }: { type: "library" | "recommended" | 
   return (
     <li onClick={(e) => !(e.target as Element).closest("button") && click()}>
       <Button
-        kind={"play-btn" + (on ? " on" : "")}
+        kind={`${playIconButtonClass}${on ? " on" : ""}`}
         type="button"
         aria-label={active ? t("player.pause") : label}
         onClick={click}

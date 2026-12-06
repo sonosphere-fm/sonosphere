@@ -1,7 +1,0 @@
-@layer components {
-  .menu-toggle .dot {
-    @apply absolute top-[-2px];
-    @apply end-[-4px] [background:var(--sun)];
-    @apply text-site-on-sun;
-  }
-}

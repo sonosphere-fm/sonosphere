@@ -2,7 +2,7 @@ import { useId, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button, Input } from "../kit";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { api, qs, TITLES, useApi, useAuth, useTitle } from "../lib";
-import { useAction } from "../ui/base";
+import { useAction, pageTitleClass } from "../ui/base";
 import { safeNext, type AuthConfig, type OAuthCreated, type OAuthPending } from "../../shared/auth";
 import { oauthError as oauthErrorText, OAuthButtons } from "../ui/oauth";
 import { t, tx } from "../i18n";
@@ -66,7 +66,7 @@ export function AuthPage({ mode }: { mode: "login" | "join" }) {
 
   if (twoFactor)
     return (
-      <div className="wrap page narrow">
+      <div className="wrap page narrow max-w-[560px]">
         <TotpChallenge
           onLogin={(r) => {
             setMe(r.user);
@@ -77,8 +77,8 @@ export function AuthPage({ mode }: { mode: "login" | "join" }) {
     );
 
   return (
-    <div className="wrap page narrow">
-      <h1 className="page-title">{login ? t("auth.logIn") : t("auth.joinSonosphere")}</h1>
+    <div className="wrap page narrow max-w-[560px]">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{login ? t("auth.logIn") : t("auth.joinSonosphere")}</h1>
       <form className="form card" onSubmit={submit}>
         {oauthError && (
           <p className="form-error" role="alert">
@@ -215,8 +215,8 @@ export function OAuthJoinPage() {
   }
 
   return (
-    <div className="wrap page narrow">
-      <h1 className="page-title">{t("auth.joinSonosphere")}</h1>
+    <div className="wrap page narrow max-w-[560px]">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("auth.joinSonosphere")}</h1>
       {body}
     </div>
   );

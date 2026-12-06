@@ -1,3 +1,4 @@
+import { pageTitleClass } from "../ui/base";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, TITLES, useAuth, useTitle } from "../lib";
@@ -53,8 +54,8 @@ export function VerifyPage() {
   }
 
   return (
-    <div className="wrap page narrow">
-      <h1 className="page-title">{t("auth.confirmEmailTitle")}</h1>
+    <div className="wrap page narrow max-w-[560px]">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("auth.confirmEmailTitle")}</h1>
       <div className="card form">
         <p role="status" hidden={failed}>
           {status}

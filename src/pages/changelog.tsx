@@ -3,7 +3,7 @@ import type { Changelog as ChangelogData, ChangelogPost } from "../../shared/cha
 import { t } from "../i18n";
 import { Button } from "../kit";
 import { api, qs, TITLES, useApi, useAuth, useParam, useTitle } from "../lib";
-import { Async, Empty, Pager, useAction } from "../ui/base";
+import { Async, Empty, Pager, useAction, pageTitleClass } from "../ui/base";
 import { ChangelogArticle } from "../ui/changelog-post";
 
 export function Changelog() {
@@ -16,7 +16,7 @@ export function Changelog() {
     <div className="wrap page">
       <div className="mx-auto max-w-[68ch]">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <h1 className="page-title mb-0">{t("dev.changelogHeading")}</h1>
+          <h1 className={`${pageTitleClass} mb-0`}>{t("dev.changelogHeading")}</h1>
           {admin && (
             <div className="row">
               <Button kind="btn ghost" href="/admin/changelog">

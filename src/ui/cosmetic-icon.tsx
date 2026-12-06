@@ -54,17 +54,24 @@ const slotGlyphs = {
   scrobble_fx: glyphs["scrob.notes"],
 };
 
+const iconClass =
+  "cos-item-icon inline-grid size-[1.2em] flex-none place-items-center text-site-link [&_svg]:size-full";
+
 export function CosmeticIcon({ item }: { item: Pick<Cosmetic, "id" | "slot"> }) {
   const art = pixelCollection(item.id);
   if (item.id && (item.slot === "accessory" || item.slot === "frame")) {
     return (
-      <span className="cos-item-icon cos-icon-avatar cos-avatar" aria-hidden="true">
+      <span
+        className={`${iconClass} cos-icon-avatar cos-avatar relative isolate max-w-full rounded-[50%] bg-site-card
+          align-middle leading-[0] [--avatar-size:20px] [--cos-ring:clamp(2px,calc(var(--avatar-size)*0.06),6px)]`}
+        aria-hidden="true"
+      >
         <CosmeticDecoration appearance={{ cosmetics: [{ ...item, options: {} }], showCosmetics: false }} />
       </span>
     );
   }
   return (
-    <span className="cos-item-icon" aria-hidden="true">
+    <span className={iconClass} aria-hidden="true">
       {art ? (
         <PixelSprite art={art} part={parts[item.slot]} />
       ) : (

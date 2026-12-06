@@ -1,0 +1,81 @@
+@keyframes ob-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ob-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes ob-draw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ob-show {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes ob-hide {
+  to {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes ob-burst {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes ob-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes ob-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes ob-play {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ob-tick {
+  from {
+    transform: translateY(-8px);
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob *,
+  .ob *::before,
+  .ob *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

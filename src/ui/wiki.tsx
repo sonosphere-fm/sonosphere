@@ -1,11 +1,12 @@
 import { RightIcon } from "../icons";
+import { sidebarColumns } from "./column-classes";
 import { useState, type FormEvent } from "react";
 import { t, tx } from "../i18n";
 import { Button, useConfirm } from "../kit";
 import { excerptMd, Markdown, MdEditor } from "../md";
 import { Link } from "react-router-dom";
 import { api, date, qs, useApi, useAuth, userUrl, type ApiError } from "../lib";
-import { Empty, Async, useAction } from "./base";
+import { Empty, Async, sidebarClass, useAction } from "./base";
 import { ReportButton } from "./shoutbox";
 import type { ItemType } from "../../shared/catalog";
 import type { WikiHistory, WikiRevision, WikiSaved, WikiVersion } from "../../shared/wiki";
@@ -138,12 +139,12 @@ export function WikiPage({ type, id, title }: { type: ItemType; id: number; titl
           });
         };
         return (
-          <div className="cols">
+          <div className={sidebarColumns}>
             <div className="main">
               {editing ? (
                 <form onSubmit={save} className="form">
-                  <div className="field-block">
-                    <span className="field-label">{t("music.wikiFor", { title })}</span>
+                  <div className="flex w-full flex-col gap-[4px]">
+                    <span className="text-[14px] font-semibold">{t("music.wikiFor", { title })}</span>
                     <MdEditor
                       label={t("music.wikiFor", { title })}
                       rows={14}
@@ -219,7 +220,7 @@ export function WikiPage({ type, id, title }: { type: ItemType; id: number; titl
               )}
               {confirm.dialog}
             </div>
-            <aside className="side">
+            <aside className={sidebarClass}>
               <h3>{t("music.history")}</h3>
               {versions.length ? (
                 <ul className="plain">

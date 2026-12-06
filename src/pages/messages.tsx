@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { Button } from "../kit";
 import { ago, api, useApi, useAuth, useLive, useTitle } from "../lib";
 import { Avatar, useAction } from "../ui/base";
+import { tabsClass } from "../ui/tab-classes";
 import { UserLabels } from "../ui/user-labels";
 import { Username } from "../ui/username";
 import type { DmGroup } from "../../shared/dm";
@@ -60,9 +61,9 @@ export function MessagesPage({ view }: { view: View }) {
     pane = <Compose />;
   } else {
     pane = (
-      <div className="dm-blank muted">
+      <div className="dm-blank muted m-auto p-[24px] text-center [&>.ico]:size-[44px] [&>.ico]:text-[color:var(--edge)]">
         <ChatIcon />
-        <p>{requests ? t("messages.chooseRequest") : t("messages.chooseConversation")}</p>
+        <p className="my-[8px] mx-0">{requests ? t("messages.chooseRequest") : t("messages.chooseConversation")}</p>
       </div>
     );
   }
@@ -102,13 +103,18 @@ export function MessagesPage({ view }: { view: View }) {
   const currentId = Number(p.id);
 
   return (
-    <div className="wrap page dm-page">
-      <div className={`dm${open ? " dm-open" : ""}`}>
-        <aside className="dm-side" aria-label={t("messages.conversations")}>
-          <div className="dm-title-row">
-            <h1 className="dm-title">{t("messages.title")}</h1>
+    <div className="wrap page dm-page pt-[20px] pb-[20px] [@media(max-width:800px)]:p-0">
+      <div
+        className={`dm grid min-h-[440px] h-[calc(100vh-var(--dm-offset))] grid-cols-[340px_minmax(0,1fr)] bg-site-card [--dm-offset:150px] supports-[height:100dvh]:h-[calc(100dvh-var(--dm-offset))] [@media(max-height:590px)]:min-h-0 [@media(max-width:800px)]:min-h-0 [@media(max-width:800px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:800px)]:[--dm-offset:56px] ${open ? "dm-open" : ""}`}
+      >
+        <aside
+          className={`dm-side flex min-h-0 flex-col bg-site-panel ${open ? "[@media(max-width:800px)]:hidden" : ""}`}
+          aria-label={t("messages.conversations")}
+        >
+          <div className="dm-title-row flex items-center justify-between gap-[8px] pe-[14px]">
+            <h1 className="dm-title m-0 pt-[18px] pb-[6px] ps-[18px] pe-0 text-[24px]">{t("messages.title")}</h1>
             <Button
-              kind="btn ghost small dm-new"
+              kind="btn ghost small dm-new mt-[12px] size-[36px] min-w-0 p-0 [&_span:has(>_.ico)]:contents [&_span:has(>_span_>_.ico)]:contents [&_.ico]:text-[20px]"
               href="/messages/new"
               aria-label={t("messages.newMessage")}
               title={t("messages.newMessage")}
@@ -116,21 +122,21 @@ export function MessagesPage({ view }: { view: View }) {
               <PlusIcon />
             </Button>
           </div>
-          <nav className="tabs dm-tabs">
+          <nav className={`${tabsClass} dm-tabs m-0 px-[18px] py-0`}>
             <Link to="/messages" className={requests ? "" : "active"}>
               {t("messages.inbox")}
-              {counts.unread > 0 && <b className="dot">{counts.unread}</b>}
+              {counts.unread > 0 && <b className={tabCountClass}>{counts.unread}</b>}
             </Link>
             <Link to="/messages/requests" className={requests ? "active" : ""}>
               {t("messages.requests")}
-              {counts.requests > 0 && <b className="dot">{counts.requests}</b>}
+              {counts.requests > 0 && <b className={tabCountClass}>{counts.requests}</b>}
             </Link>
           </nav>
-          {requests && <p className="muted small dm-hint">{t("messages.requestsHint")}</p>}
+          {requests && <p className="muted small dm-hint m-0 p-[12px_18px_4px]">{t("messages.requestsHint")}</p>}
           {list.error ? (
             <p className="form-error">{list.error.message}</p>
           ) : (
-            <ul className="dm-threads">
+            <ul className="dm-threads m-0 min-h-0 flex-1 list-none overflow-y-auto px-0 py-[8px]">
               {rows.map((r) =>
                 r.kind === "thread" ? (
                   <ThreadRow
@@ -150,7 +156,9 @@ export function MessagesPage({ view }: { view: View }) {
                 )
               )}
               {list.data && !rows.length && (
-                <li className="dm-none muted">{requests ? t("messages.noRequests") : t("messages.noConversations")}</li>
+                <li className="dm-none muted p-[18px]">
+                  {requests ? t("messages.noRequests") : t("messages.noConversations")}
+                </li>
               )}
             </ul>
           )}
@@ -161,13 +169,26 @@ export function MessagesPage({ view }: { view: View }) {
           )}
           {more.note}
         </aside>
-        <section className="dm-pane">
+        <section className={`dm-pane flex min-h-0 min-w-0 flex-col${open ? "" : " [@media(max-width:800px)]:hidden"}`}>
           <Suspense fallback={null}>{pane}</Suspense>
         </section>
       </div>
     </div>
   );
 }
+
+const tabCountClass = "dot ms-[8px] inline-block [-webkit-text-stroke:0]";
+const threadClass =
+  "dm-thread flex items-center gap-[12px] p-[10px_18px] text-site-ink [&.current]:bg-site-card [&:hover:not(.current)]:bg-(--fill) [&:hover]:text-site-ink [&:hover]:no-underline";
+const threadTopClass = "dm-thread-top flex items-baseline justify-between gap-[8px]";
+// Name effects glow past the text.
+const threadTitleClass =
+  "truncate font-semibold has-[[data-name-fx]]:flex has-[[data-name-fx]]:min-w-0 " +
+  "has-[[data-name-fx]]:items-center has-[[data-name-fx]]:overflow-visible";
+const threadPreviewClass =
+  "dm-preview block truncate text-[14px] text-site-muted [.dm-thread.unread_&]:font-semibold [.dm-thread.unread_&]:text-site-ink";
+const unreadDot =
+  "dot h-[20px] min-w-[20px] rounded-[10px] bg-site-accent px-[5px] text-center text-[12px]/[20px] text-site-on-accent";
 
 function ThreadRow({
   thread,
@@ -188,23 +209,23 @@ function ThreadRow({
     <li>
       <Link
         to={`/messages/${thread.id}${requests ? "?box=requests" : ""}`}
-        className={`dm-thread${current ? " current" : ""}${thread.unread ? " unread" : ""}`}
+        className={`${threadClass}${current ? " current" : ""}${thread.unread ? " unread" : ""}`}
       >
         <Avatar user={thread.user} size={44} plain />
-        <span className="grow">
-          <span className="dm-thread-top">
-            <b>
+        <span className="grow block min-w-0">
+          <span className={threadTopClass}>
+            <b className={threadTitleClass}>
               <Username user={thread.user} /> <UserLabels name={thread.user.username} />
             </b>
-            <span className="muted small nowrap">
+            <span className="muted small whitespace-nowrap">
               {thread.muted && `${t("messages.muted")} · `}
               {ago(thread.at)}
             </span>
           </span>
-          <span className="dm-preview">{preview}</span>
+          <span className={threadPreviewClass}>{preview}</span>
         </span>
         {thread.unread > 0 && (
-          <b className="dot" aria-label={t("messages.unread", { count: thread.unread })}>
+          <b className={unreadDot} aria-label={t("messages.unread", { count: thread.unread })}>
             {thread.unread}
           </b>
         )}
@@ -221,20 +242,23 @@ function GroupRow({ g, current, myId }: { g: DmGroup; current: boolean; myId: nu
   else if (g.last) preview = t("messages.preview", { name: g.last.name, body: g.last.body });
   return (
     <li>
-      <Link to={`/messages/g/${g.id}`} className={`dm-thread${current ? " current" : ""}${g.unread ? " unread" : ""}`}>
+      <Link
+        to={`/messages/g/${g.id}`}
+        className={`${threadClass}${current ? " current" : ""}${g.unread ? " unread" : ""}`}
+      >
         <GroupAvatar g={g} myId={myId} size={44} />
-        <span className="grow">
-          <span className="dm-thread-top">
-            <b>{groupName(g, myId)}</b>
-            <span className="muted small nowrap">
+        <span className="grow block min-w-0">
+          <span className={threadTopClass}>
+            <b className={threadTitleClass}>{groupName(g, myId)}</b>
+            <span className="muted small whitespace-nowrap">
               {g.muted && `${t("messages.muted")} · `}
               {ago(g.at)}
             </span>
           </span>
-          <span className="dm-preview">{preview}</span>
+          <span className={threadPreviewClass}>{preview}</span>
         </span>
         {g.unread > 0 && (
-          <b className="dot" aria-label={t("messages.unread", { count: g.unread })}>
+          <b className={unreadDot} aria-label={t("messages.unread", { count: g.unread })}>
             {g.unread}
           </b>
         )}

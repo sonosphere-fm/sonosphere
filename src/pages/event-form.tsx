@@ -6,7 +6,7 @@ import { DatePicker } from "../datepicker";
 import { t } from "../i18n";
 import { Button, Input, Select, Textarea } from "../kit";
 import { api, invalidate, TITLES, useTitle } from "../lib";
-import { useAction } from "../ui/base";
+import { useAction, pageTitleClass } from "../ui/base";
 
 // Acts that would plausibly share a bill, one picked per page load for the placeholder.
 const LINEUPS = [
@@ -73,8 +73,8 @@ export function EventForm({ event }: { event?: EventData }) {
   };
 
   return (
-    <div className="wrap page narrow">
-      <h1 className="page-title">{t(event ? "events.editAnEvent" : "events.addAnEvent")}</h1>
+    <div className="wrap page narrow max-w-[560px]">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t(event ? "events.editAnEvent" : "events.addAnEvent")}</h1>
       <form className="form card" onSubmit={submit}>
         <label>
           {t("events.lineupLabel")}

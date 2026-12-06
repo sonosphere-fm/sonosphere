@@ -1,7 +1,0 @@
-.cos-pixel-name {
-  @apply inline-block;
-  @apply w-[0.85em];
-  @apply h-[0.85em];
-  @apply ms-[0.22em];
-  vertical-align: -0.03em;
-}

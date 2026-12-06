@@ -1,7 +1,0 @@
-@layer components {
-  a.chip.chip,
-  .chip.chip a {
-    @apply text-site-ink;
-    border-color: var(--ink);
-  }
-}

@@ -52,7 +52,7 @@ export function UsernameFontPicker({
   };
   return (
     <div
-      className="username-font-picker"
+      className="username-font-picker relative min-w-0"
       ref={root}
       onKeyDown={keyboard}
       onBlur={(event) => {
@@ -63,7 +63,10 @@ export function UsernameFontPicker({
       <button
         ref={trigger}
         type="button"
-        className="username-font-trigger"
+        className="username-font-trigger flex min-h-[40px] w-full cursor-pointer items-center justify-between
+          gap-[12px] border border-[color:var(--edge)] bg-site-card px-[12px] py-[8px] text-start text-site-ink
+          focus-visible:[outline:2px_solid_var(--accent)] focus-visible:outline-offset-[2px]
+          disabled:cursor-not-allowed disabled:opacity-50"
         aria-label={t("settings.usernameFontCurrent", { font: label(selected) })}
         aria-expanded={open && !disabled}
         aria-haspopup="dialog"
@@ -74,12 +77,22 @@ export function UsernameFontPicker({
         <ChevDownIcon />
       </button>
       {open && !disabled && (
-        <div className="username-font-popover" role="dialog" aria-label={t("settings.chooseUsernameFont")}>
-          <div className="username-font-grid">
+        <div
+          className="username-font-popover absolute start-0 top-[calc(100%+4px)] z-120 max-h-[340px]
+            w-[min(520px,calc(100vw-48px))] overflow-auto border border-[color:var(--edge)] bg-site-card p-[8px]"
+          role="dialog"
+          aria-label={t("settings.chooseUsernameFont")}
+        >
+          <div className="username-font-grid grid grid-cols-3 gap-[6px] [@media(max-width:480px)]:grid-cols-2">
             {USERNAME_FONTS.map((font) => (
               <button
                 type="button"
                 key={font.id}
+                className="grid min-h-[58px] min-w-0 cursor-pointer place-items-center border border-site-line
+                  bg-site-panel p-[8px] text-[16px] wrap-anywhere text-site-ink hover:bg-[var(--fill-hover)]
+                  aria-pressed:border-site-accent aria-pressed:bg-site-accent aria-pressed:text-site-on-accent
+                  aria-pressed:hover:bg-site-accent focus-visible:[outline:2px_solid_var(--accent)]
+                  focus-visible:outline-offset-[2px]"
                 data-font={font.id}
                 aria-pressed={value === font.id}
                 onClick={() => {

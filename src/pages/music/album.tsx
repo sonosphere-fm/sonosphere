@@ -39,6 +39,10 @@ import {
   Listeners,
   TrendingBand,
   SIDE_LINKS,
+  musicColumnsClass,
+  musicPageClass,
+  musicMainClass,
+  musicSideClass,
 } from "./entity";
 
 const TracklistTool = lazy(() =>
@@ -117,15 +121,15 @@ export function AlbumPage({ tab }: { tab: "overview" | "wiki" | "images" }) {
               onDone={q.reload}
             />
           )}
-          <div className="wrap page mpage">
+          <div className={musicPageClass}>
             <Pane>
               {tab === "wiki" ? (
                 <WikiPage key={a.id} type="album" id={a.id} title={a.title} />
               ) : tab === "images" ? (
                 <ImageGallery type="album" id={a.id} name={a.title} base={base} />
               ) : (
-                <div className="cols">
-                  <div className="main">
+                <div className={musicColumnsClass}>
+                  <div className={musicMainClass}>
                     <YourScrobbles count={a.userPlaycount} />
                     <About wiki={a.wiki} to={`${base}/+wiki`} facts={albumFacts(a)}>
                       <Tagger type="album" id={a.id} tags={a.tags} myTags={a.myTags} />
@@ -169,7 +173,7 @@ export function AlbumPage({ tab }: { tab: "overview" | "wiki" | "images" }) {
                       </Section>
                     )}
                   </div>
-                  <aside className="side">
+                  <aside className={musicSideClass}>
                     <ByArtist name={a.artist} image={a.artistImage} />
                     <Trend data={a.trend} />
                     {a.mbid && (

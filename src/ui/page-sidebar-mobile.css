@@ -1,7 +1,0 @@
-@layer components {
-  @media (max-width: 600px) {
-    .cols > .side {
-      @apply block;
-    }
-  }
-}

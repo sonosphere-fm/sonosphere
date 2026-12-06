@@ -7,6 +7,11 @@ type Hsv = { h: number; s: number; v: number };
 type EyeDropperApi = new () => { open: () => Promise<{ sRGBHex: string }> };
 
 const HEX = /^#[0-9a-f]{6}$/i;
+const colorFocus = "focus-visible:outline-2 focus-visible:outline-site-accent focus-visible:outline-offset-[2px]";
+const mobilePopup =
+  "[@media(max-width:480px)]:fixed [@media(max-width:480px)]:inset-x-0 [@media(max-width:480px)]:bottom-0 [@media(max-width:480px)]:top-auto [@media(max-width:480px)]:w-auto [@media(max-width:480px)]:border-0 [@media(max-width:480px)]:border-t-[3px] [@media(max-width:480px)]:border-site-accent [@media(max-width:480px)]:p-[16px] [@media(max-width:480px)]:pb-[calc(16px+env(safe-area-inset-bottom))] [@media(max-width:480px)]:[box-shadow:0_0_0_100vmax_rgba(0,0,0,0.4)]";
+const hueThumb =
+  "[&::-webkit-slider-thumb]:h-[20px] [&::-webkit-slider-thumb]:w-[8px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-current [&::-webkit-slider-thumb]:[box-shadow:0_0_0_2px_#fff,0_0_0_3px_#0006] [&::-moz-range-thumb]:h-[20px] [&::-moz-range-thumb]:w-[8px] [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-current [&::-moz-range-thumb]:[box-shadow:0_0_0_2px_#fff,0_0_0_3px_#0006]";
 const SWATCHES = [
   "#2438d6",
   "#5b4fe0",
@@ -156,7 +161,7 @@ export function ColorPicker({
   const hue = `hsl(${hsv.h} 100% 50%)`;
   const popup = (
     <div
-      className={"dp dp-pop cp-pop" + (at?.up ? " up" : "")}
+      className={`dp dp-pop cp-pop absolute z-60 grid w-[276px] scroll-m-[16px] grid-cols-1 gap-[12px] rounded-none border border-(color:--art-glyph) bg-site-card p-[12px] text-[15px] font-normal text-site-ink [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-site-accent [&_button]:focus-visible:outline-offset-[1px] ${mobilePopup} ${at?.up ? "up [@media(min-width:481px)]:-translate-y-full" : ""}`}
       ref={pop}
       role="dialog"
       aria-modal="true"
@@ -165,7 +170,7 @@ export function ColorPicker({
       onKeyDown={trap}
     >
       <div
-        className="cp-area"
+        className={`cp-area relative h-[160px] cursor-crosshair touch-none [background-image:linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,transparent)] ${colorFocus}`}
         ref={area}
         tabIndex={0}
         role="slider"
@@ -185,10 +190,13 @@ export function ColorPicker({
         onPointerMove={drag}
         onKeyDown={areaKey}
       >
-        <span className="cp-thumb" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }} />
+        <span
+          className="cp-thumb pointer-events-none absolute m-[-8px_0_0_-8px] size-[16px] rounded-full [box-shadow:0_0_0_2px_#fff,0_0_0_3px_#0006]"
+          style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }}
+        />
       </div>
       <input
-        className="cp-hue"
+        className={`cp-hue m-0 h-[14px] w-full cursor-pointer appearance-none [background:linear-gradient(to_right,red,#ff0,lime,cyan,blue,#f0f,red)] ${hueThumb}`}
         type="range"
         min={0}
         max={359}
@@ -197,10 +205,14 @@ export function ColorPicker({
         style={{ color: hue }}
         onChange={(e) => set({ ...hsv, h: +e.target.value })}
       />
-      <div className="cp-row">
-        <span className="cp-chip" style={{ background: hex }} aria-hidden />
+      <div className="cp-row flex items-center gap-[8px]">
+        <span
+          className="cp-chip size-[36px] flex-none [box-shadow:inset_0_0_0_1px_#ffffff2e]"
+          style={{ background: hex }}
+          aria-hidden
+        />
         <input
-          className="cp-hex"
+          className={`cp-hex h-[36px] min-w-0 flex-1 rounded-none border border-(color:--edge) bg-site-card px-[10px] py-0 text-[16px] text-site-ink ${colorFocus}`}
           aria-label={t("common.hexColor")}
           spellCheck={false}
           maxLength={7}
@@ -216,17 +228,22 @@ export function ColorPicker({
           }}
         />
         {dropper && (
-          <button type="button" className="dp-nav" aria-label={t("common.pickScreenColor")} onClick={sample}>
+          <button
+            type="button"
+            className="dp-nav grid size-[36px] place-items-center rounded-none [&_.ico]:size-[20px] [&:hover:not(:disabled)]:bg-site-panel [@media(max-width:480px)]:size-[44px]"
+            aria-label={t("common.pickScreenColor")}
+            onClick={sample}
+          >
             <EyedropperIcon />
           </button>
         )}
       </div>
-      <div className="cp-swatches">
+      <div className="cp-swatches grid grid-cols-[repeat(6,1fr)] gap-[6px]">
         {SWATCHES.map((swatch) => (
           <button
             type="button"
             key={swatch}
-            className="cp-swatch"
+            className="cp-swatch aspect-square [box-shadow:inset_0_0_0_1px_#ffffff2e] aria-pressed:[box-shadow:0_0_0_2px_var(--card),0_0_0_4px_var(--ink)]"
             aria-label={swatch}
             aria-pressed={swatch === hex}
             style={{ background: swatch }}
@@ -234,8 +251,12 @@ export function ColorPicker({
           />
         ))}
       </div>
-      <div className="dp-foot">
-        <button type="button" className="dp-done" onClick={() => close()}>
+      <div className="dp-foot flex items-center gap-[14px] empty:hidden">
+        <button
+          type="button"
+          className="dp-done ms-auto rounded-none bg-site-accent px-[18px] py-[8px] text-[13px] font-bold tracking-[0.08em] text-site-on-accent uppercase [&:hover]:bg-(--accent-dark)"
+          onClick={() => close()}
+        >
           {t("common.done")}
         </button>
       </div>
@@ -244,7 +265,7 @@ export function ColorPicker({
 
   return (
     <div
-      className="dp"
+      className="dp relative w-full font-normal"
       ref={root}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
@@ -256,13 +277,21 @@ export function ColorPicker({
       <button
         type="button"
         ref={trigger}
-        className={"dp-trigger native-input" + (open ? " open" : "")}
+        className={`dp-trigger native-input flex w-full cursor-pointer items-center gap-[10px] rounded-none border bg-site-card px-[12px] py-[10px] text-start text-[16px] focus-visible:outline-2 focus-visible:outline-site-accent focus-visible:outline-offset-[1px] ${
+          open
+            ? "open border-site-accent [box-shadow:none,0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)]"
+            : "border-(color:--edge) focus:border-site-accent"
+        }`}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={t("common.fieldValue", { label, value })}
         onClick={() => (open ? close() : show())}
       >
-        <span className="cp-chip" style={{ background: value }} aria-hidden />
+        <span
+          className="cp-chip size-[22px] flex-none [box-shadow:inset_0_0_0_1px_#ffffff2e]"
+          style={{ background: value }}
+          aria-hidden
+        />
         <span>{value}</span>
       </button>
       {open && createPortal(popup, document.body)}

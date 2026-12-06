@@ -1,5 +1,0 @@
-@layer components {
-  .cols.blast-charts {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 31rem), 1fr));
-  }
-}

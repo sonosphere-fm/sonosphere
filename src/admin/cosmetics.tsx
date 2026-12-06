@@ -81,7 +81,11 @@ export function CosmeticsAdmin({ name }: { name: string }) {
               {COSMETIC_SLOTS.map((slot) => (
                 <fieldset key={slot} className="m-0 min-w-0 border-0 p-0">
                   <legend className="mb-2 p-0 font-semibold text-site-ink">{t(SLOT_LABELS[slot])}</legend>
-                  <div className="cos-catalog w-full">
+                  <div
+                    className="cos-catalog grid w-full grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2
+                      [&_[aria-pressed=true]]:[background:var(--accent)]! [&_[aria-pressed=true]]:text-site-on-accent!
+                      [&_[aria-pressed=true]]:border-site-accent!"
+                  >
                     {d.catalog
                       .filter((c) => c.slot === slot)
                       .map((c) => (

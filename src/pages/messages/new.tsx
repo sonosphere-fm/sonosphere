@@ -4,7 +4,7 @@ import { api, mutate, useApi } from "../../lib";
 import { useTurnstile } from "../../ui/turnstile";
 import type { DmSent, DmWith } from "../../../shared/dm";
 import { place, refreshUnblockedUser } from "../../dm";
-import { Blocked, Composer, Head, setBlocked } from "./shared";
+import { Blocked, Composer, Head, conversationScrollClass, conversationStartClass, setBlocked } from "./shared";
 
 // Nothing exists on the server until the first message is sent.
 export function NewConversation({ name }: { name: string }) {
@@ -13,8 +13,8 @@ export function NewConversation({ name }: { name: string }) {
   const nav = useNavigate();
   if (q.error) {
     return (
-      <div className="dm-blank muted">
-        <p>{q.error.message}</p>
+      <div className="dm-blank muted m-auto p-[24px] text-center">
+        <p className="my-[8px] mx-0">{q.error.message}</p>
         <Link to="/messages">{t("messages.backToMessages")}</Link>
       </div>
     );
@@ -44,7 +44,7 @@ export function NewConversation({ name }: { name: string }) {
   return (
     <>
       <Head user={d.user} back="/messages" />
-      <div className="dm-scroll">{!d.blocked && <p className="dm-start muted small">{intro}</p>}</div>
+      <div className={conversationScrollClass}>{!d.blocked && <p className={conversationStartClass}>{intro}</p>}</div>
       {d.blocked && <Blocked name={username} onUnblock={unblock} />}
       {d.can &&
         (d.human ? (

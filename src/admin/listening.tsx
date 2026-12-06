@@ -32,7 +32,7 @@ function PlayRow({ row, previous }: { row: Row; previous?: ListeningPlay }) {
   const flagged = gap !== undefined && minimum !== undefined;
   return (
     <tr className={flagged ? "listening-flagged" : undefined}>
-      <td className="num">
+      <td className="num whitespace-nowrap">
         <time dateTime={new Date(play.at * 1000).toISOString()}>{clock(play.at)}</time>
       </td>
       <td>
@@ -43,17 +43,23 @@ function PlayRow({ row, previous }: { row: Row; previous?: ListeningPlay }) {
         </div>
       </td>
       <td>
-        <span className={previous && previous.source !== play.source ? "listening-switch" : undefined}>
+        <span
+          className={
+            previous && previous.source !== play.source
+              ? "listening-switch font-bold [text-decoration:underline_dotted]"
+              : undefined
+          }
+        >
           {play.source}
         </span>
       </td>
       <td className="num">
         {play.duration && play.duration > 0 ? dur(play.duration) : t("admin.listeningUnknownLength")}
       </td>
-      <td className="num">
+      <td className={flagged ? "num whitespace-nowrap bg-[var(--bad-tint)]" : "num whitespace-nowrap"}>
         {flagged && (
           <>
-            <b className="listening-short">{t("admin.listeningShortBy", { seconds: minimum - gap })}</b>
+            <b className="listening-short text-site-bad">{t("admin.listeningShortBy", { seconds: minimum - gap })}</b>
             <div className="muted">{t("admin.listeningGapOf", { gap, minimum })}</div>
           </>
         )}
@@ -66,7 +72,7 @@ function Pairs({ pairs }: { pairs: ListeningPair[] }) {
   const runs = runsOf(pairs);
   return (
     <div className={`listening-pairs ${SCROLL}`}>
-      <table className={COMPACT_TABLE}>
+      <table className={`${COMPACT_TABLE} min-w-[36rem]`}>
         <thead>
           <tr>
             <th className="num">{t("admin.listeningTime")}</th>
@@ -82,7 +88,10 @@ function Pairs({ pairs }: { pairs: ListeningPair[] }) {
           return (
             <tbody key={first.id} className="listening-run">
               <tr>
-                <th colSpan={5}>
+                <th
+                  className="[&&]:pt-[1rem] [&&]:[border-bottom-width:1px] [&&]:normal-case [&&]:tracking-[0]"
+                  colSpan={5}
+                >
                   {t("admin.listeningRun", {
                     date: date(first.at),
                     count: run.length,
@@ -118,7 +127,7 @@ function RangeForm({
 }) {
   return (
     <form
-      className="listening-range"
+      className="listening-range flex flex-wrap [align-items:end] gap-[0.75rem] mb-[1rem]"
       onSubmit={(e) => {
         e.preventDefault();
         const fields = new FormData(e.currentTarget);
@@ -149,9 +158,9 @@ function Investigation({ id }: { id: number }) {
   return (
     <Async q={q}>
       {(d) => (
-        <div className="listening-investigation">
+        <div className="listening-investigation my-[1rem]">
           <p className="small">{t("admin.listeningCaution")}</p>
-          <details className="small">
+          <details className="small mb-[1rem]">
             <summary>{t("admin.listeningHow")}</summary>
             <p>{t("admin.listeningRule")}</p>
             <p>{t("admin.listeningSample")}</p>

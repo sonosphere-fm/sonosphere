@@ -1,3 +1,4 @@
+/* Shared focus and sizing for native and Astryx-backed form controls. */
 @layer components {
   .native-input:focus {
     outline: 2px solid var(--accent);
@@ -11,25 +12,18 @@
     @apply w-[16px];
     @apply h-[16px];
   }
-  input[type="file"] {
-    @apply w-full p-[6px];
-    background: var(--card);
-    @apply cursor-pointer;
+}
+
+/* Shared form layout, including labels nested in existing row wrappers. */
+@layer components {
+  .form {
+    @apply flex flex-col gap-[14px];
+    @apply items-start;
   }
-  input[type="file"]::file-selector-button {
-    @apply h-[32px];
-    @apply me-[12px] [padding:0_16px];
-    border: 0;
-    background: var(--fill);
-    @apply text-site-ink;
-    font: inherit;
-    @apply text-[13px] [font-weight:600] [letter-spacing:0.06em] uppercase;
-    @apply cursor-pointer;
-  }
-  input[type="file"]::file-selector-button:hover {
-    background: var(--fill-hover);
-  }
-  .select {
-    @apply [padding:6px_8px] [font-weight:500];
+  .form > label,
+  .form .row > label {
+    @apply flex flex-col gap-[4px] [font-weight:600];
+    @apply text-[14px];
+    @apply w-full;
   }
 }

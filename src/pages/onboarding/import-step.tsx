@@ -141,7 +141,7 @@ function useImporter(onStart: () => void) {
 }
 
 const statusClass =
-  "ob-status absolute bottom-5 left-(--ob-gutter) grid w-[280px] gap-0.5 bg-(--ob-paper) px-4 py-3.5 text-(--ob-ink)";
+  "ob-status absolute bottom-5 left-(--ob-gutter) grid w-[280px] animate-[ob-rise_0.6s_var(--ob-out)_both] gap-0.5 bg-(--ob-paper) px-4 py-3.5 text-(--ob-ink)";
 const statusLabelClass = `${eyebrowClass} text-(--ob-subtle-ink)`;
 const statusMessageClass = "m-0 mt-1.5 text-[14px] text-(--ob-subtle-ink)";
 
@@ -255,6 +255,7 @@ function ImportForm({
       <div className={importRowClass}>
         <Input
           id="onboarding-lastfm-username"
+          className="[&_input:focus-visible]:[outline:0]!"
           value={user}
           onChange={(e) => setUser(e.target.value)}
           placeholder={t("onboarding.lastfmUsername")}

@@ -11,7 +11,7 @@ const router = (children: ReactNode, path = "/") => <MemoryRouter initialEntries
 test("art draws a fallback when there is no image", () => {
   const $ = load(renderToStaticMarkup(router(<Art />)));
   const frame = $(".image-frame");
-  expect(frame.attr("class")).toBe("image-frame art art-album art-none");
+  expect(frame.is(".image-frame.art.art-album.art-none")).toBe(true);
   expect(frame.attr("data-state")).toBe("error");
   expect(frame.find("img").length).toBe(0);
   expect(frame.find("svg path").attr("fill-rule")).toBe("evenodd");
@@ -19,7 +19,7 @@ test("art draws a fallback when there is no image", () => {
 
 test("art uses the small image endpoint and kind class when a picture exists", () => {
   const $ = load(renderToStaticMarkup(router(<Art image="0123456789abcdef0123456789abcdef" kind="user" />)));
-  expect($(".image-frame").attr("class")).toBe("image-frame art art-user art-none");
+  expect($(".image-frame").is(".art.art-user.art-none")).toBe(true);
   const img = $("img");
   expect(img.attr("src")).toBe("/api/image/0123456789abcdef0123456789abcdef?s=small");
   expect(img.attr("alt")).toBe("");

@@ -29,9 +29,19 @@ function ThemeSettings() {
 
   return (
     <Section title={t("settings.appearance")}>
-      <div className="theme-pick" role="group" aria-label={t("settings.theme")}>
+      <div
+        className="theme-pick mb-[10px] inline-flex gap-[3px] bg-(--fill) p-[3px]"
+        role="group"
+        aria-label={t("settings.theme")}
+      >
         {THEMES.map(([v, name]) => (
-          <button key={v} type="button" aria-pressed={me!.theme === v} onClick={() => pick(v)}>
+          <button
+            key={v}
+            type="button"
+            className="cursor-pointer border-0 bg-none px-[16px] py-[7px] [font:inherit] [font-size:15px] [font-weight:600] text-site-ink-2 hover:bg-(--fill-hover) hover:text-site-ink aria-pressed:cursor-default aria-pressed:bg-site-card aria-pressed:text-site-ink"
+            aria-pressed={me!.theme === v}
+            onClick={() => pick(v)}
+          >
             {t(name)}
           </button>
         ))}
@@ -42,10 +52,29 @@ function ThemeSettings() {
         role="checkbox"
         aria-checked={useProfileTheme}
         disabled={profileTheme.act.busy}
-        className="profile-theme-check"
+        className={
+          "profile-theme-check group/profile-theme-check flex min-h-[40px] w-fit cursor-pointer items-center " +
+          "gap-[10px] border-0 bg-transparent p-0 text-start text-site-ink [font:inherit] " +
+          "focus-visible:outline-2 focus-visible:outline-offset-[4px] focus-visible:outline-site-accent " +
+          "disabled:cursor-not-allowed disabled:opacity-50"
+        }
         onClick={() => profileTheme.save({ useProfileTheme: !useProfileTheme })}
       >
-        <span className="profile-theme-check-box" aria-hidden="true">
+        <span
+          className={
+            "profile-theme-check-box grid size-[20px] flex-[0_0_20px] box-border place-items-center " +
+            "border border-solid border-(--edge) bg-site-card text-site-on-accent [&_.ico]:m-0 " +
+            "[&_.ico]:block [&_.ico]:size-[14px] " +
+            "group-aria-checked/profile-theme-check:border-site-accent " +
+            "group-aria-checked/profile-theme-check:bg-site-accent " +
+            "group-[:hover:not(:disabled)]/profile-theme-check:border-site-accent " +
+            "forced-colors:group-aria-checked/profile-theme-check:border-[Highlight] " +
+            "forced-colors:group-aria-checked/profile-theme-check:bg-[Highlight] " +
+            "forced-colors:group-aria-checked/profile-theme-check:text-[HighlightText] " +
+            "forced-colors:group-aria-checked/profile-theme-check:forced-color-adjust-none"
+          }
+          aria-hidden="true"
+        >
           {useProfileTheme && <CheckIcon />}
         </span>
         <span>{t("settings.useProfileTheme")}</span>
@@ -131,7 +160,7 @@ function BadgeSettings() {
 export function AppearanceSettings() {
   return (
     <>
-      <div className="narrow-col">
+      <div className="narrow-col [&:not(:has(>.state))]:max-w-[640px]">
         <ThemeSettings />
         <BadgeSettings />
       </div>

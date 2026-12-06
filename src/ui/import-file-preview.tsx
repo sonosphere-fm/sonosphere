@@ -9,6 +9,7 @@ import {
 import { t } from "../i18n";
 import { Button, Input, Select } from "../kit";
 import { dateTime, num } from "../lib";
+import { chartNameCellClass, chartTableClass, chartTimeCellClass } from "./lists";
 
 const fields = {
   artist: "player.importCsvArtist",
@@ -113,7 +114,7 @@ export function FilePreview({
             </p>
           )}
           <div className="my-2 overflow-x-auto">
-            <table className="chartlist compact">
+            <table className={`${chartTableClass} compact`}>
               <caption>{t("player.importCsvRaw")}</caption>
               <thead>
                 <tr>
@@ -160,11 +161,11 @@ export function FilePreview({
       {showDates && dates.outside > 0 && <p>{t("player.importDatesOutside", { count: num(dates.outside) })}</p>}
       {!canImportFile(preview, kind) && <p role="status">{t("player.importNoEligibleRows")}</p>}
       {preview.sample.length > 0 && (
-        <table className="chartlist compact">
+        <table className={`${chartTableClass} compact`}>
           <tbody>
             {preview.sample.map((row, index) => (
               <tr key={index}>
-                <td className="c-name">
+                <td className={chartNameCellClass}>
                   <span className="strong">{row.track}</span>
                   <span className="muted">
                     {row.artist}
@@ -172,7 +173,7 @@ export function FilePreview({
                   </span>
                 </td>
                 {kind !== "loved" && (
-                  <td className="c-time">
+                  <td className={chartTimeCellClass}>
                     {row.timestamp && Number.isFinite(row.timestamp * 1000) ? dateTime(row.timestamp) : ""}
                   </td>
                 )}

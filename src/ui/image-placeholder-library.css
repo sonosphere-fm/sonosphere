@@ -1,8 +1,0 @@
-@layer components {
-  .art-none {
-    @apply [background:var(--art-none)];
-  }
-  .art-none svg {
-    fill: var(--art-glyph);
-  }
-}

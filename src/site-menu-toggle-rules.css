@@ -1,8 +1,0 @@
-@layer components {
-  .menu-toggle[aria-expanded="true"] {
-    --color-overlay-pressed: transparent;
-  }
-  .menu-toggle > span > span {
-    @apply flex items-center gap-[8px];
-  }
-}

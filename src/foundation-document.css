@@ -1,10 +1,28 @@
 @layer components {
+  :root {
+    --fill: light-dark(#e6e0d2, #232429);
+    --fill-hover: light-dark(#d9d2c3, #303137);
+    --edge: light-dark(#bfb7a5, #45464f);
+    --control-edge: light-dark(#8a8272, #6f707a);
+  }
   * {
     @apply box-border;
   }
   html {
     --site-header-height: 54px;
     -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--scroll) var(--bg);
+  }
+  .modal,
+  .suggest-list,
+  .tag-suggest,
+  .dm-threads,
+  .dm-scroll,
+  .md-input.md,
+  pre {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thin) transparent;
   }
   body {
     @apply m-[0] [background:var(--bg)];
@@ -21,5 +39,15 @@
   }
   main {
     @apply flex-1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition {
+    @apply pointer-events-none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
   }
 }

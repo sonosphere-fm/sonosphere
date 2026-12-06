@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { RightIcon } from "../icons";
 import { Button, Input, Select } from "../kit";
 import { ago, api, dateTime, imageUrl, invalidateMatching, qs, useApi, useAuth, useTitle } from "../lib";
-import { Async, Empty, Pager } from "../ui/base";
+import { Async, badgeClass, Empty, Pager } from "../ui/base";
+import { subTabsClass } from "../ui/tab-classes";
 import { CHECK, NOTE, PICKED_BG, TOOLBAR, TYPE_LABEL, usePermission } from "./common";
 import { REASONS, TYPES, adminUrl, outcomeLabel, reasonLabel, typeLabel, useQuery, useConfirm } from "./common";
 import type { AdminKey } from "./common";
@@ -212,7 +213,7 @@ export function Reports() {
     <>
       {modal}
       <div className={TOOLBAR}>
-        <div className="tabs sub" role="group" aria-label={t("admin.status")}>
+        <div className={`${subTabsClass} mb-6`} role="group" aria-label={t("admin.status")}>
           {(
             [
               ["open", "admin.flagsOpen"],
@@ -264,7 +265,7 @@ export function Reports() {
           return (
             <>
               {can("reports.manage") && open.length > 0 && (
-                <div className="bulk-bar">
+                <div className="bulk-bar mb-[8px] flex min-h-[36px] flex-wrap items-center gap-[12px] [&_:is(.form-error,.form-ok)]:m-0">
                   <label className={CHECK}>
                     <Input
                       type="checkbox"
@@ -310,7 +311,7 @@ export function Reports() {
                             onChange={(e) => togglePick(r.id, e.target.checked)}
                           />
                         )}
-                        <span className="badge">{reasonLabel(r.reason)}</span>
+                        <span className={badgeClass}>{reasonLabel(r.reason)}</span>
                         <span className={TYPE_LABEL}>{typeLabel(r.type)}</span>
                         <b>{r.where}</b>
                         {!r.exists && <span className="muted">· {t("admin.noLongerExists")}</span>}

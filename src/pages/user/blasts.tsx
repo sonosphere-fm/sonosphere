@@ -1,4 +1,5 @@
 import { userUrl } from "../../lib";
+import { columnGap } from "../../ui/column-classes";
 import { locale, t, tx } from "../../i18n";
 import { Empty, Section } from "../../ui/base";
 import { RankList, TrackList } from "../../ui/lists";
@@ -15,7 +16,7 @@ function Year({ y, name, ago }: { y: Throwback; name: string; ago: number }) {
       more={`${userUrl(name)}/library?from=${y.from}&to=${y.to}`}
       moreLabel={t("user.scrobbleCount", { count: y.playcount })}
     >
-      <div className="cols blast-charts">
+      <div className={`cols blast-charts grid-cols-[repeat(auto-fit,minmax(min(100%,31rem),1fr))] ${columnGap}`}>
         <RankList kind="artist" items={y.topArtists} />
         <TrackList items={y.topTracks} rank={1} count="playcount" />
       </div>
@@ -27,7 +28,7 @@ export function BlastsBody({ b, name }: { b: Blasts; name: string }) {
   const year = Number(b.date.slice(0, 4));
   return (
     <div className="report">
-      <h2 className="report-title">
+      <h2 className="report-title mb-[16px] text-[26px] [.profile-theme[data-profile-accent=custom]_&]:text-(color:--profile-text)">
         {tx("user.blastsTitle", { name: <Username name={name} /> })}{" "}
         <span className="muted">· {t("user.aroundDate", { date: dayMonth(b.date) })}</span>
       </h2>

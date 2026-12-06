@@ -1,8 +1,0 @@
-@layer components {
-  .profile-about .prose {
-    @apply min-w-[0] max-w-full;
-  }
-  .profile-about pre {
-    @apply whitespace-pre-wrap wrap-anywhere;
-  }
-}

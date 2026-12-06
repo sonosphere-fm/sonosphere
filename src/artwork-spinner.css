@@ -1,6 +1,12 @@
 @layer components {
-  .spinner svg {
-    @apply w-[20px] h-[20px];
+  /* Loading shell in src/index.html. */
+  #root > .page-spinner {
+    @apply flex justify-center;
+    padding: 96px 0;
+    color: light-dark(var(--link), var(--sun));
+  }
+  #root > .page-spinner svg {
+    @apply size-[32px];
     animation: spin 0.7s linear infinite;
   }
   @keyframes spin {
@@ -8,19 +14,7 @@
       transform: rotate(360deg);
     }
   }
-  /* stays invisible for the first 150ms so fast pages never flash it */
-  .page-spinner {
-    @apply flex justify-center;
-    padding: 96px 0;
-    color: light-dark(var(--link), var(--sun));
-    animation: appear 0s linear 0.15s both;
-  }
-  .page-spinner svg {
-    @apply w-[32px] h-[32px];
-  }
-  #root > .page-spinner {
-    @apply animate-none;
-  }
+  /* Stays invisible for the first 150ms so fast pages never flash it. */
   @keyframes appear {
     from {
       visibility: hidden;

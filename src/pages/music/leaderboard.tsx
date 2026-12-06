@@ -5,7 +5,19 @@ import { locale, t } from "../../i18n";
 import { Button } from "../../kit";
 import { artistUrl, num, qs, TITLES, useApi, useAuth, useParam, userUrl, useTitle } from "../../lib";
 import { NotFound } from "../notfound";
-import { Async, Avatar, Empty, Pager, Section } from "../../ui/base";
+import {
+  Async,
+  Avatar,
+  Empty,
+  Pager,
+  Section,
+  boxedStatsClass,
+  statLabelClass,
+  statValueClass,
+  pageTitleClass,
+} from "../../ui/base";
+import { subTabsClass, tabsClass } from "../../ui/tab-classes";
+import { chartBarCellClass, chartBarClass, chartRankCellClass, chartTableClass } from "../../ui/lists";
 import { Username } from "../../ui/username";
 import {
   LEADER_BOARDS,
@@ -66,7 +78,7 @@ const devoteePlays = (count: number) => t("user.scrobbleCount", { count });
 
 function Periods({ period, setPeriod }: { period: LeaderPeriod; setPeriod: (p: LeaderPeriod) => void }) {
   return (
-    <nav className="tabs sub leader-periods">
+    <nav className={`${subTabsClass} leader-periods mb-4`}>
       {periods().map(([k, label]) => (
         <Button key={k} kind={k === period ? "active" : ""} aria-pressed={k === period} onClick={() => setPeriod(k)}>
           {label}
@@ -91,10 +103,10 @@ function Board({
   const rows = useMemo(
     () =>
       items.map((u, i) => (
-        <li key={u.id}>
-          <span className="rank">{i + 1}</span>
+        <li key={u.id} className="flex items-center gap-2.5 border-b border-site-line px-0 py-2">
+          <span className="rank w-6 text-end text-site-muted font-bold tabular-nums">{i + 1}</span>
           <Avatar user={u} size={32} />
-          <span className="grow">
+          <span className="grow [&>*]:block [&>*]:overflow-hidden [&>*]:text-ellipsis">
             <Link className="strong" to={userUrl(u.username)}>
               <Username user={u} />
             </Link>
@@ -104,14 +116,18 @@ function Board({
               </Link>
             )}
           </span>
-          <b>{value(u.value, language)}</b>
+          <b className="tabular-nums whitespace-nowrap">{value(u.value, language)}</b>
         </li>
       )),
     [items, value, language]
   );
   return (
     <Section title={boardTitle(board)} more={boardUrl(board, period)} sub>
-      {rows.length ? <ol className="userlist leaders">{rows}</ol> : <Empty>{t("music.leaderNobody")}</Empty>}
+      {rows.length ? (
+        <ol className="userlist leaders m-0 list-none p-0">{rows}</ol>
+      ) : (
+        <Empty>{t("music.leaderNobody")}</Empty>
+      )}
     </Section>
   );
 }
@@ -122,21 +138,21 @@ function Boards({ period }: { period: LeaderPeriod }) {
     <Async q={q}>
       {(d) => (
         <>
-          <div className="stats boxed">
+          <div className={boxedStatsClass}>
             <div className="stat">
-              <div className="stat-label">{t("music.leaderHours")}</div>
-              <div className="stat-value">{num(Math.round(d.totals.seconds / 3600))}</div>
+              <div className={statLabelClass}>{t("music.leaderHours")}</div>
+              <div className={statValueClass}>{num(Math.round(d.totals.seconds / 3600))}</div>
             </div>
             <div className="stat">
-              <div className="stat-label">{t("music.scrobbles")}</div>
-              <div className="stat-value">{num(d.totals.plays)}</div>
+              <div className={statLabelClass}>{t("music.scrobbles")}</div>
+              <div className={statValueClass}>{num(d.totals.plays)}</div>
             </div>
             <div className="stat">
-              <div className="stat-label">{t("music.listeners")}</div>
-              <div className="stat-value">{num(d.totals.listeners)}</div>
+              <div className={statLabelClass}>{t("music.listeners")}</div>
+              <div className={statValueClass}>{num(d.totals.listeners)}</div>
             </div>
           </div>
-          <div className="leaderboards">
+          <div className="leaderboards columns-[2_260px] gap-x-7 [&>.section]:break-inside-avoid">
             <Board board="hours" period={period} items={d.seconds} value={hours} />
             <Board board="scrobbles" period={period} items={d.plays} value={num} />
             <Board board="artists" period={period} items={d.artists} value={num} />
@@ -170,37 +186,41 @@ function usePeriod(): [LeaderPeriod, (p: LeaderPeriod) => void] {
 
 function Bar({ width, label }: { width: string; label: string }) {
   return (
-    <span className="bar">
+    <span className={`${chartBarClass} tabular-nums`}>
       <span style={{ width }} />
       <b>{label}</b>
     </span>
   );
 }
 
+const leaderNumberClass = "c-num w-[1%] text-end tabular-nums whitespace-nowrap";
+
 function BoardTable({ d, me }: { d: LeaderPage; me?: string }) {
   const language = locale();
   const rows = useMemo(() => tableRows(d, language, me), [d, language, me]);
   return (
     <div className="leader-scroll overflow-x-auto mb-[14px]">
-      <table className="chartlist leader-table">
+      <table
+        className={`${chartTableClass} leader-table [&_th]:p-2 [&_th]:border-b-2 [&_th]:border-site-line [&_th]:text-site-muted [&_th]:text-[12px] [&_th]:font-bold [&_th]:tracking-[0.05em] [&_th]:text-start [&_th]:uppercase [&_th]:whitespace-nowrap [&_th.c-num]:text-end`}
+      >
         <thead>
           <tr>
-            <th className="c-rank">#</th>
+            <th className={chartRankCellClass}>#</th>
             <th>{t("music.leaderListener")}</th>
             {d.board === "fans" && (
               <>
                 <th>{t("music.leaderTopArtist")}</th>
                 <th>{t("music.scrobbles")}</th>
-                <th className="c-num">{t("music.leaderShare")}</th>
+                <th className={leaderNumberClass}>{t("music.leaderShare")}</th>
               </>
             )}
             {d.board === "loves" && <th>{t("music.leaderLovesCol")}</th>}
             {d.board !== "fans" && d.board !== "loves" && (
               <>
                 <th>{boardTitle(d.board)}</th>
-                {d.board !== "hours" && <th className="c-num">{t("music.leaderHoursCol")}</th>}
-                {d.board !== "scrobbles" && <th className="c-num">{t("music.scrobbles")}</th>}
-                {d.board !== "artists" && <th className="c-num">{t("music.leaderArtistsCol")}</th>}
+                {d.board !== "hours" && <th className={leaderNumberClass}>{t("music.leaderHoursCol")}</th>}
+                {d.board !== "scrobbles" && <th className={leaderNumberClass}>{t("music.scrobbles")}</th>}
+                {d.board !== "artists" && <th className={leaderNumberClass}>{t("music.leaderArtistsCol")}</th>}
               </>
             )}
           </tr>
@@ -219,8 +239,8 @@ function tableRows(d: LeaderPage, language: ReturnType<typeof locale>, me?: stri
     const width = `${max ? (u.value / max) * 100 : 0}%`;
     return (
       <tr key={u.id} className={u.username === me ? "now" : undefined}>
-        <td className="c-rank">{from + i}</td>
-        <td className="c-user">
+        <td className={chartRankCellClass}>{from + i}</td>
+        <td className="c-user w-full">
           <span className="leader-user flex items-center gap-[10px]">
             <Avatar user={u} size={32} />
             <Link className="strong" to={userUrl(u.username)}>
@@ -230,28 +250,28 @@ function tableRows(d: LeaderPage, language: ReturnType<typeof locale>, me?: stri
         </td>
         {"share" in u && (
           <>
-            <td className="c-artist">
+            <td className="c-artist whitespace-nowrap">
               <Link to={artistUrl(u.artist)}>{u.artist}</Link>
             </td>
-            <td className="c-bar">
+            <td className={chartBarCellClass}>
               <Bar width={width} label={num(u.value)} />
             </td>
-            <td className="c-num">{percent.format(u.share)}</td>
+            <td className={leaderNumberClass}>{percent.format(u.share)}</td>
           </>
         )}
         {d.board === "loves" && (
-          <td className="c-bar">
+          <td className={chartBarCellClass}>
             <Bar width={width} label={num(u.value)} />
           </td>
         )}
         {"seconds" in u && d.board !== "fans" && d.board !== "loves" && (
           <>
-            <td className="c-bar">
+            <td className={chartBarCellClass}>
               <Bar width={width} label={d.board === "hours" ? hours(u.value, language) : num(u.value)} />
             </td>
-            {d.board !== "hours" && <td className="c-num">{hours(u.seconds, language)}</td>}
-            {d.board !== "scrobbles" && <td className="c-num">{num(u.plays)}</td>}
-            {d.board !== "artists" && <td className="c-num">{num(u.artists)}</td>}
+            {d.board !== "hours" && <td className={leaderNumberClass}>{hours(u.seconds, language)}</td>}
+            {d.board !== "scrobbles" && <td className={leaderNumberClass}>{num(u.plays)}</td>}
+            {d.board !== "artists" && <td className={leaderNumberClass}>{num(u.artists)}</td>}
           </>
         )}
       </tr>
@@ -273,8 +293,8 @@ function BoardPage({ board }: { board: LeaderBoard }) {
           <LeftIcon /> {t("music.allLeaderboards")}
         </Link>
       </p>
-      <h1 className="page-title">{boardTitle(board)}</h1>
-      <nav className="tabs leader-boards-nav">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{boardTitle(board)}</h1>
+      <nav className={`${tabsClass} leader-boards-nav mb-3`}>
         {LEADER_BOARDS.map((b) => (
           <Button key={b} kind={b === board ? "active" : ""} href={boardUrl(b, period)}>
             {boardTitle(b)}
@@ -309,7 +329,7 @@ export function LeaderboardsPage() {
   }
   return (
     <div className="wrap page">
-      <h1 className="page-title">{t("music.leaderboards")}</h1>
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("music.leaderboards")}</h1>
       <Periods period={period} setPeriod={setPeriod} />
       <Boards period={period} />
     </div>

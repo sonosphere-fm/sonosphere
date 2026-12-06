@@ -1,4 +1,5 @@
 import { Arrow, RightIcon, Spinner } from "../../icons";
+import { sidebarColumns } from "../../ui/column-classes";
 import { FeedLinks } from "../../ui/feed-links";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
@@ -24,7 +25,19 @@ import {
   useTitle,
   userTitle,
 } from "../../lib";
-import { Art, Async, DateRange, Empty, Pane, Section, Stat, Tabs, useRange } from "../../ui/base";
+import {
+  Art,
+  Async,
+  DateRange,
+  Empty,
+  Pane,
+  Section,
+  Stat,
+  Tabs,
+  sidebarClass,
+  toolbarClass,
+  useRange,
+} from "../../ui/base";
 import { CountryLabel } from "../../ui/country-label";
 import { EventList } from "../../ui/events";
 import { FollowButton, Grid, TrackList } from "../../ui/lists";
@@ -46,6 +59,9 @@ import { reportType, type RecentTrack, type TopAlbum, type TopArtist, type TopTr
 import type { SuspendResult } from "../../../shared/reports";
 import type { ProfileCore as Profile, ProfileDetails, UserRecent, UserTop } from "../../../shared/users";
 import type { TasteLabel } from "../../../shared/recommend";
+
+const PROFILE_NOTICE =
+  "notice [margin:0_0_20px] border-s-[3px] border-s-site-accent bg-[light-dark(#f6f3ee,#121636)] px-[14px] py-[10px] [.profile-theme[data-profile-accent=custom]_&]:[background:var(--profile-surface)]";
 
 const Journal = lazy(() => import("./journal").then((m) => ({ default: m.Journal })));
 const JournalPost = lazy(() => import("./journal").then((m) => ({ default: m.JournalPost })));
@@ -227,7 +243,7 @@ export function UserPage({ tab }: { tab: Tab }) {
               }
               kicker={u.followsYou ? t("user.followsYou") : t("user.listener")}
               title={
-                <span className="hero-name">
+                <span className="hero-name flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <Username user={u} />
                   <UserLabels name={u.username} all large />
                 </span>
@@ -249,7 +265,7 @@ export function UserPage({ tab }: { tab: Tab }) {
             />
             <div className="wrap page">
               {u.blocked && (
-                <p className="notice">
+                <p className={PROFILE_NOTICE}>
                   {tx("user.blockedNotice", { name: <Username user={u} /> })}{" "}
                   <Button kind="link" type="button" onClick={() => setBlock(u.username, false).then(q.reload)}>
                     {t("user.unblock")}
@@ -257,7 +273,7 @@ export function UserPage({ tab }: { tab: Tab }) {
                 </p>
               )}
               {u.suspended && (mine || me?.admin) && (
-                <p className="notice">
+                <p className={PROFILE_NOTICE}>
                   {mine ? t("user.suspendedSelf") : tx("user.suspendedOther", { name: <Username user={u} /> })}
                 </p>
               )}
@@ -369,7 +385,7 @@ function UserEvents({ name }: { name: string }) {
 function Overview({ u, mine, locked }: { u: Profile; mine: boolean; locked: boolean }) {
   if (!locked) return <OpenOverview u={u} mine={mine} />;
   return (
-    <div className="cols">
+    <div className={sidebarColumns}>
       <div className="main">
         <Section title={t("user.listening")}>
           <Empty>{tx("user.listeningPrivate", { name: <Username user={u} /> })}</Empty>
@@ -378,7 +394,7 @@ function Overview({ u, mine, locked }: { u: Profile; mine: boolean; locked: bool
           <Shoutbox type="user" id={u.id} limit={5} />
         </Section>
       </div>
-      <aside className="side">
+      <aside className={sidebarClass}>
         <About u={u} />
         <Suspense fallback={null}>
           <ProfileSidebarDetails name={u.username} locked />
@@ -413,8 +429,13 @@ function About({ u }: { u: Profile }) {
   if (!u.about && !u.links?.length) return null;
   return (
     <Section title={t("user.about")}>
-      <div className="profile-about">
-        <Markdown text={u.about} images typography />
+      <div className="profile-about min-w-0 wrap-anywhere">
+        <Markdown
+          text={u.about}
+          className="prose min-w-0 max-w-full leading-[1.6] whitespace-pre-line [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere"
+          images
+          typography
+        />
         {links}
       </div>
     </Section>
@@ -437,11 +458,11 @@ function Earworm({ name, obsession: o }: { name: string; obsession: ProfileDetai
   return (
     <Section title={t("user.currentEarworm")} more={`${userUrl(name)}/earworms`} moreLabel={t("user.all")}>
       <div className="obsession">
-        <Link to={trackUrl(o.artist, o.title)} tabIndex={-1} aria-hidden="true">
+        <Link className="w-[72px] flex-none" to={trackUrl(o.artist, o.title)} tabIndex={-1} aria-hidden="true">
           <Art image={o.image} />
         </Link>
         <div>
-          <Link className="strong" to={trackUrl(o.artist, o.title)}>
+          <Link className="strong text-[17px]" to={trackUrl(o.artist, o.title)}>
             {o.title}
           </Link>
           <Link className="muted" to={artistUrl(o.artist)}>
@@ -469,9 +490,17 @@ function tasteLabel(label: TasteLabel) {
 function Compatibility({ taste }: { taste: NonNullable<ProfileDetails["taste"]> }) {
   return (
     <Section title={t("user.yourCompatibility")}>
-      <div className="taste">
-        <div className="taste-bar">
-          <span style={{ width: `${Math.min(100, Math.max(4, taste.score * 100))}%` }} />
+      <div className="taste mb-[8px]">
+        <div className="taste-bar mb-[6px] block h-[8px] bg-(--line)">
+          <span
+            className={
+              "block h-full bg-site-accent [.profile-theme[data-profile-accent=custom]_&]:[border-inline-start:3px_solid_var(--profile-text)] " +
+              "[.profile-theme[data-profile-accent=custom]_&]:[background:linear-gradient(90deg,var(--profile-accent),var(--profile-accent-end))] " +
+              "forced-colors:[.profile-theme[data-profile-accent=custom]_&]:[background:Highlight] " +
+              "forced-colors:[.profile-theme[data-profile-accent=custom]_&]:[border-inline-start-color:Highlight]"
+            }
+            style={{ width: `${Math.min(100, Math.max(4, taste.score * 100))}%` }}
+          />
         </div>
         <b>{tasteLabel(taste.label)}</b>
       </div>
@@ -548,15 +577,17 @@ function OpenOverview({ u, mine }: { u: Profile; mine: boolean }) {
   const library = (kind: string) =>
     `${base}/library/${kind}${qs({ period: range.period, from: sp.get("from"), to: sp.get("to") })}`;
   return (
-    <div className="cols">
+    <div className={sidebarColumns}>
       <div className="main">
         <Section title={t("user.recentTracks")} more={`${base}/library`} moreLabel={t("user.moreTracks")}>
           <Suspense fallback={<Spinner />}>
             <OverviewRecent u={u} mine={mine} />
           </Suspense>
         </Section>
-        <div className="toolbar">
-          <h2>{t("user.topMusic")}</h2>
+        <div className={toolbarClass}>
+          <h2 className="[.profile-theme[data-profile-accent=custom]_&]:text-(color:--profile-text)">
+            {t("user.topMusic")}
+          </h2>
           <DateRange def="7day" />
         </div>
         <Section sub title={t("music.artists")} more={library("artists")}>
@@ -580,7 +611,7 @@ function OpenOverview({ u, mine }: { u: Profile; mine: boolean }) {
           </Suspense>
         </Section>
       </div>
-      <aside className="side">
+      <aside className={sidebarClass}>
         <About u={u} />
         <Suspense fallback={null}>
           <ProfileSidebarDetails name={u.username} />

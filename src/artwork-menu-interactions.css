@@ -1,3 +1,4 @@
+/* Pressed-state reset spans native, ARIA, and Astryx controls. */
 @layer components {
   :is(
     button,
@@ -16,6 +17,7 @@
   ):active:not([role="dialog"], [role="menu"], [role="listbox"], [popover]) {
     @apply transform-none! scale-none!;
   }
+  /* Shared menu and option states cover library markup and native suggestions. */
   .astryx-dropdown-menu-item,
   [role="menuitem"],
   [role="option"] {
@@ -48,14 +50,32 @@
     .astryx-dropdown-menu-item[data-active],
     [role="menuitem"]:focus,
     [role="option"]:focus-visible,
-    [role="option"][data-highlighted],
-    .suggest-list li.on,
-    .tag-suggest li.active {
+    [role="option"][data-highlighted] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
   }
   .astryx-dropdown-menu-item .ico {
-    @apply w-[18px] h-[18px];
+    @apply size-[20px];
+  }
+}
+
+@layer components {
+  .astryx-dropdown-menu-item:hover *,
+  .astryx-dropdown-menu-item:focus * {
+    @apply text-site-link;
+  }
+}
+
+@layer components {
+  a:hover {
+    @apply text-site-link;
+  }
+  p a,
+  .prose a,
+  .state a,
+  li > a:only-child,
+  .more {
+    @apply text-site-link;
   }
 }

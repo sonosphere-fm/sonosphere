@@ -10,13 +10,26 @@ import { Username } from "../../ui/username";
 import type { DmGroupCandidates, DmGroupSent, DmUser } from "../../../shared/dm";
 import type { SearchResults } from "../../../shared/search";
 import { placeGroup } from "../../dm";
+import {
+  conversationBackClass,
+  conversationHeadClass,
+  conversationScrollClass,
+  conversationWhoClass,
+  mobileConversationBackClass,
+} from "./shared";
+
+const composeInfoClass = `${conversationScrollClass} dm-info mx-auto flex w-full max-w-[520px] flex-col gap-[12px] [&>p]:m-0`;
 
 function PersonRow({ user, onPick }: { user: DmUser; onPick: (u: DmUser) => void }) {
   return (
     <li>
-      <button type="button" className="dm-suggest" onClick={() => onPick(user)}>
+      <button
+        type="button"
+        className="dm-suggest flex min-w-0 flex-1 cursor-pointer items-center gap-[10px] border-0 bg-transparent p-[8px_6px] text-start text-inherit [font:inherit] [&:hover]:bg-(--fill)"
+        onClick={() => onPick(user)}
+      >
         <Avatar user={user} size={32} plain />
-        <span className="grow">
+        <span className="grow min-w-0 flex-1 truncate">
           <Username user={user} /> <UserLabels name={user.username} />
         </span>
       </button>
@@ -79,8 +92,8 @@ export function Compose() {
   }, [find]);
   if (q.error) {
     return (
-      <div className="dm-blank muted">
-        <p>{q.error.message}</p>
+      <div className="dm-blank muted m-auto p-[24px] text-center">
+        <p className="my-[8px] mx-0">{q.error.message}</p>
         <Link to="/messages">{t("messages.backToMessages")}</Link>
       </div>
     );
@@ -121,14 +134,15 @@ export function Compose() {
   };
 
   const tags = (removable: boolean) => (
-    <ul className="dm-tags">
+    <ul className="dm-tags m-0 flex list-none flex-wrap gap-[6px] p-0">
       {picked.map((u) => (
-        <li key={u.id}>
+        <li key={u.id} className="inline-flex items-center gap-[6px] bg-(--fill) p-[4px_6px_4px_4px] text-[14px]">
           <Avatar user={u} size={20} plain />
           {u.username}
           {removable && (
             <button
               type="button"
+              className="inline-flex flex-none cursor-pointer items-center justify-center border-0 bg-transparent p-[2px] text-site-muted [min-block-size:24px] [min-inline-size:24px] [&:hover]:text-site-ink [&>svg]:size-[14px]"
               aria-label={t("messages.removeUser", { name: u.username })}
               onClick={() => drop(u.id)}
             >
@@ -143,22 +157,23 @@ export function Compose() {
   if (naming) {
     return (
       <>
-        <header className="dm-head">
+        <header className={conversationHeadClass}>
           <button
             type="button"
-            className="dm-back dm-back-step"
+            className={`${conversationBackClass} dm-back-step inline-flex cursor-pointer border-0 bg-transparent`}
             aria-label={t("messages.backToPeople")}
             onClick={() => setNaming(false)}
           >
             <ChevLeftIcon />
           </button>
-          <span className="dm-who">
+          <span className={conversationWhoClass}>
             <b>{t("messages.newGroup")}</b>
           </span>
         </header>
-        <form className="dm-scroll dm-info" onSubmit={create}>
+        <form className={composeInfoClass} onSubmit={create}>
           {tags(false)}
           <Input
+            className="flex-none"
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -167,7 +182,7 @@ export function Compose() {
           />
           <p className="muted small">{t("messages.ownerNote")}</p>
           {act.note}
-          <Button kind="btn" loading={act.busy}>
+          <Button kind="btn self-start" loading={act.busy}>
             {t("messages.startGroup")}
           </Button>
         </form>
@@ -182,20 +197,21 @@ export function Compose() {
 
   return (
     <>
-      <header className="dm-head">
-        <Link to="/messages" className="dm-back" aria-label={t("messages.backToConversations")}>
+      <header className={conversationHeadClass}>
+        <Link to="/messages" className={mobileConversationBackClass} aria-label={t("messages.backToConversations")}>
           <ChevLeftIcon />
         </Link>
-        <span className="dm-who">
+        <span className={conversationWhoClass}>
           <b>{t("messages.newMessage")}</b>
         </span>
         <Button kind="btn ghost small" type="button" disabled={!picked.length} onClick={next}>
           {t("messages.next")}
         </Button>
       </header>
-      <div className="dm-scroll dm-info">
+      <div className={composeInfoClass}>
         {!stranger && !full && (
           <Input
+            className="flex-none"
             type="search"
             autoFocus
             value={find}
@@ -207,7 +223,7 @@ export function Compose() {
         {picked.length > 0 && tags(true)}
         {hint && <p className="muted small">{hint}</p>}
         {!stranger && !full && (
-          <ul className="dm-members">
+          <ul className="dm-members m-0 flex list-none flex-col p-0 [&>li]:flex [&>li]:items-center [&>li]:gap-[10px] [&>li]:px-0 [&>li]:py-[8px] [&>li]:[box-shadow:0_1px_0_var(--line)] [&>li:last-child]:[box-shadow:none] [&>li:has(>.dm-suggest)]:p-0">
             {local.map((u) => (
               <PersonRow key={u.id} user={u} onPick={pick} />
             ))}

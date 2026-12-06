@@ -81,12 +81,6 @@ Never run `bun run reset`. Importing any DB module runs migrations against `DATA
 - Spotify recent-play history omits local files. Schedule a timely verification poll when now playing shows a local file that hasn't played long enough to qualify. A play the integration never saw cannot be recovered from Spotify history; don't route the direct integration through Last.fm to compensate.
 - Spotify push experiment: an inactive instrumented librespot device received track URIs and titles over Dealer; the standalone Bun/TypeScript PKCE probe got HTTP 403 on Connect registration. This did not establish a supported account-wide playback feed. Spotify Soloist is an official option for playback it controls; no inactive account-wide feed was demonstrated.
 
-## External music recovery and federation research
-
-- In Navidrome, a nonzero playlist count with no returned songs and a header-only M3U is consistent with orphaned references after reindexing, even when no songs are marked missing. Confirm against a database backup or old playlist export before relinking. Preserve the original playlist, order, and repeats; create a separate recovery playlist when reconstructing from partial evidence.
-- Sonora's Flatpak listening history is stored in its app-data `sonora/state.sqlite`. Open it read-only; export the chronological plays, unique tracks, and queue separately into ignored local data. History does not establish original playlist order or favorites. Check both local favorites and cached Navidrome starred items; match recovered songs by evidence and skip ambiguous results.
-- A global stats hub is a proposal, not a shipped feature. Prefer an optional, off-by-default aggregate service over requiring AT Protocol for ordinary self-hosting. Keep instance accounts and individual histories local; use stable catalogue IDs where available, and address identity matching, submission abuse, and withdrawal before relying on global rankings.
-
 ## Before finishing
 
 Format touched files, typecheck, build for frontend changes. Commit only when asked, terse one-line messages. Report what you actually verified.

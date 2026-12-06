@@ -1,6 +1,0 @@
-@layer components {
-  .form .astryx-selector,
-  .astryx-dialog .astryx-selector {
-    @apply min-h-[40px] text-[16px];
-  }
-}

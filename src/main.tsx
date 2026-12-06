@@ -71,7 +71,7 @@ import { reportStart, reportType } from "../shared/listening";
 import { logger } from "../shared/log";
 import { applyDmEvent } from "./dm";
 import { PlayerProvider } from "./player";
-import { Art, Empty, Logo } from "./ui/base";
+import { Art, Empty, Logo, avatarFrameClass, pageTitleClass } from "./ui/base";
 import { NotFound } from "./pages/notfound";
 import { Private } from "./pages/private";
 import { ImpersonationBanner, OrbitBanner, SiteBanner, VerifyBanner } from "./banner";
@@ -205,7 +205,7 @@ function Header() {
 
   if (open)
     return (
-      <header className="site-header bg-site-bar">
+      <header className={siteHeader}>
         <form
           className={`wrap ${searchForm}`}
           onSubmit={search}
@@ -246,26 +246,37 @@ function Header() {
     children: (
       <>
         <NavAvatar me={me} />
-        {badge > 0 && <b className="dot">{badge}</b>}
+        {badge > 0 && (
+          <b className="dot absolute -top-0.5 -end-1 h-5 min-w-5 rounded-[10px] bg-site-sun px-[5px] text-center text-[12px]/5 text-site-on-sun">
+            {badge}
+          </b>
+        )}
       </>
     ),
   };
 
   return (
-    <header className="site-header bg-site-bar">
-      <div className="wrap">
-        <Link to="/" className="logo" aria-label={t("common.homeLink")}>
+    <header className={siteHeader}>
+      <div className={headerWrap}>
+        <Link to="/" className={headerLogo} aria-label={t("common.homeLink")}>
           <Logo />
         </Link>
-        <nav className="site-nav" aria-label={t("common.mainNav")}>
+        <nav
+          className="site-nav ms-auto flex min-w-0 flex-1 items-center justify-end gap-0.5 self-stretch"
+          aria-label={t("common.mainNav")}
+        >
           <Button kind={navSearch} type="button" aria-label={t("common.search")} onClick={() => setOpen(true)}>
             <SearchIcon />
           </Button>
-          <NavLink to="/" end>
+          <NavLink to="/" className={`${navLink} [@media(max-width:520px)]:hidden`} end>
             {t("common.navHome")}
           </NavLink>
-          <NavLink to="/charts">{t("common.navCharts")}</NavLink>
-          <NavLink to="/events">{t("common.navEvents")}</NavLink>
+          <NavLink to="/charts" className={me ? navLink : guestNavLink}>
+            {t("common.navCharts")}
+          </NavLink>
+          <NavLink to="/events" className={me ? navLink : guestNavLink}>
+            {t("common.navEvents")}
+          </NavLink>
           {me && menuButton ? (
             menuWanted ? (
               <Suspense fallback={<AButton {...menuButton} type="button" />}>
@@ -279,8 +290,10 @@ function Header() {
           ) : (
             <>
               <GuestNavMore />
-              <NavLink to="/login">{t("common.logIn")}</NavLink>
-              <Link to="/join" className="join">
+              <NavLink to="/login" className={navLink}>
+                {t("common.logIn")}
+              </NavLink>
+              <Link to="/join" className={navJoin}>
                 {t("common.join")}
               </Link>
             </>
@@ -291,7 +304,33 @@ function Header() {
   );
 }
 
-const searchForm = "flex items-center gap-0 h-[var(--site-header-height)]";
+const siteHeader = "site-header sticky top-0 z-100 bg-site-bar text-white";
+const headerWrapResponsive =
+  "[@media(max-width:900px)]:flex-nowrap [@media(max-width:900px)]:py-0 [@media(max-width:860px)]:relative";
+const headerWrap =
+  `wrap flex h-[var(--site-header-height)] items-center gap-2 ${headerWrapResponsive} ` +
+  "[@media(max-width:900px)]:h-auto [@media(max-width:900px)]:gap-x-3";
+const logo =
+  "logo flex items-center gap-2 font-site-display font-bold tracking-[-0.02em] text-[26px] " +
+  "[@media(max-width:520px)]:text-[22px] [&_.wordmark]:inline-flex [&_.wordmark]:items-center [&_.wordmark]:leading-none " +
+  "[&_.brand-logo]:h-[0.935em] [&_.brand-logo]:w-auto [&_.brand-logo]:overflow-visible " +
+  "[&_.logo-small]:hidden [&_.logo-small]:size-[1em] [&_.logo-small]:overflow-visible";
+const headerLogo =
+  `${logo} text-site-sun [&:hover]:text-site-sun [&_.wordmark]:text-[34px] ` +
+  "[@media(max-width:520px)]:[&_.wordmark]:text-[30px] " +
+  "[@media(max-width:480px)]:[&_.brand-logo]:hidden [@media(max-width:480px)]:[&_.logo-small]:block";
+const navLink =
+  "flex h-full items-center px-3 text-[15px] font-medium text-white [&:not(.active):hover]:bg-site-bar-hover " +
+  "[&.active]:[box-shadow:inset_0_-4px_0_var(--sun)] " +
+  "[@media(400px<width<=860px)]:px-2 [@media(max-width:860px)]:text-[14px] " +
+  "[@media(max-width:520px)]:flex-none [@media(max-width:520px)]:whitespace-nowrap [@media(max-width:400px)]:px-[7px]";
+const guestNavLink = `${navLink} [@media(max-width:400px)]:hidden`;
+const navJoin =
+  "join ms-2 flex h-[34px] items-center self-center bg-site-sun px-4 text-[13px] font-bold " +
+  "[font-family:var(--mono)] uppercase tracking-[0.04em] text-site-on-sun [&:hover]:bg-white " +
+  "[@media(max-width:520px)]:ms-1 [@media(max-width:520px)]:flex-none " +
+  "[@media(max-width:520px)]:whitespace-nowrap [@media(max-width:520px)]:px-3";
+const searchForm = `flex items-center gap-0 h-[var(--site-header-height)] ${headerWrapResponsive}`;
 const searchInput =
   "flex-1 min-w-0 h-[38px] bg-site-card text-site-ink border-none outline-none [font-family:inherit] " +
   "[line-height:inherit] text-[16px] font-normal px-3.5 max-[700px]:px-3 [box-shadow:inset_0_1px_3px_rgba(23,21,15,.22)] " +
@@ -303,7 +342,12 @@ const searchClose =
 const searchGo = "order-2 w-11 bg-site-sun text-site-on-sun hover:bg-site-sun-dark focus-visible:bg-site-sun-dark";
 
 const navSearch =
-  "inline-flex items-center justify-center size-10 p-0 text-white text-[19px] rounded-[50%] hover:bg-site-bar-hover";
+  "inline-flex items-center justify-center size-10 p-0 text-white text-[19px] rounded-[50%] hover:bg-site-bar-hover " +
+  "[@media(max-width:520px)]:flex-none [@media(max-width:520px)]:whitespace-nowrap";
+const guestMoreLink =
+  "flex items-center min-h-11 px-4 text-site-ink font-semibold " +
+  "hover:bg-[var(--accent-faint)] hover:text-site-link [&.active]:bg-[var(--accent-faint)] [&.active]:text-site-link";
+
 function GuestNavMore() {
   const id = useId();
   const toggle = useRef<HTMLButtonElement>(null);
@@ -311,7 +355,7 @@ function GuestNavMore() {
   const close = () => setOpen(false);
   return (
     <div
-      className="guest-more"
+      className="guest-more hidden flex-none [@media(max-width:400px)]:block"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) close();
       }}
@@ -324,7 +368,7 @@ function GuestNavMore() {
       <button
         ref={toggle}
         type="button"
-        className="guest-more-toggle"
+        className="guest-more-toggle grid size-10 place-items-center border-0 bg-transparent p-0 text-inherit cursor-pointer [&_.ico]:size-[22px]"
         aria-expanded={open}
         aria-controls={id}
         aria-label={t("common.moreNavigation")}
@@ -333,14 +377,17 @@ function GuestNavMore() {
         <MoreIcon />
       </button>
       {open && (
-        <ul id={id} className="guest-more-list">
+        <ul
+          id={id}
+          className="guest-more-list absolute inset-x-0 top-full z-20 m-0 list-none border-b border-site-line bg-site-card py-1"
+        >
           <li>
-            <NavLink to="/charts" onClick={close}>
+            <NavLink to="/charts" className={guestMoreLink} onClick={close}>
               {t("common.navCharts")}
             </NavLink>
           </li>
           <li>
-            <NavLink to="/events" onClick={close}>
+            <NavLink to="/events" className={guestMoreLink} onClick={close}>
               {t("common.navEvents")}
             </NavLink>
           </li>
@@ -353,8 +400,17 @@ function GuestNavMore() {
 function NavAvatar({ me }: { me: Me }) {
   const playing = useSelfNowPlaying(me.id);
   return (
-    <span className="nav-avatar" data-now-playing={playing ? "on" : "off"}>
-      <span className="avatar" style={{ width: 30, height: 30 }}>
+    <span
+      className="nav-avatar relative block data-[now-playing=on]:[&>.avatar]:[transform:scale(0.78)]
+        data-[now-playing=on]:before:pointer-events-none data-[now-playing=on]:before:absolute
+        data-[now-playing=on]:before:inset-0 data-[now-playing=on]:before:rounded-[50%]
+        data-[now-playing=on]:before:[background:conic-gradient(var(--accent),var(--link),var(--accent))]
+        data-[now-playing=on]:before:[-webkit-mask:radial-gradient(farthest-side,transparent_calc(100%-2px),#000_calc(100%-2px))]
+        data-[now-playing=on]:before:[mask:radial-gradient(farthest-side,transparent_calc(100%-2px),#000_calc(100%-2px))]
+        motion-safe:data-[now-playing=on]:before:animate-[cos-now-ring_4s_linear_infinite]"
+      data-now-playing={playing ? "on" : "off"}
+    >
+      <span className={`${avatarFrameClass} overflow-hidden`} style={{ width: 30, height: 30 }}>
         <Art image={me.image} kind="user" loading="eager" />
       </span>
     </span>
@@ -363,8 +419,10 @@ function NavAvatar({ me }: { me: Me }) {
 
 const menuToggle =
   "menu-toggle flex items-center gap-2 size-[38px] min-w-0 p-0 ms-1.5 rounded-[50%] border-none bg-transparent " +
-  "text-white hover:bg-site-bar-hover aria-expanded:bg-site-bar-hover " +
-  "focus-visible:outline-none focus-visible:bg-[rgba(255,255,255,.12)]";
+  "text-white hover:bg-site-bar-hover aria-expanded:bg-site-bar-hover aria-expanded:[--color-overlay-pressed:transparent] " +
+  "[&>span>span]:flex [&>span>span]:items-center [&>span>span]:gap-2 " +
+  "focus-visible:outline-none focus-visible:bg-[rgba(255,255,255,.12)] " +
+  "[@media(max-width:520px)]:flex-none [@media(max-width:520px)]:whitespace-nowrap";
 
 type LinkColumn = [string, [string, string][]];
 
@@ -450,7 +508,7 @@ function Footer() {
   return (
     <footer className="bg-site-bar text-white pb-8 text-[14px] [border-top:0] [&_:focus-visible]:outline-site-sun">
       <div className={`wrap ${masthead}`}>
-        <Link to="/" className={`logo ${mastheadLogo}`} aria-label={t("common.homeLink")}>
+        <Link to="/" className={`${logo} ${mastheadLogo}`} aria-label={t("common.homeLink")}>
           <Logo />
         </Link>
         <Link className={cta} to={me ? `${u}/library` : "/join"}>
@@ -754,8 +812,8 @@ function Staff() {
   const { me } = useAuth();
   if (!me?.admin)
     return (
-      <div className="wrap page narrow">
-        <h1 className="page-title">{t("common.admin")}</h1>
+      <div className="wrap page narrow max-w-[560px]">
+        <h1 className={`${pageTitleClass} mb-[18px]`}>{t("common.admin")}</h1>
         <Empty>{t("common.adminOnly")}</Empty>
       </div>
     );
@@ -1175,9 +1233,9 @@ function App() {
   if (me === undefined)
     return (
       <>
-        <header className="site-header bg-site-bar">
-          <div className="wrap">
-            <span className="logo">
+        <header className={siteHeader}>
+          <div className={headerWrap}>
+            <span className={headerLogo}>
               <Logo />
             </span>
           </div>

@@ -1,9 +1,0 @@
-@layer components {
-  .chartlist tr:hover td {
-    background: var(--panel);
-  }
-  .bar > span {
-    background: var(--panel);
-    @apply border-s-site-accent;
-  }
-}

@@ -39,7 +39,7 @@ export function ProfileCosmetics({
   }, [user.showCosmetics]);
 
   return (
-    <span ref={ref} className="cos-effects" aria-hidden="true">
+    <span ref={ref} className="cos-effects contents" aria-hidden="true">
       {!!user.cosmetics?.length && (
         <Suspense fallback={null}>
           <Effects user={user} active={active} contained={contained} nowPlaying={nowPlaying} />

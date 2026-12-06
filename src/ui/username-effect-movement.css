@@ -1,28 +1,3 @@
-[data-name-fx="bounce"] > span {
-  @apply inline-block whitespace-pre;
-}
-.cos-eq {
-  @apply hidden;
-}
-.hero-name [data-name-fx="eq"] {
-  @apply inline-block;
-}
-.hero-name .cos-eq {
-  @apply flex;
-  @apply absolute;
-  @apply bottom-[-0.15em];
-  @apply start-[0px];
-  @apply w-full;
-  @apply h-[0.12em];
-  @apply gap-[3px];
-  @apply pointer-events-none;
-}
-.cos-eq i {
-  background: currentColor;
-  @apply flex-1;
-  transform-origin: bottom;
-  transform: scaleY(0.5);
-}
 .profile-theme[data-effects-active="on"]
   .hero-name
   :is([data-name-fx="rainbow"], [data-name-fx="wave"], [data-name-fx="chrome"]) {

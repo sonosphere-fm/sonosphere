@@ -3,6 +3,13 @@ import type { WikiRevision } from "../../shared/wiki";
 
 type Line = { kind: "same" | "removed" | "added"; text: string };
 
+const lineStyles = {
+  same: "wiki-diff-same",
+  removed:
+    "wiki-diff-removed bg-[color-mix(in_srgb,var(--bad)_12%,var(--bg))] [border-inline-start:2px_solid_var(--bad)]",
+  added: "wiki-diff-added bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] [border-inline-start:2px_solid_var(--ok)]",
+};
+
 function diff(before: string, after: string): Line[] {
   const oldLines = before.split("\n");
   const newLines = after.split("\n");
@@ -63,7 +70,10 @@ export function WikiDiff({ before, after }: { before: WikiRevision; after: WikiR
       ) : (
         <ol className="plain wiki-diff">
           {diff(before.content, after.content).map(({ kind, text }, index) => (
-            <li key={index} className={`wiki-diff-${kind}`}>
+            <li
+              key={index}
+              className={`min-h-[1.5em] px-[0.5em] whitespace-pre-wrap wrap-anywhere ${lineStyles[kind]}`}
+            >
               {kind !== "same" && (
                 <>
                   <span className="sr-only">

@@ -1,14 +1,14 @@
 import { ChevronIcon, LeftIcon, RightIcon } from "../../icons";
 import { useEffect, useState, type FormEvent } from "react";
 import { t } from "../../i18n";
-import { Button, SearchField } from "../../kit";
+import { Button, pagerClass, SearchField } from "../../kit";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { qs, searchTitle, useApi, useParam, useTitle } from "../../lib";
-import { Async, Empty, Section } from "../../ui/base";
+import { Async, Empty, Section, sectionMoreFooterClass, pageTitleClass } from "../../ui/base";
 import { Grid, TrackList, UserList } from "../../ui/lists";
 import { TagChips } from "../../ui/tags";
 import type { SearchResults } from "../../../shared/search";
-import { TopTabs } from "./shared";
+import { TopTabs, homeSearchColumnsClass, homeSearchMainClass, homeSearchSideClass } from "./shared";
 
 const types = () => [
   ["all", t("music.topResults")],
@@ -57,7 +57,7 @@ export function SearchPage() {
   if (!term) {
     return (
       <div className="wrap page">
-        <h1 className="page-title center">{t("music.searchHeading")}</h1>
+        <h1 className={`${pageTitleClass} center mt-[28px] mb-[22px] text-center`}>{t("music.searchHeading")}</h1>
         <div className="max-w-[640px] mx-auto">
           <SearchForm term={term} className="max-w-[720px] mb-6" />
         </div>
@@ -70,8 +70,11 @@ export function SearchPage() {
     const more = (k: keyof NonNullable<SearchResults["more"]>, label: string) => {
       if (!allType || !d.more?.[k]) return null;
       return (
-        <p className="more-link">
-          <Button kind="link" onClick={() => setType(k)}>
+        <p className={sectionMoreFooterClass}>
+          <Button
+            kind="link text-[14px] font-semibold normal-case tracking-normal text-site-link [font-family:var(--mono)]"
+            onClick={() => setType(k)}
+          >
             {label} <ChevronIcon />
           </Button>
         </p>
@@ -112,7 +115,7 @@ export function SearchPage() {
           </Section>
         )}
         {!allType && (
-          <div className="pager">
+          <div className={pagerClass}>
             <PagerSimple page={page} more={Object.values(d.more ?? {}).some(Boolean)} />
           </div>
         )}
@@ -123,7 +126,7 @@ export function SearchPage() {
   return (
     <>
       <div className="wrap">
-        <h1 className="page-title mt-7 mb-2">{t("music.searchResultsFor", { term })}</h1>
+        <h1 className={`${pageTitleClass} mt-7 mb-2`}>{t("music.searchResultsFor", { term })}</h1>
       </div>
       <TopTabs>
         {types().map(([k, l]) => (
@@ -132,13 +135,13 @@ export function SearchPage() {
           </Button>
         ))}
       </TopTabs>
-      <div className="wrap search-page">
-        <div className="cols">
-          <div className="main">
+      <div className="wrap search-page py-0">
+        <div className={homeSearchColumnsClass}>
+          <div className={homeSearchMainClass}>
             <SearchForm term={term} className="mb-7" />
             <Async q={q}>{results}</Async>
           </div>
-          <aside className="side">
+          <aside className={homeSearchSideClass}>
             {type === "all" && q.data && !noMusic(q.data) && q.data.tags.length > 0 && (
               <Section title={t("music.tags")}>
                 <TagChips tags={q.data.tags} />

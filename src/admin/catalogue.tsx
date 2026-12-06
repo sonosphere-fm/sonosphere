@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { useTitle } from "../lib";
+import { subTabsClass } from "../ui/tab-classes";
 import { TOOLBAR, useQuery } from "./common";
 import { t } from "./i18n";
 
@@ -26,7 +27,7 @@ export function Catalogue() {
   return (
     <>
       <div className={TOOLBAR}>
-        <nav className="tabs sub">
+        <nav className={`${subTabsClass} mb-6`}>
           {(
             [
               ["duplicates", "admin.tabDuplicates"],

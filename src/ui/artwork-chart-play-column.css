@@ -1,8 +1,0 @@
-@layer components {
-  .c-play {
-    @apply w-[38px];
-  }
-  .chartlist tr:hover td {
-    background: var(--panel);
-  }
-}

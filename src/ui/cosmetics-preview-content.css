@@ -1,8 +1,0 @@
-.cos-preview .hero-name {
-  @apply text-[28px];
-  @apply min-w-[0px];
-  @apply wrap-anywhere text-site-ink;
-}
-.cos-preview > :is(.cos-avatar, .cos-preview-details) {
-  @apply relative z-2;
-}

@@ -1,8 +1,0 @@
-@layer components {
-  @media (min-width: 701px) and (max-width: 900px) {
-    .cols.even {
-      @apply grid-cols-2;
-      @apply gap-[28px];
-    }
-  }
-}

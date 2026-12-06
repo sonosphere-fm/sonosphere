@@ -92,9 +92,9 @@ function Editor({ post }: { post?: ChangelogPost }) {
               onChange={(e) => setText({ ...text, title: e.target.value })}
             />
           </label>
-          <div className="field-block">
+          <div className="flex w-full flex-col gap-[4px]">
             <div className="flex justify-between items-center gap-3 mb-2">
-              <span className="field-label">{t("admin.post")}</span>
+              <span className="text-[14px] font-semibold">{t("admin.post")}</span>
               <Button type="button" kind="btn ghost small" aria-pressed={preview} onClick={() => setPreview(!preview)}>
                 {preview ? t("admin.write") : t("admin.preview")}
               </Button>

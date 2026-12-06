@@ -1,8 +1,0 @@
-@layer components {
-  .language-icon {
-    @apply w-[21px] flex-none;
-  }
-  .language-current {
-    @apply text-[color:var(--color-site-sun)] [font-weight:600];
-  }
-}

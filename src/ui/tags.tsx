@@ -8,11 +8,22 @@ import { errorText } from "./base";
 import type { ItemType } from "../../shared/catalog";
 import type { ItemTags, TagCount, TagSuggestions } from "../../shared/tags";
 
+export const tagChipClass = "chip rounded-none [border:0] px-[10px] py-[3px] font-site text-[13px] tracking-normal";
+
 export function TagChips({ tags }: { tags: { name: string; count?: number }[] }) {
   return (
     <span className="chips inline-flex flex-wrap gap-[6px]">
       {tags.map((tag) => (
-        <Link key={tag.name} className="chip" to={tagUrl(tag.name)}>
+        <Link
+          key={tag.name}
+          className={
+            `${tagChipClass} inline-block bg-(--fill) font-medium text-site-ink ` +
+            "[&:hover]:bg-(--fill-hover) [&:hover]:text-site-ink [&:hover]:no-underline " +
+            "[.hero_&]:bg-site-bg [.hero_&:hover]:bg-site-card " +
+            "pointer-coarse:min-h-8 pointer-coarse:inline-flex pointer-coarse:items-center"
+          }
+          to={tagUrl(tag.name)}
+        >
           {tag.name}
         </Link>
       ))}
@@ -32,7 +43,13 @@ function ItemTagger({ type, id, tags, myTags }: TaggerProps) {
     <div className="flex flex-wrap gap-2.5 items-center col-span-full">
       {state.tags.length ? <TagChips tags={state.tags} /> : <span className="muted">{t("music.noTags")}</span>}
       {me && !open && (
-        <Button kind="chip add" onClick={() => setOpen(true)}>
+        <Button
+          kind={
+            `${tagChipClass} add inline-flex items-center gap-[4px] [background:none] font-semibold text-site-link cursor-pointer pointer-coarse:min-h-8 ` +
+            "[&:hover]:bg-(--fill) [&:hover]:text-site-accent-dark [&_svg]:size-[13px]"
+          }
+          onClick={() => setOpen(true)}
+        >
           <PlusIcon /> {state.myTags.length ? t("music.editMyTags") : t("music.addTags")}
         </Button>
       )}
@@ -134,15 +151,31 @@ function TagInput({
   };
   const openList = show && opts.length > 0;
   return (
-    <div className="tag-edit">
-      <div className="tag-row">
-        <div className="tag-field" onMouseDown={focusField}>
+    <div className="tag-edit w-full max-w-[560px]">
+      <div className="tag-row flex items-center gap-[8px]">
+        <div
+          className={
+            "tag-field relative flex min-h-[32px] min-w-0 flex-1 cursor-text flex-wrap items-center gap-[6px] " +
+            "border border-solid border-(--control-edge) bg-site-card px-[3px] py-[2px] " +
+            "shadow-[inset_0_1px_2px_var(--inset)] focus-within:border-site-accent"
+          }
+          onMouseDown={focusField}
+        >
           {mine.map((tag) => (
-            <span key={tag} className="tag-token">
+            <span
+              key={tag}
+              className="tag-token inline-flex h-[26px] max-w-full min-w-0 items-center gap-px bg-(--accent-tint) py-0 ps-[8px] pe-px text-[13px] font-medium whitespace-nowrap text-site-ink"
+            >
               <span className="tag-token-label min-w-[0] overflow-hidden text-ellipsis" title={tag}>
                 {tag}
               </span>
               <button
+                className={
+                  "grid size-[24px] flex-none cursor-pointer place-items-center border-0 bg-none p-0 " +
+                  "text-site-ink-2 [&_svg]:size-[12px] " +
+                  "[&:is(:hover,:focus-visible)]:bg-[color-mix(in_srgb,var(--ink)_12%,transparent)] " +
+                  "[&:is(:hover,:focus-visible)]:text-site-ink"
+                }
                 type="button"
                 aria-label={t("music.removeTag", { tag })}
                 title={t("music.remove")}
@@ -153,6 +186,10 @@ function TagInput({
             </span>
           ))}
           <input
+            className={
+              "h-[22px] min-w-[min(120px,100%)] flex-1 border-0 bg-none px-[5px] py-0 " +
+              "text-[14px] text-site-ink shadow-none outline-none"
+            }
             ref={input}
             autoFocus
             value={text}
@@ -173,9 +210,21 @@ function TagInput({
             onBlur={() => setShow(false)}
           />
           {openList && (
-            <ul className="tag-suggest" id={listId} role="listbox" aria-label={t("music.tagSuggestions")}>
+            <ul
+              className={
+                "tag-suggest absolute start-[-1px] end-[-1px] top-[calc(100%+4px)] z-20 m-0 " +
+                "max-h-[320px] list-none overflow-auto bg-site-card p-[4px] cursor-default " +
+                "shadow-[0_6px_24px_rgba(23,21,15,0.18),0_0_0_1px_var(--line)]"
+              }
+              id={listId}
+              role="listbox"
+              aria-label={t("music.tagSuggestions")}
+            >
               {!q && (
-                <li className="tag-suggest-head" role="presentation">
+                <li
+                  className="tag-suggest-head flex cursor-default items-baseline justify-between gap-[12px] px-[10px] pt-[6px] pb-[4px] text-[11px] font-semibold tracking-[0.06em] text-site-muted uppercase"
+                  role="presentation"
+                >
                   {t("music.recentAndPopular")}
                 </li>
               )}
@@ -185,23 +234,30 @@ function TagInput({
                   id={`${listId}-${i}`}
                   role="option"
                   aria-selected={i === active}
-                  className={i === active ? "active" : ""}
+                  className={
+                    "flex cursor-pointer items-baseline justify-between gap-[12px] px-[10px] py-[5px] text-[14px] " +
+                    (i === active
+                      ? "active bg-(--fill) forced-colors:[outline:2px_solid_Highlight] forced-colors:outline-offset-[-2px]"
+                      : "")
+                  }
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => add([o.name])}
                 >
-                  <span>{o.fresh ? t("music.addNewTag", { name: o.name }) : o.name}</span>
-                  <small>{o.fresh ? t("music.newTag") : num(o.count)}</small>
+                  <span className="min-w-0 truncate">{o.fresh ? t("music.addNewTag", { name: o.name }) : o.name}</span>
+                  <small className="flex-none text-[12px] text-site-muted tabular-nums">
+                    {o.fresh ? t("music.newTag") : num(o.count)}
+                  </small>
                 </li>
               ))}
             </ul>
           )}
         </div>
-        <Button kind="btn small ghost" onClick={onDone}>
+        <Button kind="btn small ghost h-[28px] min-h-[28px] flex-none py-0" onClick={onDone}>
           {t("music.done")}
         </Button>
       </div>
-      {error && <p className="form-error small">{error}</p>}
+      {error && <p className="form-error small m-[6px_0_0]">{error}</p>}
     </div>
   );
 }

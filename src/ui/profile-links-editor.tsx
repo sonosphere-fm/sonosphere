@@ -6,6 +6,11 @@ import { t } from "../i18n";
 import { ProfileLinkIcon } from "./profile-link-icon";
 
 const MAX_LINKS = 8;
+const LINK_ROW =
+  "profile-link-row grid items-center gap-[8px] grid-cols-[auto_auto_minmax(0,11rem)_minmax(0,1fr)_auto] " +
+  "[grid-template-areas:'grip_icon_label_url_remove'] " +
+  "[@media(max-width:560px)]:grid-cols-[auto_auto_minmax(0,1fr)_auto] " +
+  "[@media(max-width:560px)]:[grid-template-areas:'grip_icon_label_remove'_'._._url_.']";
 
 function move(links: ProfileLink[], from: number, to: number) {
   const next = [...links];
@@ -32,7 +37,7 @@ export function ProfileLinksEditor({
   };
   return (
     <fieldset className="border-0 p-0 m-0 min-w-0 w-full grid gap-2">
-      <legend className="field-label mb-2">{t("settings.profileLinks")}</legend>
+      <legend className="mb-2 text-[14px] font-semibold">{t("settings.profileLinks")}</legend>
       {links.length > 0 && (
         <ol className="list-none m-0 p-0 grid gap-2">
           {links.map((link, index) => (
@@ -48,12 +53,12 @@ export function ProfileLinksEditor({
                 setGrabbed(index);
               }}
               onDragEnd={() => setGrabbed(null)}
-              className={`profile-link-row${grabbed === index ? " is-grabbed" : ""}`}
+              className={`${LINK_ROW}${grabbed === index ? " is-grabbed opacity-50" : ""}`}
             >
               <button
                 id={`profile-link-grip-${index}`}
                 type="button"
-                className="profile-link-grip"
+                className="profile-link-grip [grid-area:grip] grid touch-none cursor-grab place-items-center border-0 bg-none p-[6px_2px] text-site-muted active:cursor-grabbing"
                 aria-label={t("settings.linkReorder", { n: index + 1 })}
                 onPointerDown={() => setGrabbed(index)}
                 onPointerUp={() => setGrabbed(null)}
@@ -62,7 +67,7 @@ export function ProfileLinksEditor({
                 <DotsSixVertical className="ico" aria-hidden />
               </button>
               <ProfileLinkIcon url={link.url} />
-              <div className="profile-link-label">
+              <div className="profile-link-label [grid-area:label]">
                 <Input
                   aria-label={t("settings.linkLabelAria", { n: index + 1 })}
                   placeholder={t("settings.linkLabel")}
@@ -71,7 +76,7 @@ export function ProfileLinksEditor({
                   onChange={(e) => edit(index, { label: e.target.value })}
                 />
               </div>
-              <div className="profile-link-url">
+              <div className="profile-link-url [grid-area:url]">
                 <Input
                   aria-label={t("settings.linkUrlAria", { n: index + 1 })}
                   type="url"

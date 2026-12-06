@@ -1,40 +1,43 @@
 @layer components {
-  .site-header {
-    @apply [background:var(--bar)];
-    @apply text-[#fff];
-    @apply sticky top-[0] z-100;
+  /* Loading shell in src/index.html. The guest home shell has its own critical CSS. */
+  .site-header:not(.bg-site-bar, .guest-home-header) {
+    @apply sticky top-0 z-100 bg-site-bar text-white;
+    > .wrap {
+      @apply flex h-[var(--site-header-height)] items-center;
+    }
+    .logo {
+      @apply flex items-center text-site-sun;
+    }
+    .wordmark {
+      @apply inline-flex items-center text-[34px] leading-none;
+    }
+    .brand-logo {
+      @apply h-[0.935em] w-auto overflow-visible;
+    }
+    .logo-small {
+      @apply hidden size-[1em] overflow-visible;
+    }
+    @media (max-width: 900px) {
+      > .wrap {
+        @apply h-auto;
+      }
+    }
+    @media (max-width: 520px) {
+      .wordmark {
+        @apply text-[30px];
+      }
+    }
+    @media (max-width: 480px) {
+      .brand-logo {
+        @apply hidden;
+      }
+      .logo-small {
+        @apply block;
+      }
+    }
   }
-  .site-header .wrap {
-    @apply flex items-center gap-[20px];
-    @apply h-[var(--site-header-height)];
-  }
-  .logo {
-    @apply flex items-center gap-[8px] text-[26px] [font-weight:700] [letter-spacing:-0.02em] text-[#fff];
-  }
-  .logo:hover {
-    @apply text-[#fff];
-  }
-  .logo svg {
-    @apply w-[28px];
-    @apply h-[28px];
-  }
-  .site-nav {
-    @apply flex items-center gap-[4px];
-    @apply ms-auto;
-  }
-  .site-nav > a {
-    @apply text-[#fff];
-    @apply [font-weight:600];
-    @apply p-[8px_12px];
-  }
-  .site-nav > a:hover,
-  .site-nav > a.active {
-    @apply [background:var(--bar-hover)];
-    @apply text-[#fff];
-  }
-  .site-nav > a.join {
-    @apply [background:var(--card)];
-    @apply text-site-link;
-    @apply ms-[6px];
+  :root:not([data-profile-shell="custom"]) .wordmark {
+    --ring-mid: #e3b532;
+    --ring-dark: #cca035;
   }
 }

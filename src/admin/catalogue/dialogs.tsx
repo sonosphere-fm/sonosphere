@@ -119,7 +119,7 @@ export function MergeDialog({ kind, item, close, done }: DialogProps & { item: C
           </>
         ) : (
           <form className="form" onSubmit={submit}>
-            <p className="notice">
+            <p className="notice [margin:0_0_20px] border-s-[3px] border-s-site-accent bg-[light-dark(#f6f3ee,#121636)] px-[14px] py-[10px]">
               {tx("admin.mergeConfirm", {
                 source: <b>{item.name}</b>,
                 sourceId: item.id,

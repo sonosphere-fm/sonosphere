@@ -1,14 +1,4 @@
-import storyShellCss from "./story-shell.css" with { type: "text" };
-import storyScenesCss from "./story-scenes.css" with { type: "text" };
-import visualsArtworkCss from "./visuals-artwork.css" with { type: "text" };
-import artistCountCss from "./artist-count-and-odometer.css" with { type: "text" };
-import topArtistCss from "./top-artist.css" with { type: "text" };
-import solarSystemCss from "./visuals-solar-system.css" with { type: "text" };
-import storyRankingsCss from "./story-rankings.css" with { type: "text" };
-import storyVisualsCss from "./visuals-story.css" with { type: "text" };
-import storyEndingsCss from "./story-endings.css" with { type: "text" };
-import posterCss from "./poster.css" with { type: "text" };
-import reducedMotionCss from "./reduced-motion.css" with { type: "text" };
+import orbitCss from "./orbit.css" with { type: "text" };
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { ListeningStats, Report } from "../../../shared/listening";
@@ -20,7 +10,7 @@ import { clock, num, qs, useApi } from "../../lib";
 import { ErrorBox } from "../../ui/base";
 import { Mark } from "../../ui/brand";
 import { NotFound } from "../notfound";
-import { orbitButton, orbitPrimaryButton, PosterPanel } from "./poster";
+import { orbitButton, orbitPrimaryButton, orbitReveal, PosterPanel } from "./poster";
 import {
   Backdrop,
   Binary,
@@ -41,19 +31,41 @@ import {
 type Theme = "sun" | "blue" | "ink" | "paper" | "solar";
 type Slide = { id: string; theme: Theme; hold?: boolean; body: ReactNode };
 
-const orbitCss = [
-  storyShellCss,
-  storyScenesCss,
-  visualsArtworkCss,
-  artistCountCss,
-  topArtistCss,
-  solarSystemCss,
-  storyRankingsCss,
-  storyVisualsCss,
-  storyEndingsCss,
-  posterCss,
-  reducedMotionCss,
-].join("\n");
+const themes: Record<Theme, string> = {
+  sun: "t-sun [--bg:var(--sun)] [--fg:var(--ink)] [--accent:var(--blue)]",
+  blue: "t-blue [--bg:var(--blue)] [--fg:var(--paper)] [--accent:var(--sun)]",
+  ink: "t-ink [--bg:var(--ink)] [--fg:var(--paper)] [--accent:var(--sun)]",
+  paper: "t-paper [--bg:var(--paper)] [--fg:var(--ink)] [--accent:var(--blue)]",
+  solar: "t-solar [--bg:var(--solar)] [--fg:var(--ink)] [--accent:var(--paper)]",
+};
+
+const sceneLayouts = {
+  split: "split grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]",
+  flip: "flip grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]",
+  center: "center place-items-center text-center",
+  stack: "stack items-end",
+};
+const splitPortrait =
+  "[@media(max-aspect-ratio:1/1)]:grid-cols-[minmax(0,1fr)] [@media(max-aspect-ratio:1/1)]:grid-rows-[minmax(0,1fr)_auto] [@media(max-aspect-ratio:1/1)]:items-stretch";
+const orbitFrame = [
+  "orbit fixed inset-0 z-50 font-(family-name:--font) [-webkit-font-smoothing:antialiased] [-webkit-tap-highlight-color:transparent]",
+  "[--sun:#ffcf33] [--solar:#ff9d1c] [--ink:#17150f] [--blue:#2438d6] [--paper:#f6f2e9]",
+  "[--pad-x:max(28px,6vw)] [--kicker:clamp(12px,1vw,16px)] [--sub:clamp(16px,min(1.6vw,2.9vh),30px)]",
+  "[--huge:min(8.4vw,15vh)] [--big:min(5.6vw,10.5vh)] [--giant:min(19vw,34vh)]",
+  "[@media(max-aspect-ratio:1/1)]:[--pad-x:6vw] [@media(max-aspect-ratio:1/1)]:[--kicker:3.2vw] [@media(max-aspect-ratio:1/1)]:[--sub:min(4.4vw,2.6vh)]",
+  "[@media(max-aspect-ratio:1/1)]:[--huge:min(15vw,11vh)] [@media(max-aspect-ratio:1/1)]:[--big:min(10.5vw,8vh)] [@media(max-aspect-ratio:1/1)]:[--giant:min(23vw,17vh)]",
+  "[&_:where(a,h1,h2,h3,p,ol,li,small,strong)]:text-inherit [&_:where(h1,h2,h3,p,ol)]:m-0",
+].join(" ");
+const starField =
+  "[background-image:radial-gradient(1.5px_1.5px_at_20%_30%,var(--fg)_50%,transparent_51%),radial-gradient(1px_1px_at_70%_20%,var(--fg)_50%,transparent_51%),radial-gradient(2px_2px_at_40%_80%,var(--fg)_50%,transparent_51%),radial-gradient(1px_1px_at_85%_65%,var(--fg)_50%,transparent_51%),radial-gradient(1.5px_1.5px_at_10%_75%,var(--fg)_50%,transparent_51%)]";
+const kicker = "o-kicker tracking-[0.1em] uppercase opacity-80 [font:700_var(--kicker)/1.2_var(--font)]";
+// --n is the longest word, so a single long word shrinks instead of breaking.
+const huge =
+  "o-huge tracking-[-0.035em] [overflow-wrap:break-word] font-bold font-(family-name:--display) leading-[0.92] [font-size:min(var(--huge),100cqi/(var(--n,1)*0.62))]";
+const big =
+  "o-big tracking-[-0.025em] [overflow-wrap:break-word] font-bold font-(family-name:--display) leading-[0.98] [font-size:min(var(--big),100cqi/(var(--n,1)*0.6))]";
+const giant = "o-giant tracking-[-0.04em] tabular-nums [font:700_var(--giant)/1_var(--display)]";
+const sub = "o-sub max-w-[34ch] [font:500_var(--sub)/1.35_var(--font)]";
 
 const emptyState =
   "absolute inset-0 grid place-content-center justify-items-center gap-[20px] p-[24px] text-center " +
@@ -62,9 +74,16 @@ const emptyState =
 const toolControl =
   "grid size-[44px] cursor-pointer place-items-center border-0 bg-none text-inherit [&>svg]:size-[22px]";
 const navControl =
-  "o-nav absolute z-4 grid cursor-pointer place-items-center border-0 text-(color:--fg) disabled:invisible [&>svg]:size-[22px]";
-const ranking = "o-rank grid list-none p-0";
-const rankLabel = "grid min-w-0 truncate [&>:first-child]:truncate";
+  "o-nav absolute top-1/2 z-4 -mt-[28px] grid size-[56px] cursor-pointer place-items-center border-0 bg-[color-mix(in_srgb,var(--fg)_10%,transparent)] text-(color:--fg) [transition:background-color_0.2s] [&:hover]:bg-[color-mix(in_srgb,var(--fg)_20%,transparent)] disabled:invisible [&>svg]:size-[22px] [@media(max-aspect-ratio:1/1),(pointer:coarse)]:top-auto [@media(max-aspect-ratio:1/1),(pointer:coarse)]:bottom-[14px] [@media(max-aspect-ratio:1/1),(pointer:coarse)]:mt-0 [@media(max-aspect-ratio:1/1),(pointer:coarse)]:size-[44px]";
+const ranking = "o-rank grid list-none gap-[1.6vh] p-0 [@media(max-aspect-ratio:1/1)]:gap-[0.8vh]";
+const rankRow =
+  "group/orbit-rank grid grid-cols-[calc(var(--big)*0.9)_minmax(0,1fr)] items-baseline opacity-0 font-bold font-(family-name:--display) leading-[1.05] text-[calc(var(--big)*0.62)] [@media(max-aspect-ratio:1/1)]:grid-cols-[9vw_minmax(0,1fr)] [@media(max-aspect-ratio:1/1)]:text-[5.4vw] " +
+  "motion-reduce:opacity-100 [:where(.o-slide.on)_&]:[animation:o-slide_0.7s_cubic-bezier(0.2,0.8,0.2,1)_calc(0.3s_+_var(--i)*0.11s)_both]";
+const rankNumber = "text-(color:--accent) [:is(.t-sun,.t-paper)_&]:text-(color:--blue)";
+const rankMeta =
+  "opacity-75 font-medium font-(family-name:--font) leading-[1.3] text-[calc(var(--sub)*0.85)] [@media(max-aspect-ratio:1/1)]:text-[3.4vw]";
+const rankLabel =
+  "grid min-w-0 truncate [&>:first-child]:truncate group-first/orbit-rank:text-[calc(var(--big)*0.85)] [@media(max-aspect-ratio:1/1)]:group-first/orbit-rank:text-[7vw]";
 
 const DURATION = 7000;
 const HOLD_MS = 220;
@@ -110,7 +129,7 @@ export function FullOrbit() {
   const error = report.error ?? stats.error;
   const ready = report.data && stats.data;
   return (
-    <div className="orbit fixed inset-0 z-50 font-(family-name:--font) [-webkit-font-smoothing:antialiased] [-webkit-tap-highlight-color:transparent]">
+    <div className={orbitFrame}>
       <style href="orbit" precedence="route">
         {orbitCss}
       </style>
@@ -150,9 +169,21 @@ function Scene({
   layout?: "split" | "flip" | "center" | "stack";
 }) {
   return (
-    <div className={`o-scene relative z-1 grid h-full ${layout}`}>
-      {visual && <div className="o-visual relative grid place-items-center [container-type:size]">{visual}</div>}
-      <div className="o-copy flex w-full min-w-0 flex-col gap-[2.2vh] [container-type:inline-size]">{children}</div>
+    <div
+      className={`o-scene relative z-1 grid h-full gap-[5vw] px-[calc(var(--pad-x)+56px)] pt-[96px] pb-[64px] [@media(max-aspect-ratio:1/1)]:gap-[3vh] [@media(max-aspect-ratio:1/1)]:px-(--pad-x) [@media(max-aspect-ratio:1/1)]:pt-[84px] [@media(max-aspect-ratio:1/1)]:pb-[76px] ${sceneLayouts[layout]} ${layout === "split" || layout === "flip" ? `items-center ${splitPortrait}` : ""}`}
+    >
+      {visual && (
+        <div
+          className={`o-visual relative grid h-[min(74vh,50vw)] min-h-0 place-items-center opacity-0 motion-reduce:opacity-100 [container-type:size] [@media(max-aspect-ratio:1/1)]:h-auto [@media(max-aspect-ratio:1/1)]:min-h-[30vh] [:where(.o-slide.on)_&]:[animation:o-pop_1s_cubic-bezier(0.2,0.8,0.2,1)_both] ${layout === "flip" ? "order-2 [@media(max-aspect-ratio:1/1)]:order-0" : ""}`}
+        >
+          {visual}
+        </div>
+      )}
+      <div
+        className={`o-copy flex w-full min-w-0 flex-col gap-[2.2vh] [container-type:inline-size] ${orbitReveal} ${layout === "center" ? "items-center" : ""}`}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -165,12 +196,14 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       theme: "sun",
       body: (
         <Scene visual={<PlanetRing items={o.topArtists} />}>
-          <p className="o-kicker">@{name}</p>
-          <h1 className="o-huge" style={fit(t("user.orbitTitle", { year }))}>
+          <p className={kicker}>@{name}</p>
+          <h1 className={huge} style={fit(t("user.orbitTitle", { year }))}>
             {t("user.orbitTitle", { year })}
           </h1>
-          <p className="o-sub">{t("user.orbitIntro")}</p>
-          <p className="o-hint">{t("user.orbitTapToStart")}</p>
+          <p className={sub}>{t("user.orbitIntro")}</p>
+          <p className="o-hint mt-[2vh] tracking-[0.1em] uppercase [font:700_var(--kicker)/1_var(--font)] [.o-slide.on_&.o-hint]:[animation:o-rise_0.8s_0.55s_both,o-blink_1.6s_1.4s_ease-in-out_infinite]">
+            {t("user.orbitTapToStart")}
+          </p>
         </Scene>
       ),
     },
@@ -184,11 +217,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
         <>
           <Backdrop image={f.image} />
           <Scene layout="flip" visual={<Vinyl image={f.image} label={f.title} />}>
-            <p className="o-kicker">{t("user.orbitFirstTrack", { year })}</p>
-            <h2 className="o-big" style={fit(f.title)}>
+            <p className={kicker}>{t("user.orbitFirstTrack", { year })}</p>
+            <h2 className={big} style={fit(f.title)}>
               {f.title}
             </h2>
-            <p className="o-sub">{t("user.orbitFirstTrackSub", { artist: f.artist, date: dayName(f.playedAt) })}</p>
+            <p className={sub}>{t("user.orbitFirstTrackSub", { artist: f.artist, date: dayName(f.playedAt) })}</p>
           </Scene>
         </>
       ),
@@ -200,11 +233,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       theme: "blue",
       body: (
         <Scene layout="center">
-          <p className="o-kicker">{t("user.orbitMinutes")}</p>
-          <h2 className="o-giant">
+          <p className={kicker}>{t("user.orbitMinutes")}</p>
+          <h2 className={giant}>
             <Odometer value={num(o.minutes)} />
           </h2>
-          <p className="o-sub">{t("user.orbitMinutesSub", { count: Math.floor(o.minutes / 1440) })}</p>
+          <p className={sub}>{t("user.orbitMinutesSub", { count: Math.floor(o.minutes / 1440) })}</p>
         </Scene>
       ),
     },
@@ -216,11 +249,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
           <Wall items={o.topArtists} />
           <Scene layout="center">
             <div className="flex flex-col items-center gap-[2vh] bg-(--bg) px-[5vw] py-[4vh] shadow-[0_30px_90px_rgba(0,0,0,0.18)]">
-              <p className="o-kicker">{t("user.orbitArtists")}</p>
-              <h2 className="o-giant">
+              <p className={kicker}>{t("user.orbitArtists")}</p>
+              <h2 className={giant}>
                 <Odometer value={num(o.artists)} />
               </h2>
-              {o.newArtists > 0 && <p className="o-sub">{t("user.orbitArtistsSub", { count: o.newArtists })}</p>}
+              {o.newArtists > 0 && <p className={sub}>{t("user.orbitArtistsSub", { count: o.newArtists })}</p>}
             </div>
           </Scene>
         </>
@@ -233,15 +266,18 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       theme: "ink",
       body: (
         <>
-          <div className="o-duo" aria-hidden="true">
-            <Cover image={top.image} label={top.name} />
+          <div
+            className="o-duo absolute inset-[0_0_0_auto] w-[64%] bg-(--accent) after:absolute after:inset-0 after:bg-[linear-gradient(to_right,var(--bg),transparent_45%)] after:content-[''] [@media(max-aspect-ratio:1/1)]:inset-0 [@media(max-aspect-ratio:1/1)]:w-auto [@media(max-aspect-ratio:1/1)]:after:bg-[linear-gradient(to_top,var(--bg)_18%,transparent_65%)]"
+            aria-hidden="true"
+          >
+            <Cover image={top.image} label={top.name} className="size-full" />
           </div>
           <Scene layout="stack">
-            <p className="o-kicker">{t("user.orbitTopArtist")}</p>
-            <h2 className="o-huge" style={fit(top.name)}>
+            <p className={kicker}>{t("user.orbitTopArtist")}</p>
+            <h2 className={huge} style={fit(top.name)}>
               <Link to={artistUrl(top.name)}>{top.name}</Link>
             </h2>
-            <p className="o-sub">{t("user.orbitArtistMeta", { plays: num(top.playcount), share: pct(o.topShare) })}</p>
+            <p className={sub}>{t("user.orbitArtistMeta", { plays: num(top.playcount), share: pct(o.topShare) })}</p>
           </Scene>
         </>
       ),
@@ -252,9 +288,9 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
         theme: "solar",
         body: (
           <Scene layout="flip" visual={<Target pct={x.topPercent} />}>
-            <p className="o-kicker">{t("user.orbitFanLabel")}</p>
-            <h2 className="o-huge">{t("user.orbitTopPercent", { pct: x.topPercent })}</h2>
-            <p className="o-sub">{t("user.orbitFan", { pct: x.topPercent, artist: top.name })}</p>
+            <p className={kicker}>{t("user.orbitFanLabel")}</p>
+            <h2 className={huge}>{t("user.orbitTopPercent", { pct: x.topPercent })}</h2>
+            <p className={sub}>{t("user.orbitFan", { pct: x.topPercent, artist: top.name })}</p>
           </Scene>
         ),
       });
@@ -264,14 +300,14 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       theme: "blue",
       body: (
         <Scene visual={<System items={o.topArtists} />}>
-          <p className="o-kicker">{t("user.orbitTopArtists")}</p>
+          <p className={kicker}>{t("user.orbitTopArtists")}</p>
           <ol className={ranking}>
             {o.topArtists.slice(0, 5).map((a, i) => (
-              <li className="grid items-baseline" key={a.id} style={vars({ "--i": i })}>
-                <b>{i + 1}</b>
+              <li className={rankRow} key={a.id} style={vars({ "--i": i })}>
+                <b className={rankNumber}>{i + 1}</b>
                 <span className={rankLabel}>
                   <Link to={artistUrl(a.name)}>{a.name}</Link>
-                  <small>{plays(a.playcount)}</small>
+                  <small className={rankMeta}>{plays(a.playcount)}</small>
                 </span>
               </li>
             ))}
@@ -286,14 +322,14 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       theme: "sun",
       body: (
         <Scene layout="flip" visual={<Fan items={o.topTracks} />}>
-          <p className="o-kicker">{t("user.orbitTopTracks")}</p>
+          <p className={kicker}>{t("user.orbitTopTracks")}</p>
           <ol className={ranking}>
             {o.topTracks.map((tr, i) => (
-              <li className="grid items-baseline" key={tr.id} style={vars({ "--i": i })}>
-                <b>{i + 1}</b>
+              <li className={rankRow} key={tr.id} style={vars({ "--i": i })}>
+                <b className={rankNumber}>{i + 1}</b>
                 <span className={rankLabel}>
                   <strong>{tr.title}</strong>
-                  <small>
+                  <small className={rankMeta}>
                     {tr.artist} · {plays(tr.playcount)}
                   </small>
                 </span>
@@ -315,15 +351,19 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
           <Scene
             visual={
               <div className="o-tilt w-[min(86cqw,86cqh)] perspective-[1200px]" aria-hidden="true">
-                <Cover image={album.image} label={album.title} />
+                <Cover
+                  image={album.image}
+                  label={album.title}
+                  className="aspect-square w-full bg-(--accent) shadow-[0_40px_100px_rgba(0,0,0,0.55)] [transform:rotateY(-16deg)_rotateX(5deg)] [animation:o-sway_8s_ease-in-out_infinite_alternate]"
+                />
               </div>
             }
           >
-            <p className="o-kicker">{t("user.orbitTopAlbum")}</p>
-            <h2 className="o-big" style={fit(album.title)}>
+            <p className={kicker}>{t("user.orbitTopAlbum")}</p>
+            <h2 className={big} style={fit(album.title)}>
               {album.title}
             </h2>
-            <p className="o-sub">{t("user.orbitTrackMeta", { artist: album.artist, plays: num(album.playcount) })}</p>
+            <p className={sub}>{t("user.orbitTrackMeta", { artist: album.artist, plays: num(album.playcount) })}</p>
           </Scene>
         </>
       ),
@@ -340,11 +380,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
             <Wheel values={o.months} peak={o.peakMonth} labels={o.months.map((_, m) => monthName(year, m, "short"))} />
           }
         >
-          <p className="o-kicker">{t("user.orbitBiggestMonth")}</p>
-          <h2 className="o-huge" style={fit(monthName(year, o.peakMonth, "long"))}>
+          <p className={kicker}>{t("user.orbitBiggestMonth")}</p>
+          <h2 className={huge} style={fit(monthName(year, o.peakMonth, "long"))}>
             {monthName(year, o.peakMonth, "long")}
           </h2>
-          <p className="o-sub">{plays(o.months[o.peakMonth] ?? 0)}</p>
+          <p className={sub}>{plays(o.months[o.peakMonth] ?? 0)}</p>
         </Scene>
       ),
     },
@@ -357,11 +397,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
             <Wheel values={o.hours} peak={o.peakHour} labels={o.hours.map((_, h) => (h % 6 ? "" : hourName(h)))} />
           }
         >
-          <p className="o-kicker">{t("user.orbitPeakHour")}</p>
-          <h2 className="o-huge" style={fit(hourName(o.peakHour))}>
+          <p className={kicker}>{t("user.orbitPeakHour")}</p>
+          <h2 className={huge} style={fit(hourName(o.peakHour))}>
             {hourName(o.peakHour)}
           </h2>
-          <p className="o-sub">{t("user.orbitPeakDay", { day: weekdayName(o.peakWeekday) })}</p>
+          <p className={sub}>{t("user.orbitPeakDay", { day: weekdayName(o.peakWeekday) })}</p>
         </Scene>
       ),
     }
@@ -372,9 +412,9 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       theme: "blue",
       body: (
         <Scene layout="stack">
-          <p className="o-kicker">{t("user.orbitStreak")}</p>
-          <h2 className="o-huge">{t("user.orbitStreakDays", { count: o.longestStreak })}</h2>
-          <p className="o-sub">{t("user.orbitActiveDays", { count: o.activeDays })}</p>
+          <p className={kicker}>{t("user.orbitStreak")}</p>
+          <h2 className={huge}>{t("user.orbitStreakDays", { count: o.longestStreak })}</h2>
+          <p className={sub}>{t("user.orbitActiveDays", { count: o.activeDays })}</p>
           <Calendar year={year} days={o.calendar} streak={o.longestStreak} end={o.streakEnd} />
         </Scene>
       ),
@@ -388,9 +428,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
         id: "twinIntro",
         theme: "ink",
         body: (
-          <div className="o-stars absolute inset-0">
+          <div
+            className={`o-stars absolute inset-0 [background-size:320px_320px] [animation:o-drift_60s_linear_infinite] ${starField}`}
+          >
             <Scene layout="center">
-              <h2 className="o-big max-w-[16ch]">{t("user.orbitTwinIntro")}</h2>
+              <h2 className={`${big} max-w-[16ch]`}>{t("user.orbitTwinIntro")}</h2>
             </Scene>
           </div>
         ),
@@ -400,11 +442,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
         theme: "paper",
         body: (
           <Scene layout="flip" visual={<Binary me={name} them={{ name: twin.username, image: twin.image }} />}>
-            <p className="o-kicker">{t("user.orbitTwinLabel")}</p>
-            <h2 className="o-big" style={fit(`@${twin.username}`)}>
+            <p className={kicker}>{t("user.orbitTwinLabel")}</p>
+            <h2 className={big} style={fit(`@${twin.username}`)}>
               <Link to={userUrl(twin.username)}>@{twin.username}</Link>
             </h2>
-            <p className="o-sub">
+            <p className={sub}>
               {twin.shared.length
                 ? t("user.orbitTwinShared", { pct: match, artists: twin.shared.join(", ") })
                 : t("user.orbitTwinMatch", { pct: match })}
@@ -420,11 +462,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       theme: "sun",
       body: (
         <Scene visual={<Emblem status={o.status} />}>
-          <p className="o-kicker">{t("user.orbitStatusLabel")}</p>
-          <h2 className="o-huge" style={fit(t(STATUS_TEXT[o.status].title))}>
+          <p className={kicker}>{t("user.orbitStatusLabel")}</p>
+          <h2 className={huge} style={fit(t(STATUS_TEXT[o.status].title))}>
             {t(STATUS_TEXT[o.status].title)}
           </h2>
-          <p className="o-sub">{t(STATUS_TEXT[o.status].sub)}</p>
+          <p className={sub}>{t(STATUS_TEXT[o.status].sub)}</p>
         </Scene>
       ),
     },
@@ -438,7 +480,7 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
           <div className="grid aspect-square w-[min(30vh,40vw)] place-items-center rounded-full bg-(--accent) text-(color:--bg) [&>svg]:size-[70%]">
             <Mark />
           </div>
-          <h2 className="o-huge">{t("user.orbitOutro")}</h2>
+          <h2 className={huge}>{t("user.orbitOutro")}</h2>
         </Scene>
       ),
     }
@@ -518,7 +560,7 @@ function Story({ name, year, o, x }: { name: string; year: number; o: Orbit; x: 
 
   return (
     <section
-      className={`o-stage absolute inset-0 touch-manipulation overflow-hidden bg-(--bg) text-(color:--fg) select-none t-${slide.theme}`}
+      className={`o-stage absolute inset-0 touch-manipulation overflow-hidden bg-(--bg) text-(color:--fg) select-none [transition:background-color_0.5s] ${themes[slide.theme]}`}
       aria-label={t("user.orbitTitle", { year })}
     >
       <div className="absolute inset-x-[16px] top-[12px] z-4 flex gap-[4px]" ref={barRef}>
@@ -563,7 +605,7 @@ function Story({ name, year, o, x }: { name: string; year: number; o: Orbit; x: 
         {slides.map((s, i) => (
           <div
             key={s.id}
-            className={`o-slide absolute inset-0 overflow-hidden bg-(--bg) text-(color:--fg) t-${s.theme}${i === index ? " on" : ""}`}
+            className={`o-slide absolute inset-0 overflow-hidden bg-(--bg) text-(color:--fg) ${themes[s.theme]} ${i === index ? "on visible opacity-100 [transition:opacity_0.5s]" : "invisible opacity-0 [transition:opacity_0.5s,visibility_0s_0.5s]"}`}
             aria-hidden={i !== index}
             inert={i !== index}
             role="group"

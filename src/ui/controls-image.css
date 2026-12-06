@@ -1,33 +1,26 @@
 @layer components {
-  .art {
-    @apply block aspect-[1];
-    background: var(--panel);
-    @apply overflow-hidden;
-    @apply w-full;
+  /* The theme's error text is cobalt in light mode. */
+  .astryx-dropdown-menu-item[data-variant="destructive"],
+  .astryx-dropdown-menu-item[data-variant="destructive"] * {
+    @apply text-site-bad!;
   }
-  .image-frame {
-    @apply block;
-    @apply relative overflow-hidden;
+}
+
+@layer components {
+  @keyframes eq {
+    from {
+      height: 3px;
+    }
+    to {
+      height: 11px;
+    }
   }
-  .image-frame > img,
-  .image-frame.art > svg {
-    @apply absolute inset-[0] w-full;
-    @apply h-full object-cover;
-    border-radius: inherit;
-  }
-  .image-frame:not(.art-eager):not([data-state="loaded"]) > img {
-    @apply opacity-[0];
-  }
-  .image-placeholder {
-    @apply grid place-items-center;
-    @apply w-full;
-    @apply h-full text-site-muted;
-    @apply text-[14px];
-  }
-  .avatar {
-    @apply block flex-none;
-    border-radius: 50%;
-    @apply overflow-hidden;
-    background: var(--panel);
-  }
+}
+
+@layer components {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  } /* nothing fades: a click repaints once */
 }

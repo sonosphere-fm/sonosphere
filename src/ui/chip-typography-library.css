@@ -1,6 +1,0 @@
-@layer components {
-  .chip {
-    @apply font-site text-[13px];
-    letter-spacing: 0;
-  }
-}

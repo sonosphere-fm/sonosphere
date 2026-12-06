@@ -6,7 +6,7 @@ import { t } from "../../i18n";
 import { Button, Input, useConfirm } from "../../kit";
 import { api, invalidateAll, mutate, useApi, useAuth, useLive, userUrl } from "../../lib";
 import { updateUnreadCounts } from "../../unread";
-import { Avatar, useAction } from "../../ui/base";
+import { Avatar, badgeOffClass, useAction } from "../../ui/base";
 import { ReportButton } from "../../ui/shoutbox";
 import { UserLabels } from "../../ui/user-labels";
 import { Username } from "../../ui/username";
@@ -28,6 +28,15 @@ import {
   DayDivider,
   Older,
   moreButton,
+  closedMessageClass,
+  conversationHeadClass,
+  conversationScrollClass,
+  conversationStartClass,
+  conversationWhoClass,
+  conversationWhoLabelClass,
+  messageItemClass,
+  messageListClass,
+  mobileConversationBackClass,
   useConversationMute,
   useMarkRead,
   JumpToLatest,
@@ -71,7 +80,7 @@ function GroupTyping({ id, scroller }: { id: number; scroller: RefObject<HTMLDiv
   }, []);
   useTypingScroll(scroller, typing.length);
   return typing.length ? (
-    <p className="dm-typing muted small" role="status">
+    <p className="dm-typing muted small [margin:10px_4px_0]" role="status">
       {typingLine(typing)}
     </p>
   ) : null;
@@ -170,8 +179,8 @@ export function GroupConversation({ id }: { id: number }) {
 
   if (q.error) {
     return (
-      <div className="dm-blank muted">
-        <p>{q.error.message}</p>
+      <div className="dm-blank muted m-auto p-[24px] text-center">
+        <p className="my-[8px] mx-0">{q.error.message}</p>
         <Link to="/messages">{t("messages.backToMessages")}</Link>
       </div>
     );
@@ -186,18 +195,18 @@ export function GroupConversation({ id }: { id: number }) {
 
   return (
     <>
-      <header className="dm-head">
-        <Link to="/messages" className="dm-back" aria-label={t("messages.backToConversations")}>
+      <header className={conversationHeadClass}>
+        <Link to="/messages" className={mobileConversationBackClass} aria-label={t("messages.backToConversations")}>
           <ChevLeftIcon />
         </Link>
         <button
           type="button"
-          className="dm-who cursor-pointer border-0 p-0 text-start [background:none] [font:inherit]"
+          className={`${conversationWhoClass} cursor-pointer border-0 p-0 text-start [background:none] [font:inherit]`}
           onClick={() => setInfo(!info)}
           aria-expanded={info}
         >
           <GroupAvatar g={g} myId={myId} size={36} />
-          <span>
+          <span className={conversationWhoLabelClass}>
             <b>
               <Username name={name} />
             </b>
@@ -219,25 +228,25 @@ export function GroupConversation({ id }: { id: number }) {
       </header>
       {mute.note}
       {info ? (
-        <div className="dm-scroll" key="info">
+        <div className={conversationScrollClass} key="info">
           <GroupInfo key={d.group.id} d={d} onDone={() => setInfo(false)} />
         </div>
       ) : (
-        <div className="dm-scroll" ref={scroller} onScroll={onScroll}>
+        <div className={conversationScrollClass} ref={scroller} onScroll={onScroll}>
           <Older more={shown.more} older={older} failed={olderFailed} loadOlder={loadOlder} />
           {!shown.more && (
-            <p className="dm-start muted small">
+            <p className={conversationStartClass}>
               {g.title ? t("messages.startOfGroup", { title: g.title }) : t("messages.startOfThisGroup")}
             </p>
           )}
-          <ol className="dm-msgs">
+          <ol className={messageListClass}>
             {shown.messages.map((m, i) => {
               const prev = shown.messages[i - 1];
               if (m.event) {
                 return (
                   <li
                     key={m.id}
-                    className="dm-event mx-0 mt-3 mb-0.5 items-center text-center [&_.dm-day]:self-stretch"
+                    className="dm-event mx-0 mt-3 mb-0.5 flex flex-col items-center text-center [content-visibility:auto] [contain-intrinsic-block-size:auto_48px] [&_.dm-day]:self-stretch"
                   >
                     <DayDivider prev={prev} at={m.at} />
                     <span className="muted small">{m.body}</span>
@@ -253,7 +262,7 @@ export function GroupConversation({ id }: { id: number }) {
                   data-message-id={m.id}
                   data-message-target={target === m.id || undefined}
                   tabIndex={target === m.id ? -1 : undefined}
-                  className={`${mine ? "mine" : "theirs"}${joined ? " joined" : ""}`}
+                  className={`${messageItemClass} ${mine ? "mine" : "theirs"}${joined ? " joined" : ""}`}
                 >
                   <DayDivider prev={prev} at={m.at} />
                   {!mine && !joined && (
@@ -305,7 +314,7 @@ export function GroupConversation({ id }: { id: number }) {
           />
         </Activity>
       ) : (
-        !info && <p className="dm-closed muted">{d.why}</p>
+        !info && <p className={closedMessageClass}>{d.why}</p>
       )}
       {searching && (
         <ConversationSearch
@@ -364,7 +373,7 @@ function GroupInfo({ d, onDone }: { d: DmGroupPage; onDone: () => void }) {
     });
 
   return (
-    <div className="dm-info">
+    <div className="dm-info mx-auto flex w-full max-w-[520px] flex-col gap-[12px] [&>h3]:m-[8px_0_0] [&>h3]:text-[15px] [&>p]:m-0">
       <div className="flex items-center justify-between">
         <h2 className="m-0 text-[20px]">{t("messages.groupDetails")}</h2>
         <Button kind="link small" type="button" onClick={onDone}>
@@ -385,15 +394,15 @@ function GroupInfo({ d, onDone }: { d: DmGroupPage; onDone: () => void }) {
         </form>
       )}
       <h3>{t("messages.membersOf", { count: g.members.length, size: d.size })}</h3>
-      <ul className="dm-members">
+      <ul className={groupMemberListClass}>
         {g.members.map((u) => (
-          <li key={u.id}>
+          <li className={groupMemberClass} key={u.id}>
             <Avatar user={u} size={32} />
-            <Link to={userUrl(u.username)} className="grow">
+            <Link to={userUrl(u.username)} className="grow min-w-0 flex-1 truncate">
               <Username user={u} /> <UserLabels name={u.username} />
               {u.id === me!.id && <span className="muted"> {t("messages.youSuffix")}</span>}
             </Link>
-            {u.id === g.owner && <span className="badge off">{t("messages.owner")}</span>}
+            {u.id === g.owner && <span className={badgeOffClass}>{t("messages.owner")}</span>}
             {owner && u.id !== me!.id && (
               <span className="dm-member-actions flex gap-[12px]">
                 <Button kind="link small" type="button" onClick={() => makeOwner(u)}>
@@ -409,13 +418,17 @@ function GroupInfo({ d, onDone }: { d: DmGroupPage; onDone: () => void }) {
       </ul>
       {owner && g.members.length < d.size && <AddPeople groupId={g.id} onAdd={apply} />}
       {act.note}
-      <Button kind="btn ghost" type="button" onClick={leave}>
+      <Button kind="btn ghost self-start" type="button" onClick={leave}>
         {t("messages.leaveGroup")}
       </Button>
       {confirm.dialog}
     </div>
   );
 }
+
+const groupMemberListClass = "dm-members m-0 flex list-none flex-col p-0";
+const groupMemberClass =
+  "flex items-center gap-[10px] px-0 py-[8px] [box-shadow:0_1px_0_var(--line)] last:[box-shadow:none]";
 
 function AddPeople({ groupId, onAdd }: { groupId: number; onAdd: (r: DmGroupSent) => void }) {
   const q = useApi<DmGroupCandidates>(`/dm/group/candidates?group=${groupId}`);
@@ -430,11 +443,11 @@ function AddPeople({ groupId, onAdd }: { groupId: number; onAdd: (r: DmGroupSent
     <>
       <h3>{t("messages.addPeople")}</h3>
       {q.data && !users.length && <p className="muted small">{t("messages.addPeopleNone")}</p>}
-      <ul className="dm-members">
+      <ul className={groupMemberListClass}>
         {users.map((u) => (
-          <li key={u.id}>
+          <li className={groupMemberClass} key={u.id}>
             <Avatar user={u} size={32} plain />
-            <span className="grow">
+            <span className="grow min-w-0 flex-1 truncate">
               <Username user={u} /> <UserLabels name={u.username} />
             </span>
             <Button kind="link small" type="button" onClick={() => add(u)}>

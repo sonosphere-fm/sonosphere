@@ -256,7 +256,12 @@ export function Lyrics({ track }: { track: PTrack }) {
     <div hidden={!found}>
       <Section title={t("player.lyrics")}>
         <div className="lyrics-box h-[440px] border-y border-site-line overflow-hidden">
-          {ready && <am-lyrics ref={ref} />}
+          {ready && (
+            <am-lyrics
+              ref={ref}
+              className="[--am-lyrics-highlight-surface:var(--fill)] [--am-lyrics-highlight-radius:0] [--am-lyrics-line-height:1.25] [--am-lyrics-compact-font-size:19px] [--am-lyrics-compact-line-spacing:10px] [--lyplus-font-size-base:21px] [--am-lyrics-line-spacing:12px] [--am-lyrics-wide-font-size:22px] [--am-lyrics-wide-line-spacing:12px] [--am-lyrics-glow-radius:0px] [--am-lyrics-inactive-scale:1] [&[data-reading]]:[--lyplus-text-secondary:var(--ink)]"
+            />
+          )}
           {ready && current && <LocalLyricsTime target={ref} playing={p.state.playing} />}
         </div>
       </Section>

@@ -3,15 +3,23 @@ import { Link, useLocation } from "react-router-dom";
 import { CloseIcon } from "../icons";
 import { t, tx } from "../i18n";
 import { useAuth, useLive } from "../lib";
-import { Avatar } from "./base";
+import { Avatar, avatarFrameClass } from "./base";
 import { NoticeText } from "./notice";
-import { ScrobbleReceiptItem, useScrobbleReceipts } from "./scrobble-receipt";
+import { hudBodyClass, hudItemClass, ScrobbleReceiptItem, useScrobbleReceipts } from "./scrobble-receipt";
 import { Username } from "./username";
 import type { DmUser } from "../../shared/dm";
 import { EVENT_CHANGE } from "../../shared/event-notifications";
 import { NEW_RELEASE } from "../../shared/releases";
 
 type Toast = { id: string; user: { username: string; image: string | null } | null; to?: string; body: ReactNode };
+
+const hudClass =
+  "hud fixed bottom-(--hud-edge) start-(--hud-edge) z-45 m-0 flex w-[340px] max-w-[calc(100vw_-_48px)] " +
+  "list-none flex-col gap-[8px] overflow-y-auto p-0 [scrollbar-width:thin] [--hud-edge:24px] " +
+  "[--hud-max-height:calc(100dvh_-_var(--site-header-height)_-_2_*_var(--hud-edge))] " +
+  "[@media(max-width:767px)]:[--hud-edge:12px] [@media(max-width:767px)]:top-[calc(var(--site-header-height)_+_var(--hud-edge))] " +
+  "[@media(max-width:767px)]:bottom-auto [@media(max-width:767px)]:end-(--hud-edge) " +
+  "[@media(max-width:767px)]:w-auto [@media(max-width:767px)]:max-w-none";
 
 const MAX = 3;
 const SHOWN_MS = 6000;
@@ -73,7 +81,10 @@ export function Hud() {
 
   if (!toasts.length && !receipts.length) return null;
   return (
-    <ol className={receipts.length ? "hud hud-with-receipts" : "hud"} aria-live="polite">
+    <ol
+      className={`${hudClass} ${receipts.length ? "hud-with-receipts max-h-[min(50dvh,var(--hud-max-height))]" : "max-h-(--hud-max-height)"}`}
+      aria-live="polite"
+    >
       {receipts.map((notice) => (
         <ScrobbleReceiptItem key={notice.key} notice={notice} drop={dropReceipt} />
       ))}
@@ -101,7 +112,7 @@ function HudItem({ toast, onDone }: { toast: Toast; onDone: () => void }) {
   };
   return (
     <li
-      className="hud-item"
+      className={hudItemClass}
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -110,15 +121,27 @@ function HudItem({ toast, onDone }: { toast: Toast; onDone: () => void }) {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
     >
-      {toast.user ? <Avatar user={toast.user} size={32} plain /> : <span className="avatar" aria-hidden="true" />}
+      {toast.user ? (
+        <Avatar user={toast.user} size={32} plain />
+      ) : (
+        <span className={`${avatarFrameClass} overflow-hidden`} aria-hidden="true" />
+      )}
       {toast.to ? (
-        <Link className="hud-body" to={toast.to}>
+        <Link
+          className={`${hudBodyClass} no-underline hover:text-site-ink hover:no-underline [&_.muted]:line-clamp-2`}
+          to={toast.to}
+        >
           {toast.body}
         </Link>
       ) : (
-        <div className="hud-body">{toast.body}</div>
+        <div className={`${hudBodyClass} [&_.muted]:line-clamp-2`}>{toast.body}</div>
       )}
-      <button type="button" className="hud-x" aria-label={t("music.dismiss")} onClick={onDone}>
+      <button
+        type="button"
+        className="hud-x grid size-[24px] flex-none cursor-pointer place-items-center border-0 bg-none p-0 text-site-muted hover:text-site-ink [&_svg]:size-[16px]"
+        aria-label={t("music.dismiss")}
+        onClick={onDone}
+      >
         <CloseIcon />
       </button>
     </li>

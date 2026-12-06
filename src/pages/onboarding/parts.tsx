@@ -39,14 +39,19 @@ export function Stage({ leaving, step, children }: { leaving: boolean; step?: St
       : `${stepContent} ${width}`;
   return (
     <div ref={stage} className={`${stageClass}${leaving ? " leaving" : ""}`}>
-      <div className={`ob-content ${layout}`}>{children}</div>
+      <div className={`ob-content ${layout}${leaving ? " animate-[ob-leave_0.36s_var(--ob-ease)_forwards]" : ""}`}>
+        {children}
+      </div>
     </div>
   );
 }
 
 export function Rise({ i, children, className = "" }: { i: number; children: ReactNode; className?: string }) {
   return (
-    <div className={`ob-rise ${className}`} style={{ "--i": i } as CSSProperties}>
+    <div
+      className={`ob-rise animate-[ob-rise_0.7s_var(--ob-out)_both] [animation-delay:calc(var(--i)*70ms+150ms)] ${className}`}
+      style={{ "--i": i } as CSSProperties}
+    >
       {children}
     </div>
   );

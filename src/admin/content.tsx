@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button, Input } from "../kit";
 import { ago, api, qs, useApi, useTitle } from "../lib";
 import { Async, Empty, Pager, Section } from "../ui/base";
+import { subTabsClass } from "../ui/tab-classes";
 import { Badge, CHECK, COMPACT_LIST, COMPACT_TABLE, FILTERBAR, LINKISH, LIST, usePermission } from "./common";
 import { QUOTE, RED, TOOLBAR, TYPE_LABEL, adminUrl, cx, useQuery, useConfirm, type AdminKey } from "./common";
 import { t, tx } from "./i18n";
@@ -104,7 +105,7 @@ export function Content() {
     <>
       {modal}
       <div className={TOOLBAR}>
-        <nav className="tabs sub">
+        <nav className={`${subTabsClass} mb-6`}>
           {(
             [
               ["shouts", "admin.tabShouts"],
@@ -364,7 +365,7 @@ function WikiPanel({ type, id, onChange }: { type: string; id: number; onChange:
                       });
                     return (
                       <tr key={v.id}>
-                        <td className="nowrap">
+                        <td className="whitespace-nowrap">
                           v{v.version}
                           {i === 0 && <span className="muted"> {t("admin.current")}</span>}
                         </td>
@@ -383,10 +384,10 @@ function WikiPanel({ type, id, onChange }: { type: string; id: number; onChange:
                             </Suspense>
                           )}
                         </td>
-                        <td className="nowrap muted small">
+                        <td className="whitespace-nowrap muted small">
                           {v.author || t("admin.deletedUser")} · {ago(v.createdAt)}
                         </td>
-                        <td className="nowrap">
+                        <td className="whitespace-nowrap">
                           {canManage && i > 0 && (
                             <Button kind="link small" type="button" onClick={askRevert}>
                               {t("admin.revertToThis")}

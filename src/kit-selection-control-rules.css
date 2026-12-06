@@ -11,17 +11,44 @@
     background: var(--accent-faint);
     @apply text-site-link;
   }
-  .astryx-selector {
-    border: 1px solid var(--edge);
-    background: var(--card);
-    font-weight: 500;
-    @apply rounded-none;
-  }
-  .astryx-selector:focus-within {
-    outline: 2px solid var(--accent);
-    @apply outline-offset-[-1px];
-  }
   .astryx-field-label {
     font-family: inherit;
+  }
+}
+
+@layer components {
+  .astryx-button span {
+    @apply text-inherit;
+  }
+  .astryx-button[data-variant="primary"]:not(.inverse):not(.outline-invert),
+  .astryx-button[data-variant="primary"]:not(.inverse):not(.outline-invert):hover {
+    @apply text-site-on-accent;
+  }
+  .astryx-button.outline-invert.outline-invert {
+    @apply text-[#fff];
+  }
+  .astryx-button.outline-invert.outline-invert:hover {
+    @apply text-site-link;
+  }
+  .astryx-button.astryx-button:disabled:not(.bare):not([aria-busy="true"]),
+  .astryx-button.astryx-button[aria-disabled="true"]:not(.bare):not([aria-busy="true"]) {
+    background: var(--fill);
+    @apply border-[color:var(--fill)] text-site-muted cursor-default;
+  }
+}
+
+@layer components {
+  .ico {
+    @apply w-[1em] h-[1em] flex-none inline-block align-[-0.125em];
+  }
+  .astryx-button .ico {
+    @apply align-middle;
+  }
+  .astryx-button > span > span {
+    @apply inline-flex items-center gap-[6px];
+  }
+  .more .ico,
+  p .ico {
+    @apply align-[-0.15em];
   }
 }

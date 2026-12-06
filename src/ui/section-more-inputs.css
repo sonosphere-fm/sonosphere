@@ -1,6 +1,0 @@
-@layer components {
-  .more,
-  .more-link .astryx-button {
-    @apply text-[14px] [font-weight:600] normal-case [letter-spacing:0];
-  }
-}

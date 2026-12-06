@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNo
 import { Link } from "react-router-dom";
 import { t } from "../../i18n";
 import { artistUrl, imageUrl, num, short, trackUrl, useApi, useAuth } from "../../lib";
-import { Art, Avatar, Section } from "../../ui/base";
+import { Art, Avatar, Section, sidebarLayoutClass } from "../../ui/base";
 import { ImageWithFallback } from "../../ui/image";
 import { useFavoriteArtwork } from "../../ui/favorite-artwork";
 import type { GalleryKind } from "../../../shared/images";
@@ -13,6 +13,7 @@ import { WikiSummary } from "../../ui/wiki";
 import type { Listener, TrendPoint } from "../../../shared/catalog";
 import type { Charts } from "../../../shared/home";
 import type { WikiVersion } from "../../../shared/wiki";
+import { heroClass, heroHeadingClass, heroTabsClass } from "./shared";
 
 type MusicHeroProps = {
   artwork?: { kind: GalleryKind; id: number };
@@ -67,11 +68,43 @@ function tintAndShade(img: HTMLImageElement) {
   };
 }
 
-const MHERO =
-  "hero bg-site-panel transition-[background-color] duration-500 p-0 min-h-[300px] flex flex-col max-[700px]:min-h-0";
+const MHERO = `${heroClass} bg-site-panel transition-[background-color] duration-500 p-0 min-h-[300px] flex flex-col max-[700px]:min-h-0`;
 const MHERO_INNER =
-  "wrap flex-1 flex flex-col justify-end gap-3.5 pt-14 pb-[26px] *:max-w-[760px] max-[700px]:pt-7 max-[700px]:pb-[18px] max-[700px]:gap-3";
+  "wrap relative flex-1 flex flex-col justify-end gap-3.5 pt-14 pb-[26px] *:max-w-[760px] max-[700px]:pt-7 max-[700px]:pb-[18px] max-[700px]:gap-3";
 const MHERO_OVER = "text-[18px] font-semibold -mb-2 max-[700px]:text-[15px] max-[700px]:-mb-1.5 [&_a]:text-site-link";
+const MHERO_IMAGE = [
+  "mhero-img absolute inset-y-0 end-0 w-[min(62%,900px)] bg-cover bg-center [&>img]:object-center",
+  "[--mhero-mask:linear-gradient(to_right,transparent,#000_55%)] rtl:[--mhero-mask:linear-gradient(to_left,transparent,#000_55%)]",
+  "[mask-image:var(--mhero-mask)] [-webkit-mask-image:var(--mhero-mask)]",
+  "after:absolute after:inset-0 after:bg-[rgb(0_0_0/var(--mhero-shade,0))] after:transition-[background-color] after:duration-500",
+  "[@media(max-width:700px)]:w-full [@media(max-width:700px)]:[--mhero-mask:linear-gradient(to_bottom,#000_40%,transparent)] [@media(max-width:700px)]:rtl:[--mhero-mask:linear-gradient(to_left,transparent,#000_55%)]",
+  "[@media(max-width:700px)]:after:bg-[rgb(0_0_0/calc(var(--mhero-shade,0)*1.4))]",
+].join(" ");
+const MHERO_OPEN = [
+  "mhero-open absolute inset-y-0 end-0 z-1 flex w-[min(28%,420px)] items-center justify-end px-[22px]",
+  "focus-visible:outline-offset-[-3px] [@media(max-width:700px)]:hidden",
+  "after:absolute after:inset-0 after:bg-[linear-gradient(to_left,rgb(0_0_0/0.8),rgb(0_0_0/0.45)_45%,transparent)]",
+  "rtl:after:bg-[linear-gradient(to_right,rgb(0_0_0/0.8),rgb(0_0_0/0.45)_45%,transparent)]",
+  "after:opacity-0 after:transition-opacity after:duration-[350ms] after:ease-[ease] [&:hover]:after:opacity-100 focus-visible:after:opacity-100",
+].join(" ");
+const MHERO_OPEN_LABEL = [
+  "mhero-open-label relative z-1 inline-flex items-center gap-2.5 text-[18px] font-bold leading-[1.2]",
+  "[text-shadow:0_0_10px_rgb(0_0_0/0.3)] [transform:translateX(-10px)] rtl:[transform:translateX(10px)] opacity-0",
+  "[transition:opacity_0.25s_ease,transform_0.3s_ease]",
+  "[.mhero-open:is(:hover,:focus-visible)_&]:opacity-100 [.mhero-open:is(:hover,:focus-visible)_&]:[transform:none] [.mhero-open:is(:hover,:focus-visible)_&]:delay-[60ms]",
+].join(" ");
+
+export const musicColumnsClass =
+  "cols grid-cols-[minmax(0,1fr)_300px] gap-[44px] has-[>.side:empty]:grid-cols-[minmax(0,1fr)] [@media(max-width:900px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:900px)]:gap-0";
+export const musicPageClass =
+  "wrap page mpage [&_.section-head]:items-center [&_.section-head:not(.section.sub_*)]:mb-4 [&_.section-head_h2_a]:text-inherit";
+export const musicMainClass = [
+  "main [&>.section]:mbe-0 [&>.section]:px-0 [&>.section]:pt-0 [&>.section]:pb-[34px] [&>.section:last-child]:pb-0",
+  "[@media(max-width:700px)]:[&_.cardgrid.below[data-cols='4']]:grid-cols-2 [@media(max-width:700px)]:[&_.cardgrid.below[data-cols='6']]:grid-cols-3",
+].join(" ");
+export const musicSideClass =
+  `side [background:none] p-0 empty:hidden [@media(max-width:900px)]:pt-[26px] ` +
+  `[@media(max-width:900px)]:[&>.section:has(.cardgrid.below_.mcard.artist)]:hidden ${sidebarLayoutClass}`;
 
 export function MusicHero({
   image: originalImage,
@@ -98,7 +131,7 @@ export function MusicHero({
     <div className={MHERO} style={style}>
       {image ? (
         <ImageWithFallback
-          className={cover ? "mhero-img cover" : "mhero-img"}
+          className={cover ? `${MHERO_IMAGE} cover` : MHERO_IMAGE}
           src={imageUrl(image)}
           alt=""
           loading="eager"
@@ -107,11 +140,11 @@ export function MusicHero({
       ) : null}
       {loadedImageHref ? (
         <Link
-          className="mhero-open"
+          className={MHERO_OPEN}
           to={loadedImageHref}
           aria-label={imageCount ? t("music.photoCount", { count: imageCount }) : t("music.viewImage")}
         >
-          <span className="mhero-open-label">
+          <span className={MHERO_OPEN_LABEL}>
             {imageCount ? t("music.photoCount", { count: imageCount }) : t("music.images")}
             <ChevronIcon />
           </span>
@@ -119,7 +152,9 @@ export function MusicHero({
       ) : null}
       <div className={MHERO_INNER}>
         {over && <div className={MHERO_OVER}>{over}</div>}
-        <h1 className="text-[54px] leading-[1.05]">{title}</h1>
+        <h1 className={`${heroHeadingClass} text-[54px] leading-[1.05] [@media(max-width:900px)]:text-[32px]`}>
+          {title}
+        </h1>
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3.5">
           <div className="row">{actions}</div>
           {loadedImageHref && <Link to={loadedImageHref}>{t("music.viewCurrentImage")}</Link>}
@@ -128,7 +163,7 @@ export function MusicHero({
         {children}
         {cards && <div className="flex flex-wrap gap-3 mt-1.5">{cards}</div>}
       </div>
-      {tabs && <div className="wrap hero-tabs mt-0">{tabs}</div>}
+      {tabs && <div className={`${heroTabsClass} mt-0`}>{tabs}</div>}
     </div>
   );
 }
@@ -173,12 +208,21 @@ const ABOUT = "section grid grid-cols-[minmax(0,1fr)_220px] gap-x-8 gap-y-4 max-
 export function YourScrobbles({ count, to }: { count: number; to?: string }) {
   const { me } = useAuth();
   if (!me) return null;
+  const countClass = "text-[18px] font-bold text-site-ink";
   return (
-    <div className="yours">
+    <div className="yours mb-5 flex items-center gap-2.5">
       <Avatar user={me} size={34} />
-      <div>
-        <span>{t("music.yourScrobbles")}</span>
-        {count && to ? <Link to={to}>{num(count)}</Link> : <b>{num(count)}</b>}
+      <div className="flex flex-col leading-[1.2]">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-site-muted">
+          {t("music.yourScrobbles")}
+        </span>
+        {count && to ? (
+          <Link className={countClass} to={to}>
+            {num(count)}
+          </Link>
+        ) : (
+          <b className={countClass}>{num(count)}</b>
+        )}
       </div>
     </div>
   );
@@ -239,7 +283,7 @@ export function Listeners({ items, more }: { items: Listener[]; more?: string })
   if (!items.length) return null;
   return (
     <Section title={t("music.listeners")} more={more} moreLabel={t("music.viewAllListeners")} foot>
-      <div className="listeners2">
+      <div className="listeners2 [&>.userlist]:grid [&>.userlist]:grid-cols-2 [&>.userlist]:gap-x-7 [&_.userlist_li]:border-b-0 [&_.userlist_li]:px-0 [&_.userlist_li]:py-1.5 [@media(max-width:700px)]:[&>.userlist]:grid-cols-[minmax(0,1fr)]">
         <UserList items={items} avatar={44} />
       </div>
     </Section>
@@ -293,7 +337,10 @@ function TrendingList() {
       <div className="wrap">
         <header className="flex items-baseline gap-3 mb-[18px]">
           <h2 className="flex-1 text-[24px] text-site-ink">{t("music.trendingTracks")}</h2>
-          <Link className="more text-site-link font-medium hover:underline" to="/charts?kind=tracks">
+          <Link
+            className="more text-[14px] font-medium normal-case tracking-normal text-site-link hover:underline [font-family:var(--mono)]"
+            to="/charts?kind=tracks"
+          >
             {t("music.viewAllTrending")} <RightIcon />
           </Link>
         </header>

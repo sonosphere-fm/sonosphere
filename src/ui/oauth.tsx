@@ -34,8 +34,17 @@ const ICONS: Record<string, string> = {
   twitch:
     "M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z",
 };
+const MARK_CLASS = "oauth-mark size-[20px] flex-none";
+const PROVIDER_BUTTON = "btn ghost oauth-btn h-[44px] w-full justify-center gap-[10px]";
+const PROVIDER_CLASSES: Record<string, string> = {
+  discord: "[background:#5865f2] border-[#5865f2] text-white [&:hover]:[background:#4752c4] [&:hover]:border-[#4752c4]",
+  twitch: "[background:#9146ff] border-[#9146ff] text-white [&:hover]:[background:#772ce8] [&:hover]:border-[#772ce8]",
+  google:
+    "[background:#f2f2f2] border-[#f2f2f2] text-[#1f1f1f] [&:hover]:[background:#e6e6e6] [&:hover]:border-[#e6e6e6]",
+};
+
 const GOOGLE_MARK = (
-  <svg className="oauth-mark" viewBox="0 0 48 48" aria-hidden="true">
+  <svg className={MARK_CLASS} viewBox="0 0 48 48" aria-hidden="true">
     <path
       fill="#EA4335"
       d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
@@ -59,7 +68,7 @@ export function OAuthMark({ id }: { id: string }) {
   const icon = ICONS[id];
   if (!icon) return null;
   return (
-    <svg className="oauth-mark" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={MARK_CLASS} viewBox="0 0 24 24" aria-hidden="true">
       <path fill="currentColor" d={icon} />
     </svg>
   );
@@ -68,14 +77,18 @@ export function OAuthMark({ id }: { id: string }) {
 export function OAuthButtons({ providers, next }: { providers: OAuthProvider[]; next: string }) {
   if (!providers.length) return null;
   return (
-    <div className="oauth">
+    <div className="oauth flex flex-col gap-[10px] self-stretch">
       {providers.map((p) => (
-        <Button key={p.id} kind={`btn ghost oauth-btn oauth-${p.id}`} href={oauthStart(p.id, "login", next)}>
+        <Button
+          key={p.id}
+          kind={`${PROVIDER_BUTTON} oauth-${p.id} ${Object.hasOwn(PROVIDER_CLASSES, p.id) ? PROVIDER_CLASSES[p.id] : ""}`}
+          href={oauthStart(p.id, "login", next)}
+        >
           <OAuthMark id={p.id} />
           {t("auth.continueWith", { provider: p.label })}
         </Button>
       ))}
-      <p className="oauth-or muted small">
+      <p className="oauth-or muted small m-[4px_0_0] flex items-center gap-[12px] before:flex-1 before:border-t before:border-solid before:border-site-line after:flex-1 after:border-t after:border-solid after:border-site-line">
         <span>{t("auth.or")}</span>
       </p>
     </div>

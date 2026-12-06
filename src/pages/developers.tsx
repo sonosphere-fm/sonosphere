@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
+import { sidebarColumns } from "../ui/column-classes";
 import { Link } from "react-router-dom";
 import { type Block, developerDocs, interpolate, isNested, type Item, METHODS, type Span } from "../../shared/docs";
 import { t } from "../i18n";
 import { Arrow } from "../icons";
 import { TITLES, useTitle } from "../lib";
+import { sidebarClass, pageTitleClass } from "../ui/base";
 
 export function Inline({ span }: { span: Span }): ReactNode {
   if (typeof span === "string") return span;
   if (Array.isArray(span)) return span.map((part, i) => <Inline key={i} span={part} />);
   if ("t" in span) return <Inline span={interpolate(t(span.t), span.with)} />;
-  if ("code" in span) return <code>{span.code}</code>;
+  if ("code" in span) return <code className="wrap-anywhere">{span.code}</code>;
   if ("b" in span)
     return (
       <b>
@@ -34,14 +36,14 @@ export function Inline({ span }: { span: Span }): ReactNode {
 function ListItem({ item }: { item: Item }) {
   if (!isNested(item))
     return (
-      <li>
+      <li className="my-[6px]">
         <Inline span={item} />
       </li>
     );
   return (
-    <li>
+    <li className="my-[6px]">
       <Inline span={item.text} />
-      <ul>
+      <ul className="mt-[6px] mb-0 list-disc ps-[1.4em]">
         {item.list.map((child, i) => (
           <ListItem key={i} item={child} />
         ))}
@@ -53,19 +55,23 @@ function ListItem({ item }: { item: Item }) {
 function DocBlock({ block }: { block: Block }) {
   if ("h2" in block)
     return (
-      <h2 id={block.id}>
+      <h2 className="[margin:26px_0_10px]" id={block.id}>
         <Inline span={block.h2} />
       </h2>
     );
   if ("p" in block)
     return (
-      <p className={block.note ? "note" : undefined}>
+      <p className={block.note ? "note text-[14px] text-site-muted" : undefined}>
         <Inline span={block.p} />
       </p>
     );
-  if ("pre" in block) return <pre>{block.pre}</pre>;
+  if ("pre" in block) return <pre className="whitespace-pre">{block.pre}</pre>;
   const items = ("ul" in block ? block.ul : block.ol).map((item, i) => <ListItem key={i} item={item} />);
-  return "ul" in block ? <ul>{items}</ul> : <ol>{items}</ol>;
+  return "ul" in block ? (
+    <ul className="[margin:0_0_12px] list-disc ps-[1.4em]">{items}</ul>
+  ) : (
+    <ol className="[margin:0_0_12px] list-decimal ps-[1.4em]">{items}</ol>
+  );
 }
 
 export function DocBody({ blocks }: { blocks: Block[] }) {
@@ -76,13 +82,13 @@ export function Developers() {
   const doc = developerDocs(window.location.origin);
   useTitle(TITLES.developers);
   return (
-    <div className="wrap page docs-page">
-      <h1 className="page-title">{t(doc.title)}</h1>
-      <div className="cols">
-        <div className="main prose docs">
+    <div className="wrap page docs-page max-w-[1000px]">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t(doc.title)}</h1>
+      <div className={sidebarColumns}>
+        <div className="main prose docs max-w-[68ch] leading-[1.6] whitespace-normal">
           <DocBody blocks={doc.body} />
         </div>
-        <aside className="side">
+        <aside className={sidebarClass}>
           <h3>{t("dev.otherApis")}</h3>
           <ul className="plain">
             <li>
@@ -98,7 +104,7 @@ export function Developers() {
               <h4>{t(group)}</h4>
               <ul className="plain">
                 {list.map((m) => (
-                  <li key={m}>
+                  <li key={m} className="border-0 py-[3px]">
                     <code>{m}</code>
                   </li>
                 ))}

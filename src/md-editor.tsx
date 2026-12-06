@@ -409,14 +409,26 @@ export default function MdEditor({
   };
 
   const active = new Set(on.split("|"));
+  const toolClass =
+    "md-tool grid h-[30px] w-[32px] cursor-pointer place-items-center rounded-none p-0 [border:0] " +
+    "[background:none] text-site-ink-2 [&:hover]:bg-(--line) [&:hover]:text-site-ink " +
+    "[&.on]:bg-(--ink) [&.on]:text-site-bg [&.on:hover]:bg-(--ink) [&.on:hover]:text-site-bg " +
+    "focus-visible:[outline:2px_solid_var(--accent)] focus-visible:outline-offset-[-2px] [&_svg]:size-[16px]";
+  const separatorClass =
+    " gap relative ms-[9px] before:absolute before:start-[-6px] before:top-[6px] before:bottom-[6px] " +
+    "before:w-px before:[background:light-dark(#d6d6d6,#3a4385)]";
   return (
-    <div className="md-editor">
-      <div className="md-tools" role="toolbar" aria-label={t("common.mdFormatting")}>
+    <div className="md-editor w-full rounded-none [border:1px_solid_var(--edge)] bg-(--card) focus-within:border-site-accent focus-within:[box-shadow:0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)]">
+      <div
+        className="md-tools flex flex-wrap gap-[2px] rounded-[0_4px_0_0] [border-bottom:1px_solid_var(--line)] bg-(--panel) [padding:5px_6px]"
+        role="toolbar"
+        aria-label={t("common.mdFormatting")}
+      >
         {(images && !imageUpload ? [...TOOLS, IMAGE_TOOL] : TOOLS).map(({ name, keys, Icon, edit }, i) => (
           <button
             key={name}
             type="button"
-            className={`md-tool${i === 5 ? " gap" : ""}${active.has(name) ? " on" : ""}`}
+            className={`${toolClass}${i === 5 ? separatorClass : ""}${active.has(name) ? " on" : ""}`}
             aria-pressed={active.has(name)}
             title={
               keys ? t("common.mdShortcut", { label: t(name), shortcut: modLabel() + keys.toUpperCase() }) : t(name)
@@ -431,7 +443,7 @@ export default function MdEditor({
         {imageUpload && (
           <button
             type="button"
-            className="md-tool"
+            className={toolClass}
             aria-label={t("common.mdUploadImage")}
             title={t("common.mdUploadImage")}
             disabled={uploading}
@@ -481,7 +493,21 @@ export default function MdEditor({
       )}
       <div
         ref={ref}
-        className="md-input md"
+        className={
+          "md-input md max-h-[70vh] overflow-y-auto rounded-[0_0_4px_4px] px-[12px] py-[10px] " +
+          "text-[16px] leading-[1.6] font-normal wrap-anywhere whitespace-pre-wrap [outline:0] shadow-none " +
+          "data-[empty=1]:before:pointer-events-none data-[empty=1]:before:h-0 " +
+          "data-[empty=1]:before:[float:inline-start] data-[empty=1]:before:text-site-muted " +
+          "data-[empty=1]:before:content-[attr(data-placeholder)] " +
+          "[&_.md-mark]:font-normal [&_.md-mark]:not-italic [&_.md-mark]:no-underline " +
+          "[&_.md-mark]:[color:light-dark(#a3a3a3,#5e648f)] [&_.md-h]:font-bold " +
+          "[&_.md-h1]:text-[1.3em] [&_.md-h2]:text-[1.15em] [&_.md-quote]:text-site-ink-2 " +
+          "[&_.md-quote]:[box-shadow:-3px_0_0_light-dark(#d6d6d6,#3a4385)] " +
+          "[&_.md-link]:text-site-link [&_s]:line-through [&_u]:underline " +
+          "[&>:first-child]:mt-0 [&>:last-child]:mb-0 " +
+          "[&_code]:[font:0.88em_ui-monospace,SFMono-Regular,Menlo,monospace] " +
+          "[&_code]:rounded-none [&_code]:bg-(--panel) [&_code]:[padding:1px_5px]"
+        }
         role="textbox"
         aria-multiline="true"
         aria-label={label}
@@ -508,7 +534,7 @@ export default function MdEditor({
         onDrop={onDrop}
       />
       {maxLength && value.length > maxLength * 0.9 ? (
-        <div className="md-count">
+        <div className="md-count [border-top:1px_solid_var(--line)] px-[10px] py-[4px] text-end text-[12px] text-site-muted">
           {num(value.length)} / {num(maxLength)}
         </div>
       ) : null}

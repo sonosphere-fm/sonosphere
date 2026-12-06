@@ -1,5 +1,0 @@
-@layer components {
-  .avatar-edit {
-    @apply flex items-center gap-[20px];
-  }
-}

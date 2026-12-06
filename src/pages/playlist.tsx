@@ -4,7 +4,7 @@ import { t, tx } from "../i18n";
 import { Button, Input, Modal, Textarea, useConfirm } from "../kit";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, dur, TITLES, useApi, useAuth, userUrl, useTitle } from "../lib";
-import { Art, Async, Empty, useAction } from "../ui/base";
+import { Art, Async, Empty, inlineFormClass, useAction } from "../ui/base";
 import { TrackList, type TrackRow } from "../ui/lists";
 import { ReportButton } from "../ui/shoutbox";
 import { PlayButton } from "../player";
@@ -208,9 +208,9 @@ function PlaylistView({ id }: { id: string }) {
               sub={sub}
               actions={actions}
             >
-              {p.description && <p className="prose">{p.description}</p>}
+              {p.description && <p className="prose max-w-[68ch] leading-[1.6] whitespace-pre-line">{p.description}</p>}
               {p.copiedFrom && (
-                <p className="prose">
+                <p className="prose max-w-[68ch] leading-[1.6] whitespace-pre-line">
                   {tx("playlists.copiedFrom", {
                     playlist: <Link to={`/playlist/${p.copiedFrom.id}`}>{p.copiedFrom.title}</Link>,
                     owner: <Link to={userUrl(p.copiedFrom.owner)}>{p.copiedFrom.owner}</Link>,
@@ -279,7 +279,7 @@ function PlaylistView({ id }: { id: string }) {
                 </>
               )}
               {p.mine && (
-                <form className="inline-form" onSubmit={addTrack}>
+                <form className={inlineFormClass} onSubmit={addTrack}>
                   <Input
                     value={add.artist}
                     onChange={(e) => setAdd({ ...add, artist: e.target.value })}

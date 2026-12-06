@@ -123,7 +123,7 @@ export function Browse() {
                         {kind === "artist" && <td className="num">{num(it.albums)}</td>}
                         <td className="num">{num(it.scrobbles)}</td>
                         <td className="num muted small">{it.id}</td>
-                        <td className="nowrap right">
+                        <td className="whitespace-nowrap right">
                           <Button kind="link small" type="button" onClick={() => setRename(it)}>
                             {t("admin.rename")}
                           </Button>{" "}

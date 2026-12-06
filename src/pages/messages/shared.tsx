@@ -26,6 +26,20 @@ import { DM_REACTIONS } from "../../../shared/dm";
 import type { DmClientMessage, DmLink, DmLinkPreview, DmMessageContext, DmMute, DmUser } from "../../../shared/dm";
 import { applyDmEvent, type Msg } from "../../dm";
 
+export const conversationHeadClass =
+  "dm-head relative z-1 flex items-center gap-[10px] bg-site-card px-[18px] py-[12px] [box-shadow:0_1px_0_var(--line)] [&>.astryx-button]:ms-auto";
+export const conversationBackClass = "dm-back ms-[-8px] p-[6px] text-site-ink";
+export const mobileConversationBackClass = `${conversationBackClass} hidden [@media(max-width:800px)]:inline-flex`;
+export const conversationWhoClass =
+  "dm-who flex min-w-0 flex-1 items-center gap-[10px] text-site-ink [&:hover]:text-site-link [&:hover]:no-underline";
+export const conversationWhoLabelClass = "flex min-w-0 flex-col leading-[1.2]";
+export const conversationScrollClass =
+  "dm-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] py-[16px]";
+export const conversationStartClass = "dm-start muted small mx-auto mt-[8px] mb-[20px] max-w-[440px] text-center";
+export const messageListClass = "dm-msgs m-0 flex list-none flex-col p-0";
+export const messageItemClass =
+  "flex flex-col items-start mt-[10px] [content-visibility:auto] [contain-intrinsic-block-size:auto_48px] [&.joined]:mt-[3px] [&.mine]:items-end";
+
 export function useConversationMute(path: string, userId: number) {
   const action = useAction({ immediate: true });
   const setMuted = (muted: boolean) =>
@@ -121,16 +135,20 @@ export function Composer({
   }, [text]);
 
   return (
-    <form className="dm-composer" onSubmit={submit} aria-busy={sending}>
+    <form
+      className="dm-composer bg-site-card p-[10px_18px_14px] [box-shadow:0_-1px_0_var(--line)] [.dm-closed+&]:pt-0 [.dm-closed+&]:shadow-none"
+      onSubmit={submit}
+      aria-busy={sending}
+    >
       {error && (
-        <p className="form-error" role="alert">
+        <p className="form-error mx-0 mt-0 mb-[8px]" role="alert">
           {error}
         </p>
       )}
-      <div className="dm-composer-row">
+      <div className="dm-composer-row flex items-end gap-[8px]">
         <textarea
           ref={box}
-          className="native-input"
+          className="native-input max-h-[160px] min-h-[44px] min-w-0 flex-1 resize-none rounded-none p-[9px_12px] text-site-ink [font:inherit] [line-height:1.4] focus:[outline:none]"
           rows={1}
           value={text}
           maxLength={max}
@@ -142,7 +160,7 @@ export function Composer({
           onChange={(e) => change(e.target.value)}
         />
         <Button
-          kind="btn"
+          kind="btn m-0 h-[44px] min-h-[44px] flex-none"
           type="submit"
           aria-label={t("messages.send")}
           loading={sending}
@@ -160,13 +178,13 @@ export function Composer({
 
 export function Head({ user, back, children }: { user: DmUser; back: string; children?: ReactNode }) {
   return (
-    <header className="dm-head">
-      <Link to={back} className="dm-back" aria-label={t("messages.backToConversations")}>
+    <header className={conversationHeadClass}>
+      <Link to={back} className={mobileConversationBackClass} aria-label={t("messages.backToConversations")}>
         <ChevLeftIcon />
       </Link>
-      <Link to={userUrl(user.username)} className="dm-who">
+      <Link to={userUrl(user.username)} className={conversationWhoClass}>
         <Avatar user={user} size={36} plain />
-        <span>
+        <span className={conversationWhoLabelClass}>
           <b>
             <Username user={user} /> <UserLabels name={user.username} />
           </b>
@@ -369,14 +387,14 @@ function Reactions({
 }) {
   if (!m.reactions.length) return null;
   return (
-    <div className="dm-reactions">
+    <div className="dm-reactions mt-[3px] flex max-w-[min(78%,560px)] flex-wrap gap-[4px] [.dm-msgs_li.mine_&]:justify-end">
       {m.reactions.map((r) => {
         const names = r.users.map(who).join(", ");
         return (
           <button
             type="button"
             key={r.emoji}
-            className="dm-reaction"
+            className="dm-reaction inline-flex h-[24px] cursor-pointer items-center gap-[4px] border-0 bg-(--fill) px-[8px] py-0 text-site-ink-2 [font:inherit] [font-size:13px] [font-weight:500] aria-pressed:bg-(--accent-faint) aria-pressed:text-site-ink disabled:cursor-default [&:not(:disabled):hover]:bg-[color-mix(in_srgb,var(--fill)_88%,var(--ink))] [&[aria-pressed=true]:not(:disabled):hover]:bg-[color-mix(in_srgb,var(--accent-faint)_85%,var(--ink))]"
             title={names}
             aria-label={`${r.emoji} ${names}`}
             aria-pressed={r.users.includes(myId)}
@@ -457,18 +475,37 @@ function LinkCard({ where, url }: { where: string; url: string }) {
 
   if (!p) return null;
   return (
-    <a ref={card} className="dm-link" href={p.url} {...OUT}>
+    <a
+      ref={card}
+      className="dm-link mt-[4px] flex max-h-[96px] w-[min(78%,380px)] overflow-hidden rounded-[4px] bg-site-card text-site-ink no-underline [box-shadow:inset_0_0_0_1px_var(--line)] [&:hover]:bg-(--fill) [&:hover]:text-site-link"
+      href={p.url}
+      {...OUT}
+    >
       {p.image && !broken && (
-        <img src={`/api/dm/link/picture/${p.image}`} alt="" loading="lazy" onError={() => setBroken(true)} />
+        <img
+          className="w-[96px] flex-none bg-(--fill) object-cover"
+          src={`/api/dm/link/picture/${p.image}`}
+          alt=""
+          loading="lazy"
+          onError={() => setBroken(true)}
+        />
       )}
-      <span className="dm-link-text">
-        {p.site && <span className="dm-link-site">{p.site}</span>}
-        <b>{p.title}</b>
-        {p.description && <span className="dm-link-desc">{p.description}</span>}
+      <span className="dm-link-text flex min-w-0 flex-col justify-center gap-[2px] p-[8px_10px] text-[14px] leading-[1.35]">
+        {p.site && <span className="dm-link-site truncate text-[13px] text-site-muted">{p.site}</span>}
+        <b className="truncate font-semibold">{p.title}</b>
+        {p.description && (
+          <span className="dm-link-desc line-clamp-2 text-[13px] text-site-muted">{p.description}</span>
+        )}
       </span>
     </a>
   );
 }
+
+export const messageMetadataClass =
+  "dm-meta muted small flex items-center gap-[6px] pt-[4px] pb-[2px] text-[13px] leading-[1.3]";
+const metadataActionKind = "link small h-auto min-h-0 p-0 text-[13px] font-medium leading-[1.3]";
+const bubbleClass =
+  "dm-bubble min-w-0 rounded-[4px] border-0 p-[8px_13px] text-start wrap-anywhere whitespace-pre-wrap [font:inherit] focus:not-focus-visible:[outline:none] focus-visible:[outline:2px_solid_var(--link)] focus-visible:outline-offset-[2px] [.dm-msgs>[data-message-target]_&]:[outline:2px_solid_var(--link)] [.dm-msgs>[data-message-target]_&]:outline-offset-[2px]";
 
 export const Bubble = memo(function Bubble({
   m,
@@ -505,28 +542,38 @@ export const Bubble = memo(function Bubble({
     const parts = text.split(LINKS);
     return { body: linked(parts), url: parts[1] };
   }, [text]);
-  if (m.deleted) return <div className="dm-bubble gone">{t("messages.messageDeleted")}</div>;
+  if (m.deleted)
+    return (
+      <div
+        className={`${bubbleClass} gone max-w-[min(78%,560px)] cursor-default bg-transparent text-site-muted [box-shadow:inset_0_0_0_1px_var(--line)] [font-style:italic]`}
+      >
+        {t("messages.messageDeleted")}
+      </div>
+    );
   let action = null;
   if (!mine)
     action = (
-      <Button kind="link small" type="button" onClick={() => onReport(m.id)}>
+      <Button kind={metadataActionKind} type="button" onClick={() => onReport(m.id)}>
         {t("messages.report")}
       </Button>
     );
   else if (unsendable)
     action = (
-      <Button kind="link small" type="button" onClick={() => onUnsend(m.id)}>
+      <Button kind={metadataActionKind} type="button" onClick={() => onUnsend(m.id)}>
         {t("messages.unsend")}
       </Button>
     );
   return (
     <>
-      <div className="dm-bubble-row">
-        <div className="dm-bubble" title={clock(m.at)}>
+      <div className="dm-bubble-row flex max-w-[min(calc(78%+36px),596px)] items-start gap-[4px] [.dm-msgs_li.mine_&]:flex-row-reverse">
+        <div
+          className={`${bubbleClass} bg-(--fill) text-site-ink [&:is(:hover,[aria-expanded=true])]:bg-[color-mix(in_srgb,var(--fill)_88%,var(--ink))] [.dm-msgs_li.mine_&]:bg-site-accent [.dm-msgs_li.mine_&]:text-site-on-accent [.dm-msgs_li.mine_&:is(:hover,[aria-expanded=true])]:bg-[color-mix(in_srgb,var(--accent)_82%,#000)] [&_a]:text-inherit [&_a]:underline [&_a]:underline-offset-[2px]`}
+          title={clock(m.at)}
+        >
           {parsed?.body ?? m.body}
         </div>
         <Button
-          kind="dm-actions-toggle"
+          kind="dm-actions-toggle size-[32px] flex-[0_0_32px] p-0 text-site-ink-2 [&:is(:hover,[aria-expanded=true])]:bg-(--fill) [&:is(:hover,[aria-expanded=true])]:text-site-ink"
           type="button"
           aria-label={t("messages.messageActions")}
           aria-expanded={open}
@@ -544,12 +591,17 @@ export const Bubble = memo(function Bubble({
         onReact={(emoji) => onReact(m.id, emoji)}
       />
       {open && canReact && (
-        <div className="dm-picker" role="group" aria-label={t("messages.react")}>
+        <div
+          className="dm-picker mt-[4px] flex gap-[2px] bg-site-panel p-[2px]"
+          role="group"
+          aria-label={t("messages.react")}
+        >
           {DM_REACTIONS.map((e) => {
             const on = m.reactions.some((r) => r.emoji === e && r.users.includes(myId));
             return (
               <button
                 type="button"
+                className="h-[30px] w-[32px] cursor-pointer border-0 bg-transparent text-[17px] leading-none [&:hover:not([aria-pressed=true])]:bg-(--fill) aria-pressed:bg-(--accent-faint)"
                 key={e}
                 aria-pressed={on}
                 disabled={reactionPending}
@@ -562,11 +614,11 @@ export const Bubble = memo(function Bubble({
         </div>
       )}
       {open && (
-        <div className="dm-meta muted small">
+        <div className={messageMetadataClass}>
           {clock(m.at)}
           {action && (
             <>
-              <span className="dm-dot" aria-hidden>
+              <span className="dm-dot opacity-60" aria-hidden>
                 ·
               </span>
               {action}
@@ -580,15 +632,15 @@ export const Bubble = memo(function Bubble({
 
 export const DayDivider = ({ prev, at }: { prev: Msg | undefined; at: number }) =>
   !prev || !sameDay(prev.at, at) ? (
-    <div className="dm-day">
-      <span>{dayLabel(at)}</span>
+    <div className="dm-day self-stretch text-center [margin:10px_0_12px]">
+      <span className="bg-[color:var(--panel)] px-[10px] py-[2px] text-[13px] text-site-muted">{dayLabel(at)}</span>
     </div>
   ) : null;
 
 export function JumpToLatest({ show, onJump, context }: { show: boolean; onJump: () => void; context?: boolean }) {
   if (!show) return null;
   return (
-    <Button kind="btn small dm-jump" type="button" onClick={onJump}>
+    <Button kind="btn small dm-jump my-[6px] self-center" type="button" onClick={onJump}>
       {t(context ? "messages.backToLatest" : "messages.newMessagesBelow")}
     </Button>
   );
@@ -610,7 +662,7 @@ export function Older({
   if (older) label = t("messages.loading");
   else if (failed) label = t("common.tryAgain");
   return (
-    <div className="dm-older">
+    <div className="dm-older mb-[12px] text-center">
       {failed && !older && (
         <p className="form-error small" role="alert">
           {t("messages.earlierFailed")}
@@ -623,6 +675,9 @@ export function Older({
   );
 }
 
+export const closedMessageClass =
+  "dm-closed muted m-0 px-[18px] py-[12px] text-center [box-shadow:0_-1px_0_var(--line)]";
+
 export function Blocked({ name, onUnblock }: { name: string; onUnblock: () => Promise<unknown> }) {
   const [busy, setBusy] = useState(false);
   const unblock = () => {
@@ -630,7 +685,7 @@ export function Blocked({ name, onUnblock }: { name: string; onUnblock: () => Pr
     onUnblock().finally(() => setBusy(false));
   };
   return (
-    <p className="dm-closed muted">
+    <p className={closedMessageClass}>
       {t("messages.blockedLine", { name })}{" "}
       <Button kind="link" type="button" loading={busy} onClick={unblock}>
         {t("messages.unblock")}

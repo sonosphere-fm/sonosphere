@@ -3,7 +3,7 @@ import { Button, Input } from "../../kit";
 import { Markdown, MdEditor } from "../../md";
 import { ProfileLinksEditor } from "../../ui/profile-links-editor";
 import { ProfileStyleSettings } from "../../ui/profile-style-settings";
-import { Art, Section, useAction } from "../../ui/base";
+import { Art, Section, avatarFrameClass, useAction } from "../../ui/base";
 import { ImageWithFallback } from "../../ui/image";
 import { ImageCropper } from "../../ui/image-cropper";
 import { YourInvites } from "../invites";
@@ -16,6 +16,10 @@ import { t } from "../../i18n";
 
 // The country picker carries every flag, so it loads separately.
 const CountryInput = lazy(() => import("../../ui/country").then((m) => ({ default: m.CountryInput })));
+const removeImageButton =
+  "linklike muted [background:none] [border:0] p-[0] [font:inherit] [&.linklike]:text-[14px] cursor-pointer [&:hover]:underline";
+const bannerPlaceholder =
+  "image-placeholder absolute inset-0 grid size-full place-items-center text-[14px] text-site-muted";
 
 export function InviteSettings() {
   const q = useApi<InviteMine>("/invites/mine");
@@ -86,10 +90,10 @@ export function ProfileSettings() {
         />
       )}
       <Section title={t("settings.avatar")}>
-        <div className="avatar-edit">
+        <div className="avatar-edit flex items-center gap-[20px] [@media(max-width:480px)]:items-start [@media(max-width:480px)]:gap-[14px]">
           <button
             type="button"
-            className="avatar avatar-pick"
+            className={`${avatarFrameClass} avatar-pick size-[88px] cursor-pointer overflow-hidden border-0 p-0 [transition:opacity_0.15s] hover:opacity-[0.88] disabled:cursor-progress [@media(max-width:480px)]:size-[72px]`}
             aria-label={t("settings.changeAvatar")}
             onClick={() => file.current?.click()}
             disabled={img.busy}
@@ -97,13 +101,13 @@ export function ProfileSettings() {
             <Art image={me!.image} kind="user" />
           </button>
           <Input ref={file} type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" onChange={upload} />
-          <div className="avatar-side">
+          <div className="avatar-side flex min-w-[0] flex-col gap-[6px] [&>p]:m-[0]">
             <div className="avatar-actions flex items-center gap-[14px]">
               <Button kind="btn small" loading={img.busy} onClick={() => file.current?.click()}>
                 {me!.image ? t("settings.changePicture") : t("settings.uploadPicture")}
               </Button>
               {me!.image && (
-                <button type="button" className="linklike muted" onClick={removeImage}>
+                <button type="button" className={removeImageButton} onClick={removeImage}>
                   {t("settings.remove")}
                 </button>
               )}
@@ -136,9 +140,9 @@ export function ProfileSettings() {
               <CountryInput value={f.country} onChange={(v) => setF((p) => ({ ...p, country: v }))} />
             </Suspense>
           </label>
-          <div className="field-block">
+          <div className="flex w-full flex-col gap-[4px]">
             <div className="flex items-center justify-between gap-3 mb-2">
-              <span className="field-label">{t("settings.aboutMe")}</span>
+              <span className="text-[14px] font-semibold">{t("settings.aboutMe")}</span>
               <Button
                 type="button"
                 kind="btn ghost small"
@@ -213,14 +217,14 @@ function BannerSettings() {
           }}
         />
       )}
-      <div className="banner-edit">
+      <div className="banner-edit flex flex-col items-start gap-[12px] [&>p]:m-[0]">
         {me!.banner && (
           <ImageWithFallback
-            className="banner-preview"
+            className="banner-preview block w-full aspect-[4/1] object-cover bg-[var(--panel)]"
             src={imageUrl(me!.banner)}
             alt={t("settings.bannerAlt")}
-            fallback={<span className="image-placeholder">{t("settings.bannerLoading")}</span>}
-            errorFallback={<span className="image-placeholder">{t("settings.imageUnavailable")}</span>}
+            fallback={<span className={bannerPlaceholder}>{t("settings.bannerLoading")}</span>}
+            errorFallback={<span className={bannerPlaceholder}>{t("settings.imageUnavailable")}</span>}
           />
         )}
         <Input
@@ -236,7 +240,7 @@ function BannerSettings() {
             {me!.banner ? t("settings.changeBanner") : t("settings.uploadBanner")}
           </Button>
           {me!.banner && (
-            <button type="button" className="linklike muted" disabled={act.busy} onClick={remove}>
+            <button type="button" className={removeImageButton} disabled={act.busy} onClick={remove}>
               {t("settings.removeBanner")}
             </button>
           )}

@@ -2,36 +2,20 @@
   h1,
   h2,
   h3,
-  .page-title,
-  .logo,
-  .stat-value {
+  .logo {
     @apply font-site-display;
   }
-  h1,
-  .page-title {
+  h1 {
     @apply [font-weight:700];
     letter-spacing: -0.025em;
   }
-  .kicker,
-  .stat-label,
-  .c-count,
-  .c-rank,
-  .c-time,
-  .badge,
-  .chip,
+  .page h2 {
+    @apply [font-weight:700];
+    letter-spacing: -0.015em;
+  }
   .muted time,
-  time,
-  .tabs.sub a,
-  .tabs.sub button {
-    @apply [font-family:var(--mono)];
-  }
-  .kicker,
-  .stat-label {
-    @apply text-[11px] [font-weight:500];
-    letter-spacing: 0.08em;
-  }
-  .kicker {
-    @apply text-site-link;
+  time {
+    @apply [font-family:inherit];
   }
   a:hover {
     @apply text-site-link;

@@ -2,7 +2,7 @@ import { Suspense, useEffect, useId, useRef, type CSSProperties, type ReactNode 
 import type { UserAppearance } from "../../shared/username-fonts";
 import { pixelCollection } from "../../shared/pixel-cosmetics";
 import { imageUrl, useApi } from "../lib";
-import { ImageWithFallback } from "./image";
+import { ImageWithFallback, artFallbackClass } from "./image";
 import { PixelSprite } from "./pixel-sprite";
 
 type Equipped = NonNullable<UserAppearance["cosmetics"]>[number];
@@ -151,11 +151,12 @@ function Ears({ kind, color, uid }: { kind: string; color: string; uid: string }
   const bear = kind === "bear";
   const clip = `${uid}c`;
   const outline = bear ? <circle cx="20" cy="12" r="16" /> : <path d={shape.outer} />;
+  const origin = kind === "dog" ? "origin-[30px_8px]" : kind === "bunny" ? "origin-[26px_22px]" : "origin-[28px_18px]";
 
   const ear = (side: "l" | "r") => (
     <g transform={side === "r" ? MIRROR : undefined}>
       <g transform={shape.tilt ? `rotate(${shape.tilt} 26 20)` : undefined}>
-        <g className={`cos-ear cos-ear-${side}`}>
+        <g className={`cos-ear cos-ear-${side} [transform-box:view-box] ${origin}`}>
           <g fill={fur.base}>{outline}</g>
           <g clipPath={`url(#${clip})`}>
             {color === "calico" && (
@@ -198,7 +199,13 @@ function Horns({ color, uid }: { color: string; uid: string }) {
   const fill = HORNS[color] ?? HORNS.red;
   const horn = (side: "l" | "r") => (
     <g transform={side === "r" ? MIRROR : undefined}>
-      <circle className="cos-horn-glow" cx="27" cy="12" r="15" fill={`url(#${uid}g)`} />
+      <circle
+        className="cos-horn-glow opacity-0 transition-opacity duration-250 ease-[ease]"
+        cx="27"
+        cy="12"
+        r="15"
+        fill={`url(#${uid}g)`}
+      />
       <path d={HORN} fill={fill} {...LINE} />
       <path d={HORN_SHINE} fill="#fff" fillOpacity="0.28" />
     </g>
@@ -221,7 +228,11 @@ function Halo({ color }: { color: string }) {
   const c = HALO[color] ?? HALO.gold;
   return (
     <g transform="translate(0 9)">
-      <g className="cos-halo" style={{ "--glow": c } as CSSProperties}>
+      <g
+        className="cos-halo origin-center [transform-box:fill-box]
+        [filter:drop-shadow(0_0_0.5px_#fff)_drop-shadow(0_0_2px_var(--glow,#f2cd5c))_drop-shadow(0_0_6px_color-mix(in_srgb,var(--glow,#f2cd5c)_45%,transparent))]"
+        style={{ "--glow": c } as CSSProperties}
+      >
         <ellipse cx="50" cy="-7" rx="25" ry="6.5" fill="none" stroke="#2a2130" strokeOpacity="0.35" strokeWidth="6.8" />
         <ellipse cx="50" cy="-7" rx="25" ry="6.5" fill="none" stroke={c} strokeWidth="4.6" />
         <path
@@ -242,14 +253,20 @@ function Headphones({ color }: { color: string }) {
   const band = "M5 47C5 8 25 -9 50 -9C75 -9 95 8 95 47";
   const cup = (side: "l" | "r") => (
     <g transform={side === "r" ? MIRROR : undefined}>
-      <g className="cos-cup">
+      <g className="cos-cup origin-center [transform-box:fill-box]">
         <rect x="-5" y="33" width="15" height="30" rx="6" fill={t.cup} {...LINE} />
         <rect x="3" y="38" width="4.5" height="20" rx="2.2" fill={t.pad} />
       </g>
     </g>
   );
   return (
-    <g className={color === "neon" ? "cos-phones cos-phones-neon" : "cos-phones"}>
+    <g
+      className={
+        color === "neon"
+          ? "cos-phones cos-phones-neon [filter:drop-shadow(0_0_0.5px_#fff)_drop-shadow(0_0_2px_#6af4db)_drop-shadow(0_0_6px_#6af4db66)]"
+          : "cos-phones"
+      }
+    >
       <path d={band} fill="none" stroke="#2a2130" strokeOpacity="0.5" strokeWidth="8.6" strokeLinecap="round" />
       <path d={band} fill="none" stroke={t.band} strokeWidth="6" strokeLinecap="round" />
       {cup("l")}
@@ -274,7 +291,7 @@ function Crown({ uid }: { uid: string }) {
       <circle cx="38" cy="-3" r="1.6" fill="#6ac1e8" />
       <circle cx="62" cy="-3" r="1.6" fill="#6ac1e8" />
       <g clipPath={`url(#${uid}c)`}>
-        <g className="cos-glint">
+        <g className="cos-glint origin-center [transform-box:fill-box]">
           <rect x="-24" y="-30" width="9" height="44" fill="#fff" fillOpacity="0.65" transform="skewX(-20)" />
         </g>
       </g>
@@ -286,7 +303,7 @@ function Beret({ color }: { color: string }) {
   const c = SOLID[color] ?? SOLID.red;
   return (
     <g transform="translate(0 -18) rotate(-6 50 40)">
-      <g className="cos-hat">
+      <g className="cos-hat origin-[50%_70%] [transform-box:view-box]">
         <path d="M18 40C18 27 32 20 50 20C68 20 82 27 82 40C82 48 68 52 50 52C32 52 18 48 18 40Z" fill={c} {...LINE} />
         <path d="M20 40C24 47 35 51 50 51C65 51 76 47 80 40" fill="none" stroke="#fff" strokeOpacity="0.18" />
         <path d="M50 21C54 15 61 12 67 13" fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" />
@@ -300,7 +317,7 @@ function Beanie({ color }: { color: string }) {
   const c = SOLID[color] ?? SOLID.rust;
   return (
     <g transform="translate(0 -20)">
-      <g className="cos-hat">
+      <g className="cos-hat origin-[50%_70%] [transform-box:view-box]">
         <path d="M20 46C20 28 32 17 50 17C68 17 80 28 80 46Z" fill={c} {...LINE} />
         <path d="M20 43C30 39 70 39 80 43L80 52C70 48 30 48 20 52Z" fill={c} {...LINE} />
         <path d="M24 44V51M32 42V50M40 41V49M50 40V48M60 41V49M68 42V50M76 44V51" stroke="#fff" strokeOpacity="0.2" />
@@ -315,7 +332,7 @@ function Cap({ color }: { color: string }) {
   const c = SOLID[color] ?? SOLID.cream;
   return (
     <g transform="translate(0 -20)">
-      <g className="cos-hat">
+      <g className="cos-hat origin-[50%_70%] [transform-box:view-box]">
         <path d="M22 46C22 30 33 20 50 20C67 20 78 30 78 46Z" fill={c} {...LINE} />
         <path
           d="M24 45C40 41 62 41 79 45C88 46 93 51 91 56C82 53 72 51 62 52L34 52C24 51 14 54 8 56C7 51 14 46 24 45Z"
@@ -355,7 +372,7 @@ function Flower({
 function FlowerCrown({ color }: { color: string }) {
   const pal = FLOWERS[color] ?? FLOWERS.wildflower;
   return (
-    <g className="cos-flowers">
+    <g className="cos-flowers origin-[50%_34%] [transform-box:view-box]">
       <path d="M18 34C28 18 72 18 82 34" fill="none" stroke="#5f7a4a" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M27 27C22 24 18 20 15 15M73 27C78 24 82 20 85 15" fill="none" stroke="#6f8a55" strokeWidth="2" />
       <ellipse cx="22" cy="26" rx="4.6" ry="2.2" fill="#6f8a55" transform="rotate(-40 22 26)" />
@@ -373,7 +390,7 @@ function Antlers({ color }: { color: string }) {
   const c = ANTLER[color] ?? ANTLER.oak;
   const branch = (side: "l" | "r") => (
     <g transform={side === "r" ? MIRROR : undefined}>
-      <g className="cos-antler">
+      <g className="cos-antler origin-[50%_25%] [transform-box:view-box]">
         <path
           d="M31 30C27 20 24 10 25 0M25 9C19 5 14 1 10 -5M25 9C30 6 34 2 37 -4M28 20C22 17 17 14 13 9"
           fill="none"
@@ -405,7 +422,7 @@ function Antennae({ color }: { color: string }) {
   const c = SOLID[color] ?? SOLID.lime;
   const stalk = (side: "l" | "r") => (
     <g transform={side === "r" ? MIRROR : undefined}>
-      <g className="cos-antenna">
+      <g className="cos-antenna origin-[50%_25%] [transform-box:view-box]">
         <path d="M35 25C29 12 25 2 21 -9" fill="none" stroke={c} strokeWidth="2.6" strokeLinecap="round" />
         <circle cx="20" cy="-11" r="4.6" fill={c} {...LINE} />
         <circle cx="18.4" cy="-12.6" r="1.4" fill="#fff" fillOpacity="0.55" />
@@ -425,7 +442,7 @@ function Scarf({ color }: { color: string }) {
   return (
     <g>
       <path d="M18 77C31 71 69 71 82 77L78 90C64 84 36 84 22 90Z" fill={c} {...LINE} />
-      <g className="cos-scarf-tail">
+      <g className="cos-scarf-tail origin-[72%_83%] [transform-box:view-box]">
         <path d="M72 83C83 85 88 93 85 104L74 101C77 94 74 89 68 86Z" fill={c} {...LINE} />
       </g>
       {color === "plaid" && (
@@ -441,7 +458,7 @@ function Scarf({ color }: { color: string }) {
 function BowTie({ color }: { color: string }) {
   const c = SOLID[color] ?? SOLID.crimson;
   return (
-    <g className="cos-bowtie">
+    <g className="cos-bowtie origin-[50%_84%] [transform-box:view-box]">
       <path d="M50 84L35 75L35 93Z" fill={c} {...LINE} />
       <path d="M50 84L65 75L65 93Z" fill={c} {...LINE} />
       <rect x="46" y="80" width="8" height="8" fill={c} {...LINE} />
@@ -452,7 +469,7 @@ function BowTie({ color }: { color: string }) {
 function Earring({ color }: { color: string }) {
   const c = SOLID[color] ?? SOLID.gold;
   return (
-    <g className="cos-earring-hoop">
+    <g className="cos-earring-hoop origin-[14%_66%] [transform-box:view-box]">
       <circle cx="14" cy="66" r="2.8" fill={c} {...LINE} />
       <circle cx="14" cy="77" r="8" fill="none" stroke={c} strokeWidth="2.3" />
     </g>
@@ -472,7 +489,7 @@ function Pin({ color }: { color: string }) {
         strokeLinecap="round"
       />
       <rect
-        className="cos-pin-shine"
+        className="cos-pin-shine [transform-box:view-box]"
         x="79"
         y="61"
         width="1.8"
@@ -517,7 +534,9 @@ function Accessory({ item }: { item: Equipped }) {
   if (!body) return null;
   return (
     <svg
-      className={`cos-accessory cos-acc-${group}-${kind} cos-layer-${layer}`}
+      className={`cos-accessory cos-acc-${group}-${kind} pointer-events-none absolute inset-[0px] size-full overflow-visible ${
+        layer === "front" ? "cos-layer-front z-2" : "cos-layer-back z-0"
+      }`}
       viewBox="0 0 100 100"
       aria-hidden="true"
       focusable="false"
@@ -563,7 +582,7 @@ function Laurel() {
     </g>
   );
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className="cos-laurel">
+    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className="cos-laurel size-full overflow-visible">
       {branch}
       <g transform={MIRROR}>{branch}</g>
     </svg>
@@ -590,7 +609,7 @@ function Garden() {
     );
   });
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className="cos-garden">
+    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className="cos-garden size-full overflow-visible">
       <g className="cos-garden-leaves">{leaves}</g>
       <Flower x={50} y={10} petal="#e8b53a" center="#7a5a1e" scale={1.15} />
     </svg>
@@ -601,33 +620,121 @@ function Garden() {
 function SonoRing() {
   const back = useId();
   return (
-    <svg className="cos-sono" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <svg
+      className="cos-sono absolute inset-[calc(var(--cos-ring)*1.2)] overflow-visible"
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      focusable="false"
+      fill="none"
+      strokeWidth="7"
+    >
       <mask id={back} maskUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="200">
         <rect x="-50" y="-50" width="200" height="200" fill="#fff" />
         <path d="M-2 50a52 52 0 0 1 104 0z" fill="#000" />
       </mask>
       <g transform="rotate(-22 50 50)">
-        <ellipse className="cos-sono-ring" cx="50" cy="50" rx="74" ry="24" mask={`url(#${back})`} />
-        <ellipse className="cos-sono-glint" cx="50" cy="50" rx="74" ry="24" pathLength="100" mask={`url(#${back})`} />
+        <ellipse
+          className="cos-sono-ring [filter:drop-shadow(0_1px_1px_#0005)]"
+          stroke="var(--accent)"
+          cx="50"
+          cy="50"
+          rx="74"
+          ry="24"
+          mask={`url(#${back})`}
+        />
+        <ellipse
+          className="cos-sono-glint opacity-55 motion-safe:[.cos-decoration[data-motion=on]_&]:[stroke-dasharray:6_94] motion-safe:[.cos-decoration[data-motion=on]_&]:animate-[cos-sono-glint_9s_linear_infinite]"
+          stroke="#fff"
+          strokeLinecap="round"
+          strokeDasharray="0 100"
+          cx="50"
+          cy="50"
+          rx="74"
+          ry="24"
+          pathLength="100"
+          mask={`url(#${back})`}
+        />
       </g>
     </svg>
   );
 }
 
+const frameHole = `[--_hole:radial-gradient(farthest-side,transparent_calc(100%_-_var(--cos-ring)*1.2),#000_calc(100%_-_var(--cos-ring)*1.2_+_0.5px))]`;
+const maskedFrame = `${frameHole} [-webkit-mask:var(--_hole)] [mask:var(--_hole)]`;
+
+const frameClasses: Record<string, string> = {
+  vinyl: `${maskedFrame}
+    [background:conic-gradient(from_20deg,transparent_0_4%,rgba(255,255,255,0.55)_10%,transparent_20%_52%,rgba(255,255,255,0.4)_60%,transparent_70%),repeating-radial-gradient(circle,#0e0d11_0_1px,#4a4853_1px_2px)]`,
+  tape: `[border:calc(var(--cos-ring)*0.85)_solid_#57525e]
+    [box-shadow:inset_0_0_0_calc(var(--cos-ring)*0.22)_#2a2130,0_0_0_calc(var(--cos-ring)*0.16)_#2a2130]`,
+  orbit: "[border:1px_solid_var(--edge)]",
+  stitch: "opacity-72 [border:var(--cos-ring)_dashed_var(--ink)]",
+  ripple: `[border:calc(var(--cos-ring)*0.7)_solid_color-mix(in_srgb,var(--accent)_55%,transparent)]
+    before:absolute before:inset-[8%] before:rounded-[50%] before:opacity-0
+    [.cos-decoration[data-motion=on]_&]:before:animate-[cos-ring-pulse_4s_ease-out_infinite]
+    before:[border:calc(var(--cos-ring)*0.5)_solid_var(--accent)]`,
+  eclipse: `[border:calc(var(--cos-ring)*1.1)_solid_#17161b]
+    [box-shadow:0_0_calc(var(--cos-ring)*0.6)_#fff3c066,0_0_calc(var(--cos-ring)*1.6)_#ffcf3355,0_0_calc(var(--cos-ring)*4)_#ffcf331f]
+    before:absolute before:top-[6%] before:right-[10%] before:w-[42%] before:aspect-square before:rounded-[50%]
+    before:border-solid before:[border-width:calc(var(--cos-ring)*0.9)]
+    before:[border-color:var(--sun)_var(--sun)_transparent_transparent]
+    [.cos-decoration[data-motion=on]_&]:before:animate-[cos-eclipse-turn_30s_linear_infinite]
+    before:[rotate:-35deg] before:[filter:drop-shadow(0_0_1px_#fff3c0)_drop-shadow(0_0_4px_#ffcf33aa)_drop-shadow(0_0_10px_#ffcf3340)]`,
+  arcade: `${frameHole} before:[-webkit-mask:var(--_hole)] before:[mask:var(--_hole)]
+    before:absolute before:inset-[0px] before:rounded-[50%]
+    before:[background:repeating-conic-gradient(var(--muted)_0_7deg,transparent_7deg_30deg)]`,
+  pixel: `${maskedFrame} [background:repeating-conic-gradient(var(--accent,#e9a23b)_0_12deg,#2a2230_12deg_24deg)]`,
+  holo: `${maskedFrame} [background:conic-gradient(from_var(--holo-angle),#ff9ad5,#ffe29a,#9affc8,#9ad6ff,#c79aff,#ff9ad5)]
+    [.cos-decoration[data-motion=on]_&]:animate-[cos-holo-colors_6s_linear_infinite]`,
+  neon: `[--_tube:var(--accent,#6af4db)] [border:var(--cos-ring)_solid_color-mix(in_srgb,#fff_60%,var(--_tube))]
+    [.cos-decoration[data-motion=on]_&]:animate-[cos-breathe_3.4s_ease-in-out_infinite]
+    [box-shadow:0_0_calc(var(--cos-ring)*0.6)_var(--_tube),0_0_calc(var(--cos-ring)*2)_color-mix(in_srgb,var(--_tube)_60%,transparent),0_0_calc(var(--cos-ring)*5)_color-mix(in_srgb,var(--_tube)_25%,transparent),inset_0_0_calc(var(--cos-ring)*0.6)_var(--_tube),inset_0_0_calc(var(--cos-ring)*2.5)_color-mix(in_srgb,var(--_tube)_35%,transparent)]`,
+};
+
+const tapeReel = `absolute bottom-[9%] aspect-square w-[18%] rounded-[50%]
+  [background:radial-gradient(circle,#2a2130_0_14%,#cbbd9f_15%_54%,#7a7280_55%_100%)]
+  [box-shadow:inset_0_0_0_1px_#2a2130]
+  after:absolute after:top-[18%] after:left-1/2 after:w-[12%] after:aspect-square after:rounded-[50%]
+  after:bg-[#2a2130] after:[transform:translateX(-50%)]`;
+
+const pixelFrameLights: Record<string, string> = {
+  "pixel-orbit":
+    "[.cos-decoration[data-motion=on]_&]:origin-center [.cos-decoration[data-motion=on]_&]:animate-[cos-spin_8s_steps(32)_infinite]",
+  "pixel-garden": "[.cos-decoration[data-motion=on]_&]:animate-[cos-breathe_2.8s_steps(4)_infinite]",
+  "pixel-arcade": "[.cos-decoration[data-motion=on]_&]:animate-[cos-pixel-meter_1.1s_steps(2)_infinite_alternate]",
+};
+
 function Frame({ id }: { id: string }) {
   const kind = id.slice(id.indexOf(".") + 1);
   const pixel = pixelCollection(id);
+  const inset =
+    kind === "laurel"
+      ? "-inset-[9%]"
+      : kind === "garden"
+        ? "-inset-[10%]"
+        : kind === "tape"
+          ? "inset-[calc(var(--cos-ring)*-1.5)]"
+          : "inset-[calc(var(--cos-ring)*-1.2)]";
+  const frameClass = `cos-frame cos-frame-${kind} pointer-events-none absolute z-2 rounded-[50%] ${inset} ${frameClasses[kind] ?? ""}`;
   if (pixel) {
     return (
-      <span className={`cos-frame cos-frame-${kind}`} aria-hidden="true">
-        <svg className="cos-pixel-frame" viewBox="0 0 32 32" shapeRendering="crispEdges">
+      <span className={frameClass} aria-hidden="true">
+        <svg
+          className="cos-pixel-frame block size-full overflow-visible"
+          viewBox="0 0 32 32"
+          shapeRendering="crispEdges"
+        >
           <path
             fill={pixel.colors[0]}
             d="M9 0h14v2h4v3h3v4h2v14h-2v4h-3v3h-4v2H9v-2H5v-3H2v-4H0V9h2V5h3V2h4z M10 2v2H6v2H4v4H2v12h2v4h2v2h4v2h12v-2h4v-2h2v-4h2V10h-2V6h-2V4h-4V2z"
             fillRule="evenodd"
           />
           {[0, 90, 180, 270].map((angle) => (
-            <g key={angle} className="cos-pixel-frame-rail" transform={`rotate(${angle} 16 16)`}>
+            <g
+              key={angle}
+              className={`cos-pixel-frame-rail ${kind === "pixel-mixtape" ? "[.cos-decoration[data-motion=on]_&]:animate-[cos-pixel-meter_1.6s_steps(3)_infinite_alternate] [.cos-decoration[data-motion=on]_&:nth-of-type(even)]:[animation-delay:-0.8s]" : ""}`}
+              transform={`rotate(${angle} 16 16)`}
+            >
               <g transform="translate(10 0) scale(6 3)">
                 <PixelSprite art={pixel} part="frame" nested />
               </g>
@@ -639,7 +746,7 @@ function Frame({ id }: { id: string }) {
           <g className="cos-pixel-frame-motif" transform="translate(12 26) scale(8)">
             <PixelSprite art={pixel} part="name" nested />
           </g>
-          <g fill={pixel.colors[2]} className="cos-pixel-frame-lights">
+          <g fill={pixel.colors[2]} className={`cos-pixel-frame-lights opacity-65 ${pixelFrameLights[kind] ?? ""}`}>
             {kind === "pixel-orbit" ? (
               <path d="M15-2h2v2h-2zM2 24h2v2H2zM30 24h2v2h-2z" />
             ) : kind === "pixel-garden" ? (
@@ -653,19 +760,34 @@ function Frame({ id }: { id: string }) {
     );
   }
   return (
-    <span aria-hidden="true" className={`cos-frame cos-frame-${kind}`}>
+    <span aria-hidden="true" className={frameClass}>
       {kind === "laurel" && <Laurel />}
       {kind === "garden" && <Garden />}
       {kind === "sono" && <SonoRing />}
       {kind === "tape" && (
-        <span className="cos-frame-reels">
-          <i />
-          <i />
+        <span
+          className="cos-frame-reels absolute inset-[0px] after:absolute after:inset-x-[31%] after:bottom-[18%]
+            after:h-px after:bg-[#cbbd9f] after:opacity-60"
+        >
+          <i className={`${tapeReel} left-[16%]`} />
+          <i className={`${tapeReel} right-[16%]`} />
         </span>
       )}
       {(kind === "orbit" || kind === "arcade") && (
-        <span className="cos-frame-arm">
-          <i />
+        <span
+          className={`cos-frame-arm absolute inset-[0px] origin-center ${
+            kind === "orbit" ? "[.cos-decoration[data-motion=on]_&]:animate-[cos-spin_24s_linear_infinite]" : ""
+          }`}
+        >
+          <i
+            className={`absolute aspect-square rounded-[50%] ${
+              kind === "orbit"
+                ? "top-[6%] left-[78%] w-[11%] bg-site-sun [box-shadow:0_0_0_1px_#2a213055]"
+                : `top-[1%] left-[50%] w-[10%] [transform:translateX(-50%)]
+                 [background:color-mix(in_srgb,#fff_55%,var(--accent))]
+                 [box-shadow:0_0_2px_var(--accent),0_0_7px_color-mix(in_srgb,var(--accent)_50%,transparent)]`
+            }`}
+          />
         </span>
       )}
     </span>
@@ -682,7 +804,10 @@ export function CosmeticDecoration({ appearance }: { appearance: UserAppearance 
   const accessory = list.find((c) => c.slot === "accessory");
   if (!frame && !accessory) return null;
   return (
-    <span className="cos-decoration" data-motion={appearance.showCosmetics === false ? "off" : "on"}>
+    <span
+      className="cos-decoration pointer-events-none absolute inset-[0px]"
+      data-motion={appearance.showCosmetics === false ? "off" : "on"}
+    >
       {frame && <Frame id={frame.id} />}
       {accessory && <Accessory item={accessory} />}
     </span>
@@ -736,13 +861,28 @@ export function CosmeticAvatar({
   return (
     <span
       ref={ref}
-      className="cos-avatar"
+      className="cos-avatar relative isolate inline-block max-w-full flex-none align-middle leading-[0]
+        [.hero-art>&]:aspect-square [.hero-art>&]:h-auto! [.hero-art>&]:w-full!
+        data-[now-playing=on]:not-has-[.cos-frame]:before:pointer-events-none
+        data-[now-playing=on]:not-has-[.cos-frame]:before:absolute
+        data-[now-playing=on]:not-has-[.cos-frame]:before:-z-1
+        data-[now-playing=on]:not-has-[.cos-frame]:before:inset-[calc(var(--cos-ring)*-1.6)]
+        data-[now-playing=on]:not-has-[.cos-frame]:before:rounded-[50%]
+        data-[now-playing=on]:not-has-[.cos-frame]:before:[background:conic-gradient(var(--accent),var(--link),var(--accent))]
+        data-[now-playing=on]:not-has-[.cos-frame]:before:[-webkit-mask:radial-gradient(farthest-side,transparent_calc(100%-var(--cos-ring)),#000_calc(100%-var(--cos-ring)))]
+        data-[now-playing=on]:not-has-[.cos-frame]:before:[mask:radial-gradient(farthest-side,transparent_calc(100%-var(--cos-ring)),#000_calc(100%-var(--cos-ring)))]
+        motion-safe:data-[now-playing=on]:not-has-[.cos-frame]:before:animate-[cos-now-ring_4s_linear_infinite]
+        [--cos-ring:clamp(2px,calc(var(--avatar-size,40px)*0.06),6px)]"
       data-now-playing={nowPlaying ? "on" : "off"}
       style={{ width: size, height: size, "--avatar-size": `${size}px` } as CSSProperties}
     >
-      <span className="cos-media">
+      <span className="cos-media relative z-1 block size-full overflow-hidden rounded-[50%] [&>*]:size-full [&>*]:object-cover">
         {children ?? (
-          <ImageWithFallback className="art art-user art-none" src={image ? imageUrl(image, "small") : null} alt="" />
+          <ImageWithFallback
+            className={`art art-user rounded-full ${artFallbackClass}`}
+            src={image ? imageUrl(image, "small") : null}
+            alt=""
+          />
         )}
       </span>
       {appearance?.cosmetics ? (

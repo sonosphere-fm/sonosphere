@@ -25,7 +25,11 @@ export function ChangelogArticle({
         {" · "}
         <Username name={post.author} />
       </p>
-      <Markdown text={post.body} images className="prose max-w-[68ch] [overflow-wrap:anywhere]" />
+      <Markdown
+        text={post.body}
+        images
+        className="prose max-w-[68ch] leading-[1.6] whitespace-pre-line [overflow-wrap:anywhere]"
+      />
       {afterBody}
     </article>
   );

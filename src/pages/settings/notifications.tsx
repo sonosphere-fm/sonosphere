@@ -142,7 +142,7 @@ export function NotificationSettings() {
               {emailNotify === "daily" ? t("settings.digestDaily") : t("settings.digestWeekly")}
             </p>
           )}
-          <p className="field-label">{t("settings.emailMeWhen")}</p>
+          <p className="text-[14px] font-semibold">{t("settings.emailMeWhen")}</p>
           {EMAIL_KINDS.map(([k]) => (
             <label key={k} className="check">
               <Input

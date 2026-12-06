@@ -6,7 +6,7 @@ import { Button, Input, Select } from "../kit";
 import { CANCEL_LASTFM_DOWNLOAD, importLastfm, type LastfmKind } from "../lastfm-import";
 import { api, num, TITLES, useTitle } from "../lib";
 import { t, tx } from "../i18n";
-import { Section, useAction } from "../ui/base";
+import { Section, useAction, pageTitleClass } from "../ui/base";
 import { canImportFile, FilePreview } from "../ui/import-file-preview";
 import { ImportReadError, useImportFile } from "../use-import-file";
 import { ImportHistorySection, importSource } from "./import-history";
@@ -408,7 +408,7 @@ export function ImportPage() {
   return (
     <div className="wrap page">
       <div className="mx-auto max-w-[700px]">
-        <h1 className="page-title">{t("player.importTitle")}</h1>
+        <h1 className={`${pageTitleClass} mb-[18px]`}>{t("player.importTitle")}</h1>
         <div className="[&:not(:empty)]:mb-[28px]">
           {statusNote}
           {job?.status === "uploading" && !uploading && !download ? (

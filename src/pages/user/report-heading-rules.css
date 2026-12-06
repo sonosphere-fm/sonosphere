@@ -1,5 +1,0 @@
-@layer components {
-  .report-title {
-    @apply text-[26px] mb-[16px];
-  }
-}

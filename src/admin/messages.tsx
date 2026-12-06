@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { sidebarColumns } from "../ui/column-classes";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { LeftIcon } from "../icons";
 import { Button, SearchField, Select, Textarea } from "../kit";
 import { ago, api, date, dateTime, num, qs, useApi, useAuth, useTitle } from "../lib";
-import { Async, Avatar, Empty, Pager, Section, errorText } from "../ui/base";
+import { Async, Avatar, badgeClass, Empty, Pager, Section, errorText, sidebarClass } from "../ui/base";
+import { subTabsClass } from "../ui/tab-classes";
 import { Badge, COUNT, FACTS, FILTERBAR, LIST, PEOPLE, PERSON, QUOTE, RED } from "./common";
 import { SCROLL, SEARCH, TABLE, TOOLBAR, USER_HEAD, USER_HEAD_SUB, USER_HEAD_TITLE, WHO } from "./common";
 import {
@@ -102,7 +104,7 @@ export function Messages() {
   return (
     <>
       <div className={TOOLBAR}>
-        <nav className="tabs sub">
+        <nav className={`${subTabsClass} mb-6`}>
           {tabs.map(([k, l]) => (
             <button
               key={k}
@@ -204,7 +206,7 @@ function Threads() {
                         <td>
                           <Pair users={th.users} />
                         </td>
-                        <td className="nowrap">
+                        <td className="whitespace-nowrap">
                           <DmStatus s={th.status} />
                           {th.requester && (
                             <span className="muted small"> {t("admin.fromName", { name: th.requester })}</span>
@@ -219,10 +221,10 @@ function Threads() {
                         <td className="num">
                           {th.reports ? <b className={RED}>{th.reports}</b> : <span className="muted">0</span>}
                         </td>
-                        <td className="nowrap" title={dateTime(th.createdAt)}>
+                        <td className="whitespace-nowrap" title={dateTime(th.createdAt)}>
                           {date(th.createdAt)}
                         </td>
-                        <td className="nowrap muted" title={dateTime(th.lastAt)}>
+                        <td className="whitespace-nowrap muted" title={dateTime(th.lastAt)}>
                           {ago(th.lastAt)}
                         </td>
                         <td className="right">
@@ -426,7 +428,7 @@ export function Transcript() {
           </p>
         </div>
       </div>
-      <div className="cols">
+      <div className={sidebarColumns}>
         <div className="main">
           {data.locked ? (
             <Section title={t("admin.readConversation")}>
@@ -435,6 +437,7 @@ export function Transcript() {
                 <label>
                   {t("admin.reason")}
                   <Textarea
+                    className="[&_textarea]:w-full"
                     rows={2}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
@@ -470,14 +473,25 @@ export function Transcript() {
               {msgs.length === 0 ? (
                 <Empty>{t("admin.noMessages")}</Empty>
               ) : (
-                <ol className="adm-dm">
+                <ol className="adm-dm m-0 flex list-none flex-col gap-[6px] p-0">
                   {msgs.map((m) => {
                     const who = byId[m.from];
                     const name = who?.username ?? t("admin.deletedAccount");
                     const side = m.from === thread.users[0].id ? "lo" : "hi";
                     const deletedBy = m.bySender ? t("admin.theSender", { name }) : m.deletedBy || t("admin.staff");
                     return (
-                      <li key={m.id} className={[m.deletedAt ? "gone" : "", side].join(" ")}>
+                      <li
+                        key={m.id}
+                        className={[
+                          "max-w-[88%] rounded-[4px] px-[14px] py-[10px]",
+                          side === "hi" ? "hi self-end" : "lo",
+                          m.deletedAt
+                            ? "gone bg-[light-dark(#fbeeee,#3a1e34)]"
+                            : side === "hi"
+                              ? "bg-site-card"
+                              : "bg-site-panel",
+                        ].join(" ")}
+                      >
                         <div className="adm-dm-meta flex flex-wrap items-center [gap:4px_10px] mb-[4px]">
                           {who?.username ? (
                             <Link className="strong" to={adminUrl(name)}>
@@ -499,7 +513,11 @@ export function Transcript() {
                             </Button>
                           )}
                         </div>
-                        <p className="adm-dm-body">{m.body}</p>
+                        <p
+                          className={`adm-dm-body m-0 whitespace-pre-wrap wrap-anywhere${m.deletedAt ? " text-[light-dark(#6b5151,#d8b4c0)]" : ""}`}
+                        >
+                          {m.body}
+                        </p>
                         {m.deletedAt && (
                           <p className="muted small">
                             {t("admin.deletedBy", { name: deletedBy, ago: ago(m.deletedAt) })}
@@ -513,7 +531,7 @@ export function Transcript() {
             </Section>
           )}
         </div>
-        <aside className="side">
+        <aside className={sidebarClass}>
           <Section title={t("admin.conversation")}>
             <dl className={FACTS}>
               <dt>{t("admin.status")}</dt>
@@ -547,7 +565,7 @@ export function Transcript() {
           <Section title={t("admin.people")}>
             <ul className={`${PEOPLE} adm-dm-people`}>
               {thread.users.filter(isLive).map((u) => (
-                <li key={u.id} className={PERSON}>
+                <li key={u.id} className={`${PERSON} flex-wrap`}>
                   <Avatar user={u} size={32} />
                   <span className="grow">
                     <Link className="strong" to={adminUrl(u.username)}>
@@ -589,7 +607,7 @@ function Flags() {
       {modal}
       <p className="muted small">{t("admin.flagsIntro")}</p>
       <div className={TOOLBAR}>
-        <nav className="tabs sub">
+        <nav className={`${subTabsClass} mb-6`}>
           {(
             [
               ["open", "admin.flagsOpen"],
@@ -651,8 +669,8 @@ function Flags() {
                   });
                 return (
                   <li key={f.id}>
-                    <div className="row adm-flag-head">
-                      <span className="badge">{flagLabel(f.kind)}</span>
+                    <div className="row adm-flag-head flex flex-wrap items-center [gap:6px_10px]">
+                      <span className={badgeClass}>{flagLabel(f.kind)}</span>
                       <Link className="strong" to={adminUrl(u.username)}>
                         <Username name={u.username} />
                       </Link>
@@ -676,7 +694,7 @@ function Flags() {
                         })}
                       </p>
                     ) : (
-                      <div className="row adm-flag-act">
+                      <div className="row adm-flag-act mt-[8px] flex flex-wrap gap-[8px]">
                         <Button kind="btn ghost small" type="button" onClick={resolve}>
                           {t("admin.resolve")}
                         </Button>

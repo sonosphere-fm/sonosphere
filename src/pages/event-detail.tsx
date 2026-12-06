@@ -1,11 +1,12 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { sidebarColumns } from "../ui/column-classes";
 import type { Attendance, AttendResult, EventOk, EventPage as EventData } from "../../shared/events";
 import { ExternalIcon, CheckIcon, EditIcon } from "../icons";
 import { t, tx } from "../i18n";
 import { Button, useConfirm } from "../kit";
 import { api, eventTime, num, TITLES, useApi, useAuth, userUrl, useTitle } from "../lib";
 import { Markdown } from "../md";
-import { Async, Section, Stat, useAction } from "../ui/base";
+import { Async, Section, Stat, sidebarClass, useAction } from "../ui/base";
 import { eventLocation } from "../ui/events";
 import { Grid, UserList } from "../ui/lists";
 import { ReportButton, Shoutbox } from "../ui/shoutbox";
@@ -139,7 +140,7 @@ export function EventPage() {
             />
             <div className="wrap page">
               {attending.note}
-              <div className="cols">
+              <div className={sidebarColumns}>
                 <div className="main">
                   <Section title={t("events.lineup")}>
                     <Grid kind="artist" cols={4} items={e.artists} />
@@ -153,7 +154,7 @@ export function EventPage() {
                     <Shoutbox type="event" id={e.id} />
                   </Section>
                 </div>
-                <aside className="side">
+                <aside className={sidebarClass}>
                   <Source e={e} />
                   <Section title={t("events.goingCount", { count: e.going })}>
                     {e.attendees.going.length ? (

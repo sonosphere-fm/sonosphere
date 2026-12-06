@@ -1,7 +1,8 @@
 import { useParams } from "react-router-dom";
+import { sidebarColumns } from "../../ui/column-classes";
 import { t } from "../../i18n";
 import { dec, num, qs, tagTitle, tagUrl, TITLES, useApi, useTitle } from "../../lib";
-import { Async, Section, Stat, Tabs, Pane } from "../../ui/base";
+import { Async, Section, Stat, Tabs, Pane, sidebarClass } from "../../ui/base";
 import { Grid, TrackList } from "../../ui/lists";
 import { Shoutbox } from "../../ui/shoutbox";
 import { TagChips } from "../../ui/tags";
@@ -49,7 +50,7 @@ export function TagPage({ tab }: { tab: "overview" | "wiki" }) {
               {tab === "wiki" ? (
                 <WikiPage key={tag.id} type="tag" id={tag.id} title={tag.name} />
               ) : (
-                <div className="cols">
+                <div className={sidebarColumns}>
                   <div className="main">
                     <WikiSummary wiki={tag.wiki} to={`${base}/+wiki`} />
                     <Section title={t("music.topArtists")}>
@@ -69,7 +70,7 @@ export function TagPage({ tab }: { tab: "overview" | "wiki" }) {
                       <Shoutbox type="tag" id={tag.id} limit={10} />
                     </Section>
                   </div>
-                  <aside className="side">
+                  <aside className={sidebarClass}>
                     <Section title={t("music.relatedTags")}>
                       {tag.related.length ? (
                         <TagChips tags={tag.related} />

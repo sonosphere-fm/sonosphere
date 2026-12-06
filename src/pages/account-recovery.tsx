@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Button, Input } from "../kit";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, TITLES, useAuth, useTitle, type ApiError } from "../lib";
-import { useAction } from "../ui/base";
+import { useAction, pageTitleClass } from "../ui/base";
 import type { Ok } from "../../shared/auth";
 import { t, tx } from "../i18n";
 import { TotpChallenge } from "../ui/totp";
@@ -28,8 +28,8 @@ export function ForgotPage() {
   };
 
   return (
-    <div className="wrap page narrow">
-      <h1 className="page-title">{t("auth.resetTitle")}</h1>
+    <div className="wrap page narrow max-w-[560px]">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("auth.resetTitle")}</h1>
       {sent ? (
         <div className="card form">
           <h2 tabIndex={-1} ref={focusOnMount}>
@@ -97,7 +97,7 @@ export function ResetPage() {
 
   if (twoFactor)
     return (
-      <div className="wrap page narrow">
+      <div className="wrap page narrow max-w-[560px]">
         <TotpChallenge
           onLogin={(r) => {
             setMe(r.user);
@@ -108,8 +108,8 @@ export function ResetPage() {
     );
 
   return (
-    <div className="wrap page narrow">
-      <h1 className="page-title">{t("auth.newPasswordTitle")}</h1>
+    <div className="wrap page narrow max-w-[560px]">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("auth.newPasswordTitle")}</h1>
       {expired ? (
         <div className="card form">
           <p className="form-error" role="alert">

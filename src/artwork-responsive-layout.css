@@ -1,34 +1,46 @@
 @layer components {
   @media (max-width: 860px) {
-    .site-nav > a:not(.join) {
-      padding: 0 8px;
-      @apply text-[14px];
-    }
-    .site-header .wrap {
+    .site-header:not(.bg-site-bar) .wrap {
       @apply relative;
-    }
-    .side {
-      @apply p-[16px];
-    }
-    .hero-tabs .tabs {
-      @apply flex-nowrap overflow-x-auto;
-      scrollbar-width: none;
-    }
-    .hero-tabs .tabs a {
-      @apply whitespace-nowrap;
     }
   }
   @media (max-width: 900px) {
-    .site-header .wrap {
+    .site-header:not(.bg-site-bar) .wrap {
       @apply flex-nowrap pt-[0] pb-[0];
     }
   }
-  @media (max-width: 520px) {
-    .site-nav > a[href="/"] {
-      @apply hidden;
+}
+
+@layer components {
+  .astryx-button.astryx-button.astryx-button:is(:disabled, [aria-disabled="true"]):not(.bare):not([aria-busy="true"]),
+  .astryx-button.astryx-button.astryx-button:is(:disabled, [aria-disabled="true"]):not(.bare):not(
+    [aria-busy="true"]
+  ):hover {
+    background: var(--panel);
+    @apply border-site-panel text-site-muted;
+    @apply cursor-not-allowed;
+    box-shadow: none;
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  @media (max-width: 600px) {
+    .wrap {
+      @apply ps-[16px];
+      @apply pe-[16px];
     }
-    .logo {
-      @apply text-[22px];
+    .page {
+      @apply pt-[18px];
+      @apply pb-[32px];
+    }
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) {
+    .toolbar .astryx-button {
+      @apply min-h-[40px];
     }
   }
 }

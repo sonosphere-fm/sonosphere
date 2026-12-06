@@ -1,5 +1,0 @@
-@layer components {
-  .prose {
-    @apply max-w-[68ch] [line-height:1.6] whitespace-pre-line;
-  }
-}

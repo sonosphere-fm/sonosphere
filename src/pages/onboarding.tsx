@@ -2,16 +2,19 @@ import { lazy, Suspense, useLayoutEffect, useState, type ReactNode } from "react
 import { Link, useSearchParams } from "react-router-dom";
 import { t } from "../i18n";
 import { TITLES, useAuth, useTitle } from "../lib";
-import importStepCss from "./onboarding/import-step.css" with { type: "text" };
-import partsCss from "./onboarding/parts.css" with { type: "text" };
+import onboardingCss from "./onboarding/motion.css" with { type: "text" };
 import { Stage, type Step } from "./onboarding/parts";
-import responsiveCss from "./onboarding/responsive.css" with { type: "text" };
-import scrobbleCss from "./onboarding/scrobble.css" with { type: "text" };
-import shellCss from "./onboarding/shell.css" with { type: "text" };
-import systemCss from "./onboarding/system.css" with { type: "text" };
 import { Sky, System } from "./onboarding/system";
 
-const onboardingCss = [shellCss, systemCss, partsCss, scrobbleCss, importStepCss, responsiveCss].join("\n");
+const shellClass = [
+  "ob fixed inset-x-0 bottom-0 z-[90] isolate overflow-hidden bg-(--ob-blue) text-white [font:400_16px/1.45_var(--font)]",
+  "[--ob-blue:#2438d6] [--ob-sun:#ffcf33] [--ob-ink:#17150f] [--ob-paper:#fffdf7]",
+  "[--ob-soft:rgb(255_255_255_/_0.78)] [--ob-subtle-ink:#45413a]",
+  "[--ob-ease:cubic-bezier(0.65,0,0.25,1)] [--ob-out:cubic-bezier(0.2,0.8,0.2,1)]",
+  "[--ob-spring:cubic-bezier(0.34,1.56,0.64,1)] [--ob-gutter:max(20px,calc((100vw_-_1180px)/2_+_20px))]",
+  "[&_::selection]:bg-(--ob-sun) [&_::selection]:text-(--ob-ink)",
+  "[&_:focus-visible]:[outline:2px_solid_var(--ob-sun)] [&_:focus-visible]:outline-offset-2",
+].join(" ");
 
 const Hello = lazy(() => import("./onboarding/hello"));
 const Origin = lazy(() => import("./onboarding/origin"));
@@ -101,11 +104,7 @@ export function Onboarding() {
 
   const at = order.indexOf(step);
   return (
-    <div
-      className="ob fixed inset-x-0 bottom-0 z-[90] isolate overflow-hidden bg-(--ob-blue) text-white [font:400_16px/1.45_var(--font)]"
-      data-step={step}
-      style={{ top }}
-    >
+    <div className={shellClass} data-step={step} style={{ top }}>
       <style href="onboarding" precedence="route">
         {onboardingCss}
       </style>

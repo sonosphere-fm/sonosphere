@@ -1,6 +1,0 @@
-@layer components {
-  .flag {
-    @apply w-[21px] h-[14px] flex-none block;
-    box-shadow: 0 0 0 1px var(--inset);
-  }
-}

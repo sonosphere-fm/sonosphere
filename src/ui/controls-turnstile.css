@@ -1,6 +1,0 @@
-@layer components {
-  .turnstile {
-    @apply w-full;
-    @apply min-h-[65px];
-  }
-}

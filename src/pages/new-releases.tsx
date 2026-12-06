@@ -1,6 +1,6 @@
 import { t } from "../i18n";
 import { releaseDate, TITLES, useApi, useTitle } from "../lib";
-import { Async, Empty, Section } from "../ui/base";
+import { Async, Empty, Section, pageTitleClass } from "../ui/base";
 import { Grid } from "../ui/lists";
 import { HomeTabs, ImportPrompt } from "./music/shared";
 import type { NewRelease, NewReleases as NewReleasesData } from "../../shared/releases";
@@ -36,8 +36,8 @@ export function NewReleases() {
   return (
     <>
       <HomeTabs at="releases" />
-      <div className="wrap page home-page">
-        <h1 className="page-title">{t("music.newReleases")}</h1>
+      <div className="wrap page home-page pt-0 pb-[48px] [@media(max-width:600px)]:pt-[18px]">
+        <h1 className={`${pageTitleClass} mt-[28px] mb-[18px]`}>{t("music.newReleases")}</h1>
         <Async q={q}>{(d) => <ReleasesBody d={d} />}</Async>
       </div>
     </>

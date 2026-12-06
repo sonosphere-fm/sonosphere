@@ -1,5 +1,0 @@
-@layer components {
-  .page:has(+ .trending) {
-    @apply mt-[0];
-  }
-}

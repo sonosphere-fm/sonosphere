@@ -1,7 +1,0 @@
-.o-odo-strip {
-  transition: transform 1.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-  transition-delay: calc(0.25s + var(--c) * 0.09s);
-}
-.on .o-odo-strip {
-  transform: translateY(calc(var(--d) * -1em));
-}

@@ -13,8 +13,10 @@ import { t, tx } from "../../i18n";
 import { Button, useConfirm } from "../../kit";
 import { Link } from "react-router-dom";
 import { api, imageUrl, invalidateAll, qs } from "../../lib";
-import { useAction } from "../../ui/base";
-import { ImageWithFallback } from "../../ui/image";
+import { sidebarLayoutClass, useAction } from "../../ui/base";
+import { sidebarColumnTracks } from "../../ui/column-classes";
+import { topTabsClass } from "../../ui/tab-classes";
+import { BannerImage } from "../../ui/image";
 import { useReportScrobbleReceipt } from "../../ui/scrobble-receipt";
 import type { Recommended } from "../../../shared/home";
 import type { ImageSaved } from "../../../shared/images";
@@ -34,25 +36,108 @@ type HeroProps = {
   bannerBlur?: number;
 };
 
+const HERO_INNER = [
+  "wrap hero-inner relative flex items-start gap-[26px] [@media(max-width:900px)]:gap-5",
+  "[@media(max-width:600px)]:has-[>.hero-art]:grid [@media(max-width:600px)]:has-[>.hero-art]:grid-cols-[92px_minmax(0,1fr)]",
+  "[@media(max-width:600px)]:has-[>.hero-art]:items-center [@media(max-width:600px)]:has-[>.hero-art]:gap-x-3.5 [@media(max-width:600px)]:has-[>.hero-art]:gap-y-2.5",
+].join(" ");
+const HERO_ART = [
+  "hero-art w-[190px] flex-none [@media(max-width:900px)]:w-[150px]",
+  "has-[.art-user]:overflow-hidden has-[.art-user]:rounded-[50%] [&_.art-user]:overflow-hidden",
+  "[.profile-theme_&:has(.cos-avatar)]:overflow-visible [.profile-theme_&:has(>.cos-avatar)]:[container-type:inline-size]",
+  "[.profile-theme_&:has(.cos-acc-ears-cat)]:[--cos-rise:20cqw]",
+  "[.profile-theme_&:has(.cos-acc-acc-horns,.cos-acc-acc-crown,.cos-acc-ears-wolf)]:[--cos-rise:27cqw]",
+  "[.profile-theme_&:has(.cos-acc-ears-fox)]:[--cos-rise:40cqw] [.profile-theme_&:has(.cos-acc-ears-bunny)]:[--cos-rise:47cqw]",
+  "[.profile-theme_&>.cos-avatar]:mt-[max(0px,var(--cos-rise,0px)-12px)]",
+  "[@media(max-width:600px)]:col-start-1 [@media(max-width:600px)]:row-[1/span_3] [@media(max-width:600px)]:w-auto [@media(max-width:600px)]:self-start",
+].join(" ");
+const HERO_BODY = [
+  "hero-body flex min-w-0 flex-1 flex-col gap-3.5",
+  "[@media(max-width:600px)]:[.hero-inner:has(>.hero-art)>&]:contents",
+  "[@media(max-width:600px)]:[.hero-inner:has(>.hero-art)>&>*]:col-span-full",
+  "[@media(max-width:600px)]:[.hero-inner:has(>.hero-art)>&>:is(.kicker,h1,.hero-sub)]:[grid-column:2]",
+  "[@media(max-width:600px)]:[.hero-inner:has(>.hero-art)>&>.kicker]:self-end",
+  "[@media(max-width:600px)]:[.hero-inner:has(>.hero-art)>&>.kicker]:mb-[-6px]",
+  "[@media(max-width:600px)]:[.hero-inner:has(>.hero-art)>&>h1]:self-center",
+  "[@media(max-width:600px)]:[.hero-inner:has(>.hero-art)>&>.hero-sub]:self-start",
+  "[@media(max-width:600px)]:[.hero-inner:has(>.hero-art)>&>.hero-sub]:text-[15px]",
+].join(" ");
+
+export const heroClass = [
+  "hero relative overflow-hidden [border:0] text-site-ink [.profile-theme_&:has(.cos-avatar)]:overflow-visible",
+  "[.profile-theme[data-profile-accent=custom]_&]:[border-top:3px_solid_var(--profile-accent)] [.profile-theme[data-profile-accent=custom]_&]:[background:var(--profile-surface)]",
+  "[&_.muted]:text-site-muted [&_.stat-label]:text-site-muted [&_.stat-hint]:text-site-muted",
+  "[&_.chip_b]:text-site-muted [&_.astryx-button.bare]:text-site-ink [&_.form-error]:text-site-bad",
+  "[&_.astryx-button:not(.bare,.play-btn,[data-variant=primary])]:border-0",
+  "[&_.astryx-button:not(.bare,.play-btn,[data-variant=primary])]:bg-site-bg",
+  "[&_.astryx-button:not(.bare,.play-btn,[data-variant=primary])]:text-site-ink",
+  "[&_.astryx-button:not(.bare,.play-btn,[data-variant=primary]):hover]:bg-site-card",
+  "[&_a:is(.astryx-button,.chip):hover]:no-underline [&_.chip_a:hover]:no-underline",
+  "[@media(max-width:600px)]:[&_.stats]:[gap:10px_20px] [@media(max-width:600px)]:[&_.stat-label]:text-[11px]",
+  "[@media(max-width:600px)]:[&_.stat-value]:text-[19px] [@media(max-width:600px)]:[&_.row]:gap-2",
+  "[@media(max-width:600px)]:[&_.row>.astryx-button]:flex-auto",
+].join(" ");
+export const heroTabsClass = "wrap hero-tabs relative z-2 pb-6 [&_.tabs]:mb-0 [&_.tabs:not(.wrap)]:ms-0";
+export const heroHeadingClass =
+  "wrap-anywhere tracking-[-0.03em] text-site-ink [.profile-theme[data-profile-accent=custom]_&]:text-[var(--profile-text)]";
+
+export const homeSearchColumnsClass = `cols ${sidebarColumnTracks} items-stretch gap-0`;
+export const homeSearchMainClass = [
+  "main relative min-w-0 border-t-0 pt-7 pb-12 pe-8 [@media(max-width:900px)]:pe-0 [@media(max-width:900px)]:pb-6",
+  "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t before:border-solid",
+  "before:[border-image:linear-gradient(var(--line),var(--line))_1/1px_0_0/0_0_0_100vw]",
+  "rtl:before:[border-image-outset:0_100vw_0_0] [@media(max-width:900px)]:before:hidden",
+].join(" ");
+export const homeSearchSideClass = [
+  "side bg-site-panel border-s border-site-line pt-7 pb-12 ps-6 pe-0",
+  "[--side-bleed:100vw] rtl:[--side-bleed:-100vw] [box-shadow:var(--side-bleed)_0_0_100vw_var(--panel)]",
+  "[clip-path:inset(0_-100vw_0_0)] rtl:[clip-path:inset(0_0_0_-100vw)]",
+  "[@media(max-width:900px)]:border-s-0 [@media(max-width:900px)]:[margin:0_-16px] [@media(max-width:900px)]:[padding:20px_16px]",
+  "[@media(max-width:900px)]:[box-shadow:none] [@media(max-width:900px)]:[clip-path:none]",
+  sidebarLayoutClass,
+].join(" ");
+
 export function Hero({ art, kicker, title, sub, stats, actions, children, tabs, banner, bannerBlur }: HeroProps) {
+  const padding = tabs ? "" : "pb-[34px] [@media(max-width:600px)]:pb-[22px]";
+  const background = banner ? "border-b-0 bg-site-bg" : "bg-site-panel";
   return (
     <div
-      className="hero"
+      className={`${heroClass} ${background} pt-[34px] [@media(max-width:600px)]:pt-5 ${padding}`}
       style={banner && bannerBlur ? ({ "--banner-filter": `blur(${bannerBlur}px)` } as CSSProperties) : undefined}
     >
-      {banner && <ImageWithFallback className="hero-banner" src={imageUrl(banner)} alt="" loading="eager" />}
-      <div className="wrap hero-inner">
-        {art && <div className="hero-art">{art}</div>}
-        <div className="hero-body">
-          {kicker && <div className="kicker">{kicker}</div>}
-          <h1>{title}</h1>
-          {sub && <div className="hero-sub">{sub}</div>}
-          {stats && <div className="stats">{stats}</div>}
-          {actions && <div className="row">{actions}</div>}
+      {banner && <BannerImage src={imageUrl(banner)} loading="eager" />}
+      <div className={HERO_INNER}>
+        {art && <div className={HERO_ART}>{art}</div>}
+        <div className={HERO_BODY}>
+          {kicker && (
+            <div className="kicker -mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-site-link [font-family:var(--mono)]">
+              {kicker}
+            </div>
+          )}
+          <h1
+            className={`${heroHeadingClass} text-[44px] [@media(max-width:900px)]:text-[32px] [@media(max-width:600px)]:text-[28px]`}
+          >
+            {title}
+          </h1>
+          {sub && (
+            <div className="hero-sub text-[17px] text-site-muted [&_a]:font-semibold [&_a]:text-site-link [&_a]:underline">
+              {sub}
+            </div>
+          )}
+          {stats && (
+            <div className="stats mt-1 mb-1.5 flex flex-wrap gap-[28px] [@media(max-width:600px)]:gap-[16px_22px]">
+              {stats}
+            </div>
+          )}
+          {actions && (
+            <div className="row [&>.astryx-button]:h-[44px] [&>.astryx-button]:text-[14px] [&>.astryx-button]:font-bold [&>.astryx-button_.ico]:text-[18px] [&>.astryx-button.sq]:w-[44px] [&>.astryx-button.sq]:min-w-[44px] [&>.astryx-button.sq]:flex-none [&>.astryx-button.sq]:p-0 [&>.astryx-button.sq_.ico]:text-[20px]">
+              {actions}
+            </div>
+          )}
           {children}
         </div>
       </div>
-      {tabs && <div className="wrap hero-tabs">{tabs}</div>}
+      {tabs && <div className={`${heroTabsClass} mt-6`}>{tabs}</div>}
     </div>
   );
 }
@@ -148,7 +233,11 @@ const homeTabs = (): [HomeTab, string, string][] => [
 export function TopTabs({ children }: { children: ReactNode }) {
   return (
     <div className="top-tabs bg-site-panel py-3 [border-block-style:none]">
-      <nav className="wrap tabs">{children}</nav>
+      <nav
+        className={`wrap ${topTabsClass} ms-auto mb-0 overflow-x-auto [scrollbar-width:none] [&>:is(a,button)]:flex-none [&>:is(a,button)]:whitespace-nowrap`}
+      >
+        {children}
+      </nav>
     </div>
   );
 }
@@ -183,9 +272,9 @@ export function mixRecs(d: Pick<Recommended, "artists" | "tracks" | "albums">, l
 
 export function ImportPrompt() {
   return (
-    <div className="import-prompt">
-      <h2>{t("music.importTitle")}</h2>
-      <p>{t("music.importBody")}</p>
+    <div className="import-prompt mb-10 bg-site-panel px-7 py-8">
+      <h2 className="m-0 mb-2 text-[26px]">{t("music.importTitle")}</h2>
+      <p className="m-0 mb-5 max-w-[62ch] text-site-ink-2">{t("music.importBody")}</p>
       <div className="row">
         <Button kind="btn" href="/import">
           {t("music.importScrobbles")}

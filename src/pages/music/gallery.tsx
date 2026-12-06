@@ -3,7 +3,7 @@ import { createPortal, preload } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { t } from "../../i18n";
 import { api, date, imageUrl, invalidate, invalidateMatching, qs, useApi, useAuth, userUrl } from "../../lib";
-import { Async, Empty, Section, useAction } from "../../ui/base";
+import { Async, Empty, Section, sectionHeadClass, sectionHeadingClass, useAction } from "../../ui/base";
 import { ImageWithFallback } from "../../ui/image";
 import { ReportButton, Shoutbox } from "../../ui/shoutbox";
 import { useConfirm } from "../../kit";
@@ -68,8 +68,8 @@ export function ImageGallery({ type, id, name, base }: Props) {
         }
         return (
           <section className="section">
-            <header className="section-head gallery-head items-center">
-              <h2>{t("music.images")}</h2>
+            <header className={`${sectionHeadClass} gallery-head items-center`}>
+              <h2 className={sectionHeadingClass}>{t("music.images")}</h2>
               {me && <UploadImage type={type} id={id} onDone={refresh} />}
             </header>
             {g.items.length ? (
@@ -355,8 +355,8 @@ function GalleryPhoto({
 
   return (
     <section className="section gallery-photo [&>.section]:mt-[32px] [&_.section-head]:items-center">
-      <header className="section-head gallery-head">
-        <h2>
+      <header className={`${sectionHeadClass} gallery-head`}>
+        <h2 className={sectionHeadingClass}>
           <Link to={`${base}/+images`}>{t("music.images")}</Link>
         </h2>
         <span className="photo-count text-site-muted text-[14px] [font-variant-numeric:tabular-nums]">

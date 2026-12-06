@@ -645,6 +645,8 @@ export function seoContent(page: Page): string {
       return `<section><h2>${escape(title)}</h2><ol>${rows}</ol></section>`;
     })
     .join("");
-  const className = page.overview ? "wrap page public-overview" : "seo-content";
+  const className = page.overview
+    ? "wrap page public-overview [&_ol]:[list-style:decimal] [&_ol]:ps-[1.5rem] [&_:is(section,dl)]:my-[1.25rem] [&_a]:underline"
+    : "seo-content";
   return `<main class="${className}"><h1>${escape(page.title)}</h1><p>${escape(page.description)}</p>${totals}${sections}<nav aria-label="Explore Sonosphere">${navigation}</nav></main>`;
 }

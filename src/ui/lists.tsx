@@ -36,6 +36,43 @@ import type {
 import type { TagCount } from "../../shared/tags";
 import type { FollowResult, PublicUser } from "../../shared/users";
 
+export const chartTableClass =
+  "chartlist w-full border-collapse [&_td]:[padding:6px_8px] [&_td]:align-middle [&_td]:[border-bottom:0] " +
+  "[&_tr:nth-child(even):not(:hover)_td]:bg-(--zebra) " +
+  "[&_tr:hover:not(.now)_td]:bg-[var(--chart-row-hover,var(--panel))] " +
+  "[&_tr.now:nth-child(odd):not(:hover)_td]:bg-(--now) " +
+  "[.profile-theme[data-profile-accent=custom]_&_tr.now:nth-child(even):not(:hover)_td]:bg-(--now) " +
+  "[&_tr.now:hover_td]:bg-[var(--chart-now-hover,var(--now-hover))] " +
+  "[@media(max-width:600px)]:[&_td]:[padding:6px_4px]";
+const chartNumberClass = "font-site text-[14px] tracking-normal tabular-nums";
+export const chartRankCellClass = `c-rank ${chartNumberClass} w-[34px] text-end font-semibold text-site-muted [@media(max-width:600px)]:w-[22px]`;
+export const chartArtCellClass =
+  "c-art w-[52px] [&_.art]:size-[38px] [&_.art]:[content-visibility:auto] [@media(max-width:600px)]:w-[44px]";
+export const chartNameCellClass =
+  "c-name w-full max-w-0 [.chartlist.compact_&]:w-auto " +
+  "[&_:is(a,span)]:block [&_:is(a,span)]:truncate [&>a]:leading-[max(24px,1.45em)] [&_.muted]:text-[14px]";
+export const chartBarCellClass = "c-bar w-[1%] [@media(max-width:600px)]:text-end";
+export const chartBarClass =
+  "bar relative block h-[28px] w-[260px] whitespace-nowrap ps-[8px] text-[14px] leading-[28px] text-site-ink " +
+  "[@media(width>600px)]:[:is(.side,.three)_&]:w-[130px] " +
+  "[@media(601px<=width<=700px)]:w-[130px] " +
+  "[@media(600px<width<601px),_(700px<width<=900px)]:[.c-bar_&:not(:is(.side,.three)_*)]:w-[200px] " +
+  "[@media(max-width:600px)]:w-auto [@media(max-width:600px)]:p-0 " +
+  "[@media(max-width:600px)]:text-[13px] [@media(max-width:600px)]:text-site-ink-2 " +
+  "[&>span]:absolute [&>span]:inset-y-0 [&>span]:start-0 [@media(max-width:600px)]:[&>span]:hidden " +
+  "[&:not(.profile-theme[data-profile-accent=custom]_*)>span]:bg-[#fbe4e2] " +
+  "[a&:hover:not(.profile-theme[data-profile-accent=custom]_*)>span]:bg-(--bar-fill-hover) " +
+  "[&>:is(b,em)]:relative [&>em]:not-italic [&>em]:text-site-ink-2 " +
+  "[.chartlist_tr:not(:first-child)_&>em]:hidden [@media(max-width:700px)]:[&>em]:hidden " +
+  "[@media(max-width:600px)]:[&>b]:font-medium";
+
+const compactChartTableClass = `${chartTableClass} slim mb-[14px]`;
+
+export const chartTimeCellClass =
+  `c-time ${chartNumberClass} whitespace-nowrap text-end text-site-muted [@media(width>900px)]:w-[150px] ` +
+  "[@media(max-width:900px)]:table-cell [@media(max-width:600px)]:w-[76px] [@media(max-width:600px)]:min-w-[76px] " +
+  "[@media(max-width:600px)]:whitespace-normal [@media(max-width:600px)]:leading-[1.25]";
+
 export function LoveButton({
   track,
   loved,
@@ -64,7 +101,12 @@ export function LoveButton({
   };
   return (
     <Button
-      kind={(hero ? "btn ghost sq love" : "love") + (on ? " on" : "")}
+      kind={
+        (hero
+          ? "btn ghost sq love"
+          : "love [border:0] [background:none] p-[4px] text-[20px] leading-none [&:where(:not(:hover,.on))]:text-site-muted") +
+        (on ? " on" : "")
+      }
       aria-pressed={on}
       aria-label={on ? t("user.unloveTrack") : t("user.loveTrack")}
       title={on ? t("user.unlove") : t("user.love")}
@@ -189,7 +231,9 @@ export function TrackList<R extends Row>({
   );
   if (!rows.length) return <Empty>{t("user.noTracks")}</Empty>;
   return (
-    <table className={compact ? "chartlist slim" : "chartlist"}>
+    <table
+      className={`${compact ? compactChartTableClass : chartTableClass} [&_tr[id^=scrobble-]]:scroll-mt-[80px] [&_tr.selectable]:cursor-pointer [&_tr:has(.dismiss.on)>td:not(.c-actions)]:opacity-35`}
+    >
       <thead className="sr-only">
         <tr>
           {(rank !== undefined || numbered) && (
@@ -298,12 +342,12 @@ export function TrackListRow<R extends Row>({
       }
     >
       {(rank !== undefined || numbered) && (
-        <td className="c-rank">{numbered ? r.position : rank! + i - (nowPlaying ? 1 : 0)}</td>
+        <td className={chartRankCellClass}>{numbered ? r.position : rank! + i - (nowPlaying ? 1 : 0)}</td>
       )}
-      <td className="c-play">
+      <td className="c-play w-[38px] ps-[2px]! pe-[2px]! text-center [.three_&]:hidden">
         <PlayButton queue={queue} index={i} />
       </td>
-      <td className="c-art">
+      <td className={chartArtCellClass}>
         <Link
           to={r.album ? albumUrl(r.albumArtist ?? r.artist, r.album) : trackUrl(r.artist, r.title)}
           aria-label={r.album || r.title}
@@ -313,11 +357,11 @@ export function TrackListRow<R extends Row>({
         </Link>
       </td>
       {!compact && (
-        <td className="c-love">
+        <td className="c-love w-[30px] ps-[2px]! pe-[2px]! text-center [.three_&]:hidden pointer-coarse:[&_.astryx-button]:relative pointer-coarse:[&_.astryx-button]:after:absolute pointer-coarse:[&_.astryx-button]:after:inset-[-6px]">
           <LoveButton track={r} loved={!!r.loved} />
         </td>
       )}
-      <td className="c-name">
+      <td className={chartNameCellClass}>
         <Link className="strong" to={trackUrl(r.artist, r.title)}>
           {r.title}
         </Link>
@@ -328,8 +372,16 @@ export function TrackListRow<R extends Row>({
         )}
         {!r._np && description?.(r)}
       </td>
-      {showDuration && <td className="c-dur">{dur(r.duration || 0)}</td>}
-      {actions && <td className="c-actions">{actions(r)}</td>}
+      {showDuration && (
+        <td className="c-dur whitespace-nowrap text-end text-[14px] text-site-muted tabular-nums">
+          {dur(r.duration || 0)}
+        </td>
+      )}
+      {actions && (
+        <td className="c-actions whitespace-nowrap text-end [@media(max-width:600px)]:w-[1%] [@media(max-width:600px)]:px-[4px]">
+          {actions(r)}
+        </td>
+      )}
       {count && (
         <CountCell
           value={r[count] || 0}
@@ -340,23 +392,20 @@ export function TrackListRow<R extends Row>({
         />
       )}
       {time && (
-        <td className="c-time">
-          <div className="track-tail">
+        <td className={chartTimeCellClass}>
+          <div className="track-tail relative flex items-center justify-end has-[.scrobble-menu-trigger]:[--scrobble-action-size:28px] has-[.scrobble-menu-trigger]:[--scrobble-action-space:calc(var(--scrobble-action-size)+8px)] has-[.scrobble-menu-trigger]:min-h-[var(--scrobble-action-size)] has-[.scrobble-menu-trigger]:ps-[var(--scrobble-action-space)]">
             {r._np ? (
-              <span className="np">
-                {t("user.scrobblingNow")}{" "}
-                <i className="eq">
-                  <i />
-                  <i />
-                  <i />
-                </i>
-              </span>
+              <NowPlayingLabel className="[@media(max-width:600px)]:whitespace-normal" />
             ) : (
               <>
-                <span className="track-time" title={dateTime(r.playedAt!)}>
+                <span className={trackTimeClass} title={dateTime(r.playedAt!)}>
                   {ago(r.playedAt!)}
                 </span>
-                {timeActions && <div className="track-time-actions">{timeActions(r)}</div>}
+                {timeActions && (
+                  <div className="track-time-actions [.track-tail:has(.scrobble-menu-trigger)>&]:absolute [.track-tail:has(.scrobble-menu-trigger)>&]:end-0 [.track-tail:has(.scrobble-menu-trigger)>&]:top-1/2 [.track-tail:has(.scrobble-menu-trigger)>&]:[translate:0_-50%]">
+                    {timeActions(r)}
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -367,6 +416,28 @@ export function TrackListRow<R extends Row>({
 }
 
 type RankCount = "playcount" | "listeners" | "count";
+
+const trackTimeClass =
+  "track-time [.track-tail:has(.scrobble-menu-trigger)>&]:whitespace-nowrap " +
+  "[.chartlist_tr:is(:hover,:has(:focus-visible))_.track-tail:has(.scrobble-menu-trigger)>&]:[translate:calc(-1*var(--scrobble-action-space))_0] " +
+  "[@media(hover:none)]:[.track-tail:has(.scrobble-menu-trigger)>&]:[translate:calc(-1*var(--scrobble-action-space))_0] " +
+  "[.track-tail:has(.scrobble-menu-trigger[aria-expanded=true])>&]:[translate:calc(-1*var(--scrobble-action-space))_0]";
+
+const equalizerBarClass =
+  "w-[3px] bg-current animate-[eq_0.9s_ease-in-out_infinite_alternate] motion-reduce:h-2 motion-reduce:animate-none";
+
+export function NowPlayingLabel({ className }: { className: string }) {
+  return (
+    <span className={`np whitespace-nowrap font-semibold text-[color:var(--np)] ${className}`}>
+      {t("user.scrobblingNow")}{" "}
+      <i className="eq ms-[3px] inline-flex h-[11px] items-end gap-[2px]">
+        <i className={equalizerBarClass} />
+        <i className={`${equalizerBarClass} [animation-delay:-0.3s]`} />
+        <i className={`${equalizerBarClass} [animation-delay:-0.6s]`} />
+      </i>
+    </span>
+  );
+}
 
 function TrackRowArtwork({ artist, album, image }: { artist: string; album?: string | null; image?: string | null }) {
   const favorite = useTrackArtwork(artist, album, image);
@@ -400,7 +471,9 @@ function CountCell({
   );
   if (plain) {
     return (
-      <td className="c-count">
+      <td
+        className={`c-count ${chartNumberClass} whitespace-nowrap text-end text-site-muted [.chartlist.slim_&]:w-[1%]`}
+      >
         {link ? (
           <Link to={link.to} aria-label={link.label}>
             {text}
@@ -418,13 +491,13 @@ function CountCell({
     </>
   );
   return (
-    <td className="c-bar">
+    <td className={chartBarCellClass}>
       {link ? (
-        <Link className="bar" to={link.to} aria-label={link.label}>
+        <Link className={chartBarClass} to={link.to} aria-label={link.label}>
           {bar}
         </Link>
       ) : (
-        <span className="bar">{bar}</span>
+        <span className={chartBarClass}>{bar}</span>
       )}
     </td>
   );
@@ -459,7 +532,7 @@ export function RankList<R extends RankItem>({
   const max = Math.max(1, ...items.map((i) => rankValue(i, count)));
   if (!items.length) return <Empty>{t("user.nothingForPeriod")}</Empty>;
   return (
-    <table className={compact ? "chartlist slim" : "chartlist"}>
+    <table className={compact ? compactChartTableClass : chartTableClass}>
       <tbody>
         {items.map((r, i) => {
           const name = "title" in r ? r.title : r.name;
@@ -468,15 +541,15 @@ export function RankList<R extends RankItem>({
           const to = rankUrl(kind, name, artist);
           return (
             <tr key={"id" in r ? r.id : r.name}>
-              <td className="c-rank">{rank + i}</td>
+              <td className={chartRankCellClass}>{rank + i}</td>
               {kind !== "tag" && (
-                <td className={kind === "artist" ? "c-art round" : "c-art"}>
+                <td className={`${chartArtCellClass}${kind === "artist" ? " round [&_.art]:rounded-none" : ""}`}>
                   <Link to={to} tabIndex={-1}>
                     <Art image={image} kind={kind} itemId={"id" in r ? r.id : undefined} />
                   </Link>
                 </td>
               )}
-              <td className="c-name">
+              <td className={chartNameCellClass}>
                 <Link className="strong" to={to}>
                   {name}
                 </Link>
@@ -508,6 +581,43 @@ type CardItem =
 const cardName = (it: CardItem) => ("name" in it ? it.name : it.title);
 const listeners = (count: number) => t("user.listenerCount", { count });
 
+export const musicCardClass =
+  "mcard flex min-w-0 flex-col text-site-ink hover:text-site-ink [&_.art]:mb-2 " +
+  "[&_strong]:truncate [&_strong]:text-[16px] [&_strong]:leading-[1.25] [.side_&]:[&_strong]:text-[14px] " +
+  "[&_span]:truncate [&_span]:text-[13px] [&_span]:text-site-muted hover:[&_strong]:underline";
+const cardGridClass = [
+  "cardgrid grid grid-cols-[repeat(var(--cols,6),minmax(0,1fr))]",
+  "[@media(min-width:701px)]:[.section:has(>_.section-head_>_.more)_&[data-cols='6']_>:is(:nth-child(6n+1):not(:first-child):nth-last-child(-n+5),:nth-child(6n+1):not(:first-child):nth-last-child(-n+5)~*)]:hidden",
+  "[@media(min-width:701px)]:[.section:has(>_.section-head_>_.more)_&[data-cols='4']_>:is(:nth-child(4n+1):not(:first-child):nth-last-child(-n+3),:nth-child(4n+1):not(:first-child):nth-last-child(-n+3)~*)]:hidden",
+  "[@media(601px<=width<=700px)]:[.section:has(>_.section-head_>_.more)_&:is([data-cols='6'],[data-cols='5'],[data-cols='4'])_>:is(:nth-child(4n+1):not(:first-child):nth-last-child(-n+3),:nth-child(4n+1):not(:first-child):nth-last-child(-n+3)~*)]:hidden",
+  "[@media(max-width:600px)]:[.section:has(>_.section-head_>_.more)_&[data-cols]:not([data-cols='6'],[data-cols='5'],[data-cols='4'])_>:nth-child(2n+1):not(:first-child):last-child]:hidden",
+  "[@media(max-width:600px)]:[.section:has(>_.section-head_>_.more)_&:is([data-cols='6'],[data-cols='5'],[data-cols='4'])_>:is(:nth-child(3n+1):not(:first-child):nth-last-child(-n+2),:nth-child(3n+1):not(:first-child):nth-last-child(-n+2)~*)]:hidden",
+].join(" ");
+const belowCardGridClass = `${cardGridClass} below [gap:22px_18px] [.side_&]:gap-3`;
+const releaseCardClass =
+  "rcard-img relative block text-white hover:text-white after:absolute after:inset-[40%_0_0] " +
+  "after:bg-[linear-gradient(transparent,rgba(0,0,0,0.8))] hover:[&_strong]:underline";
+const releaseCaptionClass = "rcard-cap absolute z-2 flex flex-col";
+const releaseTitleClass = "leading-[1.2]";
+const releaseSubtitleClass = "truncate opacity-[0.88]";
+
+const mediaCaptionClass =
+  `${releaseCaptionClass} start-3 end-3 bottom-2.5 ` +
+  "[.cardgrid:is([data-cols='5'],[data-cols='6'])_&]:[inset-inline:9px] " +
+  "[.cardgrid:is([data-cols='5'],[data-cols='6'])_&]:bottom-2 [.side_.cardgrid_&]:[inset-inline:9px] " +
+  "[.side_.cardgrid_&]:bottom-2 [.tiles_&]:[@media(max-width:600px)]:[inset-inline:8px] " +
+  "[.tiles_&]:[@media(max-width:600px)]:bottom-2";
+const mediaTitleClass =
+  `${releaseTitleClass} truncate text-[18px] ` +
+  "[.cardgrid:is([data-cols='5'],[data-cols='6'])_&]:text-[15px] [.side_.cardgrid_&]:text-[15px] " +
+  "[.cardgrid.lead>:first-child_&]:text-[24px] [.tiles_&]:text-[16px] [.tiles_&]:[@media(max-width:600px)]:text-[14px]";
+const mediaSubtitleClass =
+  `${releaseSubtitleClass} text-[13px] ` +
+  "[.cardgrid:is([data-cols='5'],[data-cols='6'])_&]:text-xs [.side_.cardgrid_&]:text-xs";
+const cardGridLargeColumns =
+  "[@media(min-width:601px)_and_(max-width:700px)]:grid-cols-4 [@media(max-width:600px)]:grid-cols-3";
+export const sixColumnBelowGridClass = `${belowCardGridClass} [@media(max-width:700px)]:grid-cols-3`;
+
 function MediaCard({ kind, item, sub, below }: { kind: CardKind; item: CardItem; sub?: ReactNode; below?: boolean }) {
   const name = cardName(item);
   const artist = "artist" in item ? item.artist : "";
@@ -517,7 +627,10 @@ function MediaCard({ kind, item, sub, below }: { kind: CardKind; item: CardItem;
     if (!caption && item.listeners != null) caption = <span>{listeners(item.listeners)}</span>;
     else if (!caption && kind === "album") caption = <span>{artist}</span>;
     return (
-      <Link className={`mcard ${kind}`} to={to}>
+      <Link
+        className={`${musicCardClass} ${kind}${kind === "artist" ? " text-start [&_.art]:rounded-none" : ""}`}
+        to={to}
+      >
         <Art image={item.image} kind={kind} itemId={item.id} />
         <strong>{name}</strong>
         {caption}
@@ -525,22 +638,26 @@ function MediaCard({ kind, item, sub, below }: { kind: CardKind; item: CardItem;
     );
   }
   return (
-    <Link className="rcard-img" to={to}>
+    <Link className={releaseCardClass} to={to}>
       <Art image={item.image} kind={kind} itemId={item.id} />
-      <span className="rcard-cap">
-        <strong>{name}</strong>
-        {kind === "album" && <span>{artist}</span>}
+      <span className={mediaCaptionClass}>
+        <strong className={mediaTitleClass}>{name}</strong>
+        {kind === "album" && <span className={mediaSubtitleClass}>{artist}</span>}
         {sub ? (
-          <span>{sub}</span>
+          <span className={mediaSubtitleClass}>{sub}</span>
         ) : (
-          kind === "artist" && item.listeners != null && <span>{listeners(item.listeners)}</span>
+          kind === "artist" &&
+          item.listeners != null && <span className={mediaSubtitleClass}>{listeners(item.listeners)}</span>
         )}
       </span>
     </Link>
   );
 }
 
-const tiles = "tiles grid grid-cols-4 gap-0 max-[700px]:grid-cols-2";
+const tiles =
+  "tiles grid grid-cols-4 gap-0 [@media(max-width:700px)]:grid-cols-2 " +
+  "[@media(max-width:700px)]:[&>:last-child:nth-child(odd)]:col-span-full " +
+  "[@media(max-width:700px)]:[&>:last-child:nth-child(odd)_.art]:aspect-[2/1]";
 
 export function Grid<T extends CardItem>({
   items,
@@ -570,9 +687,17 @@ export function Grid<T extends CardItem>({
     );
   }
   const style: CSSProperties & { "--cols": number } = { "--cols": cols };
-  let className = "cardgrid";
-  if (lead) className = "cardgrid lead";
-  else if (below) className = "cardgrid below";
+  let className = `${cardGridClass} [gap:18px_14px]`;
+  if (lead) {
+    className =
+      `${className} lead [&>:first-child]:col-span-2 [&>:first-child]:row-span-2 ` +
+      "[@media(max-width:700px)]:[&>:first-child]:row-auto [@media(max-width:600px)]:[&>:first-child]:col-auto";
+  } else if (below) className = belowCardGridClass;
+  if (below && !lead && cols === 6) className = sixColumnBelowGridClass;
+  else if (below && !lead && cols === 4) className += " [@media(max-width:700px)]:grid-cols-2";
+  else if (cols === 5 || cols === 6) className += ` ${cardGridLargeColumns}`;
+  else className += cols === 4 ? " [@media(max-width:600px)]:grid-cols-3" : " [@media(max-width:600px)]:grid-cols-2";
+  if (lead || !below) className += " [@media(max-width:600px)]:[gap:14px_10px]";
   return (
     <div className={className} data-cols={cols} style={style}>
       {items.map((it) => (
@@ -599,7 +724,30 @@ const recBadge =
   "max-[600px]:size-6 max-[600px]:end-1.5 max-[600px]:[&_svg]:size-3";
 const recWhy =
   "m-0 py-3 pe-12 ps-3 bg-site-panel border border-site-line [border-top:0] text-[13.5px] leading-[1.4] " +
-  "text-site-ink-2 [&_a]:text-site-link max-[600px]:py-2 max-[600px]:pe-[30px] max-[600px]:ps-2 max-[600px]:text-[12.5px]";
+  "text-site-ink-2 [&_a]:text-site-link max-[600px]:py-2 max-[600px]:pe-[30px] max-[600px]:ps-2 max-[600px]:text-[12.5px] " +
+  "[.rec:has(.dismiss.on)_&]:opacity-35";
+const recCaptionClass =
+  `${releaseCaptionClass} start-3 end-11 bottom-2.5 [@media(max-width:600px)]:start-2 ` +
+  "[@media(max-width:600px)]:end-[30px] [@media(max-width:600px)]:bottom-2";
+const recSubtitleClass = `${releaseSubtitleClass} text-[13px] [@media(max-width:600px)]:text-xs`;
+const recImageClass =
+  "rec-img relative [&>.play-btn]:absolute [&>.play-btn]:start-2.5 [&>.play-btn]:top-2.5 [&>.play-btn]:z-2 " +
+  "[&>.play-btn]:size-9 [&>.play-btn]:min-h-9 [&>.play-btn]:rounded-full [&>.play-btn]:border-0 [&>.play-btn]:p-0 " +
+  "[&>.play-btn]:bg-black/45 [&>.play-btn]:text-white [&>.play-btn]:shadow-none " +
+  "[&>.play-btn]:transition-[background-color,opacity] [&>.play-btn]:duration-150 " +
+  "[&>.play-btn:hover:not(.on)]:bg-black/65 [&>.play-btn:hover:not(.on)]:text-white " +
+  "[&>.play-btn.on]:bg-site-accent [&>.play-btn.on]:text-site-on-accent " +
+  "[@media(max-width:600px)]:[&>.play-btn]:start-1.5 [@media(max-width:600px)]:[&>.play-btn]:top-1.5 " +
+  "[@media(max-width:600px)]:[&>.play-btn]:size-[30px] [@media(max-width:600px)]:[&>.play-btn]:min-h-[30px]";
+const recDismissClass =
+  "absolute end-2.5 top-2.5 z-2 size-9 min-h-9 rounded-full border-0 bg-black/45 text-white " +
+  "transition-[background-color,opacity] duration-150 [&:hover]:bg-black/65 [&:hover]:text-white " +
+  "[@media(max-width:600px)]:end-1.5 [@media(max-width:600px)]:top-1.5 " +
+  "[@media(max-width:600px)]:size-[30px] [@media(max-width:600px)]:min-h-[30px]";
+const trackDismissClass = "size-7 bg-transparent text-site-muted [&:is(:hover,.on)]:text-site-ink";
+const dismissVisibilityClass =
+  "[@media(hover:hover)]:[&:not(.on)]:opacity-0 " +
+  "[@media(hover:hover)]:[:is(.rec,tr):is(:hover,:focus-within)_&:not(.on)]:opacity-100";
 function artistReasonText(reason: ArtistRecommendationReason) {
   if (reason.kind === "neighbours") return t("user.popularWithListeners");
   if (reason.kind === "taste") return t("music.recListeningModel");
@@ -630,7 +778,7 @@ export function recommendationReasonText(reason?: RecommendationReason) {
   return artistReasonText(reason);
 }
 
-export function Dismiss({ kind, id }: { kind: DislikeKind; id: number }) {
+export function Dismiss({ kind, id, onArtwork }: { kind: DislikeKind; id: number; onArtwork?: boolean }) {
   const [on, setOn] = useState(false);
   const pending = useRef(false);
   const toggle = async () => {
@@ -649,7 +797,7 @@ export function Dismiss({ kind, id }: { kind: DislikeKind; id: number }) {
   const label = on ? t("user.undoNotInterested") : t("user.notInterested");
   return (
     <Button
-      kind={on ? "dismiss on" : "dismiss"}
+      kind={`dismiss p-0 shadow-none ${dismissVisibilityClass} ${onArtwork ? recDismissClass : trackDismissClass}${on ? " on" : ""}`}
       type="button"
       aria-label={label}
       aria-pressed={on}
@@ -679,24 +827,30 @@ export function RecCard({
   const { Badge, color } = REC_KIND[kind];
   return (
     <article className={rec}>
-      <div className="rec-img relative">
-        <Link className="rcard-img" to={to}>
+      <div className={recImageClass}>
+        <Link className={`${releaseCardClass} [.rec:has(.dismiss.on)_&]:opacity-35`} to={to}>
           <Art
             image={item.image}
             kind={kind === "artist" ? "artist" : "album"}
             itemId={kind === "track" ? undefined : item.id}
           />
-          <span className="rcard-cap">
-            <strong>
+          <span className={recCaptionClass}>
+            <strong className={`${releaseTitleClass} line-clamp-2 text-lg [@media(max-width:600px)]:text-[14px]`}>
               {name}
-              {kind === "track" && duration > 0 && <i> ({dur(duration)})</i>}
+              {kind === "track" && duration > 0 && (
+                <i className="not-italic font-normal opacity-85"> ({dur(duration)})</i>
+              )}
             </strong>
-            {kind !== "artist" && <span>{artist}</span>}
-            {item.listeners != null && <span>{listeners(item.listeners)}</span>}
+            {kind !== "artist" && <span className={recSubtitleClass}>{artist}</span>}
+            {item.listeners != null && (
+              <span className={`${recSubtitleClass} [@media(max-width:600px)]:[span+&]:hidden`}>
+                {listeners(item.listeners)}
+              </span>
+            )}
           </span>
         </Link>
         {kind === "track" && <PlayButton queue={[{ title: name, artist, album, image: item.image, duration }]} />}
-        <Dismiss kind={kind} id={item.id} />
+        <Dismiss kind={kind} id={item.id} onArtwork />
         <span
           className={`${recBadge} ${color} ${why ? "-bottom-3.5 max-[600px]:-bottom-3" : "bottom-2 max-[600px]:bottom-1.5"}`}
           title={recTitle(kind)}
@@ -719,13 +873,16 @@ export function UserList<U extends PublicUser & { playcount?: number }>({
 }) {
   if (!items.length) return <Empty>{t("user.noOneHere")}</Empty>;
   return (
-    <ul className="userlist">
+    <ul className="userlist m-0 list-none p-0">
       {items.map((u) => (
-        <li key={u.username}>
+        <li key={u.username} className="flex items-center gap-3 border-b border-site-line py-2.5">
           <Avatar user={u} size={avatar} />
-          <div className="grow">
-            <span className="userlist-name">
-              <Link className="strong" to={userUrl(u.username)}>
+          <div className="grow [&>:not(.userlist-name)]:block [&>:not(.userlist-name)]:overflow-hidden [&>:not(.userlist-name)]:text-ellipsis">
+            <span className="userlist-name flex items-center overflow-visible text-ellipsis">
+              <Link
+                className="strong min-w-0 truncate has-[[data-name-fx]]:flex-none has-[[data-name-fx]]:overflow-visible"
+                to={userUrl(u.username)}
+              >
                 <Username user={u} />
               </Link>
               <UserLabels name={u.username} />
@@ -740,7 +897,7 @@ export function UserList<U extends PublicUser & { playcount?: number }>({
             {extra?.(u)}
           </div>
           {u.playcount !== undefined && (
-            <span className="muted small nowrap">{t("user.scrobbleCount", { count: u.playcount })}</span>
+            <span className="muted small whitespace-nowrap">{t("user.scrobbleCount", { count: u.playcount })}</span>
           )}
         </li>
       ))}

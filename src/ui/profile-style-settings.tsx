@@ -6,7 +6,7 @@ import { t, type MessageKey } from "../i18n";
 import { imageUrl, useAuth } from "../lib";
 import { imageAccents } from "./image-accent";
 import { Avatar } from "./base";
-import { ImageWithFallback } from "./image";
+import { BannerImage } from "./image";
 import { UsernameFontPicker } from "./username-font-picker";
 import { profileAccentStyle } from "./profile-accent";
 import { Username } from "./username";
@@ -130,7 +130,7 @@ export function ProfileStyleSettings({
         }
         aria-label={t("settings.profilePreview")}
       >
-        {me?.banner && <ImageWithFallback className="hero-banner -z-1" src={imageUrl(me.banner)} alt="" />}
+        {me?.banner && <BannerImage className="-z-1" src={imageUrl(me.banner)} />}
         <Avatar user={me!} size={72} plain />
         <div className="grow">
           <Username
@@ -143,7 +143,7 @@ export function ProfileStyleSettings({
             font={value.usernameFont}
           />
           <div className="bar">
-            <span className="w-[72%]" />
+            <span className="w-[72%] group-not-data-[profile-accent=custom]/profile-preview:bg-[#fbe4e2]" />
             <b>{t("settings.previewScrobbles", { count: 120 })}</b>
           </div>
         </div>

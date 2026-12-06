@@ -14,7 +14,7 @@ export function EventEdit() {
         e.mine ? (
           <EventForm event={e} />
         ) : (
-          <div className="wrap page narrow">
+          <div className="wrap page narrow max-w-[560px]">
             <p className="muted">{t("events.onlyCreatorEdit")}</p>
           </div>
         )

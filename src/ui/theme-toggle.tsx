@@ -38,7 +38,7 @@ export function ThemeToggle() {
     });
   const label = dark ? t("common.switchToLight") : t("common.switchToDark");
   return (
-    <span className="footer-theme inline-flex items-center gap-2.5">
+    <span className="footer-theme inline-flex items-center gap-2.5 [&_.form-error]:m-0 [&_.form-error]:text-[12px] [&_.form-error]:text-[#ff8f7d]">
       <button type="button" className={button} aria-label={label} title={label} onClick={toggle} disabled={act.busy}>
         {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
       </button>

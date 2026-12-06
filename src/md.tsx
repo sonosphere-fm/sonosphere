@@ -166,7 +166,7 @@ function renderMd(text: string, flavor: Flavor = PLAIN): string {
 
 export function Markdown({
   text,
-  className = "prose",
+  className = "prose max-w-[68ch] leading-[1.6] whitespace-pre-line",
   images = false,
   typography = false,
 }: {
@@ -182,7 +182,25 @@ export function Markdown({
     const stops = [...fonts].map((el) => loadFontWhenVisible(el, el.dataset.mdFont!));
     return () => stops.forEach((stop) => stop?.());
   }, [html]);
-  return <div ref={ref} className={`${className} md`} dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <div
+      ref={ref}
+      className={
+        `${className} md whitespace-normal [&>:first-child]:mt-0 [&>:last-child]:mb-0 ` +
+        "[&_:is(p,ul,ol,blockquote)]:[margin:0_0_1em] " +
+        "[&_h2]:text-[1.35em] [&_h2]:[margin:1.3em_0_0.45em] " +
+        "[&_h3]:text-[1.15em] [&_h3]:[margin:1.2em_0_0.4em] " +
+        "[&_h4]:text-[1em] [&_h4]:[margin:1.1em_0_0.35em] " +
+        "[&_:is(ul,ol)]:ps-[1.5em] [&_ul]:list-disc [&_ol]:list-decimal [&_li]:[margin:0.15em_0] " +
+        "[&_blockquote]:py-[2px] [&_blockquote]:[padding-inline:14px_0] [&_blockquote]:text-site-ink-2 " +
+        "[&_blockquote]:[border-inline-start:3px_solid_light-dark(#d6d6d6,#3a4385)] " +
+        "[&_code]:[font:0.88em_ui-monospace,SFMono-Regular,Menlo,monospace] " +
+        "[&_code]:rounded-none [&_code]:bg-(--panel) [&_code]:[padding:1px_5px] " +
+        "[&_a]:text-site-link [&_a]:wrap-anywhere [&_a:hover]:underline"
+      }
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
 
 const lex = (text: string) => Lexer.lex(prepare(text, PLAIN), markdown(PLAIN).defaults);

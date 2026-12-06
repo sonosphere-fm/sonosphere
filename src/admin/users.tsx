@@ -160,10 +160,10 @@ export function Users() {
                         <td className="num">
                           {u.openReports ? <b className={RED}>{u.openReports}</b> : <span className="muted">0</span>}
                         </td>
-                        <td className="nowrap" title={dateTime(u.registeredAt)}>
+                        <td className="whitespace-nowrap" title={dateTime(u.registeredAt)}>
                           {date(u.registeredAt)}
                         </td>
-                        <td className="nowrap muted">{u.lastLogin ? ago(u.lastLogin) : "–"}</td>
+                        <td className="whitespace-nowrap muted">{u.lastLogin ? ago(u.lastLogin) : "–"}</td>
                       </tr>
                     ))}
                   </tbody>

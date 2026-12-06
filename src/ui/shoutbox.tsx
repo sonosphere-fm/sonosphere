@@ -178,7 +178,7 @@ function Wall({ type, id, limit = 20, word = "post", shoutId }: ShoutboxProps & 
         {(d) => (
           <>
             {d.items.length === 0 && <Empty>{wall ? t("messages.noPostsYet") : t("messages.noCommentsYet")}</Empty>}
-            <ul className="shouts">
+            <ul className="shouts m-0 list-none p-0">
               {d.items.map((s) => (
                 <ShoutThread
                   key={s.id}
@@ -280,8 +280,7 @@ function ShoutThread({
       id={`shout-${s.id}`}
       ref={row}
       tabIndex={focused ? -1 : undefined}
-      className="shout-thread scroll-mt-20"
-      style={{ display: "block" }}
+      className="shout-thread block scroll-mt-20 border-b border-site-line py-2.5"
     >
       <div className="flex gap-3 items-start min-w-0">
         {!s.deleted && <Avatar user={s.author} />}
@@ -323,7 +322,9 @@ function ShoutThread({
               </div>
             </form>
           ) : (
-            <p>{s.deleted ? <span className="muted">{t("messages.postDeleted")}</span> : s.body}</p>
+            <p className="m-0 mt-[2px] whitespace-pre-line wrap-anywhere">
+              {s.deleted ? <span className="muted">{t("messages.postDeleted")}</span> : s.body}
+            </p>
           )}
           <div className="flex flex-wrap gap-3">
             {me && enabled && (
@@ -403,7 +404,7 @@ function ShoutThread({
           <Async q={replies}>
             {(d) => (
               <>
-                <ul className="shouts">
+                <ul className="shouts m-0 list-none p-0">
                   {d.items.map((reply) => (
                     <ShoutThread
                       key={reply.id}

@@ -6,11 +6,12 @@ import { api, imageUrl, invalidateProfile, qs, useApi, useAuth } from "../lib";
 import { Button } from "../kit";
 import { Async, Section, useAction } from "./base";
 import { CosmeticIcon } from "./cosmetic-icon";
-import { ImageWithFallback } from "./image";
+import { BannerImage } from "./image";
 import { TrackList } from "./lists";
 import { COSMETIC_COLORS, CosmeticAvatar } from "./cosmetics";
 import { ProfileCosmetics } from "./profile-cosmetics";
 import { Username } from "./username";
+import { subTabsClass } from "./tab-classes";
 
 type Equipped = CosmeticsState["equipped"][number];
 type View = { equipped: Equipped[]; showCosmetics: boolean };
@@ -24,6 +25,14 @@ const SLOT_LABELS = {
   page_fx: "settings.slotPageFx",
   scrobble_fx: "settings.slotScrobbleFx",
 } as const satisfies Record<CosmeticSlot, MessageKey>;
+
+const itemClass =
+  "cos-item grid content-start gap-[10px] border border-site-line bg-site-panel pb-[12px] " +
+  "hover:bg-site-card data-equipped:border-site-link data-equipped:bg-[var(--now)] data-equipped:hover:bg-[var(--now)]";
+const itemButtonClass =
+  "cos-item-main grid min-h-[72px] w-full cursor-pointer content-start justify-items-center gap-[6px] " +
+  "border-0 [background:none] p-[28px_12px_0] text-center text-site-ink [font:inherit] aria-pressed:cursor-default " +
+  "[&_.cos-avatar]:mb-[8px] [&>.cos-item-icon]:mb-[4px] [&>.cos-item-icon]:size-[36px]";
 
 /** What the preview should look like once the server accepts the patch. */
 function applyPatch(view: View, patch: Patch): View {
@@ -86,10 +95,14 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
   const latest = recent.data && !("hidden" in recent.data) ? (recent.data.nowPlaying ?? recent.data.items[0]) : null;
 
   return (
-    <div className="cos-settings">
-      <div className="cos-preview-panel">
-        <div className="cos-preview profile-theme" key={replay}>
-          {me!.banner && <ImageWithFallback className="hero-banner" src={imageUrl(me!.banner)} alt="" />}
+    <div className="cos-settings grid gap-[16px]">
+      <div className="cos-preview-panel relative border border-site-line bg-site-bg">
+        <div
+          className="cos-preview profile-theme relative isolate flex min-h-[160px] items-center gap-[18px]
+          overflow-hidden rounded-none bg-transparent p-[36px_28px] [&>.cos-avatar]:relative [&>.cos-avatar]:z-2"
+          key={replay}
+        >
+          {me!.banner && <BannerImage src={imageUrl(me!.banner)} />}
           <CosmeticAvatar
             name={me!.username}
             image={me!.image}
@@ -97,15 +110,18 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
             appearance={appearance}
             nowPlaying={nowPlaying}
           />
-          <div className="cos-preview-details">
-            <div className="hero-name">
+          <div className="cos-preview-details relative z-2 grid min-w-0 flex-1 gap-[10px] [&_table]:m-0 [&_table]:w-[min(100%,420px)]">
+            <div className="hero-name flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-[28px] wrap-anywhere text-site-ink">
               <Username user={{ ...me!, cosmetics: view.equipped }} font={me?.usernameFont ?? "default"} />
             </div>
             {nowPlaying && latest && <TrackList items={[]} nowPlaying={latest} time compact />}
           </div>
           <ProfileCosmetics user={appearance} contained nowPlaying={nowPlaying} />
         </div>
-        <div className="cos-preview-controls">
+        <div
+          className="cos-preview-controls absolute end-[10px] top-[10px] z-3 flex flex-wrap justify-[end]
+          gap-[6px] [&_[aria-pressed=true]]:bg-site-accent [&_[aria-pressed=true]]:text-site-on-accent"
+        >
           <Button
             type="button"
             kind="btn ghost small"
@@ -125,7 +141,7 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
         </div>
       </div>
 
-      <div className="cos-master">
+      <div className="cos-master grid justify-items-start gap-[4px]">
         <Button
           type="button"
           kind="btn ghost"
@@ -140,7 +156,7 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
 
       <div className="cos-slot-picker">
         <nav
-          className="tabs sub cos-slot-tabs"
+          className={`${subTabsClass} cos-slot-tabs mb-6`}
           role="tablist"
           aria-label={t("settings.cosmeticSlots")}
           onKeyDown={onTabKey}
@@ -156,30 +172,42 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
                 aria-selected={s === slot}
                 aria-controls="cos-panel"
                 tabIndex={s === slot ? 0 : -1}
-                className={s === slot ? "active" : ""}
+                className={`inline-flex items-center gap-[6px] capitalize
+                  data-equipped:after:inline-block data-equipped:after:size-[6px] data-equipped:after:bg-current
+                  data-equipped:after:align-middle data-equipped:after:opacity-60
+                  ${s === slot ? "active [&_.cos-item-icon]:text-inherit" : ""}`}
                 data-equipped={view.equipped.some((e) => e.slot === s) ? "" : undefined}
                 onClick={() => setSlot(s)}
               >
                 <CosmeticIcon item={{ id: "", slot: s }} />
                 {t(SLOT_LABELS[s])}
-                {count > 0 && <span className="cos-count">{count}</span>}
+                {count > 0 && <span className="cos-count text-[0.75em] opacity-60">{count}</span>}
               </button>
             );
           })}
         </nav>
 
-        <div id="cos-panel" role="tabpanel" aria-labelledby={`cos-tab-${slot}`} className="cos-grid">
-          {owned.length === 0 && <p className="muted cos-empty">{t("settings.cosmeticSlotEmpty")}</p>}
+        <div
+          id="cos-panel"
+          role="tabpanel"
+          aria-labelledby={`cos-tab-${slot}`}
+          className="cos-grid mt-[16px] grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))] gap-[8px]"
+        >
+          {owned.length === 0 && <p className="muted cos-empty col-span-full m-0">{t("settings.cosmeticSlotEmpty")}</p>}
           {owned.length > 0 && (
-            <div className="cos-item" data-equipped={current ? undefined : ""}>
+            <div className={itemClass} data-equipped={current ? undefined : ""}>
               <button
                 type="button"
-                className="cos-item-main"
+                className={itemButtonClass}
                 aria-pressed={!current}
                 disabled={act.busy}
                 onClick={() => current && save({ slot, id: null })}
               >
-                <span className="cos-item-icon cos-none-icon" aria-hidden="true" />
+                <span
+                  className="cos-item-icon cos-none-icon inline-grid size-[1.2em] flex-none place-items-center text-site-link
+                    before:aspect-square before:w-[60%] before:rounded-[50%] before:border before:border-dashed before:border-site-muted"
+                  aria-hidden="true"
+                />
                 <b>{t("settings.none")}</b>
               </button>
             </div>
@@ -190,10 +218,10 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
             const name = nameKey ? t(nameKey) : c.name;
             const sample: Equipped = { slot: c.slot, id: c.id, options: { color: eq?.options.color ?? c.colors[0] } };
             return (
-              <div key={c.id} className="cos-item" data-equipped={eq ? "" : undefined}>
+              <div key={c.id} className={itemClass} data-equipped={eq ? "" : undefined}>
                 <button
                   type="button"
-                  className="cos-item-main"
+                  className={itemButtonClass}
                   aria-pressed={!!eq}
                   disabled={act.busy}
                   onClick={() => !eq && save({ slot, id: c.id, color: c.colors[0] })}
@@ -209,19 +237,28 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
                     <CosmeticIcon item={c} />
                   )}
                   {c.slot === "name_fx" && (
-                    <span className="cos-item-sample hero-name">
+                    <span className="cos-item-sample hero-name flex max-w-full flex-wrap items-center gap-x-3 gap-y-1.5 text-[22px] font-bold wrap-anywhere">
                       <Username user={{ ...me!, cosmetics: [sample] }} font={me?.usernameFont ?? "default"} />
                     </span>
                   )}
                   <b>{name}</b>
                 </button>
                 {eq && c.colors.length > 1 && (
-                  <div className="cos-swatches" role="group" aria-label={t("settings.cosmeticColour", { name })}>
+                  <div
+                    className="cos-swatches flex flex-wrap justify-center gap-[6px] px-[12px]"
+                    role="group"
+                    aria-label={t("settings.cosmeticColour", { name })}
+                  >
                     {c.colors.map((color) => (
                       <button
                         type="button"
                         key={color}
-                        className="cos-swatch"
+                        className="cos-swatch size-[22px] cursor-pointer border-2 border-transparent bg-[var(--swatch,#888)] p-0
+                          [box-shadow:inset_0_0_0_1px_rgba(0,0,0,0.3)] aria-pressed:border-[color:var(--text,#fff)]
+                          aria-pressed:[outline:2px_solid_rgba(0,0,0,0.35)] aria-pressed:outline-offset-0
+                          focus-visible:[outline:2px_solid_var(--accent,#6af4db)] focus-visible:outline-offset-[2px]
+                          aria-pressed:focus-visible:[outline:2px_solid_var(--accent,#6af4db)]
+                          aria-pressed:focus-visible:outline-offset-[2px]"
                         style={
                           {
                             "--swatch": COSMETIC_COLORS[color] ?? "#888",

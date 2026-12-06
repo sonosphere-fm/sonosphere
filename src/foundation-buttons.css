@@ -1,3 +1,4 @@
+/* Shared class variants for plain buttons and links outside the kit. */
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-[6px] [background:var(--accent)];
@@ -40,5 +41,24 @@
   .link.on {
     @apply text-site-ink;
     @apply [font-weight:700];
+  }
+}
+
+@layer components {
+  /* Keep state colors in the same cascade as hero and custom-profile buttons. */
+  .love:hover,
+  .love.on {
+    @apply text-site-link;
+  }
+}
+
+/* Shared by native kit inputs and the standalone picker and composer controls. */
+@layer components {
+  .native-input {
+    border: 1px solid var(--edge);
+    @apply [background:var(--card)];
+    @apply p-[8px_10px];
+    @apply rounded-[0];
+    @apply max-w-full;
   }
 }

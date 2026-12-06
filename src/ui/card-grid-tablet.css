@@ -1,8 +1,0 @@
-@layer components {
-  @media (max-width: 700px) {
-    .cardgrid[data-cols="6"],
-    .cardgrid[data-cols="5"] {
-      @apply grid-cols-4;
-    }
-  }
-}

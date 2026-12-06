@@ -90,7 +90,7 @@ export function Orphans() {
           const toggleAll = () => setPicked(new Set(all ? [] : d.items.map((x) => x.id)));
           return (
             <>
-              <div className="bulk-bar">
+              <div className="bulk-bar mb-[8px] flex min-h-[36px] flex-wrap items-center gap-[12px] [&_:is(.form-error,.form-ok)]:m-0">
                 <b>{t(ORPHAN_COUNT[kind], { count: d.total })}</b>
                 {d.total > d.items.length && (
                   <span className="muted small">{t("admin.showingNewest", { count: d.items.length })}</span>
@@ -129,7 +129,9 @@ export function Orphans() {
                           <td className="num muted small">
                             {x.basePlaycount ? t("admin.importedPlays", { count: x.basePlaycount }) : ""}
                           </td>
-                          <td className="nowrap muted small">{t("admin.addedAgo", { ago: ago(x.createdAt) })}</td>
+                          <td className="whitespace-nowrap muted small">
+                            {t("admin.addedAgo", { ago: ago(x.createdAt) })}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

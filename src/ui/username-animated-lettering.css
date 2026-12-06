@@ -1,65 +1,7 @@
-[data-name-fx="shimmer"],
-[data-name-fx="spotlight"] {
-  @apply bg-clip-text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: none;
-}
-[data-name-fx="shimmer"] {
-  background-image:
-    linear-gradient(100deg, transparent 40%, #ffcf33 47%, #fff3b0 50%, #ffcf33 53%, transparent 60%),
-    linear-gradient(var(--ink), var(--ink));
-  background-size:
-    200% 100%,
-    100% 100%;
-  background-position:
-    150% 0,
-    0 0;
-  background-repeat: no-repeat, no-repeat;
-}
-[data-name-fx="vapor"] {
-  text-shadow:
-    -1px 0 #f27bb5b3,
-    1px 0 #43e0f0b3;
-}
-[data-name-fx="halo"] {
-  color: color-mix(in srgb, #fff 80%, var(--accent));
-  text-shadow:
-    0 0 2px color-mix(in srgb, var(--accent) 80%, transparent),
-    0 0 8px color-mix(in srgb, var(--accent) 45%, transparent),
-    0 0 22px color-mix(in srgb, var(--accent) 20%, transparent);
-}
-[data-name-fx="echo"] {
-  text-shadow:
-    0.06em 0.06em 0 color-mix(in srgb, var(--accent) 50%, transparent),
-    0.12em 0.12em 0 color-mix(in srgb, var(--accent) 22%, transparent);
-}
 @property --cos-spot {
   syntax: "<percentage>";
   inherits: false;
   initial-value: -20%;
-}
-[data-name-fx="spotlight"] {
-  background-image: radial-gradient(circle at var(--cos-spot) 50%, var(--ink) 0 16%, var(--muted) 46%);
-  @apply bg-no-repeat;
-}
-[data-name-fx="cascade"] > span,
-[data-name-fx="marquee"] > span {
-  @apply inline-block whitespace-pre;
-}
-[data-name-fx="decrypt"] {
-  @apply inline-block;
-}
-.cos-decrypt-real {
-  @apply relative;
-}
-.cos-decrypt-scramble {
-  @apply absolute;
-  @apply inset-[0px];
-  @apply opacity-0;
-  @apply whitespace-pre;
-  @apply pointer-events-none;
-  user-select: none;
 }
 .profile-theme[data-effects-active="on"] .hero-name [data-name-fx="shimmer"] {
   animation: cos-shimmer 4s linear infinite;

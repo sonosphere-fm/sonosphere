@@ -2,8 +2,9 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ago, num, useApi, useTitle } from "../lib";
 import { locale } from "../i18n";
-import { Async, Avatar, Section, Stat } from "../ui/base";
+import { Async, Avatar, Section, Stat, sidebarClass } from "../ui/base";
 import { BarChart } from "../ui/charts";
+import { evenColumnTracks, sidebarColumns } from "../ui/column-classes";
 import { FACTS, PEOPLE, PERSON, TILES, adminUrl } from "./common";
 import { AuditList } from "./audit";
 import { t } from "./i18n";
@@ -35,7 +36,7 @@ function DashboardCharts({ rows, language }: { rows: DashboardData["series"]; la
   );
 
   return (
-    <div className="cols even gap-x-8 gap-y-2 [&_.section]:mb-[18px]">
+    <div className={`cols even ${evenColumnTracks} gap-x-8 gap-y-2 [&_.section]:mb-[18px]`}>
       <Section title={t("admin.scrobblesPerDay")}>
         <BarChart data={series.scrobbles} height={110} every={5} />
       </Section>
@@ -108,11 +109,11 @@ export function Dashboard() {
               />
             </div>
             <DashboardCharts rows={d.series} language={locale()} />
-            <div className="cols mt-2">
+            <div className={`${sidebarColumns} mt-2`}>
               <Section title={t("admin.recentStaffActions")} more="/admin/audit" moreLabel={t("admin.navAudit")}>
                 <AuditList items={d.recentActions} empty={t("admin.noStaffActions")} />
               </Section>
-              <aside className="side">
+              <aside className={sidebarClass}>
                 <Section title={t("admin.newestMembers")} more="/admin/users">
                   <ul className={PEOPLE}>
                     {d.recentUsers.map((u) => (

@@ -162,3 +162,12 @@
     opacity: 0.85;
   }
 }
+
+@keyframes cos-pixel-meter {
+  from {
+    opacity: 0.38;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -50,9 +50,9 @@ const FLAGS: Record<Locale, ComponentType<{ className?: string }>> = {
 };
 
 function LanguageIcon({ value }: { value: string }) {
-  if (!isLocale(value)) return <Globe size={18} className="language-icon" aria-hidden />;
+  if (!isLocale(value)) return <Globe size={18} className="language-icon w-[21px] flex-none" aria-hidden />;
   const Flag = FLAGS[value];
-  return <Flag className="flag language-icon" />;
+  return <Flag className="flag language-icon block h-[14px] w-[21px] flex-none [box-shadow:0_0_0_1px_var(--inset)]" />;
 }
 
 const trigger =
@@ -74,7 +74,7 @@ export function LanguageMenu() {
       switchLocale(next);
     });
   return (
-    <span className="footer-theme inline-flex items-center gap-2.5">
+    <span className="footer-theme inline-flex items-center gap-2.5 [&_.form-error]:m-0 [&_.form-error]:text-[12px] [&_.form-error]:text-[#ff8f7d]">
       <DropdownMenu
         placement="above"
         alignment="start"
@@ -91,7 +91,7 @@ export function LanguageMenu() {
             key={v}
             label={label}
             icon={<LanguageIcon value={v} />}
-            className={v === value ? "language-current" : undefined}
+            className={v === value ? "language-current text-site-sun font-semibold" : undefined}
             onClick={() => change(v)}
           />
         ))}

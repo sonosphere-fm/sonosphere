@@ -1,8 +1,0 @@
-@layer components {
-  .card {
-    border: 1px solid var(--line);
-    @apply p-[18px];
-    background: var(--card);
-    @apply mb-[16px];
-  }
-}

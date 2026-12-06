@@ -1,4 +1,5 @@
 import { Fragment, useState, type FormEvent } from "react";
+import { sidebarColumns } from "../ui/column-classes";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import type {
   BanResult,
@@ -19,7 +20,7 @@ import { countryNameOf } from "../../shared/countries";
 import { LeftIcon, RightIcon } from "../icons";
 import { Button, Textarea } from "../kit";
 import { ago, api, dateTime, num, qs, useApi, useAuth, userUrl, useTitle } from "../lib";
-import { Async, Avatar, Section, Stat } from "../ui/base";
+import { Async, Avatar, badgeClass, Section, Stat, sidebarClass } from "../ui/base";
 import { CountryLabel } from "../ui/country-label";
 import { Username } from "../ui/username";
 import { UserAccessSection } from "./access";
@@ -61,7 +62,10 @@ const POLICY: Record<string, AdminKey> = {
 };
 const NOTE_FORM = "flex gap-[10px] items-start mb-2 max-[860px]:flex-col max-[860px]:items-stretch";
 const STAFF_NOTE = cx("py-[10px] px-3 mb-2 bg-[light-dark(#fffbea,#2a2718)]", "border-s-[3px] border-s-site-sun");
+const NOTICE =
+  "notice [margin:0_0_20px] border-s-[3px] border-s-site-accent bg-[light-dark(#f6f3ee,#121636)] px-[14px] py-[10px]";
 const ACTIONS = "flex flex-col items-stretch gap-2 *:w-full";
+const DM_ACTIONS = `${ACTIONS} adm-dm-act flex-wrap mt-[8px]`;
 
 export function UserDetail() {
   const name = useParams().name!;
@@ -262,13 +266,13 @@ export function UserDetail() {
                 )}
               </div>
               {u.banned && (
-                <p className="notice">
+                <p className={NOTICE}>
                   {u.banReason
                     ? t("admin.bannedNoticeReason", { ago: u.bannedAt ? ago(u.bannedAt) : "", reason: u.banReason })
                     : t("admin.bannedNotice", { ago: u.bannedAt ? ago(u.bannedAt) : "" })}
                 </p>
               )}
-              {u.suspended && !u.banned && <p className="notice">{t("admin.suspendedNotice")}</p>}
+              {u.suspended && !u.banned && <p className={NOTICE}>{t("admin.suspendedNotice")}</p>}
               <div className={TILES}>
                 <Stat
                   label={t("admin.colScrobbles")}
@@ -284,7 +288,7 @@ export function UserDetail() {
                   hint={t("admin.inTotal", { total: d.reportsAgainst.length })}
                 />
               </div>
-              <div className="cols">
+              <div className={sidebarColumns}>
                 <div className="main">
                   {can("labels.manage") && <ManageUserLabels name={u.username} />}
                   {can("users.rename") && <ManageUsernames key={u.username} name={u.username} onChange={q.reload} />}
@@ -295,8 +299,8 @@ export function UserDetail() {
                     </p>
                     <form className={NOTE_FORM} onSubmit={addNote}>
                       <fieldset disabled={!can("notes.manage")}>
-                        <div className="field-block flex-1 min-w-0">
-                          <label className="field-label" htmlFor="internal-note">
+                        <div className="flex w-full min-w-0 flex-1 flex-col gap-[4px]">
+                          <label className="text-[14px] font-semibold" htmlFor="internal-note">
                             {t("admin.addNotePlaceholder")}
                           </label>
                           <Textarea
@@ -366,7 +370,7 @@ export function UserDetail() {
                     </Section>
                   )}
                 </div>
-                <aside className="side">
+                <aside className={sidebarClass}>
                   <Section title={t("admin.account")}>
                     <dl className={FACTS}>
                       {u.email !== undefined && (
@@ -423,7 +427,7 @@ export function UserDetail() {
                   <Section title={t("admin.probation")}>
                     <Probation trust={d.trust} />
                     {!d.trust.staff && !u.banned && (
-                      <div className={`${ACTIONS} adm-dm-act`}>
+                      <div className={DM_ACTIONS}>
                         {d.trust.probation ? (
                           <Button kind="btn ghost" type="button" onClick={endProbation}>
                             {t("admin.endProbation")}
@@ -437,7 +441,7 @@ export function UserDetail() {
                     )}
                   </Section>
                   <Section title={t("admin.directMessages")}>
-                    {d.dm.muted && <p className="notice small">{t("admin.messagingTurnedOff")}</p>}
+                    {d.dm.muted && <p className={`${NOTICE} small`}>{t("admin.messagingTurnedOff")}</p>}
                     <dl className={FACTS}>
                       <dt>{t("admin.conversations")}</dt>
                       <dd>
@@ -482,7 +486,7 @@ export function UserDetail() {
                       <dd>{POLICY[d.dm.policy] ? t(POLICY[d.dm.policy]) : d.dm.policy}</dd>
                     </dl>
                     {!staffTarget && !locked && (
-                      <div className={`${ACTIONS} adm-dm-act`}>
+                      <div className={DM_ACTIONS}>
                         {d.dm.muted ? (
                           <Button kind="btn ghost" type="button" onClick={allowMessaging}>
                             {t("admin.allowMessagingAgain")}
@@ -650,7 +654,7 @@ function ReportMini({ items, empty, show }: { items: ReportBrief[]; empty: strin
         return (
           <li key={r.id}>
             <span>
-              <span className="badge">{reasonLabel(r.reason)}</span>{" "}
+              <span className={badgeClass}>{reasonLabel(r.reason)}</span>{" "}
               <span className={TYPE_LABEL}>{typeLabel(r.type)}</span> {r.where}
             </span>
             <span className="muted small">
@@ -665,11 +669,11 @@ function ReportMini({ items, empty, show }: { items: ReportBrief[]; empty: strin
 }
 function IpList({ ips }: { ips: StaffUserIp[] }) {
   return (
-    <ul className="admin-ips">
+    <ul className="admin-ips list-none m-0 p-0 grid gap-[6px]">
       {ips.map((ip, i) => (
         <li key={i}>
           <span>{ip.masked}</span> <span className="muted">{ago(ip.lastAt)}</span>
-          {ip.banned && <span className="badge">{t("admin.ipBannedNetwork")}</span>}
+          {ip.banned && <span className={`${badgeClass} ml-[6px]`}>{t("admin.ipBannedNetwork")}</span>}
           {ip.shared.length > 0 && (
             <div className="muted">
               {tx("admin.ipAlsoUsedBy", {

@@ -117,7 +117,7 @@ const X = /* @__PURE__ */ phosphorIcon(xSvg);
 const XCircle = /* @__PURE__ */ phosphorIcon(xCircleSvg);
 
 const mk = (C: Icon) => () => <C className="ico" aria-hidden />;
-const directional = (C: Icon) => () => <C className="ico flip-rtl" aria-hidden />;
+const directional = (C: Icon) => () => <C className="ico flip-rtl [[dir=rtl]_&]:[transform:scaleX(-1)]" aria-hidden />;
 
 export const RightIcon = /* @__PURE__ */ directional(ArrowRight);
 export const SearchIcon = /* @__PURE__ */ mk(MagnifyingGlass);
@@ -185,7 +185,10 @@ const srOnly = "absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)] [clip-pa
 /** An arrow between two words, as in "old > new". Screen readers hear `say`. */
 export const Arrow = ({ say = t("common.arrowTo") }: { say?: string }) => (
   <span className="arrow">
-    <ArrowRight className="ico flip-rtl" aria-hidden />
+    <ArrowRight
+      className="ico flip-rtl [[dir=rtl]_&]:[transform:scaleX(-1)] size-[0.85em] [margin:0_0.3em] align-[-0.1em]"
+      aria-hidden
+    />
     <span className={srOnly}>{say}</span>
   </span>
 );
@@ -198,8 +201,15 @@ export const arrowed = (s: string | null) => {
   return s.split(SEP).flatMap((p, i) => (i ? [<Arrow key={i} />, p] : [p]));
 };
 
+const pageSpinner =
+  "spinner page-spinner flex justify-center py-[96px] text-[color:light-dark(var(--link),var(--sun))] " +
+  "animate-[appear_0s_linear_0.15s_both] [#root>&]:animate-none";
+
 export const Spinner = ({ page }: { page?: boolean }) => (
-  <div className={page ? "spinner page-spinner" : "spinner"} role="status" aria-label={t("common.loading")}>
-    <CircleNotch aria-hidden />
+  <div className={page ? pageSpinner : "spinner"} role="status" aria-label={t("common.loading")}>
+    <CircleNotch
+      className={`${page ? "size-[32px]" : "size-[20px]"} animate-[spin_0.7s_linear_infinite]`}
+      aria-hidden
+    />
   </div>
 );

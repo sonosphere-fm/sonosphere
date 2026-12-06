@@ -27,6 +27,12 @@ import {
   Head,
   Older,
   moreButton,
+  closedMessageClass,
+  conversationScrollClass,
+  conversationStartClass,
+  messageItemClass,
+  messageListClass,
+  messageMetadataClass,
   setBlocked,
   useConversationMute,
   useMarkRead,
@@ -60,7 +66,7 @@ function DirectTyping({
   useEffect(() => () => clearTimeout(typingTimer.current), []);
   useTypingScroll(scroller, Number(typing));
   return typing ? (
-    <p className="dm-typing muted small" role="status">
+    <p className="dm-typing muted small [margin:10px_4px_0]" role="status">
       {tx("messages.isTyping", { name: <Username user={other} /> })}
     </p>
   ) : null;
@@ -138,8 +144,8 @@ export function Conversation({ id, back }: { id: number; back: string }) {
 
   if (q.error) {
     return (
-      <div className="dm-blank muted">
-        <p>{q.error.message}</p>
+      <div className="dm-blank muted m-auto p-[24px] text-center">
+        <p className="my-[8px] mx-0">{q.error.message}</p>
         <Link to="/messages">{t("messages.backToMessages")}</Link>
       </div>
     );
@@ -249,15 +255,15 @@ export function Conversation({ id, back }: { id: number; back: string }) {
   } else if (d.blocked) {
     footer = <Blocked name={other.username} onUnblock={unblock} />;
   } else if (!d.can) {
-    footer = <p className="dm-closed muted">{d.why}</p>;
+    footer = <p className={closedMessageClass}>{d.why}</p>;
   } else if (thread.left === 0) {
-    footer = <p className="dm-closed muted">{tx("messages.requestSent", { name: <Username user={other} /> })}</p>;
+    footer = <p className={closedMessageClass}>{tx("messages.requestSent", { name: <Username user={other} /> })}</p>;
   } else {
     const typingPing = thread.status === "active" ? { t: "typing" as const, thread: id } : undefined;
     footer = (
       <>
         {thread.left != null && (
-          <p className="dm-closed muted small">
+          <p className={`${closedMessageClass} small`}>
             {tx("messages.requestLeft", { name: <Username user={other} />, count: thread.left })}
           </p>
         )}
@@ -298,12 +304,12 @@ export function Conversation({ id, back }: { id: number; back: string }) {
           )}
         </DropdownMenu>
       </Head>
-      <div className="dm-scroll" ref={scroller} onScroll={onScroll}>
+      <div className={conversationScrollClass} ref={scroller} onScroll={onScroll}>
         <Older more={shown.more} older={older} failed={olderFailed} loadOlder={loadOlder} />
         {!shown.more && (
-          <p className="dm-start muted small">{tx("messages.startWith", { name: <Username user={other} /> })}</p>
+          <p className={conversationStartClass}>{tx("messages.startWith", { name: <Username user={other} /> })}</p>
         )}
-        <ol className="dm-msgs">
+        <ol className={messageListClass}>
           {shown.messages.map((m, i) => {
             const prev = shown.messages[i - 1];
             const mine = m.from === me!.id;
@@ -314,7 +320,7 @@ export function Conversation({ id, back }: { id: number; back: string }) {
                 data-message-id={m.id}
                 data-message-target={target === m.id || undefined}
                 tabIndex={target === m.id ? -1 : undefined}
-                className={`${mine ? "mine" : "theirs"}${joined ? " joined" : ""}`}
+                className={`${messageItemClass} ${mine ? "mine" : "theirs"}${joined ? " joined" : ""}`}
               >
                 <DayDivider prev={prev} at={m.at} />
                 <Bubble
@@ -332,7 +338,7 @@ export function Conversation({ id, back }: { id: number; back: string }) {
                   onReact={react}
                 />
                 {lastMine?.id === m.id && thread.status === "active" && thread.seen >= m.id && (
-                  <div className="dm-meta muted small">{t("messages.seen")}</div>
+                  <div className={messageMetadataClass}>{t("messages.seen")}</div>
                 )}
               </li>
             );

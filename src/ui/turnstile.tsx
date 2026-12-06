@@ -99,7 +99,7 @@ function HumanCheck({
 
   return (
     <Modal title={t("auth.robotRequired")} onClose={onClose} width={380}>
-      <div className="turnstile human-check">
+      <div className="turnstile human-check min-h-[65px] w-full">
         <div ref={box} />
         <p role="status" className="muted small" hidden={state !== "loading"}>
           {state === "loading" ? t("auth.robotLoading") : ""}

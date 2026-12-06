@@ -4,9 +4,32 @@ import { Button } from "../../kit";
 import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, type MouseEvent } from "react";
 import { albumUrl, artistUrl, num, qs, tagUrl, TITLES, trackUrl, useApi, useParam, useTitle } from "../../lib";
-import { Art, Async, DateRange, Empty, ErrorBox, Pager, Section, useRange } from "../../ui/base";
+import {
+  Art,
+  Async,
+  DateRange,
+  Empty,
+  ErrorBox,
+  Pager,
+  Section,
+  sectionMoreClass,
+  sidebarClass,
+  toolbarClass,
+  useRange,
+  pageTitleClass,
+} from "../../ui/base";
+import { tabsClass } from "../../ui/tab-classes";
+import { evenColumns, sidebarColumns } from "../../ui/column-classes";
 import { EventList } from "../../ui/events";
-import { RankList, TrackList } from "../../ui/lists";
+import {
+  chartBarCellClass,
+  chartBarClass,
+  chartNameCellClass,
+  chartRankCellClass,
+  chartTableClass,
+  RankList,
+  TrackList,
+} from "../../ui/lists";
 import { TagChips } from "../../ui/tags";
 import type { ChartTag, Charts as ChartsData, ChartsOverview as ChartsOverviewData } from "../../../shared/home";
 import type { TopAlbum, TopArtist, TopTrack } from "../../../shared/listening";
@@ -113,7 +136,7 @@ function ChartCol(props: ChartColProps) {
               count={kind === "tag" ? "count" : "listeners"}
             />
           )}
-          <Link className="more" to={more}>
+          <Link className={sectionMoreClass} to={more}>
             {moreLabel} <RightIcon />
           </Link>
         </>
@@ -124,9 +147,9 @@ function ChartCol(props: ChartColProps) {
 
 function OverviewCols({ data, p }: { data: ChartsOverviewData; p: string }) {
   return (
-    <div className="cols">
+    <div className={sidebarColumns}>
       <div className="main">
-        <div className="cols even">
+        <div className={evenColumns}>
           <ChartCol
             title={t("music.topTracksTitle")}
             moreLabel={t("music.moreTopTracks")}
@@ -142,7 +165,7 @@ function OverviewCols({ data, p }: { data: ChartsOverviewData; p: string }) {
             more={`/charts?kind=artists${p}`}
           />
         </div>
-        <div className="cols even">
+        <div className={evenColumns}>
           <ChartCol
             title={t("music.topAlbumsTitle")}
             moreLabel={t("music.moreTopAlbums")}
@@ -159,7 +182,7 @@ function OverviewCols({ data, p }: { data: ChartsOverviewData; p: string }) {
           />
         </div>
       </div>
-      <aside className="side">
+      <aside className={sidebarClass}>
         <Section title={t("music.comingUp")} more="/events">
           <EventList items={data.events} />
         </Section>
@@ -189,9 +212,9 @@ function ChartsOverview() {
   };
   return (
     <div className="wrap page">
-      <h1 className="page-title">{t("music.charts")}</h1>
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("music.charts")}</h1>
       <div className="flex items-end justify-between gap-3 flex-wrap max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-0">
-        <nav className="tabs max-w-full max-[700px]:self-stretch">
+        <nav className={`${tabsClass} mb-6 max-w-full max-[700px]:self-stretch`}>
           {chartPeriods().map(([k, l]) => (
             <Button key={k} kind={k === period ? "active" : ""} onClick={() => setPeriod(k)}>
               {l}
@@ -218,18 +241,18 @@ function ChartsOverview() {
 
 function TagTable({ tags, from }: { tags: ChartTag[]; from: number }) {
   return (
-    <table className="chartlist">
+    <table className={chartTableClass}>
       <tbody>
         {tags.map((tag, i) => (
           <tr key={tag.name}>
-            <td className="c-rank">{from + i}</td>
-            <td className="c-name">
+            <td className={chartRankCellClass}>{from + i}</td>
+            <td className={chartNameCellClass}>
               <Link className="strong" to={tagUrl(tag.name)}>
                 {tag.name}
               </Link>
             </td>
-            <td className="c-bar">
-              <span className="bar">
+            <td className={chartBarCellClass}>
+              <span className={chartBarClass}>
                 <span style={{ width: `${(tag.count / tags[0].count) * 100}%` }} />
                 <b>{num(tag.count)}</b> <em>{t("music.taggings", { count: tag.count })}</em>
               </span>
@@ -250,9 +273,9 @@ function ChartList() {
   const q = useApi<ChartsData>(`/charts${qs({ kind, ...(kind === "tags" ? {} : range), page, limit: 50 })}`);
   return (
     <div className="wrap page">
-      <h1 className="page-title">{t("music.charts")}</h1>
-      <div className="toolbar">
-        <nav className="tabs">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("music.charts")}</h1>
+      <div className={toolbarClass}>
+        <nav className={tabsClass}>
           {["", ...LIST_KINDS].map((k) => (
             <Button key={k} kind={k === kind ? "active" : ""} onClick={() => setKind(k)}>
               {listKindLabel(k)}

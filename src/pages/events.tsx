@@ -6,7 +6,8 @@ import { t, tx } from "../i18n";
 import { Button, Input } from "../kit";
 import { qs, TITLES, useApi, useAuth, useParam, useTitle } from "../lib";
 import { logger } from "../../shared/log";
-import { Async, Pager } from "../ui/base";
+import { Async, Pager, inlineFormClass, toolbarClass, pageTitleClass } from "../ui/base";
+import { subTabsClass } from "../ui/tab-classes";
 import { CountryLabel } from "../ui/country-label";
 import { EventCalendar } from "../ui/event-calendar";
 import { EventList } from "../ui/events";
@@ -168,14 +169,14 @@ export function EventsPage() {
 
   return (
     <div className="wrap page">
-      <div className="toolbar">
-        <h1 className="page-title">{t("events.title")}</h1>
+      <div className={toolbarClass}>
+        <h1 className={`${pageTitleClass} mb-0`}>{t("events.title")}</h1>
         <Button kind="btn" href="/events/add">
           <PlusIcon /> {t("events.addEvent")}
         </Button>
       </div>
-      <div className="toolbar">
-        <nav className="tabs sub">
+      <div className={toolbarClass}>
+        <nav className={subTabsClass}>
           <Button kind={when !== "past" && when !== "near" ? "active" : ""} onClick={() => setWhen("upcoming")}>
             {t("events.upcoming")}
           </Button>
@@ -186,7 +187,7 @@ export function EventsPage() {
             {t("events.past")}
           </Button>
         </nav>
-        <form className="inline-form" onSubmit={filter}>
+        <form className={inlineFormClass} onSubmit={filter}>
           <Input
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -195,7 +196,7 @@ export function EventsPage() {
           />
           <Button kind="btn ghost small">{t("events.filter")}</Button>
           {me && (
-            <label className="check">
+            <label className="check ms-[10px] items-center gap-[8px] leading-[24px] [@media(max-width:640px)]:ms-0">
               <Input type="checkbox" checked={!!mine} onChange={(e) => setMine(e.target.checked ? "1" : "")} />{" "}
               {t("events.artistsIListenTo")}
             </label>

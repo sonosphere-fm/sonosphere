@@ -1,8 +1,0 @@
-html[data-profile-shell="custom"] .site-banner {
-  background: var(--profile-surface);
-  @apply text-site-ink;
-  border-color: var(--edge);
-}
-html[data-profile-shell="custom"] .site-banner:is(.warning, .impersonation) {
-  border-inline-start: 4px solid var(--profile-text);
-}

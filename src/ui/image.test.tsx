@@ -61,6 +61,6 @@ test("falls back to the normal placeholder when no error fallback is given", () 
 
 test("lazy loading and extra classes are the defaults", () => {
   const $ = load(renderToStaticMarkup(<ImageWithFallback src="/cover" alt="" className="art" />));
-  expect($(".image-frame").attr("class")).toBe("image-frame art");
+  expect($(".image-frame").is(".art")).toBe(true);
   expect($("img").attr("loading")).toBe("lazy");
 });

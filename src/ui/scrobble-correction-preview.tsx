@@ -27,10 +27,10 @@ export function CorrectionPreview({
   const examples = preview.examples[scope];
 
   return (
-    <section className="scrobble-correction-preview small">
+    <section className="scrobble-correction-preview small w-full wrap-anywhere">
       <h3>{t("player.correctionPreview")}</h3>
       <p>{t("player.correctionScopeSummary", { count: preview[scope], shown: examples.length })}</p>
-      <ul>
+      <ul className="[list-style:none] my-2 p-0">
         {examples.map((before) => {
           const after = {
             artist: norm(artist) === norm(before.artist) ? before.artist : artist,
@@ -38,7 +38,7 @@ export function CorrectionPreview({
             album: replaceAlbum && norm(album) !== norm(before.album ?? "") ? album || null : before.album,
           };
           return (
-            <li key={before.id}>
+            <li key={before.id} className="border-t border-site-line py-1.5">
               <div className="muted">{dateTime(before.playedAt)}</div>
               <div>{t("player.correctionBefore", { names: names(before) })}</div>
               <div>

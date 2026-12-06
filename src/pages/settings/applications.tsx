@@ -44,7 +44,7 @@ import type {
 } from "../../../shared/spotify";
 import type { MusicConnectBody, MusicKind, MusicStatus } from "../../../shared/music";
 import { Arrow, ChevDownIcon, ChevronIcon, Spinner } from "../../icons";
-import { Async, Section, useAction } from "../../ui/base";
+import { Async, badgeClass, badgeOffClass, badgeWarnClass, Section, useAction } from "../../ui/base";
 import { CheckOption } from "./shared";
 
 const clock = (at: number) => new Date(at * 1000).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
@@ -248,9 +248,9 @@ function MusicServerSettings() {
   let badge = null;
   if (q.data)
     badge = q.data.connected ? (
-      <span className="badge">{t("settings.badgeConnected")}</span>
+      <span className={badgeClass}>{t("settings.badgeConnected")}</span>
     ) : (
-      <span className="badge off">{t("settings.badgeNotConnected")}</span>
+      <span className={badgeOffClass}>{t("settings.badgeNotConnected")}</span>
     );
 
   return (
@@ -462,12 +462,12 @@ function SpotifySettings() {
 
   let badge = null;
   if (q.data) {
-    if (!q.data.enabled) badge = <span className="badge off">{t("settings.badgeDisabled")}</span>;
-    else if (q.data.link?.broken) badge = <span className="badge warn">{t("settings.badgeNeedsAttention")}</span>;
+    if (!q.data.enabled) badge = <span className={badgeOffClass}>{t("settings.badgeDisabled")}</span>;
+    else if (q.data.link?.broken) badge = <span className={badgeWarnClass}>{t("settings.badgeNeedsAttention")}</span>;
     else if (q.data.link && spotifySyncFailed(q.data.link)) {
-      badge = <span className="badge warn">{t("settings.spotifySyncIssue")}</span>;
-    } else if (q.data.link) badge = <span className="badge">{t("settings.badgeAuthorized")}</span>;
-    else badge = <span className="badge off">{t("settings.badgeNotConnected")}</span>;
+      badge = <span className={badgeWarnClass}>{t("settings.spotifySyncIssue")}</span>;
+    } else if (q.data.link) badge = <span className={badgeClass}>{t("settings.badgeAuthorized")}</span>;
+    else badge = <span className={badgeOffClass}>{t("settings.badgeNotConnected")}</span>;
   }
 
   return (
@@ -743,10 +743,11 @@ function DiscordSettings() {
     const pd = p.data.enabled ? p.data : null;
     const presenceOn = !!pd?.link && pd.link.on && !pd.link.broken;
     const inboundOn = q.data.enabled && q.data.on && q.data.inServer;
-    if (!q.data.enabled && !p.data.enabled) badge = <span className="badge off">{t("settings.badgeDisabled")}</span>;
-    else if (pd?.link?.broken) badge = <span className="badge warn">{t("settings.badgeNeedsAttention")}</span>;
-    else if (presenceOn || inboundOn) badge = <span className="badge">{t("settings.badgeConnected")}</span>;
-    else badge = <span className="badge off">{t("settings.badgeNotConnected")}</span>;
+    if (!q.data.enabled && !p.data.enabled)
+      badge = <span className={badgeOffClass}>{t("settings.badgeDisabled")}</span>;
+    else if (pd?.link?.broken) badge = <span className={badgeWarnClass}>{t("settings.badgeNeedsAttention")}</span>;
+    else if (presenceOn || inboundOn) badge = <span className={badgeClass}>{t("settings.badgeConnected")}</span>;
+    else badge = <span className={badgeOffClass}>{t("settings.badgeNotConnected")}</span>;
   }
 
   return (

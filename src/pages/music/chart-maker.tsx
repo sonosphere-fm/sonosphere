@@ -8,7 +8,7 @@ import { ChevDownIcon } from "../../icons";
 import { Button, Input, Select } from "../../kit";
 import { api, copyText, TITLES, useAuth, useTitle } from "../../lib";
 import { DatePicker } from "../../datepicker";
-import { dayStart, Section } from "../../ui/base";
+import { dayStart, Section, pageTitleClass } from "../../ui/base";
 import { CHART_MAX_SIDE, type ChartReply, type ChartRequest } from "../../../shared/charts";
 
 type Chart = { url: string; name: string; width: number; height: number; count: number; description: string };
@@ -228,7 +228,7 @@ export function ChartMaker() {
 
   return (
     <div className="wrap page">
-      <h1 className="page-title">{t("music.chartMaker")}</h1>
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("music.chartMaker")}</h1>
       <form
         className="[&_label]:grid [&_label]:gap-[6px] [&_label]:text-[14px] [&_label:not(.check)]:font-semibold"
         onSubmit={generate}
@@ -299,7 +299,7 @@ export function ChartMaker() {
             {t("music.chartMake")}
           </Button>
           {form.period === "custom" && (
-            <span className="daterange col-span-full">
+            <span className="daterange col-span-full flex flex-wrap items-center gap-[8px_14px] text-[15px] text-site-muted">
               <label>
                 {t("user.from")}{" "}
                 <DatePicker

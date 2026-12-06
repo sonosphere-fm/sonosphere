@@ -2,9 +2,10 @@ import { useState, type FormEvent } from "react";
 import { Button } from "../kit";
 import { Link } from "react-router-dom";
 import { api, qs, TITLES, useApi, useAuth, userUrl, useTitle } from "../lib";
-import { Art, Async, Section, useAction } from "../ui/base";
+import { Art, Async, Section, useAction, pageTitleClass } from "../ui/base";
 import { Suggest } from "../ui/suggest";
 import { TrackList } from "../ui/lists";
+import { evenColumns } from "../ui/column-classes";
 import { DatePicker, toLocal } from "../datepicker";
 import { t, tx } from "../i18n";
 import type { ScrobbleResponse } from "../../shared/listening";
@@ -75,8 +76,8 @@ function ScrobbleForm() {
 
   return (
     <div className="wrap page">
-      <h1 className="page-title">{t("player.scrobble")}</h1>
-      <div className="cols even">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{t("player.scrobble")}</h1>
+      <div className={evenColumns}>
         <div>
           <Section title={t("player.scrobbleManually")}>
             <form className="form card" onSubmit={submit}>

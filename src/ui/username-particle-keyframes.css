@@ -40,3 +40,16 @@
     transform: translate(0.25em, -1.2em) scale(0.1);
   }
 }
+
+.profile-theme[data-effects-active="on"] .hero-name .cos-name-particles i {
+  animation: cos-sparkle-trail 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--particle) * -0.37s);
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="frost"] .cos-name-particles i {
+  animation-name: cos-snow-drift;
+  animation-duration: 4s;
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="fire"] .cos-name-particles i {
+  animation-name: cos-ember-rise;
+  animation-duration: 2s;
+}

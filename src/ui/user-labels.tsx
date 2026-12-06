@@ -58,7 +58,15 @@ function Labels({ name, all, large }: { name: string; all?: boolean; large?: boo
     .filter((label): label is UserLabel => !!label);
   if (!labels.length) return null;
   return (
-    <span className="user-labels">
+    <span
+      className="user-labels ms-[8px] inline-flex flex-wrap items-center gap-[5px]
+        [.userlist-name:not(:has([data-name-fx]))_&]:flex-none [.userlist-name_&]:flex-nowrap
+        [:is(.dm-thread-top_b,.userlist-name):has([data-name-fx])_&]:min-w-0
+        [:is(.dm-thread-top_b,.userlist-name):has([data-name-fx])_&]:[flex:0_1_auto]
+        [:is(.dm-thread-top_b,.userlist-name):has([data-name-fx])_&]:flex-nowrap
+        [:is(.dm-thread-top_b,.userlist-name):has([data-name-fx])_&]:overflow-hidden
+        [.hero-name_&]:m-0 [.hero-name_&]:gap-1.5"
+    >
       {labels.map((label) => (
         <UserLabelBadge key={label.id} label={label} large={large} />
       ))}

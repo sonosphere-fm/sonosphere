@@ -1,8 +1,0 @@
-@layer components {
-  .feed li.unread {
-    background: var(--accent-faint);
-    border-inline-start: 3px solid var(--accent);
-    margin: 0 -13px;
-    padding-inline: 10px 13px;
-  }
-}

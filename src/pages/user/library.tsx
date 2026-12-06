@@ -1,12 +1,37 @@
 import { Username } from "../../ui/username";
+import { sidebarColumns } from "../../ui/column-classes";
 import { type FormEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Input } from "../../kit";
+import { Button, Input, pagerClass } from "../../kit";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { api, artistUrl, date, invalidateAll, enc, num, qs, useApi, userUrl } from "../../lib";
 import { t, tx } from "../../i18n";
-import { Art, Async, DateRange, Empty, Section, Stat, useAction, useRange } from "../../ui/base";
+import {
+  Art,
+  Async,
+  DateRange,
+  Empty,
+  Section,
+  Stat,
+  boxedStatsClass,
+  sidebarClass,
+  toolbarClass,
+  useAction,
+  useRange,
+} from "../../ui/base";
+import { subTabsClass } from "../../ui/tab-classes";
 import { BarChart, weekTrend } from "../../ui/charts";
-import { Grid, RankList, TrackList, type TrackRow } from "../../ui/lists";
+import {
+  chartArtCellClass,
+  chartBarCellClass,
+  chartBarClass,
+  chartNameCellClass,
+  chartRankCellClass,
+  chartTableClass,
+  Grid,
+  RankList,
+  TrackList,
+  type TrackRow,
+} from "../../ui/lists";
 import { ScrobbleMenu } from "../../ui/scrobble-menu";
 import { useReportScrobbleReceipt } from "../../ui/scrobble-receipt";
 import type { RecentTrack, ScrobblesDeleted, TopAlbum, TopArtist, TopTrack } from "../../../shared/listening";
@@ -385,8 +410,8 @@ export function Library({ name, mine }: { name: string; mine: boolean }) {
 
   return (
     <>
-      <div className="toolbar">
-        <nav className="tabs sub">
+      <div className={toolbarClass}>
+        <nav className={subTabsClass}>
           {libraryTabs().map(([p, l]) => {
             const current = (p.slice(1) || "scrobbles") === kind;
             return (
@@ -414,11 +439,13 @@ export function Library({ name, mine }: { name: string; mine: boolean }) {
             <>
               {label && <p className="muted">{label}</p>}
               {mine && !q.loading && recentIds && recentIds.length > 0 && (
-                <div className="bulk-bar">{bulkBar(recentIds)}</div>
+                <div className="bulk-bar mb-[8px] flex min-h-[36px] flex-wrap items-center gap-[12px] [&_:is(.form-error,.form-ok)]:m-0">
+                  {bulkBar(recentIds)}
+                </div>
               )}
               {list}
               {!linkedScrobble && !("hidden" in d) && (back || more) && (
-                <div className="pager">
+                <div className={pagerClass}>
                   {back && (
                     <Button disabled={q.loading} onClick={() => go()}>
                       {before ? t("user.latestScrobbles") : t("user.firstLibraryPage")}
@@ -448,26 +475,26 @@ function LibraryArtists({ items, name, rank }: { items: TopArtist[]; name: strin
   const max = Math.max(1, ...items.map((i) => i.playcount));
   if (!items.length) return <Empty>{t("user.nothingForPeriod")}</Empty>;
   return (
-    <table className="chartlist">
+    <table className={chartTableClass}>
       <tbody>
         {items.map((a, i) => {
           const history = t("user.artistHistoryLink", { count: a.playcount, plays: num(a.playcount), artist: a.name });
           return (
             <tr key={a.id}>
-              <td className="c-rank">{rank + i}</td>
-              <td className="c-art">
+              <td className={chartRankCellClass}>{rank + i}</td>
+              <td className={chartArtCellClass}>
                 <Link to={artistUrl(a.name)} tabIndex={-1}>
                   <Art image={a.image} kind="artist" itemId={a.id} />
                 </Link>
               </td>
-              <td className="c-name">
+              <td className={chartNameCellClass}>
                 <Link className="strong" to={artistUrl(a.name)}>
                   {a.name}
                 </Link>
               </td>
-              <td className="c-bar">
+              <td className={chartBarCellClass}>
                 <Link
-                  className="bar"
+                  className={chartBarClass}
                   to={`${userUrl(name)}/library/music/${enc(a.name)}`}
                   aria-label={history}
                   title={history}
@@ -490,8 +517,8 @@ export function LibraryArtist({ name, artist }: { name: string; artist: string }
     <Async q={q}>
       {(d) => (
         <>
-          <div className="toolbar">
-            <h2>
+          <div className={toolbarClass}>
+            <h2 className="[.profile-theme[data-profile-accent=custom]_&]:text-(color:--profile-text) [.profile-theme[data-profile-accent=custom]_&_a]:text-(color:--profile-text)">
               <Link to={`${userUrl(name)}/library/artists`}>{t("user.library")}</Link> /{" "}
               <Link to={artistUrl(d.artist.name)}>{d.artist.name}</Link>
             </h2>
@@ -500,7 +527,9 @@ export function LibraryArtist({ name, artist }: { name: string; artist: string }
             <Empty>{tx("user.notScrobbledArtist", { name: <Username name={name} />, artist: d.artist.name })}</Empty>
           ) : (
             <>
-              <div className="stats boxed">
+              <div
+                className={`${boxedStatsClass} [.profile-theme[data-profile-accent=custom]_&]:[background:var(--profile-surface)]`}
+              >
                 <Stat label={t("user.statScrobbles")} value={num(d.counts.playcount)} />
                 <Stat label={t("user.statAlbums")} value={num(d.counts.albums)} />
                 <Stat label={t("user.statTracks")} value={num(d.counts.tracks)} />
@@ -509,13 +538,13 @@ export function LibraryArtist({ name, artist }: { name: string; artist: string }
               <Section title={t("user.scrobblesLastYear")}>
                 <BarChart data={weekTrend(d.trend)} height={120} every={8} />
               </Section>
-              <div className="cols">
+              <div className={sidebarColumns}>
                 <div className="main">
                   <Section title={t("user.statTracks")}>
                     <TrackList items={d.tracks} rank={1} count="playcount" showArtist={false} />
                   </Section>
                 </div>
-                <aside className="side">
+                <aside className={sidebarClass}>
                   <Section title={t("user.statAlbums")}>
                     <Grid
                       kind="album"
