@@ -42,14 +42,14 @@ const HERO_INNER = [
   "[@media(max-width:600px)]:has-[>.hero-art]:items-center [@media(max-width:600px)]:has-[>.hero-art]:gap-x-3.5 [@media(max-width:600px)]:has-[>.hero-art]:gap-y-2.5",
 ].join(" ");
 const HERO_ART = [
-  "hero-art w-[190px] flex-none [@media(max-width:900px)]:w-[150px]",
+  "hero-art min-w-0 flex-none [@media(width>900px)]:w-[190px] [@media(600px<width<=900px)]:w-[150px]",
   "has-[.art-user]:overflow-hidden has-[.art-user]:rounded-[50%] [&_.art-user]:overflow-hidden",
   "[.profile-theme_&:has(.cos-avatar)]:overflow-visible [.profile-theme_&:has(>.cos-avatar)]:[container-type:inline-size]",
   "[.profile-theme_&:has(.cos-acc-ears-cat)]:[--cos-rise:20cqw]",
   "[.profile-theme_&:has(.cos-acc-acc-horns,.cos-acc-acc-crown,.cos-acc-ears-wolf)]:[--cos-rise:27cqw]",
   "[.profile-theme_&:has(.cos-acc-ears-fox)]:[--cos-rise:40cqw] [.profile-theme_&:has(.cos-acc-ears-bunny)]:[--cos-rise:47cqw]",
   "[.profile-theme_&>.cos-avatar]:mt-[max(0px,var(--cos-rise,0px)-12px)]",
-  "[@media(max-width:600px)]:col-start-1 [@media(max-width:600px)]:row-[1/span_3] [@media(max-width:600px)]:w-auto [@media(max-width:600px)]:self-start",
+  "[@media(max-width:600px)]:col-start-1 [@media(max-width:600px)]:row-[1/span_3] [@media(max-width:600px)]:w-full [@media(max-width:600px)]:self-start",
 ].join(" ");
 const HERO_BODY = [
   "hero-body flex min-w-0 flex-1 flex-col gap-3.5",
