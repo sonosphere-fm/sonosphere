@@ -4,6 +4,7 @@ import { TITLES, useTitle } from "../lib";
 import { Button, SearchField } from "../kit";
 import { t } from "../i18n";
 import { Mascot } from "../ui/sonia";
+import { NotFoundLayout } from "../../shared/not-found";
 
 export const NotFound = memo(function NotFound() {
   useTitle(TITLES.notFound);
@@ -15,14 +16,11 @@ export const NotFound = memo(function NotFound() {
     if (term) navigate(`/search?q=${encodeURIComponent(term)}`);
   };
   return (
-    <div className="wrap page not-found">
-      <div className="not-found-illustration" aria-hidden="true">
-        <Mascot />
-        <p className="not-found-code font-site-display">404</p>
-      </div>
-      <div className="not-found-content">
-        <h1 className="font-site-display">{t("common.pageNotFound")}</h1>
-        <p className="text-site-muted">{t("common.notFoundBody")}</p>
+    <NotFoundLayout
+      mascot={<Mascot />}
+      title={t("common.pageNotFound")}
+      description={t("common.notFoundBody")}
+      search={
         <form onSubmit={search} role="search">
           <SearchField
             value={q}
@@ -31,15 +29,17 @@ export const NotFound = memo(function NotFound() {
             label={t("common.searchMusic")}
           />
         </form>
-        <div className="not-found-links">
+      }
+      links={
+        <>
           <Button kind="btn" href="/">
             {t("common.navHome")}
           </Button>
           <Button kind="btn ghost" href="/charts">
             {t("common.navCharts")}
           </Button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 });

@@ -17,6 +17,7 @@ import { usernameRedirect } from "../shared/username-redirect";
 import { IMPORT_WORKER_PATH } from "../shared/import-worker";
 import { logger } from "../shared/log";
 import { guidelinesShell } from "./guidelines";
+import { notFoundContent } from "./not-found";
 
 type Asset = { file: ReturnType<typeof Bun.file>; staff: boolean; etag?: Promise<string | null> };
 type Dist = { assets: Map<string, Asset>; html: string; guestHome: string };
@@ -68,13 +69,22 @@ const GUEST_DATA = JSON.stringify({ user: null } satisfies ShellSession);
 function compileShell(html: string, lang: Locale) {
   const dir = RTL.has(lang) ? ' dir="rtl"' : "";
   const parts = html.split(
-    /(<html lang="en">|<title>[^<]*<\/title>|<div id=["']?root["']?>|<\/head>|<script(?=[\s>]))/g
+    /(<html lang="en">|<title>[^<]*<\/title>|<div id=["']?root["']?>|<!--app-shell-->[\s\S]*?<!--\/app-shell-->|<\/head>|<script(?=[\s>]))/g
   );
-  return (scheme: string, head: string, content: string, data: string, nonce: string) => {
+  return (
+    scheme: string,
+    head: string,
+    content: string,
+    data: string,
+    nonce: string,
+    replaceLoading = false,
+    notFound = false
+  ) => {
     const nonceAttr = ` nonce="${nonce}"`;
     return parts
       .map((part, index) => {
         if (index % 2 === 0) return part;
+        if (part.startsWith("<!--app-shell-->")) return replaceLoading ? "" : part;
         switch (part) {
           case '<html lang="en">':
             return `<html lang="${lang}"${dir}${scheme}>`;
@@ -83,7 +93,7 @@ function compileShell(html: string, lang: Locale) {
           case "<script":
             return `<script${nonceAttr}`;
           default:
-            return part.startsWith("<title>") ? head : part + content;
+            return part.startsWith("<title>") ? head : (notFound ? '<div id="root" data-not-found>' : part) + content;
         }
       })
       .join("");
@@ -92,6 +102,8 @@ function compileShell(html: string, lang: Locale) {
 
 export async function appRoutes() {
   const { assets, html, guestHome } = await load();
+  const mascot = [...assets.keys()].find((path) => /^\/assets\/sonia-[\w-]+\.webp$/.test(path));
+  if (!mascot) throw new Error("The Sonia mascot is missing from the build.");
   const renderShell = compileShell(html, "en");
   const guidelines = await Bun.file(`${DIST}/guidelines.html`).text();
   const renderGuidelines = compileShell(guidelinesShell(html, guidelines), "en");
@@ -126,7 +138,7 @@ export async function appRoutes() {
     }
     if (doc === "/guidelines") {
       const nonce = crypto.randomUUID().replaceAll("-", "");
-      const seo = await pageSeo(url, false);
+      const seo = await pageSeo(url, null);
       return new Response(renderGuidelines("", seoHead(seo, nonce), "", GUEST_DATA, nonce), {
         headers: {
           "Content-Type": "text/html; charset=utf-8",
@@ -145,12 +157,12 @@ export async function appRoutes() {
         log.debug("could not decode user path", { error: e });
       }
       profile = name ? await findByName(name) : null;
-      const location = profile ? usernameRedirect(url, profile.username) : null;
-      if (location)
-        return new Response(null, { status: 302, headers: { Location: location, "Cache-Control": "no-store" } });
     }
     const { user: viewer, actor } = await viewerOf(req).catch(() => ({ user: null, actor: null }));
-    const found = await pageSeo(url, !!viewer, profile);
+    const found = await pageSeo(url, viewer, profile);
+    const location = profile && found.status !== 404 ? usernameRedirect(url, profile.username) : null;
+    if (location)
+      return new Response(null, { status: 302, headers: { Location: location, "Cache-Control": "no-store" } });
     const data = viewer
       ? JSON.stringify({
           user: { id: viewer.id, locale: isLocale(viewer.locale) ? viewer.locale : "" },
@@ -161,9 +173,21 @@ export async function appRoutes() {
     const publicHome = home && !viewer;
     const seo = home && viewer ? { ...found, title: TITLES.home } : found;
     const nonce = crypto.randomUUID().replaceAll("-", "");
+    const status = seo.status ?? 200;
+    const notFound = status === 404;
+    const locale = isLocale(viewer?.locale) ? viewer.locale : requestLocale(req);
+    const content = notFound ? await notFoundContent(mascot, locale) : seoContent(seo);
     const page = publicHome
       ? guestPage(requestLocale(req), found).replaceAll(GUEST_NONCE, nonce)
-      : renderShell(scheme, seoHead(seo, nonce), seoContent(seo), data, nonce);
+      : (notFound && locale !== "en" ? compileShell(html, locale) : renderShell)(
+          scheme,
+          seoHead(seo, nonce),
+          content,
+          data,
+          nonce,
+          notFound || !!seo.overview,
+          notFound
+        );
     const preload = [viewer && SESSION_PRELOAD, home && HOME_PRELOAD].filter(Boolean).join(", ");
     const headers = new Headers({
       "Content-Type": "text/html; charset=utf-8",
@@ -172,7 +196,6 @@ export async function appRoutes() {
       "Cache-Control": "private, no-cache",
       Vary: `Cookie, Authorization, Accept-Language, X-Locale${docs ? ", Accept" : ""}`,
     });
-    const status = seo.status ?? 200;
     const artist = seo.schema?.["@type"] === "MusicGroup";
     if (!publicHome && !viewer && !actor && status === 200 && !url.search && artist)
       cacheAnonymousAtEdge(req, headers, 60);

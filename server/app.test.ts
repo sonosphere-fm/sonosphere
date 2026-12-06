@@ -113,11 +113,12 @@ beforeAll(async () => {
   const dist = join(root, "dist");
   mkdirSync(join(dist, "assets"), { recursive: true });
   mkdirSync(join(dist, "icons", "brand"), { recursive: true });
-  writeFileSync(join(dist, "index.html"), shell("<!--app-shell--><!--/app-shell-->"));
+  writeFileSync(join(dist, "index.html"), shell("<!--app-shell--><p>Loading app</p><!--/app-shell-->"));
   writeFileSync(join(dist, "home.html"), shell("__SHELL_HOME__"));
   writeFileSync(join(dist, "guidelines.html"), renderToString(createElement(GuidelinesDocument)));
   writeFileSync(join(dist, "staff.json"), JSON.stringify({ scripts: ["assets/staff.js"] }));
   writeFileSync(join(dist, "assets", "app.js"), "console.log('app')");
+  writeFileSync(join(dist, "assets", "sonia-test.webp"), "mascot");
   writeFileSync(join(dist, "assets", "staff.js"), "console.log('staff')");
   writeFileSync(join(dist, "assets", "import-worker.js"), "self.onmessage = () => {};");
   writeFileSync(join(dist, "assets", "social-card.png"), "png");
@@ -197,6 +198,16 @@ test("guidelines serves an English SSR root without viewer data even for a signe
   expect(html).not.toContain('"username":"listener"');
   expect(html).not.toContain("content:Page");
   expect(response.headers.get("content-security-policy")).toContain(`'nonce-${nonceOf(html)}'`);
+});
+
+test("public overviews replace the loading shell in the initial response", async () => {
+  expect(await (await get("/charts")).text()).toContain("Loading app");
+  state.seo = { title: "Music Charts", index: true, overview: { sections: [] } };
+  const response = await get("/charts");
+  const html = await response.text();
+  expect(html).toContain('<div id="root"><main>content:Music Charts</main></div>');
+  expect(html).not.toContain("Loading app");
+  expect(html).toContain(`<script nonce="${nonceOf(html)}" src="/assets/app.js"></script>`);
 });
 
 test("serves public assets with long-lived caching and revalidation", async () => {
@@ -378,7 +389,14 @@ test("honours SEO status codes", async () => {
   state.seo = { title: "Not found", description: "Missing", status: 404, index: false };
   const response = await get("/missing-page");
   expect(response.status).toBe(404);
-  expect(await response.text()).toContain("<title>Not found</title>");
+  const html = await response.text();
+  expect(html).toContain("<title>Not found</title>");
+  expect(html).toContain('id="root" data-not-found');
+  expect(html).toContain('src="/assets/sonia-test.webp"');
+  expect(html).toContain('action="/search"');
+  expect(html).toContain('name="q"');
+  expect(html).toContain('href="/charts"');
+  expect(html).not.toContain("Loading app");
 });
 
 test("adds anonymous edge caching to an artist page", async () => {

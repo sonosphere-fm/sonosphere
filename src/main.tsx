@@ -1070,7 +1070,8 @@ function routeFamily(pathname: string) {
 }
 
 function Routed() {
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
+  if (initialNotFound && pathname === initialPath && key === initialLocationKey) return <NotFound />;
   return (
     <Suspense key={routeFamily(pathname)} fallback={<Spinner page />}>
       <Pages />
@@ -1078,6 +1079,9 @@ function Routed() {
   );
 }
 
+const initialPath = location.pathname;
+const initialLocationKey = history.state?.key ?? "default";
+const initialNotFound = document.getElementById("root")?.hasAttribute("data-not-found");
 const boot = (window as { __ME?: ShellSession }).__ME;
 
 // Full Orbit is a full-screen page with its own top bar.

@@ -71,17 +71,23 @@ async function cachedCounts(scope: Scope, knownBase?: { l: number; p: number }):
   return value;
 }
 
-export async function artistPage(a: repo.Artist, viewerId: number | undefined): Promise<ArtistPage> {
+export function artistOverview(a: repo.Artist, viewerId?: number) {
   const albums = repo.albumAggregates(a.id);
+  return Promise.all([
+    counts({ artistId: a.id }, { l: a.baseListeners, p: a.basePlaycount }),
+    topTracks({ artistId: a.id, viewerId, global: true }, 10),
+    repo.popularAlbums(a.id, false, 8, albums),
+    repo.popularAlbums(a.id, true, 4, albums),
+  ]).then(([stats, top, popular, singles]) => ({ stats, top, popular, singles }));
+}
+
+export async function artistPage(a: repo.Artist, viewerId: number | undefined): Promise<ArtistPage> {
   const [
-    stats,
+    { stats, top, popular, singles },
     viewerStats,
     weekTracks,
-    top,
     trendPoints,
     listeners,
-    popular,
-    singles,
     latest,
     albumTotal,
     trackTotal,
@@ -93,14 +99,11 @@ export async function artistPage(a: repo.Artist, viewerId: number | undefined): 
     events,
     shouts,
   ] = await Promise.all([
-    counts({ artistId: a.id }, { l: a.baseListeners, p: a.basePlaycount }),
+    artistOverview(a, viewerId),
     viewerId ? counts({ artistId: a.id, userId: viewerId }) : null,
     topTracks({ artistId: a.id, from: now() - 7 * 86400, global: true }, 1),
-    topTracks({ artistId: a.id, viewerId, global: true }, 10),
     trend({ artistId: a.id }),
     repo.topListeners("artist", a.id, 8),
-    repo.popularAlbums(a.id, false, 8, albums),
-    repo.popularAlbums(a.id, true, 4, albums),
     repo.latestAlbum(a.id, a.name),
     repo.albumCount(a.id, false),
     repo.trackCount(a.id),
@@ -176,23 +179,40 @@ export async function similarWithTags(artistId: number): Promise<ArtistSimilar["
   }
 }
 
+export async function albumOverview(al: repo.AlbumWithArtist, viewerId = 0) {
+  const [stats, rows] = await Promise.all([
+    counts({ albumId: al.id }, { l: al.baseListeners, p: al.basePlaycount }),
+    repo.trackList(al.id, viewerId),
+  ]);
+  return { stats, tracks: foldVersions(rows), listenedTrackCount: rows.filter((row) => row.listened).length };
+}
+
 export async function albumPage(al: repo.AlbumWithArtist, viewerId: number): Promise<AlbumPage> {
-  const [stats, viewerStats, trackRows, tags, userTags, otherAlbums, trendPoints, listeners, shouts, wiki, images] =
-    await Promise.all([
-      counts({ albumId: al.id }, { l: al.baseListeners, p: al.basePlaycount }),
-      viewerId ? counts({ albumId: al.id, userId: viewerId }) : null,
-      repo.trackList(al.id, viewerId),
-      topTags("album", al.id, 8),
-      myTags(viewerId, "album", al.id),
-      repo.otherAlbums(al.artistId, al.id, 6, al.artist),
-      trend({ albumId: al.id }),
-      repo.topListeners("album", al.id, 8),
-      catalogShoutCount("album", al.id),
-      albumWiki(al.id),
-      imageCount("album", al.id),
-    ]);
+  const [
+    { stats, tracks: trackRows, listenedTrackCount },
+    viewerStats,
+    tags,
+    userTags,
+    otherAlbums,
+    trendPoints,
+    listeners,
+    shouts,
+    wiki,
+    images,
+  ] = await Promise.all([
+    albumOverview(al, viewerId),
+    viewerId ? counts({ albumId: al.id, userId: viewerId }) : null,
+    topTags("album", al.id, 8),
+    myTags(viewerId, "album", al.id),
+    repo.otherAlbums(al.artistId, al.id, 6, al.artist),
+    trend({ albumId: al.id }),
+    repo.topListeners("album", al.id, 8),
+    catalogShoutCount("album", al.id),
+    albumWiki(al.id),
+    imageCount("album", al.id),
+  ]);
   const { artistImage } = al;
-  const tracks = foldVersions(trackRows).map((t) => ({
+  const tracks = trackRows.map((t) => ({
     position: t.position,
     id: t.id,
     title: t.title,
@@ -220,7 +240,7 @@ export async function albumPage(al: repo.AlbumWithArtist, viewerId: number): Pro
     myTags: userTags,
     wiki,
     tracks,
-    listenedTrackCount: trackRows.filter((row) => row.listened).length,
+    listenedTrackCount,
     duration: tracks.reduce((sum, t) => sum + t.duration, 0),
     otherAlbums: wantBare("album", otherAlbums, (r) => r.id),
     trend: trendPoints,

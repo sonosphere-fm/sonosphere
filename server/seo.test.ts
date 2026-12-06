@@ -54,6 +54,35 @@ mock.module("./catalog/service", () => ({
   },
 }));
 
+const track = { artist: "Radiohead", title: "Airbag", listeners: 1200 };
+const album = { artist: "Radiohead", title: "OK Computer", listeners: 1500 };
+const stats = { listeners: 2000, playcount: 5000 };
+
+mock.module("./catalog/pages", () => ({
+  artistOverview: async () => ({ stats, top: { items: [track] }, popular: [album], singles: [] }),
+  albumOverview: async () => ({ stats, tracks: [track, { ...track, title: "Paranoid Android" }] }),
+}));
+mock.module("./home/charts-overview", () => ({
+  chartsOverview: async () => ({
+    tracks: [track],
+    artists: [{ name: "Radiohead", listeners: 2000 }],
+    albums: [album],
+    tags: [{ name: "rock" }],
+  }),
+}));
+mock.module("./journals/repo", () => ({
+  findJournal: async (id: number) => (id === 42 ? { id, userId: 1, title: "A record", body: "Notes" } : null),
+}));
+mock.module("./images/gallery", () => ({
+  hasImage: async (_kind: string, _id: number, image: string) => image === "existing",
+  hasRoom: async () => false,
+  offer: async () => false,
+}));
+mock.module("./events/repo", () => ({
+  eventDetails: async (id: number) => (id === 42 ? { description: "Show" } : null),
+  listEvents: async () => [],
+}));
+
 const { absolute, escape, landing, pageSeo, seoContent, seoHead } = await import("./seo");
 const { SITE_URL } = await import("./mail");
 
@@ -210,117 +239,150 @@ test("seoContent escapes related link targets and labels", () => {
 });
 
 test("pageSeo returns indexable landing metadata and normalizes aliases and trailing slashes", async () => {
-  const home = await pageSeo(url("/"), false);
+  const home = await pageSeo(url("/"), null);
   expect(home.title).toBe(TITLES.guestHome);
   expect(home.path).toBe("/");
   expect(home.index).toBe(true);
   expect(home.schema).toEqual({ "@type": "WebSite", name: "Sonosphere" });
 
-  const charts = await pageSeo(url("/charts/"), false);
+  const charts = await pageSeo(url("/charts/"), null);
   expect(charts.title).toBe(TITLES.charts);
   expect(charts.path).toBe("/charts");
   expect(charts.index).toBe(true);
 
-  const music = await pageSeo(url("/music"), false);
+  const music = await pageSeo(url("/music"), null);
   expect(music.title).toBe(TITLES.charts);
   expect(music.path).toBe("/charts");
 });
 
 test("pageSeo builds canonical search URLs and truncates the query", async () => {
-  const search = await pageSeo(url("/search?q=%20%20Radiohead%20%20OK%20Computer%20"), false);
+  const search = await pageSeo(url("/search?q=%20%20Radiohead%20%20OK%20Computer%20"), null);
   expect(search.title).toBe(searchTitle("Radiohead OK Computer"));
   expect(search.path).toBe("/search?q=Radiohead+OK+Computer");
   expect(search.index).toBeUndefined();
 
-  const plain = await pageSeo(url("/search"), false);
+  const plain = await pageSeo(url("/search"), null);
   expect(plain.title).toBe(searchTitle(""));
   expect(plain.path).toBe("/search");
 
-  const truncated = await pageSeo(url(`/search?q=${"a".repeat(220)}`), false);
+  const truncated = await pageSeo(url(`/search?q=${"a".repeat(220)}`), null);
   expect(truncated.title).toBe(searchTitle("a".repeat(180)));
   expect(truncated.path).toBe(`/search?q=${"a".repeat(180)}`);
 });
 
 test("account, admin and add-event pages share the account description and stay out of the index", async () => {
-  const login = await pageSeo(url("/login"), false);
+  const login = await pageSeo(url("/login"), null);
   expect(login.title).toBe(TITLES.login);
   expect(login.description).toBe("Log in to Sonosphere to use this feature.");
   expect(login.index).toBeUndefined();
   expect(login.path).toBeUndefined();
 
-  const admin = await pageSeo(url("/admin/users"), false);
+  const admin = await pageSeo(url("/admin/users"), null);
   expect(admin.title).toBe(TITLES.moderation);
 
-  const add = await pageSeo(url("/events/add"), false);
+  const add = await pageSeo(url("/events/add"), null);
   expect(add.title).toBe(TITLES.addEvent);
 });
 
 test("leaderboard pages expose titles and unknown boards are 404s", async () => {
-  const hours = await pageSeo(url("/leaderboards/hours"), false);
+  const hours = await pageSeo(url("/leaderboards/hours"), null);
   expect(hours.title).toContain(TITLES.leaderboards);
   expect(hours.description).toContain("hours listened");
   expect(hours.path).toBe("/leaderboards/hours");
   expect(hours.index).toBe(true);
 
-  const missing = await pageSeo(url("/leaderboards/nope"), false);
+  const missing = await pageSeo(url("/leaderboards/nope"), null);
   expect(missing.status).toBe(404);
   expect(missing.title).toBe(TITLES.notFound);
 });
 
-test("pageSeo keeps unknown client routes distinct from known 404s", async () => {
-  const unknown = await pageSeo(url("/nope/x"), false);
+test("unknown routes and invalid resource IDs are 404s", async () => {
+  const unknown = await pageSeo(url("/nope/x"), null);
   expect(unknown.title).toBe(TITLES.notFound);
-  expect(unknown.status).toBeUndefined();
+  expect(unknown.status).toBe(404);
 
   for (const path of ["/event/0", "/playlist/0"]) {
-    const missing = await pageSeo(url(path), false);
+    const missing = await pageSeo(url(path), null);
     expect(missing.status).toBe(404);
     expect(missing.title).toBe(TITLES.notFound);
   }
 });
 
-test("signed-in catalog requests skip metadata lookups", async () => {
-  const catalogPage = await pageSeo(url("/music/Radiohead"), true);
+test("valid app routes retain their shell and missing gallery entries return 404", async () => {
+  for (const path of [
+    "/invites",
+    "/event/42/edit",
+    "/settings/privacy",
+    "/messages/to/listener",
+    "/admin/reports",
+    "/music/Radiohead/+images/existing",
+  ]) {
+    expect((await pageSeo(url(path), null)).status).toBeUndefined();
+  }
+  for (const path of [
+    "/event/43/edit",
+    "/login/extra",
+    "/music/Radiohead/+images/missing",
+    "/music/Radiohead/OK+Computer/+images/missing",
+  ]) {
+    expect((await pageSeo(url(path), null)).status).toBe(404);
+  }
+});
 
-  expect(catalog.calls).toEqual([]);
+test("signed-in catalogue requests check existence without rendering public overviews", async () => {
+  const viewer = { emailVerifiedAt: 1 } as User;
+  const catalogPage = await pageSeo(url("/music/Radiohead"), viewer);
+
+  expect(catalog.calls).toEqual(["artist:Radiohead"]);
+  expect((await pageSeo(url("/music/Missing+Artist"), viewer)).status).toBeUndefined();
+  expect((await pageSeo(url("/music/Missing+Artist"), {} as User)).status).toBe(404);
+  expect((await pageSeo(url("/does-not-exist"), viewer)).status).toBe(404);
   expect(catalogPage.title).toBe("Sonosphere");
   expect(catalogPage.description).toBe(landing["/"][1]);
   expect(catalogPage.status).toBeUndefined();
 });
 
 test("malformed catalog paths fall back to the 404 page", async () => {
-  const malformed = await pageSeo(url("/music/%E0%A4%A"), false);
+  const malformed = await pageSeo(url("/music/%E0%A4%A"), null);
   expect(malformed.status).toBe(404);
   expect(malformed.title).toBe(TITLES.notFound);
 });
 
 test("artist pages expose MusicGroup metadata and wiki pages get a share path", async () => {
-  const artist = await pageSeo(url("/music/Radiohead"), false);
+  const artist = await pageSeo(url("/music/Radiohead"), null);
   expect(artist.title).toBe(artistTitle("Radiohead"));
   expect(artist.description).toContain("Radiohead");
   expect(artist.path).toBe("/music/Radiohead");
   expect(artist.index).toBe(true);
   expect(artist.image).toBe(catalog.artist.imageId);
+  const html = seoContent(artist);
+  expect(html).toContain('<a href="/music/Radiohead/_/Airbag">Airbag</a>');
+  expect(html).toContain('<a href="/music/Radiohead/OK+Computer">OK Computer</a>');
+  expect(html).toContain("<dt>Listeners</dt><dd>2,000</dd><dt>Scrobbles</dt><dd>5,000</dd>");
   expect(artist.schema).toEqual({
     "@type": "MusicGroup",
     name: "Radiohead",
     url: `${SITE_URL}/music/Radiohead`,
   });
 
-  const wiki = await pageSeo(url("/music/Radiohead/+wiki"), false);
+  const wiki = await pageSeo(url("/music/Radiohead/+wiki"), null);
   expect(wiki.title).toBe(artistTitle("Radiohead", "wiki"));
   expect(wiki.path).toBe("/music/Radiohead");
   expect(wiki.sharePath).toBe("/music/Radiohead/+wiki");
   expect(wiki.index).toBe(false);
+  expect(wiki.overview).toBeUndefined();
 });
 
 test("album and tag pages resolve their titles and metadata", async () => {
-  const album = await pageSeo(url("/music/Radiohead/OK+Computer"), false);
+  const album = await pageSeo(url("/music/Radiohead/OK+Computer"), null);
   expect(album.title).toBe(releaseTitle("OK Computer", "Radiohead"));
   expect(album.path).toBe("/music/Radiohead/OK+Computer");
   expect(album.image).toBe(catalog.album.artistImage);
   expect(album.artwork).toBe("Image of Radiohead");
   expect(seoContent(album)).toContain('<a href="/music/Radiohead">Radiohead</a>');
+  const tracklist = seoContent(album);
+  expect(tracklist).toContain("<h2>Tracklist</h2><ol>");
+  expect(tracklist.indexOf("/_/Airbag")).toBeLessThan(tracklist.indexOf("/_/Paranoid+Android"));
   expect(album.schema).toEqual({
     "@type": "MusicAlbum",
     name: "OK Computer",
@@ -331,21 +393,32 @@ test("album and tag pages resolve their titles and metadata", async () => {
     },
   });
 
-  const tag = await pageSeo(url("/tag/shoegaze"), false);
+  const tag = await pageSeo(url("/tag/shoegaze"), null);
   expect(tag.title).toBe(tagTitle("shoegaze"));
   expect(tag.path).toBe("/tag/shoegaze");
   expect(tag.index).toBe(true);
 });
 
+test("the default charts expose rankings even with tracking parameters, without leaking them into filtered charts", async () => {
+  const charts = await pageSeo(url("/charts?utm_source=test"), null);
+  const html = seoContent(charts);
+  for (const href of ["/music/Radiohead/_/Airbag", "/music/Radiohead", "/music/Radiohead/OK+Computer", "/tag/rock"]) {
+    expect(html).toContain(`href="${href}"`);
+  }
+  expect((await pageSeo(url("/charts?period=7day"), null)).overview).toBeUndefined();
+  expect((await pageSeo(url("/charts?kind=tracks"), null)).overview).toBeUndefined();
+  expect((await pageSeo(url("/charts"), null)).overview).toEqual(charts.overview);
+});
+
 test("track fallback links to its artist and release", async () => {
-  const track = await pageSeo(url("/music/Radiohead/_/Airbag"), false);
+  const track = await pageSeo(url("/music/Radiohead/_/Airbag"), null);
   const html = seoContent(track);
   expect(html).toContain('<a href="/music/Radiohead">Radiohead</a>');
   expect(html).toContain('<a href="/music/Radiohead/OK+Computer">OK Computer</a>');
 });
 
 test("track wiki pages expose MusicRecording metadata and share the base track path", async () => {
-  const track = await pageSeo(url("/music/Radiohead/_/Airbag/+wiki"), false);
+  const track = await pageSeo(url("/music/Radiohead/_/Airbag/+wiki"), null);
   expect(track.title).toBe(releaseTitle("Airbag", "Radiohead", true));
   expect(track.description).toContain("Airbag");
   expect(track.description).toContain("OK Computer");
@@ -370,8 +443,8 @@ test("track wiki pages expose MusicRecording metadata and share the base track p
 
 test("catalog metadata is cached for anonymous requests", async () => {
   const [first, second] = await Promise.all([
-    pageSeo(url("/music/Cache+Artist"), false),
-    pageSeo(url("/music/Cache+Artist"), false),
+    pageSeo(url("/music/Cache+Artist"), null),
+    pageSeo(url("/music/Cache+Artist"), null),
   ]);
 
   expect(catalog.calls).toEqual(["artist:Cache Artist"]);
@@ -389,33 +462,39 @@ test("pageSeo reuses a profile row resolved by the app shell", async () => {
     privateListening: false,
   } as unknown as User;
 
-  const profile = await pageSeo(url("/user/Listener"), false, listener);
+  const profile = await pageSeo(url("/user/Listener"), null, listener);
   expect(profile.title).toBe(userTitle("Listener", ""));
   expect(profile.path).toBe("/user/Listener");
   expect(seoContent(profile)).toContain('<a href="/user/Listener/library">Music Library</a>');
 
   for (const settings of [{ privateListening: true }, { hideRecent: true }, { suspended: true }, { banned: true }]) {
-    const restricted = await pageSeo(url("/user/Listener"), false, { ...listener, ...settings });
+    const restricted = await pageSeo(url("/user/Listener"), null, { ...listener, ...settings });
     expect(seoContent(restricted)).toBe("");
   }
+  const journalUrl = url("/user/Listener/journal/42");
+  expect((await pageSeo(journalUrl, null, listener)).index).toBe(true);
+  const privateJournal = await pageSeo(journalUrl, null, { ...listener, privateListening: true });
+  expect(privateJournal.index).toBe(false);
+  expect(privateJournal.status).toBeUndefined();
+  expect((await pageSeo(url("/user/Listener/journal/43"), null, listener)).status).toBe(404);
 });
 
 test("catalogue metadata is shared between processes for fifteen minutes", async () => {
   const { pageSeo: otherProcess } = await import(`./seo.ts?test=${crypto.randomUUID()}`);
   const path = "/music/Shared+Cache+Artist";
 
-  const first = await pageSeo(url(path), false);
+  const first = await pageSeo(url(path), null);
   expect(catalog.calls).toEqual(["artist:Shared Cache Artist"]);
 
   catalog.calls = [];
-  const shared = await otherProcess(url(path), false);
+  const shared = await otherProcess(url(path), null);
   expect(catalog.calls).toEqual([]);
   expect(shared).toEqual(first);
 
   const realNow = Date.now;
   Date.now = () => realNow() + 2 * 60 * 1000 + 1;
   try {
-    const stillCached = await otherProcess(url(path), false);
+    const stillCached = await otherProcess(url(path), null);
     expect(catalog.calls).toEqual([]);
     expect(stillCached).toEqual(first);
   } finally {
@@ -424,10 +503,10 @@ test("catalogue metadata is shared between processes for fifteen minutes", async
 });
 
 test("non-catalog metadata is cached for anonymous requests", async () => {
-  const board = await pageSeo(url("/leaderboards/scrobbles"), false);
-  const boardAgain = await pageSeo(url("/leaderboards/scrobbles"), false);
-  const account = await pageSeo(url("/welcome"), false);
-  const accountAgain = await pageSeo(url("/welcome"), false);
+  const board = await pageSeo(url("/leaderboards/scrobbles"), null);
+  const boardAgain = await pageSeo(url("/leaderboards/scrobbles"), null);
+  const account = await pageSeo(url("/welcome"), null);
+  const accountAgain = await pageSeo(url("/welcome"), null);
 
   expect(boardAgain).toBe(board);
   expect(accountAgain).toBe(account);
@@ -435,9 +514,9 @@ test("non-catalog metadata is cached for anonymous requests", async () => {
 });
 
 test("search metadata is cached per query", async () => {
-  const first = await pageSeo(url("/search?q=cache+a"), false);
-  const again = await pageSeo(url("/search?q=cache+a"), false);
-  const other = await pageSeo(url("/search?q=cache+b"), false);
+  const first = await pageSeo(url("/search?q=cache+a"), null);
+  const again = await pageSeo(url("/search?q=cache+a"), null);
+  const other = await pageSeo(url("/search?q=cache+b"), null);
 
   expect(again).toBe(first);
   expect(other).not.toBe(first);
@@ -446,7 +525,7 @@ test("search metadata is cached per query", async () => {
 });
 
 test("a missing catalog entry becomes the 404 page", async () => {
-  const missing = await pageSeo(url("/music/Missing+Artist"), false);
+  const missing = await pageSeo(url("/music/Missing+Artist"), null);
 
   expect(catalog.calls).toEqual(["artist:Missing Artist"]);
   expect(missing.status).toBe(404);
@@ -454,7 +533,7 @@ test("a missing catalog entry becomes the 404 page", async () => {
 });
 
 test("landing metadata flows through seoHead as WebSite JSON-LD", async () => {
-  const home = await pageSeo(url("/"), false);
+  const home = await pageSeo(url("/"), null);
   const ld = jsonLd(seoHead(home, "nonce-3"));
 
   expect(ld.data["@type"]).toBe("WebSite");

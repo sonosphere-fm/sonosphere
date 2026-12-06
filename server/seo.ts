@@ -15,14 +15,19 @@ import {
   userTitle,
 } from "../shared/titles";
 import { requireAlbum, requireArtist, requireTag, requireTrack } from "./catalog/service";
+import { albumOverview, artistOverview } from "./catalog/pages";
+import { chartsOverview } from "./home/charts-overview";
+import { range } from "./listening/period";
 import { eventDetails, listEvents } from "./events/repo";
-import { HttpError } from "./http";
+import { HttpError, type Viewer } from "./http";
 import { findJournal } from "./journals/repo";
+import { hasImage } from "./images/gallery";
 import { getJson, setJson } from "./kv";
 import { SITE_URL } from "./mail";
 import { findPlaylist } from "./playlists/repo";
 import { findByName, type User } from "./users/repo";
-import { canSee, canSeeCharts } from "./users/service";
+import { canSee, canSeeCharts, hiddenFrom } from "./users/service";
+import { isStaff } from "./site/roles";
 import { featureCatalog } from "../shared/i18n/features";
 
 export const landing = {
@@ -151,18 +156,72 @@ type Page = {
   /** RSS feeds to announce, so readers that don't run scripts can find them. */
   feeds?: { title: string; href: string }[];
   links?: [href: string, label: string][];
+  overview?: {
+    stats?: { listeners: number; playcount: number };
+    sections: { title: string; items: { href: string; title: string; detail?: string }[] }[];
+  };
 };
 const missing: Page = {
   title: TITLES.notFound,
   description: "This page could not be found on Sonosphere.",
   status: 404,
 };
-// A route the SEO map doesn't model can still be a real client-side page; it renders normally or shows the SPA's 404.
-const unknownRoute: Page = { ...missing, status: undefined };
 const account = (title: string): Page => ({ title, description: "Log in to Sonosphere to use this feature." });
 const musicGroup = (name: string) => ({ "@type": "MusicGroup", name, url: absolute(artistUrl(name)) });
+const number = new Intl.NumberFormat("en");
+const listenerCount = (count: number) => `${number.format(count)} ${format("en", en.user.listenersWord, { count })}`;
+const filteredCharts = (url: URL) =>
+  ["kind", "period"].some((key) => {
+    const value = url.searchParams.get(key);
+    return value && value !== "overall";
+  });
+const trackItem = (track: { artist: string; title: string; listeners: number }, title = track.title) => ({
+  href: trackUrl(track.artist, track.title),
+  title,
+  detail: listenerCount(track.listeners),
+});
+const albumItem = (album: { artist: string; title: string; listeners: number }, title = album.title) => ({
+  href: albumUrl(album.artist, album.title),
+  title,
+  detail: listenerCount(album.listeners),
+});
 
-async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
+async function chartContent(): Promise<Page["overview"]> {
+  const [from, to] = range(new URLSearchParams());
+  const data = await chartsOverview(from, to, { limit: 10, offset: 0 }, undefined);
+  return {
+    sections: [
+      {
+        title: en.music.topTracksTitle,
+        items: data.tracks.map((track) => trackItem(track, releaseTitle(track.title, track.artist))),
+      },
+      {
+        title: en.music.topArtistsTitle,
+        items: data.artists.map((artist) => ({
+          href: artistUrl(artist.name),
+          title: artist.name,
+          detail: listenerCount(artist.listeners),
+        })),
+      },
+      {
+        title: en.music.topAlbumsTitle,
+        items: data.albums.map((album) => albumItem(album, releaseTitle(album.title, album.artist))),
+      },
+      { title: en.music.topTagsTitle, items: data.tags.map((tag) => ({ href: tagUrl(tag.name), title: tag.name })) },
+    ],
+  };
+}
+
+async function publicOverview(load: () => Promise<Page["overview"]>): Promise<Page["overview"]> {
+  try {
+    return await load();
+  } catch (error) {
+    console.error("Could not load public overview", error);
+    return undefined;
+  }
+}
+
+async function lookup(url: URL, resolvedUser?: User | null, viewer?: Viewer): Promise<Page> {
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const key = path.toLowerCase() === "/music" ? "/charts" : path.toLowerCase();
   if (own(landing, key)) {
@@ -172,6 +231,7 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
       description,
       path: key,
       index: true,
+      ...(key === "/charts" && !viewer && !filteredCharts(url) && { overview: await publicOverview(chartContent) }),
       schema: key === "/" ? { "@type": "WebSite", name: "Sonosphere" } : undefined,
     };
   }
@@ -184,6 +244,7 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
     };
   }
   const [, section, first = "", second = "", third = "", fourth = "", ...rest] = path.split("/");
+  if (path.includes("//")) return missing;
   const family = section.toLowerCase();
   const tab = second.toLowerCase();
   const extra = third.toLowerCase();
@@ -193,11 +254,18 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
       (!first ||
         (family === "settings" && !second) ||
         (family === "join" && first.toLowerCase() === "oauth" && !second) ||
-        (family === "messages" && !third && (!second || ["to", "g"].includes(first.toLowerCase())))))
+        (family === "messages" && !third && (!second || ["to", "g"].includes(first.toLowerCase())))) &&
+      !fourth &&
+      !rest.length)
   )
     return account(accountPages[family]);
   if (key === "/events/add") return account(TITLES.addEvent);
-  if (!first || rest.length) return unknownRoute;
+  if (key === "/invites") return account(en.user.invitesTitle);
+  if (!first || rest.length) return missing;
+  if (family === "invite" && !second) {
+    const inviter = await findByName(decodeURIComponent(first));
+    return inviter && !inviter.banned ? account(en.user.invitesTitle) : missing;
+  }
 
   if (family === "leaderboards" && !second) {
     const board = LEADER_BOARDS.find((b) => b === first);
@@ -241,7 +309,22 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
     const artistPhoto = artistTab === "images" && !!third && !fourth;
     if (!second || (artistTab && !third) || artistPhoto) {
       const a = await requireArtist(name(first));
+      if (artistPhoto && !(await hasImage("artist", a.id, decodeURIComponent(third)))) return missing;
       const bio = tab === "+wiki";
+      const overview =
+        !artistTab && !viewer
+          ? await publicOverview(async () => {
+              const { stats, top, popular, singles } = await artistOverview(a);
+              return {
+                stats,
+                sections: [
+                  { title: en.music.topTracks, items: top.items.map((track) => trackItem(track)) },
+                  { title: en.music.albums, items: popular.slice(0, 4).map((album) => albumItem(album)) },
+                  { title: en.music.singles, items: singles.map((album) => albumItem(album)) },
+                ],
+              };
+            })
+          : undefined;
       return {
         title: artistTitle(a.name, artistTab),
         description: artistTab
@@ -251,6 +334,7 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
           ? `${artistUrl(a.name)}/+images/${third}`
           : artistUrl(a.name) + (artistTab && !bio ? (tab === "+wall" ? "/+shoutbox" : `/${tab}`) : ""),
         index: !artistTab,
+        overview,
         image: a.imageId,
         artwork: `Image of ${a.name}`,
         schema: musicGroup(a.name),
@@ -259,11 +343,28 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
     const albumPhoto = extra === "+images" && !!fourth;
     if ((!fourth && (!third || extra === "+wiki" || extra === "+images")) || (albumPhoto && !rest.length)) {
       const a = await requireAlbum(name(first), name(second));
+      if (albumPhoto && !(await hasImage("album", a.id, decodeURIComponent(fourth)))) return missing;
+      const overview =
+        !third && !viewer
+          ? await publicOverview(async () => {
+              const { stats, tracks } = await albumOverview(a);
+              return {
+                stats,
+                sections: [
+                  {
+                    title: en.music.tracklist,
+                    items: tracks.map((track) => trackItem({ ...track, artist: a.artist })),
+                  },
+                ],
+              };
+            })
+          : undefined;
       return {
         title: releaseTitle(a.title, a.artist, extra === "+wiki"),
         description: `Explore ${a.title} by ${a.artist}, including its tracklist, listening stats, and community tags.`,
         path: albumPhoto ? `${albumUrl(a.artist, a.title)}/+images/${fourth}` : albumUrl(a.artist, a.title),
         index: !third,
+        overview,
         links: [[artistUrl(a.artist), a.artist]],
         image: a.imageId ?? a.artistImage,
         artwork: a.imageId ? `Cover art for ${a.title}` : `Image of ${a.artist}`,
@@ -280,9 +381,10 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
       index: !second,
     };
   }
-  if (family === "event" && !second) {
+  if (family === "event" && (!second || (tab === "edit" && !third))) {
     const id = idOf(first);
     if (!id) return missing;
+    if (second) return (await eventDetails(id)) ? account(TITLES.editEvent) : missing;
     const [[event], details] = await Promise.all([listEvents({ id }, undefined, "asc", 1), eventDetails(id)]);
     if (!event) return missing;
     const place = [event.venue, event.city, event.country].filter(Boolean).join(", ");
@@ -317,7 +419,7 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
   if (family === "playlist" && !second) {
     const id = idOf(first);
     const playlist = id ? await findPlaylist(id) : null;
-    if (!playlist || playlist.banned) return missing;
+    if (!playlist || hiddenFrom(playlist, viewer ?? null)) return missing;
     return {
       title: playlist.title,
       description: summary(playlist.description) || "Explore this community playlist on Sonosphere.",
@@ -330,16 +432,15 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
     const canonicalTab = own(userAliases, tab) ? userAliases[tab] : tab;
     const libraryArtist = canonicalTab === "library" && extra === "music" && !!fourth;
     const journalPost = canonicalTab === "journal" && !!idOf(third);
-    if (
-      canonicalTab === "journal" &&
-      ((extra === "new" && !fourth) || (journalPost && fourth.toLowerCase() === "edit"))
-    )
-      return account(TITLES.editJournal);
+    const newJournal = canonicalTab === "journal" && extra === "new" && !fourth;
+    const editJournal = journalPost && fourth.toLowerCase() === "edit";
     if (
       second &&
       (!own(USER_TABS, canonicalTab) ||
         !(
           libraryArtist ||
+          newJournal ||
+          editJournal ||
           (!fourth &&
             (!third ||
               canonicalTab === "library" ||
@@ -350,20 +451,22 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
     )
       return missing;
     const user = resolvedUser === undefined ? await findByName(decodeURIComponent(first)) : resolvedUser;
-    if (!user || user.banned) return missing;
-    if (user.suspended || !canSee(user, null))
-      return { title: TITLES.profile, description: "View this listener’s profile on Sonosphere." };
+    if (!user || hiddenFrom(user, viewer ?? null)) return missing;
+    if (newJournal) return account(TITLES.editJournal);
     const base = userUrl(user.username);
     if (journalPost) {
       const post = await findJournal(idOf(third));
       if (!post || post.userId !== user.id) return missing;
+      if (editJournal) return account(TITLES.editJournal);
       return {
         title: journalTitle(post.title, user.username),
         description: summary(post.body),
         path: `${base}/journal/${post.id}`,
-        index: true,
+        index: !user.suspended && canSee(user, null),
       };
     }
+    if (user.suspended || !canSee(user, null))
+      return { title: TITLES.profile, description: "View this listener’s profile on Sonosphere." };
     const subpage = second ? USER_TABS[canonicalTab]! : TITLES.profile;
     const labels = featureCatalog("en");
     const publicCharts = canSeeCharts(user, null);
@@ -389,20 +492,25 @@ async function lookup(url: URL, resolvedUser?: User | null): Promise<Page> {
       links: !second && publicCharts ? [[`${base}/library`, USER_TABS.library!]] : undefined,
     };
   }
-  return unknownRoute;
+  return missing;
 }
 
 const PAGE_SEO_TTL = 2 * 60 * 1000;
+const CHARTS_SEO_TTL = 30_000;
 const CATALOG_PAGE_SEO_TTL = 15 * 60 * 1000;
-const SEO_PAGE_PREFIX = "seo:page:";
+const SEO_PAGE_PREFIX = "seo:page:v3:";
 const pageSeoCache = boundedCache<string, { page: Page; expires: number }>(CACHE_LIMIT);
-const pendingCataloguePages = new Map<string, Promise<Page>>();
+const pendingPages = new Map<string, Promise<Page>>();
 const defaultPage: Page = { title: "Sonosphere", description: landing["/"][1] };
 const isCatalogueKey = (key: string) => /^\/(?:music|tag)\//i.test(key);
-const pageTtl = (key: string) => (isCatalogueKey(key) ? CATALOG_PAGE_SEO_TTL : PAGE_SEO_TTL);
+function pageTtl(key: string) {
+  if (key === "/charts") return CHARTS_SEO_TTL;
+  return isCatalogueKey(key) ? CATALOG_PAGE_SEO_TTL : PAGE_SEO_TTL;
+}
 
 function pageKey(url: URL): string {
   const path = url.pathname.replace(/\/+$/, "") || "/";
+  if (/^\/(charts|music)$/i.test(path)) return filteredCharts(url) ? "/charts:filtered" : "/charts";
   return path.toLowerCase() === "/search" ? `/search?q=${summary(url.searchParams.get("q") || "")}` : path;
 }
 
@@ -418,26 +526,39 @@ async function cachedPage(key: string): Promise<Page | undefined> {
   return page;
 }
 
-export async function pageSeo(url: URL, signedIn: boolean, resolvedUser?: User | null): Promise<Page> {
-  if (signedIn) return defaultPage;
+export async function pageSeo(url: URL, viewer: Viewer | null, resolvedUser?: User | null): Promise<Page> {
+  if (viewer) {
+    try {
+      const page = await lookup(url, resolvedUser, viewer);
+      return page.status === 404 ? page : defaultPage;
+    } catch (error) {
+      if (error instanceof URIError) return missing;
+      if (error instanceof HttpError && error.status === 404) {
+        // Eligible listeners can still import a missing catalogue entry through the API.
+        const canImport = !viewer.banned && (viewer.emailVerifiedAt || isStaff(viewer));
+        return canImport && /^\/music\//i.test(url.pathname) ? defaultPage : missing;
+      }
+      console.error("Could not resolve signed-in page", error);
+      return defaultPage;
+    }
+  }
   const key = pageKey(url);
-  if (!isCatalogueKey(key)) return resolvePageSeo(url, key, resolvedUser);
-  const running = pendingCataloguePages.get(key);
+  if (key !== "/charts" && !isCatalogueKey(key)) return resolvePageSeo(url, key, resolvedUser);
+  const running = pendingPages.get(key);
   if (running) return running;
-  const page = resolvePageSeo(url, key, resolvedUser).finally(() => pendingCataloguePages.delete(key));
-  pendingCataloguePages.set(key, page);
+  const page = resolvePageSeo(url, key, resolvedUser).finally(() => pendingPages.delete(key));
+  pendingPages.set(key, page);
   return page;
 }
 
 async function resolvePageSeo(url: URL, key: string, resolvedUser?: User | null): Promise<Page> {
-  // Profile links must reflect the current visibility settings.
-  const profile = /^\/user\/[^/]+$/i.test(key);
-  const cached = profile ? undefined : await cachedPage(key);
+  const checkLatest = /^\/user\//i.test(key) || /\/\+images\/[^/]+$/i.test(key);
+  const cached = checkLatest ? undefined : await cachedPage(key);
   if (cached) return cached;
   try {
     const page = await lookup(url, resolvedUser);
     if (!page.index && page.path && /\/\+wiki\/*$/i.test(url.pathname)) page.sharePath = `${page.path}/+wiki`;
-    if (!profile && !page.status) {
+    if (!checkLatest && !page.status) {
       const ttl = pageTtl(key);
       pageSeoCache.set(key, { page, expires: Date.now() + ttl });
       await setJson(SEO_PAGE_PREFIX + key, page, ttl);
@@ -508,5 +629,22 @@ export function seoContent(page: Page): string {
     ["/developers", "Developer API"],
   ];
   const navigation = links.map(([href, label]) => `<p><a href="${escape(href)}">${escape(label)}</a></p>`).join("");
-  return `<main class="seo-content"><h1>${escape(page.title)}</h1><p>${escape(page.description)}</p><nav aria-label="Explore Sonosphere">${navigation}</nav></main>`;
+  const stats = page.overview?.stats;
+  const totals = stats
+    ? `<dl><dt>${escape(en.music.listeners)}</dt><dd>${number.format(stats.listeners)}</dd><dt>${escape(en.music.scrobbles)}</dt><dd>${number.format(stats.playcount)}</dd></dl>`
+    : "";
+  const sections = (page.overview?.sections ?? [])
+    .filter(({ items }) => items.length)
+    .map(({ title, items }) => {
+      const rows = items
+        .map(
+          ({ href, title, detail }) =>
+            `<li><a href="${escape(href)}">${escape(title)}</a>${detail ? ` <span>(${escape(detail)})</span>` : ""}</li>`
+        )
+        .join("");
+      return `<section><h2>${escape(title)}</h2><ol>${rows}</ol></section>`;
+    })
+    .join("");
+  const className = page.overview ? "wrap page public-overview" : "seo-content";
+  return `<main class="${className}"><h1>${escape(page.title)}</h1><p>${escape(page.description)}</p>${totals}${sections}<nav aria-label="Explore Sonosphere">${navigation}</nav></main>`;
 }

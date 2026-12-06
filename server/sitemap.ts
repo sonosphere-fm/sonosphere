@@ -89,7 +89,7 @@ const sources = {
         .select({ id: journals.id, name: users.username })
         .from(journals)
         .innerJoin(users, eq(journals.userId, users.id))
-        .where(and(where, visible))
+        .where(and(where, publicUser))
         .orderBy(asc(journals.id))
         .then((rows) => rows.map((row) => `${userUrl(row.name)}/journal/${row.id}`)),
   },

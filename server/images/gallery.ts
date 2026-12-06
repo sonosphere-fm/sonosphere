@@ -124,6 +124,17 @@ export async function hasRoom(kind: GalleryKind, itemId: number): Promise<boolea
   return (await count(kind, itemId)) < MAX_IMAGES;
 }
 
+export async function hasImage(kind: GalleryKind, itemId: number, image: string): Promise<boolean> {
+  const [entry] = await db
+    .select({ id: catalogueImages.id })
+    .from(catalogueImages)
+    .where(
+      and(eq(catalogueImages.itemType, kind), eq(catalogueImages.itemId, itemId), eq(catalogueImages.imageId, image))
+    )
+    .limit(1);
+  return !!entry;
+}
+
 export async function count(kind: GalleryKind, itemId: number): Promise<number> {
   const [row] = await db
     .select({ n: sql<number>`COUNT(*)::int` })

@@ -10460,6 +10460,12 @@ html[data-profile-shell="custom"] :focus-visible {
     width: 100%;
     margin-top: 10px;
   }
+  .not-found-search {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
   .not-found-links {
     display: flex;
     gap: 10px;
@@ -10762,4 +10768,17 @@ html[data-profile-shell="custom"] :focus-visible {
 .wiki-diff-removed {
   background: color-mix(in srgb, var(--bad) 12%, var(--bg));
   border-inline-start: 2px solid var(--bad);
+}
+.public-overview ol {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+
+.public-overview section,
+.public-overview dl {
+  margin-block: 1.25rem;
+}
+
+.public-overview a {
+  text-decoration: underline;
 }
