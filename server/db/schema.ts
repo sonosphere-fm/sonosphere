@@ -144,6 +144,7 @@ export const users = pgTable(
     usernameFont: text("username_font").$type<UsernameFont>().default("default").notNull(),
     profileAccent: text("profile_accent"),
     profileAccentEnd: text("profile_accent_end"),
+    bannerBlur: integer("banner_blur"),
     usernameNorm: text("username_norm").notNull().unique(),
     usernameChangeAfter: integer("username_change_after").default(0).notNull(),
     email: text().notNull().unique(),

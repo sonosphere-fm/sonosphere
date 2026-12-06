@@ -69,4 +69,5 @@ export type UserAppearance = {
   usernameFont?: UsernameFont;
   profileAccent?: string | null;
   profileAccentEnd?: string | null;
+  bannerBlur?: number;
 };

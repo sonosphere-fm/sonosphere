@@ -1,4 +1,12 @@
-import { lazy, Suspense, useRef, type ChangeEvent, type ComponentProps, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useRef,
+  type ChangeEvent,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
 import { t, tx } from "../../i18n";
@@ -23,11 +31,15 @@ type HeroProps = {
   children?: ReactNode;
   tabs?: ReactNode;
   banner?: string | null;
+  bannerBlur?: number;
 };
 
-export function Hero({ art, kicker, title, sub, stats, actions, children, tabs, banner }: HeroProps) {
+export function Hero({ art, kicker, title, sub, stats, actions, children, tabs, banner, bannerBlur }: HeroProps) {
   return (
-    <div className="hero">
+    <div
+      className="hero"
+      style={banner && bannerBlur ? ({ "--banner-filter": `blur(${bannerBlur}px)` } as CSSProperties) : undefined}
+    >
       {banner && <ImageWithFallback className="hero-banner" src={imageUrl(banner)} alt="" loading="eager" />}
       <div className="wrap hero-inner">
         {art && <div className="hero-art">{art}</div>}

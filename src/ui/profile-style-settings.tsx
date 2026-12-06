@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import type { UsernameFont } from "../../shared/username-fonts";
 import { ColorPicker } from "../colorpicker";
 import { Button } from "../kit";
@@ -6,11 +6,17 @@ import { t, type MessageKey } from "../i18n";
 import { imageUrl, useAuth } from "../lib";
 import { imageAccents } from "./image-accent";
 import { Avatar } from "./base";
+import { ImageWithFallback } from "./image";
 import { UsernameFontPicker } from "./username-font-picker";
 import { profileAccentStyle } from "./profile-accent";
 import { Username } from "./username";
 
-type StyleDraft = { usernameFont: UsernameFont; profileAccent: string | null; profileAccentEnd: string | null };
+type StyleDraft = {
+  usernameFont: UsernameFont;
+  profileAccent: string | null;
+  profileAccentEnd: string | null;
+  bannerBlur?: number;
+};
 type Mode = "default" | "solid" | "gradient";
 
 const MODES: [Mode, MessageKey][] = [
@@ -109,9 +115,15 @@ export function ProfileStyleSettings({
       <div
         className="profile-theme style-preview"
         data-profile-accent={custom ? "custom" : undefined}
-        style={custom ? profileAccentStyle(appearance) : undefined}
+        style={
+          {
+            ...profileAccentStyle(appearance),
+            "--banner-filter": value.bannerBlur ? `blur(${value.bannerBlur}px)` : undefined,
+          } as CSSProperties
+        }
         aria-label={t("settings.profilePreview")}
       >
+        {me?.banner && <ImageWithFallback className="hero-banner" src={imageUrl(me.banner)} alt="" />}
         <Avatar user={me!} size={72} plain />
         <div className="grow">
           <Username className="style-preview-name" user={me!} font={value.usernameFont} />
@@ -141,6 +153,18 @@ export function ProfileStyleSettings({
           </div>
         </div>
       </div>
+      {me?.banner && (
+        <label className="style-banner-blur">
+          {t("settings.bannerBlur", { amount: value.bannerBlur ?? 0 })}
+          <input
+            type="range"
+            min={0}
+            max={20}
+            value={value.bannerBlur ?? 0}
+            onChange={(event) => onChange({ bannerBlur: event.currentTarget.valueAsNumber })}
+          />
+        </label>
+      )}
       {mode !== "default" && (
         <div className="row style-fields">
           <ColorField label={t("settings.accent")} value={start} onChange={setStart} />

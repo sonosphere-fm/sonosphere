@@ -11,6 +11,7 @@ const baseUser = {
   usernameFont: "default" as const,
   profileAccent: null,
   profileAccentEnd: null,
+  bannerBlur: null,
   usernameNorm: "member",
   usernameChangeAfter: 0,
   email: "member@example.test",

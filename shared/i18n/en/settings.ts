@@ -95,6 +95,7 @@ export default {
   themeDark: "Dark",
 
   profilePreview: "Profile preview",
+  bannerBlur: "Banner blur: {amount} px",
   previewScrobbles: { one: "{count} scrobble", other: "{count} scrobbles" },
   usernameFont: "Username font",
   usernameFontCurrent: "Username font: {font}",

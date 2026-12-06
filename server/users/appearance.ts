@@ -61,6 +61,7 @@ export function userAppearance(u: {
   usernameFont?: string | null;
   profileAccent?: string | null;
   profileAccentEnd?: string | null;
+  bannerBlur?: number | null;
 }): UserAppearance {
   return {
     cosmetics: u.cosmetics,
@@ -68,5 +69,6 @@ export function userAppearance(u: {
     usernameFont: isUsernameFont(u.usernameFont) ? u.usernameFont : "default",
     profileAccent: u.profileAccent ?? null,
     profileAccentEnd: u.profileAccentEnd ?? null,
+    ...(u.bannerBlur ? { bannerBlur: u.bannerBlur } : {}),
   };
 }

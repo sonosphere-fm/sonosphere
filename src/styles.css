@@ -7184,6 +7184,10 @@
     background-size: cover;
     background-position: center;
     pointer-events: none;
+    overflow: hidden;
+  }
+  .hero-banner > img {
+    filter: var(--banner-filter, none);
   }
   .hero-banner::after {
     content: "";
@@ -7961,12 +7965,21 @@
     gap: 14px;
   }
   .style-preview {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
     gap: 16px;
     padding: 18px;
     background: var(--panel);
     border-top: 3px solid var(--accent);
+  }
+  .style-preview > .hero-banner {
+    z-index: -1;
+  }
+  .style-banner-blur {
+    display: grid;
+    gap: 4px;
   }
   .style-preview-name {
     display: block;

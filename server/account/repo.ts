@@ -30,6 +30,7 @@ type ProfileFields = Partial<
     | "usernameFont"
     | "profileAccent"
     | "profileAccentEnd"
+    | "bannerBlur"
   >
 >;
 

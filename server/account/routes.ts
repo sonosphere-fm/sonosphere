@@ -63,6 +63,12 @@ router.patch<ProfileSaved>("/api/me", async (c) => {
   const usernameFont = b.usernameFont;
   if (usernameFont !== undefined && !isUsernameFont(usernameFont)) return bad("chooseUsernameFontFromList");
   const colors = profileColors(b.profileAccent, b.profileAccentEnd);
+  const bannerBlur = b.bannerBlur;
+  if (
+    bannerBlur !== undefined &&
+    (typeof bannerBlur !== "number" || !Number.isInteger(bannerBlur) || bannerBlur < 0 || bannerBlur > 20)
+  )
+    return bad("invalidBannerBlur");
   const links = b.links === undefined ? undefined : (profileLinks(b.links) ?? bad("invalidProfileLinks"));
   const email = b.email === undefined ? undefined : clean(b.email, 200).toLowerCase();
   if (email !== undefined && !validEmail(email)) bad("enterValidEmailAddress");
@@ -76,7 +82,8 @@ router.patch<ProfileSaved>("/api/me", async (c) => {
   const country = givenCountry && givenCountry !== u.country ? countryName(givenCountry) : givenCountry;
   if (givenCountry && !country) bad("pickCountryFromList");
   const publicChanges = { realname, pronouns, about, country, usernameFont, ...colors };
-  const publicFields = { ...publicChanges, profileLinks: links === undefined ? undefined : JSON.stringify(links) };
+  const changes = bannerBlur === undefined ? publicChanges : { ...publicChanges, bannerBlur };
+  const publicFields = { ...changes, profileLinks: links === undefined ? undefined : JSON.stringify(links) };
 
   const dmPolicy = b.dmPolicy === undefined ? undefined : (oneOf(b.dmPolicy, POLICIES) ?? bad("pickWhoMessage"));
   const emailNotify =
@@ -122,7 +129,7 @@ router.patch<ProfileSaved>("/api/me", async (c) => {
     emailMuted: emailMuted?.join(","),
     playbackOrder: playbackOrder?.join(","),
   };
-  const saved: ProfileSaved = { user: { id: u.id, ...publicChanges, links, ...preferences, pendingEmail: nextEmail } };
+  const saved: ProfileSaved = { user: { id: u.id, ...changes, links, ...preferences, pendingEmail: nextEmail } };
   const publicKeys = Object.keys(publicFields) as (keyof typeof publicFields)[];
   const hasPublicFields = publicKeys.some((key) => publicFields[key] !== undefined);
   const validatePublicChanges = (current: Viewer) => {

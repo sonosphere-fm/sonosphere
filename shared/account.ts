@@ -8,6 +8,7 @@ export type ProfileEdit = {
   usernameFont?: UsernameFont;
   profileAccent?: string | null;
   profileAccentEnd?: string | null;
+  bannerBlur?: number;
   realname?: string;
   pronouns?: string;
   about?: string;

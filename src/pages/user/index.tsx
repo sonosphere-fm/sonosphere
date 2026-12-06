@@ -219,6 +219,7 @@ export function UserPage({ tab }: { tab: Tab }) {
             <Hero
               tabs={<Tabs items={profileTabs(u, base, locked)} />}
               banner={u.banner}
+              bannerBlur={u.bannerBlur}
               art={
                 <CosmeticAvatar name={u.username} size={180} appearance={u} nowPlaying={!!u.nowPlaying}>
                   <Art image={u.image} kind="user" />
