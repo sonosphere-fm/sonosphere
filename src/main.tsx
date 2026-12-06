@@ -29,6 +29,7 @@ import { loadLocale, loadNamespaces, t } from "./i18n";
 import type { FeatureNamespace } from "../shared/i18n/client";
 import { Button, isServerLink, RouteLink } from "./kit";
 import { createRoot } from "react-dom/client";
+import { FavoriteArtworkProvider } from "./ui/favorite-artwork";
 import { PageMetadata } from "./page-metadata";
 import { isSettingsTab, settingsTabs } from "./pages/settings/tabs";
 import { setUnreadViewer, updateUnreadCounts, useUnread } from "./unread";
@@ -1198,27 +1199,29 @@ function App() {
       <LinkProvider component={RouteLink}>
         <AuthContext.Provider value={{ me, setMe, refresh }}>
           <BrowserRouter>
-            <PersonalShellTheme />
-            <Favicon />
-            <PageMetadata />
-            <PlayerProvider>
-              <ScrollTop />
-              <LookAhead />
-              <SiteChrome>
-                <Header />
-                <HeaderAnnouncement />
-                <ImpersonationBanner />
-                <VerifyBanner />
-                <OrbitBanner />
-              </SiteChrome>
-              <main>
-                <Routed />
-              </main>
-              <SiteChrome>
-                <Footer />
-              </SiteChrome>
-              <Hud />
-            </PlayerProvider>
+            <FavoriteArtworkProvider>
+              <PersonalShellTheme />
+              <Favicon />
+              <PageMetadata />
+              <PlayerProvider>
+                <ScrollTop />
+                <LookAhead />
+                <SiteChrome>
+                  <Header />
+                  <HeaderAnnouncement />
+                  <ImpersonationBanner />
+                  <VerifyBanner />
+                  <OrbitBanner />
+                </SiteChrome>
+                <main>
+                  <Routed />
+                </main>
+                <SiteChrome>
+                  <Footer />
+                </SiteChrome>
+                <Hud />
+              </PlayerProvider>
+            </FavoriteArtworkProvider>
           </BrowserRouter>
         </AuthContext.Provider>
       </LinkProvider>

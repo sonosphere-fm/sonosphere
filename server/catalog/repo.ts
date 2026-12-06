@@ -1,4 +1,5 @@
 import { lovedBy } from "../listening/loved";
+import { releaseAlbumTx } from "./releases";
 import { chartEligible } from "../listening/ranking";
 import {
   and,
@@ -416,7 +417,7 @@ export async function getOrCreateAlbumTx(
   if (found !== null) return found;
   const [created] = await tx
     .insert(albums)
-    .values({ artistId, title: clean(title), titleNorm: n, releaseDate, createdAt: now() })
+    .values({ artistId, title: clean(title), titleNorm: n, releaseDate, createdAt: now(), provenance: "inferred" })
     .onConflictDoNothing({ target: [albums.artistId, albums.titleNorm] })
     .returning({ id: albums.id });
   if (created) return created.id;
@@ -739,6 +740,9 @@ export type TrackNames = {
   artist: string;
   track: string;
   album?: string;
+  albumArtist?: string;
+  releaseMbid?: string;
+  noAlbum?: boolean;
   duration?: number;
   artistMbid?: string | null;
   /** The other artists credited, after the first. */
@@ -786,18 +790,30 @@ export async function resolveTrackTx(
   names: TrackNames,
   evidence: ArtistEvidence,
   cache?: ResolutionCache,
-  { newAlbums = true, skipBusyDuration = false } = {}
+  {
+    newAlbums = true,
+    skipBusyDuration = false,
+    existingAlbumId,
+  }: { newAlbums?: boolean; skipBusyDuration?: boolean; existingAlbumId?: number } = {}
 ): Promise<TrackRef> {
   const artistKey = `${norm(names.artist)}\n${names.artistMbid ?? ""}`;
   const artistId =
     cache?.artists.get(artistKey) ?? (await getOrCreateArtistTx(tx, names.artist, names.artistMbid, evidence));
   cache?.artists.set(artistKey, artistId);
-  let albumId: number | null = null;
-  if (names.album) {
-    const albumKey = JSON.stringify([artistId, norm(names.album)]);
+  let albumId = existingAlbumId ?? (await releaseAlbumTx(tx, names.releaseMbid));
+  if (albumId === null && names.album) {
+    const ownerKey = `${norm(names.albumArtist || names.artist)}\n${names.albumArtist ? "" : (names.artistMbid ?? "")}`;
+    const albumArtistId =
+      !names.albumArtist || norm(names.albumArtist) === norm(names.artist)
+        ? artistId
+        : (cache?.artists.get(ownerKey) ?? (await getOrCreateArtistTx(tx, names.albumArtist, null, evidence)));
+    cache?.artists.set(ownerKey, albumArtistId);
+    const albumKey = JSON.stringify([albumArtistId, norm(names.album)]);
     albumId =
       cache?.albums.get(albumKey) ??
-      (newAlbums ? await getOrCreateAlbumTx(tx, artistId, names.album) : await findAlbumTx(tx, artistId, names.album));
+      (newAlbums
+        ? await getOrCreateAlbumTx(tx, albumArtistId, names.album)
+        : await findAlbumTx(tx, albumArtistId, names.album));
     if (albumId !== null) cache?.albums.set(albumKey, albumId);
   }
   const { id: trackId, albumId: knownAlbumId } = await ensureTrackTx(
@@ -813,10 +829,10 @@ export async function resolveTrackTx(
   return { artistId, trackId, albumId: albumId ?? knownAlbumId };
 }
 
-export const resolveTrack = (names: TrackNames): Promise<TrackRef> =>
+export const resolveTrack = (names: TrackNames, existingAlbumId?: number): Promise<TrackRef> =>
   // Playback can proceed without saving the duration; the scrobble can fill it later.
   withArtistEvidence((evidence) =>
-    transact((tx) => resolveTrackTx(tx, names, evidence, undefined, { skipBusyDuration: true }))
+    transact((tx) => resolveTrackTx(tx, names, evidence, undefined, { skipBusyDuration: true, existingAlbumId }))
   );
 
 const single = async (rows: PromiseLike<{ c: number }[]>) => (await rows)[0]?.c ?? 0;
@@ -893,6 +909,32 @@ const releases = (artistId: number, singles: boolean) =>
     singles ? eq(albums.releaseType, "single") : or(isNull(albums.releaseType), ne(albums.releaseType, "single"))
   );
 
+function appearances(artistId: number) {
+  return and(
+    ne(albums.artistId, artistId),
+    exists(
+      db
+        .select({ id: albumTracks.trackId })
+        .from(albumTracks)
+        .innerJoin(tracks, eq(tracks.id, albumTracks.trackId))
+        .where(
+          and(
+            eq(albumTracks.albumId, albums.id),
+            or(
+              eq(tracks.artistId, artistId),
+              exists(
+                db
+                  .select({ id: trackArtists.trackId })
+                  .from(trackArtists)
+                  .where(and(eq(trackArtists.trackId, tracks.id), eq(trackArtists.artistId, artistId)))
+              )
+            )
+          )
+        )
+    )
+  );
+}
+
 export async function singleAlbumIds(albumIds: number[]): Promise<Set<number>> {
   if (!albumIds.length) return new Set();
   const rows = await db
@@ -939,9 +981,20 @@ export async function discography(
   artistId: number,
   singles: boolean,
   limit: number,
-  offset: number
+  offset: number,
+  appearsOn = false
 ): Promise<{ items: ArtistAlbumWithPlays[]; total: number }> {
-  const totals = albumTotals(artistId);
+  const totals = appearsOn
+    ? db
+        .select({
+          albumId: userAlbums.albumId,
+          listeners: count().as("listeners"),
+          plays: sql<number>`COALESCE(SUM(${userAlbums.plays}), 0)`.as("plays"),
+        })
+        .from(userAlbums)
+        .groupBy(userAlbums.albumId)
+        .as("t")
+    : albumTotals(artistId);
   const listeners = sql<number>`(COALESCE(${totals.listeners}, 0) + ${albums.baseListeners})`.as("listeners");
   const playcount = sql<number>`(COALESCE(${totals.plays}, 0) + ${albums.basePlaycount})`.as("playcount");
   const page = db.$with("discography_page").as(
@@ -949,7 +1002,7 @@ export async function discography(
       .select({ id: albums.id, listeners, playcount, total: sql<number>`count(*) OVER ()`.as("total") })
       .from(albums)
       .leftJoin(totals, eq(totals.albumId, albums.id))
-      .where(releases(artistId, singles))
+      .where(appearsOn ? appearances(artistId) : releases(artistId, singles))
       .orderBy(desc(listeners), desc(playcount), albums.id)
       .limit(limit)
       .offset(offset)
@@ -1008,6 +1061,7 @@ type TrackListRow = {
   position: number;
   id: number;
   title: string;
+  artist: string;
   duration: number;
   playcount: number;
   listeners: number;
@@ -1029,6 +1083,7 @@ export async function trackList(albumId: number, viewerId: number, limit = 200):
       position: albumTracks.position,
       id: tracks.id,
       title: tracks.title,
+      artist: artists.name,
       duration: tracks.duration,
       playcount: sql<number>`(${tracks.basePlaycount} + ${tracks.localPlaycount})`,
       listeners: sql<number>`(${tracks.baseListeners} + ${tracks.localListeners})`,
@@ -1037,20 +1092,22 @@ export async function trackList(albumId: number, viewerId: number, limit = 200):
     })
     .from(albumTracks)
     .innerJoin(tracks, eq(tracks.id, albumTracks.trackId))
+    .innerJoin(artists, eq(artists.id, tracks.artistId))
     .where(eq(albumTracks.albumId, albumId))
     .orderBy(albumTracks.position)
     .limit(limit);
 }
 
-export async function albumsWithTrack(trackId: number, artist: string, limit = 24): Promise<TrackAlbum[]> {
+export async function albumsWithTrack(trackId: number, limit = 24): Promise<TrackAlbum[]> {
   const rows = await db
-    .select(albumCard)
+    .select({ ...albumCard, artist: artists.name })
     .from(albumTracks)
     .innerJoin(albums, eq(albums.id, albumTracks.albumId))
+    .innerJoin(artists, eq(artists.id, albums.artistId))
     .where(eq(albumTracks.trackId, trackId))
     .orderBy(sql`${albums.releaseDate} desc nulls last`, desc(albums.id))
     .limit(limit);
-  return rows.map((r) => ({ ...r, artist }));
+  return rows;
 }
 
 export async function trackEngagement(

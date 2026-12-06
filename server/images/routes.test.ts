@@ -83,6 +83,7 @@ mock.module("../site/roles", () => ({
 }));
 mock.module("../site/audit", () => ({ audit: async () => {}, auditTx: async () => {} }));
 mock.module("../kv", () => ({
+  publish: async () => {},
   attempt: async () => state.attempt,
   hits: async () => state.hits,
   hitWindows: async () => state.hitWindowsWait,

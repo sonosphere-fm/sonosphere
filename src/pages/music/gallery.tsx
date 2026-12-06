@@ -2,11 +2,12 @@ import { useEffect } from "react";
 import { createPortal, preload } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { t } from "../../i18n";
-import { api, date, imageUrl, invalidateMatching, qs, useApi, useAuth, userUrl } from "../../lib";
+import { api, date, imageUrl, invalidate, invalidateMatching, qs, useApi, useAuth, userUrl } from "../../lib";
 import { Async, Empty, Section, useAction } from "../../ui/base";
 import { ImageWithFallback } from "../../ui/image";
 import { ReportButton, Shoutbox } from "../../ui/shoutbox";
 import { useConfirm } from "../../kit";
+import { StarIcon } from "../../icons";
 import { ThumbsUpIcon, ThumbsDownIcon, DeleteIcon, ChevLeftIcon, ChevronIcon } from "../../icons";
 import { UploadImage } from "./shared";
 import { IMAGE_EDGES, type GalleryImage, type GalleryList, type GalleryVote } from "../../../shared/images";
@@ -19,6 +20,7 @@ export function ImageGallery({ type, id, name, base }: Props) {
   const { me } = useAuth();
   const { image: shown } = useParams();
   const refreshArtwork = () => {
+    invalidate("/gallery/favorites");
     invalidateMatching((path) => /^\/(?:artist\/(?:albums|tracks|similar)|track|album|artist)\?/.test(path));
   };
   const refresh = () => {
@@ -102,6 +104,11 @@ function useGalleryActions(
       onApply(await api<GalleryList>("/gallery/vote", { body: { entryId: item.id, value: next } }));
     });
 
+  const favorite = () =>
+    act.run(async () => {
+      onApply(await api<GalleryList>("/gallery/favorite", { body: { entryId: item.id, favorite: !item.favorite } }));
+    });
+
   const remove = () =>
     confirm.ask({
       title: t("music.removeImageTitle"),
@@ -114,7 +121,26 @@ function useGalleryActions(
       },
     });
 
-  return { me, act, canRemove, vote, remove, dialog: confirm.dialog };
+  return { me, act, canRemove, vote, favorite, remove, dialog: confirm.dialog };
+}
+
+function FavoriteButton({ item, busy, onClick }: { item: GalleryImage; busy: boolean; onClick: () => void }) {
+  const label = t(item.favorite ? "music.removeFavoriteArtwork" : "music.favoriteArtwork");
+  return (
+    <button
+      type="button"
+      className="gallery-vote"
+      aria-label={label}
+      title={label}
+      aria-pressed={!!item.favorite}
+      disabled={busy}
+      onClick={onClick}
+    >
+      <span className={item.favorite ? "text-site-link" : undefined}>
+        <StarIcon />
+      </span>
+    </button>
+  );
 }
 
 function VoteButtons({
@@ -183,7 +209,7 @@ function GalleryItem({
   total: number;
   onApply: (list: GalleryList) => void;
 }) {
-  const { me, act, canRemove, vote, remove, dialog } = useGalleryActions(item, name, onApply);
+  const { me, act, canRemove, vote, favorite, remove, dialog } = useGalleryActions(item, name, onApply);
   const label = t(item.main ? "music.currentImageOf" : "music.imageOf", { position, total });
 
   return (
@@ -199,6 +225,7 @@ function GalleryItem({
         </Link>
         <div className="gallery-votes">
           <VoteButtons item={item} busy={act.busy} canVote={!!me} onVote={vote} />
+          {me && <FavoriteButton item={item} busy={act.busy} onClick={favorite} />}
           {canRemove && (
             <button
               type="button"
@@ -267,7 +294,7 @@ function GalleryPhoto({
   onDone: () => void;
 }) {
   const navigate = useNavigate();
-  const { me, act, canRemove, vote, remove, dialog } = useGalleryActions(item, name, onApply, () =>
+  const { me, act, canRemove, vote, favorite, remove, dialog } = useGalleryActions(item, name, onApply, () =>
     navigate(`${base}/+images`)
   );
   const at = items.findIndex((it) => it.id === item.id);
@@ -321,6 +348,7 @@ function GalleryPhoto({
         </p>
         <div className="photo-votes">
           <VoteButtons item={item} busy={act.busy} canVote={!!me} counts onVote={vote} />
+          {me && <FavoriteButton item={item} busy={act.busy} onClick={favorite} />}
           {canRemove && (
             <button
               type="button"

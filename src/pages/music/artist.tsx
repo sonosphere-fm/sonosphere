@@ -214,6 +214,7 @@ export function ArtistPage({ tab }: { tab: ArtistTab }) {
         return (
           <>
             <MusicHero
+              artwork={{ kind: "artist", id: a.id }}
               image={a.image}
               imageHref={a.image && a.imageCount ? `${base}/+images/${a.image}` : undefined}
               imageCount={a.imageCount}
@@ -305,7 +306,7 @@ const artistTracksPath = (name: string, page: number, range: ReturnType<typeof u
   `/artist/tracks${qs({ name, page, ...range })}`;
 
 const artistAlbumsPath = (name: string, page: number, type: string | null) =>
-  `/artist/albums${qs({ name, page, type: type === "singles" ? "singles" : "" })}`;
+  `/artist/albums${qs({ name, page, type: type === "singles" || type === "appearances" ? type : "" })}`;
 
 function ArtistTracks({ name }: { name: string }) {
   const [sp] = useSearchParams();
@@ -332,13 +333,16 @@ function ArtistTracks({ name }: { name: string }) {
 function ArtistAlbums({ name }: { name: string }) {
   const [sp, setSp] = useSearchParams();
   const page = Number(sp.get("page")) || 1;
-  const type = sp.get("type") === "singles" ? "singles" : "albums";
+  const requested = sp.get("type");
+  const type = requested === "singles" || requested === "appearances" ? requested : "albums";
   const q = useApi<ArtistAlbumsData>(artistAlbumsPath(name, page, type));
-  const pick = (v: string) => setSp(v === "singles" ? { type: v } : {});
+  const pick = (v: string) => setSp(v === "singles" || v === "appearances" ? { type: v } : {});
   return (
     <>
       <div className="toolbar">
-        <h2>{type === "singles" ? t("music.singles") : t("music.albums")}</h2>
+        <h2>
+          {type === "appearances" ? t("music.appearsOn") : type === "singles" ? t("music.singles") : t("music.albums")}
+        </h2>
         <Select
           label={t("music.show")}
           value={type}
@@ -346,6 +350,7 @@ function ArtistAlbums({ name }: { name: string }) {
           options={[
             ["albums", t("music.albums")],
             ["singles", t("music.singles")],
+            ["appearances", t("music.appearsOn")],
           ]}
         />
       </div>
@@ -381,7 +386,7 @@ function ArtistSimilar({ name }: { name: string }) {
             {d.items.map((s) => (
               <li key={s.id}>
                 <Link to={artistUrl(s.name)} className="w-[72px] flex-none max-[600px]:w-14">
-                  <Art image={s.image} kind="artist" />
+                  <Art image={s.image} kind="artist" itemId={s.id} />
                 </Link>
                 <div className="grow">
                   <Link className="strong" to={artistUrl(s.name)}>

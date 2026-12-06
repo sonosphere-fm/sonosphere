@@ -50,6 +50,13 @@ test("collects listens from month files in filename order", async () => {
   });
 });
 
+test("imports release artists without replacing recording performers", async () => {
+  const row = listen();
+  row.track_metadata.additional_info = { release_artist_name: "Composer" };
+  const result = await parseListenBrainzExport([new File([JSON.stringify(row)], "listens/2024-01.jsonl")]);
+  expect(result!.listens[0]).toMatchObject({ artist: "Artist", album: "Album", albumArtist: "Composer" });
+});
+
 test("keeps feedback after the listens and borrows the names from the matching recording", async () => {
   const files = [
     new File([JSON.stringify({ username: "  listener  " })], "user.json"),

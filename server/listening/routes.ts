@@ -93,7 +93,7 @@ router.patch<ScrobbleEdited>("/api/scrobble/:id", async (c) => {
     listeningChanged(s.userId, "scrobbles");
     return { ok: true, ...result };
   }
-  await editScrobble(s.id, c.body);
+  await editScrobble(s, c.body);
   listeningChanged(s.userId, "scrobbles");
   return { ok: true, changed: 1 };
 });

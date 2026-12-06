@@ -353,6 +353,74 @@ router.get<OrphanList>("/api/admin/catalogue/orphans", async (c) => {
   return repo.orphansPage(kind, imported, 500);
 });
 
+router.post<Ok>("/api/admin/catalogue/album-identity", async (c) => {
+  const me = adminOnly(c, "catalogue.manage");
+  const album = await item("album", Number(c.body.id));
+  const why = note(c);
+  const releaseMbid = typeof c.body.releaseMbid === "string" ? c.body.releaseMbid.trim().toLowerCase() : "";
+  if (releaseMbid && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(releaseMbid))
+    bad("invalidItemType");
+  const aliasArtistId = c.body.aliasArtistId === undefined ? null : Number(c.body.aliasArtistId);
+  const title = typeof c.body.title === "string" ? clean(c.body.title) : "";
+  if (aliasArtistId !== null) {
+    if (!Number.isSafeInteger(aliasArtistId) || aliasArtistId < 1 || !title) bad("invalidItemType");
+    await item("artist", aliasArtistId);
+  }
+  if (!releaseMbid && aliasArtistId === null) bad("invalidItemType");
+  await repo.saveAlbumIdentity(album.id, releaseMbid || null, aliasArtistId, title, me, {
+    action: "catalogue.identity",
+    targetType: "album",
+    targetId: album.id,
+    label: repo.describe(album),
+    note: why,
+    data: { releaseMbid, aliasArtistId, title },
+  });
+  return { ok: true };
+});
+
+router.get("/api/admin/catalogue/album-reconciliation", async (c) => {
+  adminOnly(c, "catalogue.manage");
+  const after = Number(c.q.get("after") || 0);
+  if (!Number.isSafeInteger(after) || after < 0) bad("invalidItemType");
+  return { items: await repo.albumReconciliationPage(after, 100) };
+});
+
+router.post("/api/admin/catalogue/album-reconciliation", async (c) => {
+  const me = adminOnly(c, "catalogue.manage");
+  const source = await item("album", Number(c.body.source));
+  const target = await item("album", Number(c.body.target));
+  if (source.id === target.id) bad("invalidItemType");
+  const why = note(c);
+  const changed = await repo.reconcileAlbum(source.id, target.id, me, {
+    action: "catalogue.reconcile",
+    targetType: "album",
+    targetId: source.id,
+    label: repo.describe(source),
+    note: why,
+    data: { target: target.id },
+  });
+  return { changed };
+});
+
+router.get("/api/admin/catalogue/inferred-album-orphans", async (c) => {
+  adminOnly(c, "catalogue.manage");
+  return { items: await repo.inferredAlbumOrphans(100) };
+});
+
+router.post("/api/admin/catalogue/inferred-album-orphans/delete", async (c) => {
+  const me = adminOnly(c, "catalogue.manage");
+  const ids = idList(c.body.ids, 100);
+  const why = note(c);
+  if (!ids.length) bad("pickLeastOneItem");
+  const deleted = await repo.deleteInferredAlbums(ids, me, {
+    action: "catalogue.orphans",
+    targetType: "album",
+    label: "Unused inferred albums",
+    note: why,
+  });
+  return { deleted, skipped: ids.length - deleted };
+});
+
 router.post<OrphansDeleted>("/api/admin/catalogue/orphans/delete", async (c) => {
   const me = adminOnly(c, "catalogue.manage");
   const kind = kindOf(c.body.kind);

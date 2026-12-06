@@ -439,6 +439,7 @@ export const albums = pgTable(
     title: text().notNull(),
     titleNorm: text("title_norm").notNull(),
     releaseDate: text("release_date"),
+    provenance: text(),
     imageId: text("image_id").references(() => images.id, { onDelete: "set null" }),
     createdAt: integer("created_at").notNull(),
     baseListeners: big("base_listeners").default(0).notNull(),
@@ -503,6 +504,24 @@ export const catalogueImages = pgTable(
   ]
 );
 
+export const catalogueImageFavorites = pgTable(
+  "catalogue_image_favorites",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    itemType: text("item_type").notNull(),
+    itemId: integer("item_id").notNull(),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => catalogueImages.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.itemType, t.itemId] }),
+    index("catalogue_image_favorites_entry").on(t.entryId),
+  ]
+);
+
 export const catalogueImageVotes = pgTable(
   "catalogue_image_votes",
   {
@@ -522,6 +541,18 @@ export const catalogueImageVotes = pgTable(
 );
 
 // a name an album was merged away under, so scrobbles naming it land on the album it went into
+export const albumReleases = pgTable(
+  "album_releases",
+  {
+    mbid: text().primaryKey(),
+    albumId: integer("album_id")
+      .notNull()
+      .references(() => albums.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("album_releases_album").on(t.albumId)]
+);
+
 export const albumFolds = pgTable(
   "album_folds",
   {
@@ -654,6 +685,9 @@ export const scrobbles = pgTable(
     sentArtist: text("sent_artist"),
     sentTrack: text("sent_track"),
     sentAlbum: text("sent_album"),
+    sentAlbumArtist: text("sent_album_artist"),
+    sentReleaseMbid: text("sent_release_mbid"),
+    albumCorrected: boolean("album_corrected").default(false).notNull(),
   },
   (table) => [
     index("scrobbles_user_artist").on(table.userId, table.artistId, table.playedAt),

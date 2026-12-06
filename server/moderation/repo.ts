@@ -346,6 +346,19 @@ async function reportContents(conn: Conn, type: string, ids: number[]): Promise<
         }),
       }));
     }
+    case "album": {
+      const rows = await conn
+        .select({ id: albums.id, title: albums.title, artist: artists.name })
+        .from(albums)
+        .innerJoin(artists, eq(artists.id, albums.artistId))
+        .where(inArray(albums.id, ids));
+      return rows.map((album) => ({
+        id: album.id,
+        authorId: null,
+        text: `${album.title} by ${album.artist}`,
+        context: () => ({ where: album.title, link: `/music/${urlPart(album.artist)}/${urlPart(album.title)}` }),
+      }));
+    }
     case "artist": {
       const rows = await conn
         .select({ id: artists.id, name: artists.name })

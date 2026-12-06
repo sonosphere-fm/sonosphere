@@ -401,6 +401,13 @@ mock.module("../access/service", () => ({
 let deniedAccess = false;
 const { ApiError, call, compatMethods, scrobbleInputs } = await import("./service");
 
+test("scrobble inputs preserve album artists in single and batched requests", () => {
+  expect(scrobbleInputs({ artist: "Singer", track: "Song", albumArtist: "Composer" })[0]!.albumArtist).toBe("Composer");
+  expect(
+    scrobbleInputs({ "artist[0]": "Singer", "track[0]": "Song", "albumArtist[0]": "Composer" })[0]!.albumArtist
+  ).toBe("Composer");
+});
+
 test("external scrobbling cannot bypass denied member permissions", async () => {
   deniedAccess = true;
   try {

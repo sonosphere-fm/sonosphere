@@ -28,6 +28,7 @@ import { Button } from "./kit";
 import { t, type MessageKey } from "./i18n";
 import { Link, useNavigate } from "react-router-dom";
 import { api, artistUrl, imageUrl, mergeProfile, qs, trackUrl, useAuth } from "./lib";
+import { useTrackArtwork } from "./ui/favorite-artwork";
 import { errorText } from "./ui/base";
 import { Mark } from "./ui/brand";
 import { ImageWithFallback } from "./ui/image";
@@ -1343,7 +1344,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const hasNext = state.index < state.queue.length - 1;
   const showCover =
     (state.status === "ready" && (state.spotify || state.source === "music")) || state.status === "saved";
+  const favorite = useTrackArtwork(track?.artist, track?.album, track?.image);
   const cover =
+    favorite ||
     state.spotify?.art ||
     (state.status === "saved" ? savedArt : null) ||
     (state.source === "youtube" && state.videoId

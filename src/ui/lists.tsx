@@ -2,6 +2,7 @@ import { HeartIcon, StarIcon, DiscIcon, MusicIcon, ThumbsDownIcon, CheckIcon, Pl
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "../kit";
 import { Link, useNavigate } from "react-router-dom";
+import { useTrackArtwork } from "./favorite-artwork";
 import {
   ago,
   albumUrl,
@@ -80,6 +81,7 @@ type Row = {
   title: string;
   artist: string;
   album?: string | null;
+  albumArtist?: string | null;
   image?: string | null;
   duration?: number;
   playcount?: number;
@@ -302,11 +304,11 @@ export function TrackListRow<R extends Row>({
       </td>
       <td className="c-art">
         <Link
-          to={r.album ? albumUrl(r.artist, r.album) : trackUrl(r.artist, r.title)}
+          to={r.album ? albumUrl(r.albumArtist ?? r.artist, r.album) : trackUrl(r.artist, r.title)}
           aria-label={r.album || r.title}
           tabIndex={-1}
         >
-          <Art image={r.image} />
+          <TrackRowArtwork artist={r.albumArtist ?? r.artist} album={r.album} image={r.image} />
         </Link>
       </td>
       {!compact && (
@@ -364,6 +366,11 @@ export function TrackListRow<R extends Row>({
 }
 
 type RankCount = "playcount" | "listeners" | "count";
+
+function TrackRowArtwork({ artist, album, image }: { artist: string; album?: string | null; image?: string | null }) {
+  const favorite = useTrackArtwork(artist, album, image);
+  return <Art image={image} preferred={favorite} />;
+}
 function unitWord(count: RankCount, value: number) {
   if (count === "listeners") return t("user.listenersWord", { count: value });
   if (count === "count") return t("user.taggingsWord", { count: value });
@@ -464,7 +471,7 @@ export function RankList<R extends RankItem>({
               {kind !== "tag" && (
                 <td className={kind === "artist" ? "c-art round" : "c-art"}>
                   <Link to={to} tabIndex={-1}>
-                    <Art image={image} kind={kind} />
+                    <Art image={image} kind={kind} itemId={"id" in r ? r.id : undefined} />
                   </Link>
                 </td>
               )}
@@ -510,7 +517,7 @@ function MediaCard({ kind, item, sub, below }: { kind: CardKind; item: CardItem;
     else if (!caption && kind === "album") caption = <span>{artist}</span>;
     return (
       <Link className={`mcard ${kind}`} to={to}>
-        <Art image={item.image} kind={kind} />
+        <Art image={item.image} kind={kind} itemId={item.id} />
         <strong>{name}</strong>
         {caption}
       </Link>
@@ -518,7 +525,7 @@ function MediaCard({ kind, item, sub, below }: { kind: CardKind; item: CardItem;
   }
   return (
     <Link className="rcard-img" to={to}>
-      <Art image={item.image} kind={kind} />
+      <Art image={item.image} kind={kind} itemId={item.id} />
       <span className="rcard-cap">
         <strong>{name}</strong>
         {kind === "album" && <span>{artist}</span>}
@@ -673,7 +680,11 @@ export function RecCard({
     <article className={rec}>
       <div className="rec-img relative">
         <Link className="rcard-img" to={to}>
-          <Art image={item.image} kind={kind === "artist" ? "artist" : "album"} />
+          <Art
+            image={item.image}
+            kind={kind === "artist" ? "artist" : "album"}
+            itemId={kind === "track" ? undefined : item.id}
+          />
           <span className="rcard-cap">
             <strong>
               {name}

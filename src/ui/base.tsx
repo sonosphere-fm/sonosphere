@@ -6,6 +6,7 @@ import { Link, NavLink, useSearchParams } from "react-router-dom";
 import { DatePicker } from "../datepicker";
 import { imageUrl, periods, useParam, userUrl, type ApiError } from "../lib";
 import { ImageWithFallback } from "./image";
+import { useFavoriteArtwork } from "./favorite-artwork";
 import { t } from "../i18n";
 import { CosmeticAvatar } from "./cosmetics";
 import type { UserAppearance } from "../../shared/username-fonts";
@@ -14,13 +15,19 @@ import { Mascot } from "./sonia";
 export function Art({
   image,
   kind = "album",
+  itemId,
+  preferred,
   loading = "lazy",
 }: {
   image?: string | null;
   kind?: "artist" | "album" | "user";
+  itemId?: number;
+  preferred?: string;
   loading?: "lazy" | "eager";
 }) {
-  const src = image ? imageUrl(image, "small") : null;
+  const favorite = useFavoriteArtwork(kind === "user" ? null : image, kind === "user" ? undefined : kind, itemId);
+  const displayed = preferred ?? favorite ?? image;
+  const src = displayed ? imageUrl(displayed, "small") : null;
   const className = `art art-${kind} art-none`;
   const fallback = (
     <svg viewBox="0 0 100 100" aria-hidden="true">

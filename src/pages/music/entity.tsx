@@ -5,6 +5,8 @@ import { t } from "../../i18n";
 import { artistUrl, imageUrl, num, short, trackUrl, useApi, useAuth } from "../../lib";
 import { Art, Avatar, Section } from "../../ui/base";
 import { ImageWithFallback } from "../../ui/image";
+import { useFavoriteArtwork } from "../../ui/favorite-artwork";
+import type { GalleryKind } from "../../../shared/images";
 import { BarChart, weekTrend } from "../../ui/charts";
 import { UserList } from "../../ui/lists";
 import { WikiSummary } from "../../ui/wiki";
@@ -13,6 +15,7 @@ import type { Charts } from "../../../shared/home";
 import type { WikiVersion } from "../../../shared/wiki";
 
 type MusicHeroProps = {
+  artwork?: { kind: GalleryKind; id: number };
   image?: string | null;
   cover?: boolean;
   imageHref?: string;
@@ -71,7 +74,8 @@ const MHERO_INNER =
 const MHERO_OVER = "text-[18px] font-semibold -mb-2 max-[700px]:text-[15px] max-[700px]:-mb-1.5 [&_a]:text-site-link";
 
 export function MusicHero({
-  image,
+  image: originalImage,
+  artwork,
   cover,
   imageHref,
   imageCount,
@@ -83,8 +87,9 @@ export function MusicHero({
   tabs,
   children,
 }: MusicHeroProps) {
+  const image = useFavoriteArtwork(originalImage, artwork?.kind, artwork?.id);
   const [tint, setTint] = useState({ image: "", color: "", shade: 0 });
-  const loadedImageHref = image && tint.image === image ? imageHref : undefined;
+  const loadedImageHref = image && tint.image === image ? imageHref?.replace(/[^/]+$/, image) : undefined;
   const style =
     image && tint.image === image
       ? ({ backgroundColor: tint.color, "--mhero-shade": tint.shade.toFixed(2) } as CSSProperties)

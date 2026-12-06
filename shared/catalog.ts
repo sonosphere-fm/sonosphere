@@ -90,6 +90,7 @@ export type ArtistSimilar = { items: (SimilarArtist & { tags: string[] })[] };
 export type ArtistListeners = { items: Listener[] };
 
 type AlbumTrack = {
+  albumArtist: string;
   position: number;
   id: number;
   title: string;

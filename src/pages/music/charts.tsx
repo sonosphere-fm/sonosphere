@@ -57,7 +57,11 @@ const COVER = "[&>.art]:aspect-[16/11] max-[600px]:[&>.art]:aspect-video";
 function ChartCol(props: ChartColProps) {
   const { title, kind, items, more, moreLabel } = props;
   const art = (r: ChartItem) => (
-    <Art image={"image" in r ? r.image : undefined} kind={kind === "artist" ? "artist" : "album"} />
+    <Art
+      image={"image" in r ? r.image : undefined}
+      kind={kind === "artist" ? "artist" : "album"}
+      itemId={kind !== "track" && "id" in r ? r.id : undefined}
+    />
   );
   const [top, ...rest] = items;
   const lead = kind !== "tag" && top;

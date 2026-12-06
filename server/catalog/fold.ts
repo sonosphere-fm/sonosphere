@@ -16,13 +16,20 @@ export function songKey(title: string): string {
   return norm(rest).replace(/[^\p{L}\p{N}]+/gu, "") || norm(title);
 }
 
-type Foldable = { position: number; title: string; duration: number; playcount: number; listeners: number };
+type Foldable = {
+  position: number;
+  title: string;
+  artist?: string;
+  duration: number;
+  playcount: number;
+  listeners: number;
+};
 
 /** Each song once, under the version with the most listeners, numbered by where it first appears. */
 export function foldVersions<T extends Foldable>(rows: T[]): T[] {
   const groups = new Map<string, T[]>();
   for (const row of rows) {
-    const key = songKey(row.title);
+    const key = JSON.stringify([norm(row.artist ?? ""), songKey(row.title)]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
   return [...groups.values()]

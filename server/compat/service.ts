@@ -392,6 +392,8 @@ export function scrobbleInputs(p: Params): ScrobbleInput[] {
     artist: p["artist" + i],
     track: p["track" + i],
     album: p["album" + i],
+    albumArtist: p["albumArtist" + i],
+    releaseMbid: p["mbidRelease" + i],
     timestamp: p["timestamp" + i],
     duration: p["duration" + i],
   }));
@@ -448,7 +450,7 @@ const methods: Record<string, Method> = {
         artist: { "#text": input.artist || "", corrected: "0" },
         track: { "#text": input.track || "", corrected: "0" },
         album: { "#text": input.album || "", corrected: "0" },
-        albumArtist: { "#text": "", corrected: "0" },
+        albumArtist: { "#text": text(input.albumArtist), corrected: "0" },
         timestamp: String(input.timestamp || ""),
         ignoredMessage: {
           "#text": !r ? "Artist and track are required" : r.accepted ? "" : r.reason,
@@ -466,7 +468,13 @@ const methods: Record<string, Method> = {
   "track.updatenowplaying": async (c) => {
     const uid = (await session(c)).id;
     const p = c.p;
-    const saved = await setNowPlaying(uid, { artist: p.artist, track: p.track, album: p.album, duration: p.duration });
+    const saved = await setNowPlaying(uid, {
+      artist: p.artist,
+      track: p.track,
+      album: p.album,
+      albumArtist: p.albumArtist,
+      duration: p.duration,
+    });
     if (!saved) fail(6, "Invalid parameters - artist and track are required");
     return {
       nowplaying: {
@@ -481,8 +489,13 @@ const methods: Record<string, Method> = {
     const uid = (await session(c)).id;
     const p = c.p;
     const r =
-      (await resolve({ artist: p.artist, track: p.track, album: p.album, duration: p.duration })) ??
-      fail(6, "Invalid parameters");
+      (await resolve({
+        artist: p.artist,
+        track: p.track,
+        album: p.album,
+        albumArtist: p.albumArtist,
+        duration: p.duration,
+      })) ?? fail(6, "Invalid parameters");
     await setLoved(uid, r.trackId, true);
     return {};
   },

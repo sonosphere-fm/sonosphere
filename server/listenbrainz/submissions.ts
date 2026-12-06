@@ -68,6 +68,8 @@ function submitted(l: unknown, type: SubmissionType, at: number): Submitted {
     artist,
     track,
     album: str(m.release_name),
+    albumArtist: str(info.release_artist_name) || undefined,
+    releaseMbid: mbidOf(info.release_mbid) || undefined,
     timestamp,
     duration: ms > 0 ? Math.round(ms / 1000) : secs > 0 ? Math.round(secs) : 0,
     artistMbid,

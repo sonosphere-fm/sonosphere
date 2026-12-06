@@ -220,8 +220,28 @@ beforeEach(() => {
   state.seriesWeek = 0;
   state.seriesCount = 3;
   state.trackRows = [
-    { position: 1, id: 11, title: "One", duration: 200, playcount: 10, listeners: 5, loved: 1, listened: true },
-    { position: 2, id: 12, title: "Two", duration: 100, playcount: 4, listeners: 2, loved: 0, listened: false },
+    {
+      position: 1,
+      id: 11,
+      title: "One",
+      artist: "Singer A",
+      duration: 200,
+      playcount: 10,
+      listeners: 5,
+      loved: 1,
+      listened: true,
+    },
+    {
+      position: 2,
+      id: 12,
+      title: "Two",
+      artist: "Artist",
+      duration: 100,
+      playcount: 4,
+      listeners: 2,
+      loved: 0,
+      listened: false,
+    },
   ];
   state.tagNames = new Map();
   state.cache.clear();
@@ -341,8 +361,9 @@ test("albumPage maps the track list and totals its duration", async () => {
       id: 11,
       title: "One",
       duration: 200,
-      artist: "Artist",
+      artist: "Singer A",
       album: "Album",
+      albumArtist: "Artist",
       image: "artist-image",
       playcount: 10,
       listeners: 5,
@@ -355,6 +376,7 @@ test("albumPage maps the track list and totals its duration", async () => {
       duration: 100,
       artist: "Artist",
       album: "Album",
+      albumArtist: "Artist",
       image: "artist-image",
       playcount: 4,
       listeners: 2,
@@ -429,7 +451,7 @@ test("trackPage gathers guests, loves, albums and similar tracks", async () => {
   });
   expect(state.calls).toContain("guests:9");
   expect(state.calls).toContain("engagement:9:7");
-  expect(state.calls).toContain("albums-with:9:Artist");
+  expect(state.calls).toContain("albums-with:9:undefined");
   expect(state.calls).toContain("similar-tracks:9:3:7:10");
   expect(state.calls).toContain("want:album:5");
 });

@@ -16,9 +16,18 @@ export type GalleryImage = {
   down: number;
   mine: GalleryVote;
   main: boolean;
+  favorite?: boolean;
   uploader: string | null;
   uploaderId: number | null;
   createdAt: number;
 };
 
 export type GalleryList = { items: GalleryImage[]; main: string | null };
+export type FavoriteArtwork = {
+  kind: GalleryKind;
+  itemId: number;
+  artist: string;
+  album: string | null;
+  main: string | null;
+  image: string;
+};

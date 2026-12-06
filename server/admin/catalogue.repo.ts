@@ -22,11 +22,13 @@ import { alias, unionAll } from "drizzle-orm/pg-core";
 import { db, transact, transactRetry, type Conn, type Tx } from "../db/client";
 import {
   albumFolds,
+  albumReleases,
   albums,
   albumTracks,
   artists,
   auditLog,
   catalogueMoves,
+  catalogueImages,
   eventArtists,
   lovedTracks,
   nowPlaying,
@@ -35,6 +37,7 @@ import {
   recDislikes,
   recordingMbids,
   scrobbles,
+  scrobbleReceiptRows,
   shouts,
   similarArtists,
   taggings,
@@ -58,8 +61,8 @@ import type {
   OrphanItem,
 } from "../../shared/admin-content";
 import { auditTx } from "../site/audit";
-import { bad, missing } from "../http";
-import { like, now } from "../util";
+import { bad, missing, fail } from "../http";
+import { like, now, norm } from "../util";
 import { getOrCreateTracksTx } from "../catalog/repo";
 import { movePairs, moveRefsTx, type ItemMove } from "../catalog/moves";
 import { moveEntriesTx, syncAlbumMainsTx, syncMainTx } from "../images/gallery";
@@ -460,7 +463,13 @@ async function mergeAlbumsTx(tx: Tx, moves: ItemMove[]) {
   const pairs = movePairs(moves);
   await moveEntriesTx(tx, "album", pairs);
   await moveRefsTx(tx, pairs, albumTracks.albumId, undefined, [albumTracks.trackId]);
-  for (const column of [tracks.albumId, scrobbles.albumId, nowPlaying.albumId, albumFolds.albumId]) {
+  for (const column of [
+    tracks.albumId,
+    scrobbles.albumId,
+    nowPlaying.albumId,
+    albumFolds.albumId,
+    albumReleases.albumId,
+  ]) {
     await moveRefsTx(tx, pairs, column);
   }
   await moveItemRefsTx(tx, "album", pairs);
@@ -826,7 +835,7 @@ const orphanReferences = {
     trackArtists.trackId,
     recordingMbids.trackId,
   ],
-  album: [tracks.albumId, albumTracks.albumId, nowPlaying.albumId],
+  album: [tracks.albumId, albumTracks.albumId, nowPlaying.albumId, albumFolds.albumId, albumReleases.albumId],
   artist: [
     tracks.artistId,
     albums.artistId,
@@ -836,6 +845,166 @@ const orphanReferences = {
     recDislikes.artistId,
   ],
 };
+
+export async function saveAlbumIdentity(
+  albumId: number,
+  releaseMbid: string | null,
+  aliasArtistId: number | null,
+  title: string,
+  actor: Actor,
+  entry: AuditEntry
+) {
+  await transactRetry(async (tx) => {
+    const [album] = await tx.select().from(albums).where(eq(albums.id, albumId)).for("update");
+    if (!album) missing("albumNotFound");
+    if (releaseMbid) {
+      await tx.insert(albumReleases).values({ mbid: releaseMbid, albumId, createdAt: now() }).onConflictDoNothing();
+      const [saved] = await tx.select().from(albumReleases).where(eq(albumReleases.mbid, releaseMbid));
+      if (saved?.albumId !== albumId) fail(409, "albumNameClash");
+    }
+    if (aliasArtistId !== null) {
+      const [canonical] = await tx
+        .select({ id: albums.id })
+        .from(albums)
+        .where(and(eq(albums.artistId, aliasArtistId), eq(albums.titleNorm, norm(title))));
+      if (canonical && canonical.id !== albumId) fail(409, "albumNameClash");
+      await tx
+        .insert(albumFolds)
+        .values({ artistId: aliasArtistId, titleNorm: norm(title), albumId })
+        .onConflictDoNothing();
+      const [saved] = await tx
+        .select()
+        .from(albumFolds)
+        .where(and(eq(albumFolds.artistId, aliasArtistId), eq(albumFolds.titleNorm, norm(title))));
+      if (saved?.albumId !== albumId) fail(409, "albumNameClash");
+    }
+    await tx.update(albums).set({ provenance: "curated" }).where(eq(albums.id, albumId));
+    await auditTx(tx, actor, entry);
+  });
+}
+
+export async function albumReconciliationPage(after: number, limit: number) {
+  return db.execute<{ source: number; target: number; plays: number }>(sql`
+    WITH candidates AS (
+      SELECT DISTINCT s.album_id FROM ${scrobbles} s
+      JOIN ${albumReleases} r ON r.mbid = s.sent_release_mbid
+      WHERE s.album_id > ${after} AND s.album_id <> r.album_id AND NOT s.album_corrected
+      ORDER BY s.album_id LIMIT ${limit}
+    )
+    SELECT s.album_id AS source, r.album_id AS target, count(*)::int AS plays
+    FROM ${scrobbles} s JOIN ${albumReleases} r ON r.mbid = s.sent_release_mbid
+    WHERE s.album_id IN (SELECT album_id FROM candidates) AND s.album_id <> r.album_id AND NOT s.album_corrected
+    GROUP BY s.album_id, r.album_id ORDER BY s.album_id, r.album_id
+  `);
+}
+
+export async function reconcileAlbum(source: number, target: number, actor: Actor, entry: AuditEntry) {
+  return transactRetry(async (tx) => {
+    const locked = await tx
+      .select({ id: albums.id })
+      .from(albums)
+      .where(inArray(albums.id, [source, target]))
+      .orderBy(albums.id)
+      .for("update");
+    if (locked.length !== 2) missing("albumNotFound");
+    const [result] = await tx.execute<{ changed: number }>(sql`
+      WITH moved AS (
+        UPDATE ${scrobbles} s SET album_id = ${target}
+        FROM ${albumReleases} r
+        WHERE s.album_id = ${source} AND r.mbid = s.sent_release_mbid AND r.album_id = ${target} AND NOT s.album_corrected
+        RETURNING s.track_id
+      ), linked AS (
+        INSERT INTO ${albumTracks} (album_id, track_id, position)
+        SELECT ${target}, track_id,
+          COALESCE((SELECT max(position) FROM ${albumTracks} WHERE album_id = ${target}), 0)
+            + row_number() OVER (ORDER BY track_id)
+        FROM moved WHERE NOT (SELECT tracklist_locked FROM ${albums} WHERE id = ${target}) GROUP BY track_id
+        ON CONFLICT DO NOTHING RETURNING 1
+      ) SELECT count(*)::int AS changed FROM moved
+    `);
+    await auditTx(tx, actor, { ...entry, data: { ...entry.data, changed: result?.changed ?? 0 } });
+    return result?.changed ?? 0;
+  });
+}
+
+function inferredAlbumOrphan() {
+  return and(
+    eq(albums.provenance, "inferred"),
+    eq(albums.basePlaycount, 0),
+    eq(albums.baseListeners, 0),
+    eq(albums.tracklistLocked, false),
+    isNull(albums.mbid),
+    isNull(albums.imageId),
+    isNull(albums.metaAt),
+    isNull(albums.releaseDate),
+    isNull(albums.releaseType),
+    isNull(albums.metaClaimedAt),
+    sql`${albums.createdAt} < ${now() - 7 * 86400}`,
+    notExists(db.select({ one }).from(scrobbles).where(eq(scrobbles.albumId, albums.id))),
+    notExists(
+      db
+        .select({ one })
+        .from(scrobbleReceiptRows)
+        .where(sql`(${scrobbleReceiptRows.original}->>'album_id')::int = ${albums.id}`)
+    ),
+    ...[nowPlaying.albumId, albumFolds.albumId, albumReleases.albumId].map((column) =>
+      notExists(db.select({ one }).from(column.table).where(eq(column, albums.id)))
+    ),
+    ...[taggings, wikis].map((table) =>
+      notExists(
+        db
+          .select({ one })
+          .from(table)
+          .where(and(eq(table.itemType, "album"), eq(table.itemId, albums.id)))
+      )
+    ),
+    notExists(
+      db
+        .select({ one })
+        .from(shouts)
+        .where(and(eq(shouts.targetType, "album"), eq(shouts.targetId, albums.id)))
+    ),
+    notExists(
+      db
+        .select({ one })
+        .from(wikiLocks)
+        .where(and(eq(wikiLocks.itemType, "album"), eq(wikiLocks.itemId, albums.id)))
+    ),
+    notExists(
+      db
+        .select({ one })
+        .from(catalogueImages)
+        .where(and(eq(catalogueImages.itemType, "album"), eq(catalogueImages.itemId, albums.id)))
+    ),
+    notExists(
+      db
+        .select({ one })
+        .from(auditLog)
+        .where(and(eq(auditLog.targetType, "album"), eq(auditLog.targetId, albums.id)))
+    )
+  );
+}
+
+export async function inferredAlbumOrphans(limit: number) {
+  return db
+    .select({ id: albums.id, title: albums.title, artistId: albums.artistId })
+    .from(albums)
+    .where(inferredAlbumOrphan())
+    .orderBy(albums.id)
+    .limit(limit);
+}
+
+export async function deleteInferredAlbums(ids: number[], actor: Actor, entry: AuditEntry) {
+  return transactRetry(async (tx) => {
+    await tx.select({ id: albums.id }).from(albums).where(inArray(albums.id, ids)).orderBy(albums.id).for("update");
+    const gone = await tx
+      .delete(albums)
+      .where(and(inArray(albums.id, ids), inferredAlbumOrphan()))
+      .returning({ id: albums.id });
+    await auditTx(tx, actor, { ...entry, data: { ...entry.data, ids: gone.map((row) => row.id) } });
+    return gone.length;
+  });
+}
 
 function orphan(kind: Kind, imported: boolean) {
   const table = tableOf(kind);

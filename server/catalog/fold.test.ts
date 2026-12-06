@@ -1,6 +1,18 @@
 import { expect, test } from "bun:test";
 import { foldVersions, songKey } from "./fold";
 
+test("different performers on a soundtrack remain separate recordings", () => {
+  const tracks = ["Singer A", "Singer B"].map((artist, index) => ({
+    artist,
+    position: index + 1,
+    title: "Theme",
+    duration: 180,
+    playcount: 1,
+    listeners: 1,
+  }));
+  expect(foldVersions(tracks)).toHaveLength(2);
+});
+
 test("version, featuring and remaster suffixes are the same song", () => {
   const key = songKey("Beat It");
   for (const title of [

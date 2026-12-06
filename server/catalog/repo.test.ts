@@ -313,16 +313,36 @@ test("albumCount and trackCount read a single count and default to zero", async 
 test("trackList adds per-track stats, loves and album-specific listening in position order", async () => {
   state.rows = [
     [
-      [1, 11, "One", 200, 10, 5, 1, true],
-      [2, 12, "Two", 100, 4, 2, 1, false],
+      [1, 11, "One", "Singer A", 200, 10, 5, 1, true],
+      [2, 12, "Two", "Singer B", 100, 4, 2, 1, false],
     ],
   ];
 
   const rows = await repo.trackList(5, 7);
 
   expect(rows).toEqual([
-    { position: 1, id: 11, title: "One", duration: 200, playcount: 10, listeners: 5, loved: 1, listened: true },
-    { position: 2, id: 12, title: "Two", duration: 100, playcount: 4, listeners: 2, loved: 1, listened: false },
+    {
+      position: 1,
+      id: 11,
+      title: "One",
+      artist: "Singer A",
+      duration: 200,
+      playcount: 10,
+      listeners: 5,
+      loved: 1,
+      listened: true,
+    },
+    {
+      position: 2,
+      id: 12,
+      title: "Two",
+      artist: "Singer B",
+      duration: 100,
+      playcount: 4,
+      listeners: 2,
+      loved: 1,
+      listened: false,
+    },
   ]);
   const [query] = state.queries;
   expect(query!.sql).toContain('from "album_tracks"');
@@ -338,13 +358,13 @@ test("trackList adds per-track stats, loves and album-specific listening in posi
 test("albumsWithTrack returns each album with the artist label", async () => {
   state.rows = [
     [
-      [5, "Album", "cover"],
-      [6, "Single", null],
+      [5, "Album", "cover", "Composer"],
+      [6, "Single", null, "Artist"],
     ],
   ];
 
-  expect(await repo.albumsWithTrack(11, "Artist")).toEqual([
-    { id: 5, title: "Album", image: "cover", artist: "Artist" },
+  expect(await repo.albumsWithTrack(11)).toEqual([
+    { id: 5, title: "Album", image: "cover", artist: "Composer" },
     { id: 6, title: "Single", image: null, artist: "Artist" },
   ]);
   expect(state.queries[0]!.sql).toContain('from "album_tracks"');
@@ -719,6 +739,47 @@ test("resolveTrackTx reuses resolved artists and albums and credits a guest", as
   const credit = state.queries.find((query) => query.sql.includes('insert into "track_artists"'))!;
   expect(credit.params).toEqual([11, 8, 1]);
   expect(state.queries.some((query) => query.sql.includes("SET LOCAL statement_timeout = 60000"))).toBe(true);
+});
+
+test("resolveTrackTx uses the album artist without changing the performer", async () => {
+  state.rows = [[[11, 5, 200, true]]];
+  const cache = {
+    artists: new Map([
+      ["singer\n", 3],
+      ["composer\n", 8],
+    ]),
+    albums: new Map([[JSON.stringify([8, "soundtrack"]), 5]]),
+  };
+  const ref = await repo.resolveTrackTx(
+    conn as unknown as Tx,
+    { artist: "Singer", track: "Song", album: "Soundtrack", albumArtist: "Composer" },
+    { credits: new Map(), comments: new Map() },
+    cache
+  );
+  expect(ref).toEqual({ artistId: 3, trackId: 11, albumId: 5 });
+  expect(state.queries[0]!.params).toContain(3);
+});
+
+test("verified release mappings take precedence over submitted album names", async () => {
+  state.rows = [[[5]], [[11, 5, 200, true]]];
+  const ref = await repo.resolveTrackTx(
+    conn as unknown as Tx,
+    { artist: "Singer", track: "Song", album: "Incorrect title", releaseMbid: "12345678-1234-1234-1234-123456789abc" },
+    { credits: new Map(), comments: new Map() },
+    { artists: new Map([["singer\n", 3]]), albums: new Map() }
+  );
+  expect(ref).toEqual({ artistId: 3, trackId: 11, albumId: 5 });
+  expect(state.queries[0]!.sql).toContain('"album_releases"');
+  expect(state.queries.some((query) => query.sql.includes('insert into "albums"'))).toBe(false);
+});
+
+test("appearance discographies include lead and guest performers without duplicating albums", async () => {
+  await repo.discography(3, false, 10, 0, true);
+  const query = state.queries[0]!;
+  expect(query.sql).toContain('"album_tracks"');
+  expect(query.sql).toContain('"track_artists"');
+  expect(query.sql).toContain("exists");
+  expect(query.sql).toContain('"albums"."artist_id" <>');
 });
 
 test("getOrCreateTrackTx reuses the next album position within a transaction", async () => {

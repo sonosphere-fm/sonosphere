@@ -58,6 +58,7 @@ const album: AlbumData = {
       duration: 213,
       artist: "Slowdive",
       album: "Souvlaki",
+      albumArtist: "Slowdive",
       image: null,
       playcount: 900,
       listeners: 300,

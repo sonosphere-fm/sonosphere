@@ -2,7 +2,7 @@ import { beforeEach, expect, mock, test } from "bun:test";
 import { drizzle } from "drizzle-orm/pg-proxy";
 import { sql } from "drizzle-orm";
 import type { Tx } from "../db/client";
-import { like } from "../util";
+import { like, norm } from "../util";
 
 type Query = { sql: string; params: unknown[] };
 const AT = 1_700_000_000;
@@ -75,6 +75,9 @@ mock.module("../images/gallery", () => ({
   },
 }));
 mock.module("../http", () => ({
+  fail: (status: number, key: string) => {
+    throw Object.assign(new Error(key), { key, status });
+  },
   bad: (key: string) => {
     throw Object.assign(new Error(key), { key });
   },
@@ -82,7 +85,7 @@ mock.module("../http", () => ({
     throw Object.assign(new Error(key), { key });
   },
 }));
-mock.module("../util", () => ({ like, now: () => AT }));
+mock.module("../util", () => ({ like, norm, now: () => AT }));
 mock.module("../site/audit", () => ({
   auditTx: async (...args: unknown[]) => {
     state.audits.push(args);
@@ -491,6 +494,60 @@ test("orphans list and count unscoped catalogue rows in one page", async () => {
   expect(await repo.orphansPage("album", false, 10)).toEqual({ items: [], total: 0 });
   expect(state.queries[2]!.sql).toContain('from "now_playing"');
   expect(state.queries).toHaveLength(3);
+});
+
+test("inferred album cleanup excludes unknown, curated, referenced and undoable entries", async () => {
+  await repo.inferredAlbumOrphans(100);
+  const query = state.queries[0]!;
+  expect(query.params).toContain("inferred");
+  for (const table of [
+    "scrobbles",
+    "album_releases",
+    "album_folds",
+    "scrobble_receipt_rows",
+    "catalogue_images",
+    "audit_log",
+  ]) {
+    expect(query.sql).toContain(`"${table}"`);
+  }
+  expect(query.sql).toContain('"albums"."base_playcount"');
+  expect(query.sql).toContain('"albums"."tracklist_locked"');
+});
+
+test("historical reconciliation moves only plays carrying a verified release identity", async () => {
+  state.handler = (query) => (query.includes("for update") ? [[1], [2]] : []);
+  await repo.reconcileAlbum(1, 2, { id: 7, username: "staff" }, { action: "catalogue.reconcile" });
+  const query = state.queries.find((query) => query.sql.includes("WITH moved"))!;
+  expect(query.sql).toContain("r.mbid = s.sent_release_mbid");
+  expect(query.sql).toContain("r.album_id =");
+  expect(query.sql).toContain("tracklist_locked");
+  expect(query.sql).toContain("NOT s.album_corrected");
+  expect(query.sql).not.toContain("DELETE");
+  expect(state.audits).toHaveLength(1);
+});
+
+test("release identity assignments cannot silently replace another album mapping", async () => {
+  state.handler = (query) => {
+    if (query.includes('from "album_releases"')) return [["release", 99, AT]];
+    if (query.includes('from "albums"')) return [[1]];
+    return [];
+  };
+  await expect(
+    repo.saveAlbumIdentity(1, "release", null, "", { id: 7, username: "staff" }, { action: "catalogue.identity" })
+  ).rejects.toMatchObject({ status: 409 });
+  expect(state.events).toContain("rollback");
+  expect(state.audits).toHaveLength(0);
+});
+
+test("inferred cleanup locks rows before rechecking provenance and references", async () => {
+  state.handler = () => [];
+  expect(await repo.deleteInferredAlbums([1, 2], { id: 7, username: "staff" }, { action: "catalogue.orphans" })).toBe(
+    0
+  );
+  expect(state.queries[0]!.sql).toContain("for update");
+  const deletion = state.queries.find((query) => query.sql.startsWith("delete"))!;
+  expect(deletion.sql).toContain('"albums"."provenance"');
+  expect(deletion.sql).toContain('"scrobbles"');
 });
 
 test("deleting orphans rechecks them and audits only what is still orphaned", async () => {

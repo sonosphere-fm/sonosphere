@@ -35,6 +35,7 @@ const tx = drizzle(async (query, params) => {
   if (query.startsWith('insert into "catalogue_images"')) return { rows: state.insertRows.shift() ?? [] };
   if (query.startsWith('insert into "catalogue_image_votes"')) return { rows: [] };
   if (query.startsWith('delete from "catalogue_image_votes"')) return { rows: [] };
+  if (/^(insert into|delete from) "catalogue_image_favorites"/.test(query)) return { rows: [] };
   if (query.includes("for no key update") && (query.includes('from "artists"') || query.includes('from "albums"')))
     return { rows: state.lockRows.shift() ?? [] };
   if (query.startsWith('select "name" from "artists"') || query.startsWith('select "title" from "albums"'))
@@ -108,9 +109,9 @@ beforeEach(reset);
 
 test("lists an item's pictures with the viewer's vote and the current main", async () => {
   state.listRows = [
-    [1, "image-a", 300, 300, true, -1, true, 7, "edi", 100, 5, 6, 1],
-    [2, "image-b", 640, 480, false, 0, false, null, null, 90, 4, 0, 4],
-    [3, "image-c", null, null, false, 1, false, 8, "other", 80, 0, 0, 0],
+    [1, "image-a", 300, 300, true, -1, true, false, 7, "edi", 100, 5, 6, 1],
+    [2, "image-b", 640, 480, false, 0, false, true, null, null, 90, 4, 0, 4],
+    [3, "image-c", null, null, false, 1, false, false, 8, "other", 80, 0, 0, 0],
   ];
 
   const result = await gallery.list("artist", 3, "image-a", 7);
@@ -126,6 +127,7 @@ test("lists an item's pictures with the viewer's vote and the current main", asy
         resized: true,
         mine: -1,
         main: true,
+        favorite: false,
         uploaderId: 7,
         uploader: "edi",
         createdAt: 100,
@@ -141,6 +143,7 @@ test("lists an item's pictures with the viewer's vote and the current main", asy
         resized: false,
         mine: 0,
         main: false,
+        favorite: true,
         uploaderId: null,
         uploader: null,
         createdAt: 90,
@@ -156,6 +159,7 @@ test("lists an item's pictures with the viewer's vote and the current main", asy
         resized: false,
         mine: 1,
         main: false,
+        favorite: false,
         uploaderId: 8,
         uploader: "other",
         createdAt: 80,
@@ -168,11 +172,11 @@ test("lists an item's pictures with the viewer's vote and the current main", asy
   const [query] = state.queries;
   expect(query!.sql).toContain('from "catalogue_images"');
   expect(query!.sql).toContain('left join "catalogue_image_votes"');
-  expect(query!.params).toEqual(["image-a", 7, "artist", 3, "image-a"]);
+  expect(query!.params).toEqual(["image-a", 7, 7, "artist", 3, "image-a"]);
 });
 
 test("anonymous lists are cached per item, main picture and kind", async () => {
-  state.listRows = [[1, "image-a", 300, 300, true, 0, true, 7, "edi", 100, 5, 6, 1]];
+  state.listRows = [[1, "image-a", 300, 300, true, 0, true, false, 7, "edi", 100, 5, 6, 1]];
 
   await gallery.list("album", 101, "image-a", null);
   await gallery.list("album", 101, "image-a", null);
@@ -295,6 +299,27 @@ test("a zero vote removes the vote and keeps a current top picture", async () =>
   const deletion = state.queries.find(({ sql }) => sql.startsWith('delete from "catalogue_image_votes"'))!;
   expect(deletion.params).toEqual([9, 7]);
   expect(state.updates).toEqual([]);
+});
+
+test("a favorite replaces only this viewer's choice and never updates the community image", async () => {
+  state.catalogRows = [[["album", 4]], [[9]]];
+  state.lockRows = [[["community-cover", "Album"]]];
+
+  expect(await gallery.favoriteImage(7, 9, true)).toEqual({ kind: "album", itemId: 4, main: "community-cover" });
+  const favorite = state.queries.find(({ sql }) => sql.startsWith('insert into "catalogue_image_favorites"'))!;
+  expect(favorite.params).toEqual([7, "album", 4, 9, 9]);
+  expect(favorite.sql).toContain('on conflict ("user_id","item_type","item_id")');
+  expect(state.updates).toEqual([]);
+});
+
+test("clearing an older favorite does not clear its replacement", async () => {
+  state.catalogRows = [[["artist", 4]], [[9]]];
+  state.lockRows = [[["community-photo", "Artist"]]];
+
+  await gallery.favoriteImage(7, 9, false);
+  const deletion = state.queries.find(({ sql }) => sql.startsWith('delete from "catalogue_image_favorites"'))!;
+  expect(deletion.sql).toContain('"entry_id" =');
+  expect(deletion.params).toEqual([7, 9]);
 });
 
 test("a vote for a missing entry or item fails", async () => {

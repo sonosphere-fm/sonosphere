@@ -5,6 +5,7 @@ import { bad, fail, HttpError, ipOf, limit, limitWindows, Router, type Body } fr
 import { exclusive, getJson, setJson } from "../kv";
 import { requestLocale } from "../i18n";
 import { picture } from "../images/routes";
+import { favoriteArtwork } from "../images/gallery";
 import { format, type Entry, type Locale } from "../../shared/i18n/core";
 import {
   CHART_MAX_SIDE,
@@ -244,8 +245,13 @@ router.post<ChartReply>("/api/charts", async (c) => {
     { kind: "sliding", key: `chart-ip:${ipOf(c.req)}`, max: 30, seconds: 600, message: "tooManyRequestsFromHere" }
   );
   return slot(async (): Promise<ChartReply | Response> => {
-    const found = await gather(req, user);
+    const [found, favorites] = await Promise.all([gather(req, user), favoriteArtwork(user.id)]);
     if (found.status !== "Ok") return found;
+    const kind = req.kind === "albums" ? "album" : "artist";
+    const images = new Map(
+      favorites.filter((favorite) => favorite.kind === kind).map((favorite) => [favorite.itemId, favorite.image])
+    );
+    const items = found.items.map((item) => ({ ...item, image: images.get(item.id) ?? item.image }));
     const size = cellSize(req.width, req.height);
     const words = await music(locale);
     const { drawn, jpeg } = await draw<{ drawn: number[]; jpeg: string }>(SCRIPT, {
@@ -258,7 +264,7 @@ router.post<ChartReply>("/api/charts", async (c) => {
       skipWithoutImage: req.skip || req.rainbow,
       skipNsfw: req.sfw,
       labels: { censored: format(locale, words.chartCensored!), noImage: format(locale, words.chartNoImage!) },
-      cells: await cells(found.items, req, size, locale),
+      cells: await cells(items, req, size, locale),
     });
     // every item can be skipped for missing artwork or adult content, leaving a black image
     if (!drawn.length) return { status: "NothingDrawn", amount: 0, extra: 0 };
@@ -290,7 +296,12 @@ router.get("/api/user/year-card", async (c) => {
   if (!Number.isInteger(year) || year < 2000 || year > new Date().getUTCFullYear()) bad("invalidNumber");
   const z = zoneFrom(c.q);
   const locale = requestLocale(c.req);
-  const key = `year-card:${u.id}:${u.username}:${year}:${locale}:${z.name ?? z.minutes}`;
+  const favorites = c.user ? await favoriteArtwork(c.user.id) : [];
+  const artworkKey = new Bun.CryptoHasher("sha256").update(JSON.stringify(favorites)).digest("hex");
+  const key = `year-card:${u.id}:${u.username}:${year}:${locale}:${z.name ?? z.minutes}:${artworkKey}`;
+  const artwork = new Map(
+    favorites.map((favorite) => [JSON.stringify([favorite.artist, favorite.album]), favorite.image])
+  );
   const png = await yearCard(key, () =>
     slot(async () => {
       const scope = { userId: u.id, from: midnight(z, year, 0, 1), to: midnight(z, year + 1, 0, 1) };
@@ -320,7 +331,7 @@ router.get("/api/user/year-card", async (c) => {
           artists.map(async (a, i) => ({
             name: a.name,
             plays: plays(a.playcount),
-            image: i ? null : await base64(a.image, false),
+            image: i ? null : await base64(artwork.get(JSON.stringify([a.name, null])) ?? a.image, false),
           }))
         ),
         tracks: await Promise.all(
@@ -328,7 +339,7 @@ router.get("/api/user/year-card", async (c) => {
             title: t.title,
             artist: t.artist,
             plays: plays(t.playcount),
-            image: await base64(t.image, true),
+            image: await base64(artwork.get(JSON.stringify([t.artist, t.album ?? null])) ?? t.image, true),
           }))
         ),
       };

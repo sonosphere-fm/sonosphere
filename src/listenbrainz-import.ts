@@ -48,6 +48,8 @@ function listen(v: unknown): ImportRow | null {
     artist,
     track,
     album: str(meta.release_name),
+    ...(str(info.release_artist_name) ? { albumArtist: str(info.release_artist_name) } : {}),
+    ...(mbidOf(info.release_mbid) ? { releaseMbid: mbidOf(info.release_mbid) } : {}),
     ...(timestamp ? { timestamp } : {}),
     ...(recordingMbid ? { recordingMbid } : {}),
   };

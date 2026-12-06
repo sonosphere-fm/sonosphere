@@ -77,9 +77,10 @@ export async function undoReceipt(userId: number, id: string): Promise<void> {
     const [restored] = await tx.execute<{ complete: boolean }>(sql`
       WITH added AS (
         INSERT INTO ${scrobbles} (id, user_id, track_id, artist_id, album_id, played_at, source,
-                                  sent_artist, sent_track, sent_album)
+                                  sent_artist, sent_track, sent_album, sent_album_artist, sent_release_mbid, album_corrected)
         SELECT play.id, play.user_id, play.track_id, play.artist_id, play.album_id, play.played_at, play.source,
-               play.sent_artist, play.sent_track, play.sent_album
+               play.sent_artist, play.sent_track, play.sent_album, play.sent_album_artist, play.sent_release_mbid,
+               COALESCE(play.album_corrected, false)
         FROM ${scrobbleReceiptRows} AS saved
         CROSS JOIN LATERAL jsonb_populate_record(NULL::scrobbles, saved.original) AS play
         JOIN ${tracks} AS track ON track.id = play.track_id

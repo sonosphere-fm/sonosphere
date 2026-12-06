@@ -4,7 +4,7 @@ import { adminOnly, confirmed, need, poster } from "../guards";
 import { bad, fail, ipOf, limit, limitWindows, missing, readCapped, Router, type Ctx } from "../http";
 import { requestLocale } from "../i18n";
 
-import { exclusive, getJson, hits, setJson } from "../kv";
+import { exclusive, getJson, hits, publish, setJson } from "../kv";
 import { store } from "../storage";
 import { caps, spendRead, takeRead } from "../storage/budget";
 import { convert, sniff, validateGif } from "./process";
@@ -311,6 +311,19 @@ router.post<GalleryList>("/api/gallery/vote", async (c) => {
   const value = raw === 1 || raw === -1 || raw === 0 ? raw : bad("invalidVote");
   const r = await gallery.vote(u.id, entryId, value);
   return gallery.list(r.kind, r.itemId, r.main, u.id);
+});
+
+router.get("/api/gallery/favorites", (c) => gallery.favoriteArtwork(need(c).id));
+
+router.post<GalleryList>("/api/gallery/favorite", async (c) => {
+  const user = need(c);
+  await limit(`gallery-favorite:${user.id}`, 240, 3600, "tooManyRequests");
+  const { entryId, favorite } = c.body;
+  if (typeof entryId !== "number" || !Number.isSafeInteger(entryId) || entryId <= 0) return bad("imageNotFound");
+  if (typeof favorite !== "boolean") return bad("invalidBoolean");
+  const result = await gallery.favoriteImage(user.id, entryId, favorite);
+  await publish("presence", JSON.stringify({ userId: user.id })).catch(() => {});
+  return gallery.list(result.kind, result.itemId, result.main, user.id);
 });
 
 router.delete<GalleryList>("/api/gallery/:id", async (c) => {

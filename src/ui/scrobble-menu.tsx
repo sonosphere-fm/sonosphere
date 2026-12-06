@@ -144,7 +144,7 @@ export function ScrobbleMenu({
 }
 
 function EditScrobble({ row, onClose, onSaved }: { row: RecentTrack; onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState({ artist: row.artist, track: row.title, album: row.album || "" });
+  const [f, setF] = useState({ artist: row.artist, track: row.title, album: row.album || "", albumArtist: "" });
   const [scope, setScope] = useState<Scope>("one");
   const act = useAction();
   const counts = useApi<CorrectionScopePreview>(`/scrobble/${row.id}/scope`).data;
@@ -156,7 +156,7 @@ function EditScrobble({ row, onClose, onSaved }: { row: RecentTrack; onClose: ()
       <Input
         value={f[k]}
         onChange={(e) => setF({ ...f, [k]: e.target.value })}
-        required={k !== "album"}
+        required={k === "artist" || k === "track"}
         maxLength={255}
       />
     </label>
@@ -202,6 +202,7 @@ function EditScrobble({ row, onClose, onSaved }: { row: RecentTrack; onClose: ()
         {(scope === "one" || scope === "track") && field("track", t("player.track"))}
         {field("artist", t("player.artist"))}
         {scope !== "artist" && field("album", t("player.album"))}
+        {scope !== "artist" && field("albumArtist", t("music.albumArtist"))}
         {scope === "artist" && <p className="muted small">{t("player.scopeArtistNote", { artist: row.artist })}</p>}
         {scope === "album" && (
           <p className="muted small">

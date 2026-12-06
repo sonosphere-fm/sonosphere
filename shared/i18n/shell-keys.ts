@@ -141,7 +141,7 @@ export const shellKeys = {
     "watchOnYouTube",
     "youtubeBlocked",
   ],
-  music: ["dismiss", "recFromListeningArtist", "recFromRecommendedArtist", "recListeningModel"],
+  music: ["dismiss", "albumArtist", "recFromListeningArtist", "recFromRecommendedArtist", "recListeningModel"],
   messages: [
     "aWall",
     "browserNotificationBody",

@@ -1,13 +1,22 @@
 import { and, desc, eq, sql, type SQL } from "drizzle-orm";
 import { movePairs, moveRefsTx } from "../catalog/moves";
 import { db, transact, type Conn, type Tx } from "../db/client";
-import { albums, artists, catalogueImages, catalogueImageVotes, images, shouts, users } from "../db/schema";
+import {
+  albums,
+  artists,
+  catalogueImageFavorites,
+  catalogueImages,
+  catalogueImageVotes,
+  images,
+  shouts,
+  users,
+} from "../db/schema";
 import { HttpError, bad, fail, missing, type Viewer } from "../http";
 import { auditTx } from "../site/audit";
 import { allows } from "../../shared/access";
 import { now } from "../util";
 import { pickMain, type MainCandidate } from "./main";
-import type { GalleryKind, GalleryList, GalleryVote } from "../../shared/images";
+import type { FavoriteArtwork, GalleryKind, GalleryList, GalleryVote } from "../../shared/images";
 
 const MAX_IMAGES = 12;
 const LIST_CACHE_TTL = 60_000;
@@ -77,6 +86,13 @@ export async function list(
 
   const isMain = sql<boolean>`${catalogueImages.imageId} IS NOT DISTINCT FROM ${main}`;
   const viewerVote = viewerId === null ? sql<number>`0` : sql<number>`COALESCE(${catalogueImageVotes.value}, 0)`;
+  const favorite =
+    viewerId === null
+      ? sql<boolean>`false`
+      : sql<boolean>`EXISTS (
+    SELECT 1 FROM ${catalogueImageFavorites}
+    WHERE ${catalogueImageFavorites.userId} = ${viewerId} AND ${catalogueImageFavorites.entryId} = ${catalogueImages.id}
+  )`;
   const query = db
     .select({
       id: catalogueImages.id,
@@ -86,6 +102,7 @@ export async function list(
       resized: sql<boolean>`${images.key} IS NOT NULL`,
       mine: viewerVote,
       main: isMain,
+      favorite,
       uploaderId: catalogueImages.uploaderId,
       uploader: users.username,
       createdAt: catalogueImages.createdAt,
@@ -118,6 +135,59 @@ export async function list(
     if (anonymousLists.size > LIST_CACHE_LIMIT && !oldest.done) anonymousLists.delete(oldest.value);
   }
   return result;
+}
+
+export async function favoriteImage(userId: number, entryId: number, favorite: boolean) {
+  return transact(async (tx) => {
+    const [entry] = await tx
+      .select({ itemType: catalogueImages.itemType, itemId: catalogueImages.itemId })
+      .from(catalogueImages)
+      .where(eq(catalogueImages.id, entryId));
+    if (!entry || (entry.itemType !== "artist" && entry.itemType !== "album")) return missing("imageNotFound");
+    const kind: GalleryKind = entry.itemType;
+    const item = await lockItem(tx, kind, entry.itemId);
+    if (!item) return missing("itemNotFound");
+    const [current] = await tx
+      .select({ id: catalogueImages.id })
+      .from(catalogueImages)
+      .where(
+        and(
+          eq(catalogueImages.id, entryId),
+          eq(catalogueImages.itemType, kind),
+          eq(catalogueImages.itemId, entry.itemId)
+        )
+      )
+      .for("share");
+    if (!current) return missing("imageNotFound");
+    if (favorite) {
+      await tx
+        .insert(catalogueImageFavorites)
+        .values({ userId, entryId, itemType: entry.itemType, itemId: entry.itemId })
+        .onConflictDoUpdate({
+          target: [catalogueImageFavorites.userId, catalogueImageFavorites.itemType, catalogueImageFavorites.itemId],
+          set: { entryId },
+        });
+    } else {
+      await tx
+        .delete(catalogueImageFavorites)
+        .where(and(eq(catalogueImageFavorites.userId, userId), eq(catalogueImageFavorites.entryId, entryId)));
+    }
+    return { kind, itemId: entry.itemId, main: item.imageId };
+  });
+}
+
+export function favoriteArtwork(userId: number) {
+  return db.execute<FavoriteArtwork>(sql`
+    SELECT e.item_type AS kind, e.item_id AS "itemId", COALESCE(a.name, aa.name) AS artist,
+      al.title AS album, COALESCE(a.image_id, al.image_id) AS main, e.image_id AS image
+    FROM ${catalogueImageFavorites} f
+    JOIN ${catalogueImages} e ON e.id = f.entry_id AND e.item_type = f.item_type AND e.item_id = f.item_id
+    LEFT JOIN ${artists} a ON e.item_type = 'artist' AND a.id = e.item_id
+    LEFT JOIN ${albums} al ON e.item_type = 'album' AND al.id = e.item_id
+    LEFT JOIN ${artists} aa ON aa.id = al.artist_id
+    WHERE f.user_id = ${userId} AND (a.id IS NOT NULL OR al.id IS NOT NULL)
+    ORDER BY e.item_type, e.item_id
+  `);
 }
 
 export async function hasRoom(kind: GalleryKind, itemId: number): Promise<boolean> {
@@ -279,6 +349,20 @@ export async function remove(
 }
 
 export async function moveEntriesTx(tx: Tx, kind: GalleryKind, pairs: SQL): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO ${catalogueImageFavorites} (user_id, item_type, item_id, entry_id)
+    SELECT DISTINCT ON (f.user_id, move.target) f.user_id, f.item_type, move.target, COALESCE(d.id, s.id)
+    FROM ${pairs}
+    JOIN ${catalogueImageFavorites} f ON f.item_type = ${kind} AND f.item_id = move.source
+    JOIN ${catalogueImages} s ON s.id = f.entry_id
+    LEFT JOIN ${catalogueImages} d ON d.item_type = f.item_type AND d.item_id = move.target AND d.image_id = s.image_id
+    ORDER BY f.user_id, move.target, move.source
+    ON CONFLICT DO NOTHING
+  `);
+  await tx.execute(sql`
+    DELETE FROM ${catalogueImageFavorites} f USING ${pairs}
+    WHERE f.item_type = ${kind} AND f.item_id = move.source
+  `);
   const duplicates = await tx.execute<{ source: number; target: number }>(sql`
     SELECT s.id AS source, d.id AS target
     FROM ${pairs}

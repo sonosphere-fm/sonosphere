@@ -1,5 +1,6 @@
 import { DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
 import { Lyrics } from "../../ui/lyrics";
+import { useTrackArtwork } from "../../ui/favorite-artwork";
 import { Credits, GuestCredits } from "../../ui/credits";
 import { useEffect, useState, type FormEvent, Suspense } from "react";
 import { t } from "../../i18n";
@@ -206,6 +207,7 @@ export function TrackPage({ tab }: { tab: "overview" | "wiki" }) {
       : releaseTitle(q.data?.title ?? track, q.data?.artist ?? artist, tab === "wiki")
   );
 
+  const artwork = useTrackArtwork(q.data?.artist, q.data?.album, q.data?.image);
   const scrobbleNow = (item: TrackData) =>
     act.run(async () => {
       await api<ScrobbleResponse>("/scrobble", {
@@ -220,7 +222,7 @@ export function TrackPage({ tab }: { tab: "overview" | "wiki" }) {
       {(item) => (
         <>
           <MusicHero
-            image={item.image ?? item.artistImage}
+            image={artwork ?? item.image ?? item.artistImage}
             cover={!!item.image}
             title={item.title}
             over={

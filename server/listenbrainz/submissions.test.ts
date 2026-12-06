@@ -106,6 +106,18 @@ test("parses a single listen with shared credits, duration and recording MBID", 
   ]);
 });
 
+test("preserves the release artist separately from the recording performer", () => {
+  const value = listen();
+  Object.assign(value.track_metadata.additional_info, {
+    release_artist_name: "Composer",
+    release_mbid: RECORDING_MBID,
+  });
+  const result = parseSubmission({ listen_type: "single", payload: [value] }, { at: AT }).listens[0]!;
+  expect(result.artist).toBe("Artist");
+  expect(result.albumArtist).toBe("Composer");
+  expect(result.releaseMbid).toBe(RECORDING_MBID);
+});
+
 test("playing_now rejects listened_at and otherwise has no timestamp", () => {
   const playing = listen();
   delete (playing as { listened_at?: number }).listened_at;

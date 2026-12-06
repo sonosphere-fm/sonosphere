@@ -2,6 +2,16 @@ import { expect, test } from "bun:test";
 import { parseImportFile } from "./file-import";
 import { MAX_IMPORT_FILE_BYTES } from "./import-zip";
 
+test("JSON history preserves album ownership and explicit album removals", async () => {
+  const rows = [
+    { artist: "Singer", track: "Theme", album: "Soundtrack", albumArtist: "Composer" },
+    { artist: "Singer", track: "Theme", album: null, noAlbum: true },
+    { artist: "Singer", track: "Theme", album: null },
+  ] as const;
+  const result = await parseImportFile(new File([JSON.stringify(rows)], "history.json"));
+  expect(result.rows).toEqual([rows[0]!, { ...rows[1]!, album: "" }, { ...rows[2]!, album: "" }]);
+});
+
 const extended = {
   ts: "2024-01-02T12:34:56.500Z",
   ms_played: 30_500,

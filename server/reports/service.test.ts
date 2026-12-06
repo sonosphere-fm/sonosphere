@@ -12,7 +12,7 @@ mock.module("../db/client", () => ({
 }));
 mock.module("../moderation/repo", () => ({
   reportTarget: async (type: string, id: number) =>
-    type === "artist" && id === 12
+    (type === "artist" || type === "album") && id === 12
       ? { authorId: null, author: null, text: "Glass Harbour", where: "Glass Harbour", link: "/music/Glass+Harbour" }
       : null,
   pageOf: async (_type: string, id: number) => state.pages.get(id) ?? null,
@@ -46,6 +46,11 @@ test("a duplicate report keeps the other artist in its snapshot", async () => {
   const [[reporter, type, id, filing]] = state.filed as [[number, string, number, { snapshot: string }]];
   expect([reporter, type, id]).toEqual([7, "artist", 12]);
   expect(JSON.parse(filing.snapshot)).toMatchObject({ duplicateId: 13, duplicateName: "Glass Harbor" });
+});
+
+test("listeners can report incorrect album metadata without deleting shared entries", async () => {
+  await fileReport(me, { type: "album", id: 12, reason: "other", detail: "Wrong release artist" });
+  expect(state.filed[0]!.slice(0, 3)).toEqual([7, "album", 12]);
 });
 
 test("artists are only reported as duplicates, and duplicates only of other artists", async () => {

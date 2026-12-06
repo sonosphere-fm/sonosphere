@@ -1,4 +1,6 @@
 export default {
+  favoriteArtwork: "Use this image for me",
+  removeFavoriteArtwork: "Use the community image again",
   albums: "Albums",
   artists: "Artists",
   chartWeekly: "Weekly",
@@ -192,6 +194,10 @@ export default {
   trackCount: { one: "{count} track", other: "{count} tracks" },
   wallPosts: "Wall posts",
   singles: "Singles",
+  albumArtist: "Album artist (optional)",
+  reportAlbum: "Report incorrect album",
+  reportAlbumHint:
+    "Describe the incorrect metadata or duplicate release. Include a link to the correct album if possible. This sends a report for staff review and does not change your listening history.",
   viewAllSingles: "View all singles",
   viewWholeWall: "View the whole wall",
   similarArtists: "Similar artists",

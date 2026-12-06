@@ -263,7 +263,17 @@ function jsonImportRows(json: unknown): ImportRow[] {
     if (rows.length === IMPORT_MAX) throw importLimit();
     const album = text(r.album ?? r.albumName);
     const timestamp = toStamp(rawTime(r));
-    rows.push({ artist, track, album, timestamp });
+    const albumArtist = text(r.albumArtist ?? r.album_artist);
+    const releaseMbid = text(r.releaseMbid ?? r.release_mbid);
+    rows.push({
+      artist,
+      track,
+      album,
+      ...(r.noAlbum === true ? { noAlbum: true } : {}),
+      timestamp,
+      ...(albumArtist ? { albumArtist } : {}),
+      ...(releaseMbid ? { releaseMbid } : {}),
+    });
   }
   return rows;
 }

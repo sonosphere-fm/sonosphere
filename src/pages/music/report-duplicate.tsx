@@ -20,6 +20,59 @@ export function ReportDuplicate({ id, name }: { id: number; name: string }) {
   );
 }
 
+export function ReportAlbum({ id }: { id: number }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <DropdownMenuItem label={t("music.reportAlbum")} onClick={() => setOpen(true)} />
+      {open && createPortal(<AlbumReportDialog id={id} close={() => setOpen(false)} />, document.body)}
+    </>
+  );
+}
+
+function AlbumReportDialog({ id, close }: { id: number; close: () => void }) {
+  const [detail, setDetail] = useState("");
+  const [sent, setSent] = useState(false);
+  const act = useAction();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    act.run(async () => {
+      await api<ReportOk>("/reports", { body: { type: "album", id, reason: "other", detail } });
+      setSent(true);
+    });
+  };
+  return (
+    <Modal title={t("music.reportAlbum")} onClose={close}>
+      {sent ? (
+        <div className="form">
+          <p>{t("messages.reportThanks")}</p>
+          <Button kind="btn" onClick={close}>
+            {t("messages.done")}
+          </Button>
+        </div>
+      ) : (
+        <form className="form" onSubmit={submit}>
+          <p>{t("music.reportAlbumHint")}</p>
+          <label>
+            {t("messages.additionalDetails")}
+            <Textarea
+              required
+              maxLength={1000}
+              rows={4}
+              value={detail}
+              onChange={(event) => setDetail(event.target.value)}
+            />
+          </label>
+          {act.note}
+          <Button kind="btn" loading={act.busy} disabled={!detail.trim()}>
+            {t("messages.submitReport")}
+          </Button>
+        </form>
+      )}
+    </Modal>
+  );
+}
+
 function DuplicateDialog({ id, name, close }: { id: number; name: string; close: () => void }) {
   const [term, setTerm] = useState("");
   const [other, setOther] = useState<FoundArtist | null>(null);

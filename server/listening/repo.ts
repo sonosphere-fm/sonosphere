@@ -1,4 +1,5 @@
 import { lovedBy, withLoved } from "./loved";
+import { releaseAlbumsTx } from "../catalog/releases";
 import { wantBare, wantCovers } from "../metadata/wanted";
 import {
   and,
@@ -1222,6 +1223,7 @@ async function resolvePlayAlbums(
             title: clean(w.title),
             titleNorm: w.titleNorm,
             createdAt: now(),
+            provenance: "inferred",
           }))
         )
         .onConflictDoNothing({ target: [albums.artistId, albums.titleNorm] })
@@ -1381,14 +1383,34 @@ async function resolvePlays(
   newAlbums: boolean
 ): Promise<TrackRef[]> {
   const artistIds = await resolvePlayArtists(tx, plays, evidence);
+  const releases = await releaseAlbumsTx(
+    tx,
+    plays.flatMap((play) => (play.releaseMbid ? [play.releaseMbid] : []))
+  );
+  const albumArtists = new Map<string, string>();
+  for (const play of plays) {
+    if (play.album && play.albumArtist && norm(play.albumArtist) !== norm(play.artist)) {
+      albumArtists.set(norm(play.albumArtist), play.albumArtist);
+    }
+  }
+  const albumArtistIds = new Map<string, number>();
+  for (const part of batches([...albumArtists.values()])) {
+    const ids = await getOrCreateArtistIdsTx(tx, part);
+    part.forEach((name, index) => albumArtistIds.set(norm(name), ids[index]!));
+  }
+  const albumOwner = (play: NewScrobble) =>
+    play.albumArtist && norm(play.albumArtist) !== norm(play.artist)
+      ? albumArtistIds.get(norm(play.albumArtist))!
+      : artistIds.get(artistKey(play))!;
 
   const albumWants = new Map<string, AlbumWant>();
   const trackWants = new Map<string, TrackWant>();
   for (const play of plays) {
     const artistId = artistIds.get(artistKey(play))!;
-    if (play.album) {
-      const key = albumKey(artistId, play.album);
-      albumWants.set(key, { key, artistId, title: play.album, titleNorm: norm(play.album) });
+    if (play.album && !releases.has(play.releaseMbid ?? "")) {
+      const ownerId = albumOwner(play);
+      const key = albumKey(ownerId, play.album);
+      albumWants.set(key, { key, artistId: ownerId, title: play.album, titleNorm: norm(play.album) });
     }
     const keyOfTrack = trackKey(artistId, play.track);
     const duration = playSeconds(play.duration);
@@ -1408,7 +1430,9 @@ async function resolvePlays(
   }
   const resolvedAlbums = await resolvePlayAlbums(tx, albumWants, newAlbums);
   const albumIdOf = (play: NewScrobble): number | null => {
-    const artistId = artistIds.get(artistKey(play))!;
+    const mapped = releases.get(play.releaseMbid ?? "");
+    if (mapped !== undefined) return mapped;
+    const artistId = albumOwner(play);
     return play.album ? (resolvedAlbums.get(albumKey(artistId, play.album)) ?? null) : null;
   };
   for (const play of plays) {
@@ -1454,7 +1478,7 @@ async function resolvePlays(
   return plays.map((play) => {
     const artistId = artistIds.get(artistKey(play))!;
     const track = resolvedTracks.get(trackKey(artistId, play.track))!;
-    return { artistId, trackId: track.id, albumId: knownAlbum(track, albumIdOf(play)) };
+    return { artistId, trackId: track.id, albumId: play.noAlbum ? null : knownAlbum(track, albumIdOf(play)) };
   });
 }
 
@@ -1479,7 +1503,8 @@ export async function recordScrobbles(
       await tx.execute(sql`
         CREATE TEMP TABLE scrobble_batch (
           ord int NOT NULL, track_id int NOT NULL, artist_id int NOT NULL, album_id int,
-          played_at int NOT NULL, sent_artist text, sent_track text, sent_album text
+          played_at int NOT NULL, sent_artist text, sent_track text, sent_album text,
+          sent_album_artist text, sent_release_mbid text
         ) ON COMMIT DROP
       `);
       for (let offset = 0; offset < plays.length; offset += RESOLVE_BATCH) {
@@ -1488,20 +1513,21 @@ export async function recordScrobbles(
           batch.map((play, i) => {
             const ref = refs[offset + i]!;
             return sql`(${offset + i}::int, ${ref.trackId}::int, ${ref.artistId}::int, ${ref.albumId}::int,
-              ${play.playedAt}::int, ${play.artist}, ${play.track}, ${play.album || null})`;
+              ${play.playedAt}::int, ${play.artist}, ${play.track}, ${play.album || null},
+              ${play.albumArtist || null}, ${play.releaseMbid || null})`;
           }),
           sql`, `
         );
         await tx.execute(sql`
           INSERT INTO scrobble_batch
-            (ord, track_id, artist_id, album_id, played_at, sent_artist, sent_track, sent_album)
+            (ord, track_id, artist_id, album_id, played_at, sent_artist, sent_track, sent_album, sent_album_artist, sent_release_mbid)
           VALUES ${values}
         `);
       }
       const rows = await tx.execute<{ id: number; trackId: number; playedAt: number }>(sql`
         INSERT INTO ${scrobbles}
-          (user_id, track_id, artist_id, album_id, played_at, source, sent_artist, sent_track, sent_album)
-        SELECT ${userId}, track_id, artist_id, album_id, played_at, ${source}, sent_artist, sent_track, sent_album
+          (user_id, track_id, artist_id, album_id, played_at, source, sent_artist, sent_track, sent_album, sent_album_artist, sent_release_mbid)
+        SELECT ${userId}, track_id, artist_id, album_id, played_at, ${source}, sent_artist, sent_track, sent_album, sent_album_artist, sent_release_mbid
         FROM scrobble_batch
         ORDER BY ord
         ON CONFLICT DO NOTHING
@@ -2049,6 +2075,16 @@ export async function verifyTallies(conn: Conn = db, run: TxRunner = transactRet
 }
 
 export type Scrobble = typeof scrobbles.$inferSelect;
+
+export function scrobbleAlbum(id: number) {
+  return first(
+    db
+      .select({ title: albums.title, artist: artists.name })
+      .from(albums)
+      .innerJoin(artists, eq(artists.id, albums.artistId))
+      .where(eq(albums.id, id))
+  );
+}
 const own = (userId: number, id: number) => and(eq(scrobbles.id, id), eq(scrobbles.userId, userId));
 
 export const findScrobble = (userId: number, id: number): Promise<Scrobble | null> =>
@@ -2264,7 +2300,7 @@ export async function refileScrobble(id: number, ref: TrackRef): Promise<boolean
   try {
     await db
       .update(scrobbles)
-      .set({ trackId: ref.trackId, artistId: ref.artistId, albumId: ref.albumId })
+      .set({ trackId: ref.trackId, artistId: ref.artistId, albumId: ref.albumId, albumCorrected: true })
       .where(eq(scrobbles.id, id));
     return true;
   } catch {
@@ -2273,13 +2309,13 @@ export async function refileScrobble(id: number, ref: TrackRef): Promise<boolean
 }
 
 /** An empty album means none. */
-type BulkEdit = { scope: EditScope; artist: string; track: string; album: string };
+type BulkEdit = { scope: EditScope; artist: string; track: string; album: string; albumArtist?: string };
 
 const REFILE_BATCH_SIZE = 1000;
 
 type RefileTarget = { id: number; trackId: number; albumId: number | null; playedAt: number };
 
-async function applyRefileBatch(tx: Tx, userId: number, artistId: number, targets: RefileTarget[], receiptId: string) {
+async function applyRefileBatch(tx: Tx, userId: number, targets: RefileTarget[], receiptId: string) {
   const values = sql.join(
     targets.map((r) => sql`(${r.id}::int, ${r.trackId}::int, ${r.albumId}::int, ${r.playedAt}::int)`),
     sql`, `
@@ -2316,7 +2352,9 @@ async function applyRefileBatch(tx: Tx, userId: number, artistId: number, target
       WHERE play.user_id = ${userId}
     ), edited AS (
       UPDATE ${scrobbles} AS play
-      SET track_id = winner.track_id, artist_id = ${artistId}, album_id = winner.album_id
+      SET track_id = winner.track_id,
+          artist_id = (SELECT artist_id FROM ${tracks} WHERE id = winner.track_id),
+          album_id = winner.album_id, album_corrected = true
       FROM (${accepted}) AS winner JOIN originals ON originals.id = winner.id
       WHERE play.user_id = ${userId} AND play.id = winner.id
       RETURNING play.id, play.xmin::text AS version, originals.original
@@ -2357,13 +2395,20 @@ export async function refileScrobbles(src: Scrobble, edit: BulkEdit) {
     `);
     const artistId = await getOrCreateArtistTx(tx, edit.artist);
     let srcAlbum = "";
+    let srcAlbumArtistId = artistId;
     if (src.albumId) {
-      const [a] = await tx.select({ title: albums.title }).from(albums).where(eq(albums.id, src.albumId));
+      const [a] = await tx
+        .select({ title: albums.title, artistId: albums.artistId })
+        .from(albums)
+        .where(eq(albums.id, src.albumId));
       srcAlbum = a?.title || "";
+      srcAlbumArtistId = a?.artistId ?? artistId;
     }
     const albumEdited = norm(edit.album) !== norm(srcAlbum);
-    const replaceAlbum = edit.scope === "album" || (edit.scope === "track" && albumEdited);
-    const replacement = replaceAlbum && edit.album ? await getOrCreateAlbumTx(tx, artistId, edit.album) : null;
+    const replaceAlbum = edit.scope === "album" || (edit.scope === "track" && (albumEdited || !!edit.albumArtist));
+    const defaultOwner = edit.scope === "track" && srcAlbumArtistId === src.artistId ? artistId : srcAlbumArtistId;
+    const albumArtistId = edit.albumArtist ? await getOrCreateArtistTx(tx, edit.albumArtist) : defaultOwner;
+    const replacement = replaceAlbum && edit.album ? await getOrCreateAlbumTx(tx, albumArtistId, edit.album) : null;
 
     // Albums that follow the artist move to the corrected one. Resolving them before the locked batches keeps
     // the row-lock window free of catalogue writes.
@@ -2386,6 +2431,7 @@ export async function refileScrobbles(src: Scrobble, edit: BulkEdit) {
         .select({
           id: scrobbles.id,
           trackId: scrobbles.trackId,
+          artistId: scrobbles.artistId,
           albumId: scrobbles.albumId,
           playedAt: scrobbles.playedAt,
           title: tracks.title,
@@ -2418,7 +2464,12 @@ export async function refileScrobbles(src: Scrobble, edit: BulkEdit) {
         const key = `${r.trackId}:${albumId}`;
         if (!newTracks.has(key)) {
           const title = edit.scope === "track" ? edit.track : r.title;
-          pending.set(key, { artistId, title, duration: r.duration, albumId });
+          pending.set(key, {
+            artistId: edit.scope === "album" ? r.artistId : artistId,
+            title,
+            duration: r.duration,
+            albumId,
+          });
         }
       }
       const ids = await getOrCreateTracksTx(tx, [...pending.values()]);
@@ -2442,7 +2493,7 @@ export async function refileScrobbles(src: Scrobble, edit: BulkEdit) {
         `
         );
       }
-      const batch = await applyRefileBatch(tx, src.userId, artistId, [...winners.values()], receiptId);
+      const batch = await applyRefileBatch(tx, src.userId, [...winners.values()], receiptId);
       changed += batch.changed;
       removed += batch.removed;
       if (rows.length < REFILE_BATCH_SIZE) break;
@@ -2546,23 +2597,34 @@ export async function* exportScrobbles(
   let after: { at: number; id: number } | null = null;
   const titles = new Map<number, string>();
   const artistNames = new Map<number, string>();
-  const albumNames = new Map<number, string | null>();
+  const albumNames = new Map<number, { title: string; artist: string }>();
   for (;;) {
-    const rows: { trackId: number; artistId: number; albumId: number | null; timestamp: number; id: number }[] =
-      await db
-        .select({
-          trackId: scrobbles.trackId,
-          artistId: scrobbles.artistId,
-          albumId: scrobbles.albumId,
-          timestamp: scrobbles.playedAt,
-          id: scrobbles.id,
-        })
-        .from(scrobbles)
-        .where(
-          and(filters, after ? sql`(${scrobbles.playedAt}, ${scrobbles.id}) < (${after.at}, ${after.id})` : undefined)
-        )
-        .orderBy(desc(scrobbles.playedAt), desc(scrobbles.id))
-        .limit(EXPORT_BATCH);
+    const rows: {
+      trackId: number;
+      artistId: number;
+      albumId: number | null;
+      timestamp: number;
+      id: number;
+      releaseMbid: string | null;
+      albumCorrected: boolean;
+    }[] = await db
+      .select({
+        trackId: scrobbles.trackId,
+        artistId: scrobbles.artistId,
+        albumId: scrobbles.albumId,
+        timestamp: scrobbles.playedAt,
+        id: scrobbles.id,
+        releaseMbid: sql<
+          string | null
+        >`CASE WHEN NOT ${scrobbles.albumCorrected} THEN ${scrobbles.sentReleaseMbid} END`,
+        albumCorrected: scrobbles.albumCorrected,
+      })
+      .from(scrobbles)
+      .where(
+        and(filters, after ? sql`(${scrobbles.playedAt}, ${scrobbles.id}) < (${after.at}, ${after.id})` : undefined)
+      )
+      .orderBy(desc(scrobbles.playedAt), desc(scrobbles.id))
+      .limit(EXPORT_BATCH);
     if (rows.length) {
       const trackIds = [...new Set(rows.map((r) => r.trackId))].filter((id) => !titles.has(id));
       const artistIds = [...new Set(rows.map((r) => r.artistId))].filter((id) => !artistNames.has(id));
@@ -2591,19 +2653,27 @@ export async function* exportScrobbles(
         (async () => {
           for (const part of batches(albumIds)) {
             const found = await db
-              .select({ id: albums.id, title: albums.title })
+              .select({ id: albums.id, title: albums.title, artist: artists.name })
               .from(albums)
+              .innerJoin(artists, eq(artists.id, albums.artistId))
               .where(inArray(albums.id, part));
-            for (const row of found) albumNames.set(row.id, row.title);
+            for (const row of found) albumNames.set(row.id, row);
           }
         })(),
       ]);
-      yield rows.map(({ trackId, artistId, albumId, timestamp }) => ({
-        artist: artistNames.get(artistId) ?? "",
-        album: albumId === null ? null : (albumNames.get(albumId) ?? null),
-        track: titles.get(trackId) ?? "",
-        timestamp,
-      }));
+      yield rows.map(({ trackId, artistId, albumId, timestamp, releaseMbid, albumCorrected }) => {
+        const artist = artistNames.get(artistId) ?? "";
+        const album = albumId === null ? undefined : albumNames.get(albumId);
+        return {
+          artist,
+          album: album?.title ?? null,
+          track: titles.get(trackId) ?? "",
+          timestamp,
+          ...(album && album.artist !== artist ? { albumArtist: album.artist } : {}),
+          ...(album && releaseMbid ? { releaseMbid } : {}),
+          ...(albumId === null && albumCorrected ? { noAlbum: true } : {}),
+        };
+      });
     }
     if (rows.length < EXPORT_BATCH) return;
     const last = rows.at(-1)!;

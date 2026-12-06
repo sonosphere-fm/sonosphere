@@ -283,7 +283,7 @@ test("playingLinks joins the current track and keeps only active, connected list
   expect(query!.sql).toContain('"discord_rich_presence"."on" =');
   expect(query!.sql).toContain('"discord_rich_presence"."broken" =');
   expect(query!.sql).toContain('"users"."banned" =');
-  expect(query!.params).toEqual([7, T, true, false, false]);
+  expect(query!.params).toEqual(["album", "album", "artist", 7, T, true, false, false]);
 });
 
 test("playingLinks without a user scans every active listener", async () => {
@@ -291,7 +291,7 @@ test("playingLinks without a user scans every active listener", async () => {
 
   const [query] = state.queries;
   expect(query!.sql).not.toContain('"now_playing"."user_id" =');
-  expect(query!.params).toEqual([T, true, false, false]);
+  expect(query!.params).toEqual(["album", "album", "artist", T, true, false, false]);
 });
 
 test("playingLink reads only the first row for a user", async () => {
@@ -300,7 +300,7 @@ test("playingLink reads only the first row for a user", async () => {
   const [query] = state.queries;
   expect(query!.sql).toContain('"now_playing"."user_id" =');
   expect(query!.sql).toContain("limit");
-  expect(query!.params).toEqual([7, T, true, false, false, 1]);
+  expect(query!.params).toEqual(["album", "album", "artist", 7, T, true, false, false, 1]);
 });
 
 test("the current track's album is preferred over its track album", () => {
@@ -308,11 +308,12 @@ test("the current track's album is preferred over its track album", () => {
 
   const coalesce = query.sql.slice(
     query.sql.indexOf("COALESCE"),
-    query.sql.indexOf(")", query.sql.indexOf("COALESCE"))
+    query.sql.indexOf(" as ", query.sql.indexOf("COALESCE"))
   );
   expect(coalesce.indexOf('"albums"."image_id"')).toBeLessThan(coalesce.indexOf('"track_album"."image_id"'));
   expect(coalesce).toContain('"artists"."image_id"');
-  expect(query.params).toEqual([7, T, true, false, false]);
+  expect(coalesce).toContain('f.user_id = "now_playing"."user_id"');
+  expect(query.params).toEqual(["album", "album", "artist", 7, T, true, false, false]);
 });
 
 test("nowPlaying timestamps and albums are selected", () => {

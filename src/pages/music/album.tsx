@@ -19,6 +19,7 @@ import {
 import { Async, Section, Tabs, Pane } from "../../ui/base";
 import { Grid, TrackList } from "../../ui/lists";
 import { MoreMenu } from "../../ui/more-menu";
+import { ReportAlbum } from "./report-duplicate";
 import { shortMusicUrl } from "../../../shared/paths";
 import { Shoutbox } from "../../ui/shoutbox";
 import { Tagger } from "../../ui/tags";
@@ -74,6 +75,7 @@ export function AlbumPage({ tab }: { tab: "overview" | "wiki" | "images" }) {
       {(a) => (
         <>
           <MusicHero
+            artwork={{ kind: "album", id: a.id }}
             image={a.image ?? a.artistImage}
             cover={!!a.image}
             imageHref={a.image ? `${base}/+images/${a.image}` : undefined}
@@ -94,6 +96,7 @@ export function AlbumPage({ tab }: { tab: "overview" | "wiki" | "images" }) {
                 <PlayButton queue={a.tracks} label={t("music.playAlbum")} />
                 <MoreMenu label={t("music.moreActionsFor", { name: a.title })} link={shortMusicUrl("r", a.id)}>
                   {me && <RemoveScrobbles scope="album" id={a.id} name={a.title} count={a.userPlaycount} />}
+                  {me && <ReportAlbum id={a.id} />}
                   {me?.admin && <AdminItems pick={setAdminEdit} />}
                 </MoreMenu>
               </>

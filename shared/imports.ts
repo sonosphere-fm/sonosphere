@@ -4,6 +4,9 @@ export type ImportRow = {
   artist: string;
   track: string;
   album: string;
+  albumArtist?: string;
+  releaseMbid?: string;
+  noAlbum?: boolean;
   timestamp?: number;
   recordingMbid?: string;
   score?: number;

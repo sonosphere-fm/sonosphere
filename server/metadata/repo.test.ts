@@ -297,7 +297,7 @@ test("trackAlbumCover joins the track to its album", async () => {
 });
 
 test("borrowBaseCover skips an album that already has a picture", async () => {
-  state.responses = [[[9, 7, "Believe", "believe (deluxe edition)", null, "picture"]]];
+  state.responses = [[[9, 7, "Believe", "believe (deluxe edition)", null, null, "picture"]]];
 
   expect(await repo.borrowBaseCover(9)).toBe(false);
   expect(state.queries).toHaveLength(1);

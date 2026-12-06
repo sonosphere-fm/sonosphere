@@ -1,5 +1,14 @@
 import { sql, type SQL } from "drizzle-orm";
-import { albums, artists, tracks } from "../db/schema";
+import { albums, artists, catalogueImageFavorites, catalogueImages, tracks } from "../db/schema";
+import type { GalleryKind } from "../../shared/images";
+
+export function favoriteImageFor(userId: SQL, kind: GalleryKind, itemId: SQL) {
+  return sql<string | null>`(
+    SELECT e.image_id FROM ${catalogueImageFavorites} f
+    JOIN ${catalogueImages} e ON e.id = f.entry_id AND e.item_type = f.item_type AND e.item_id = f.item_id
+    WHERE f.user_id = ${userId} AND f.item_type = ${kind} AND f.item_id = ${itemId}
+  )`;
+}
 
 /** For rows with `albums` joined on `tracks.albumId`. */
 export const trackImage = (): SQL<string | null> => sql<string | null>`COALESCE(${albums.imageId}, ${artists.imageId})`;

@@ -3,6 +3,7 @@ import { db } from "../db/client";
 import { albums, artists, discordRichPresence, nowPlaying, tracks, users } from "../db/schema";
 import { now } from "../util";
 import type { PresencePreferences } from "../../shared/discord";
+import { favoriteImageFor } from "../catalog/art";
 
 export type Link = typeof discordRichPresence.$inferSelect;
 type NewLink = typeof discordRichPresence.$inferInsert;
@@ -69,7 +70,11 @@ export function playingLinks(userId?: number) {
         duration: tracks.duration,
         artist: artists.name,
         album: albums.title,
-        image: sql<string | null>`COALESCE(${albums.imageId}, ${trackAlbum.imageId}, ${artists.imageId})`,
+        image: sql<string | null>`COALESCE(
+          ${favoriteImageFor(sql`${nowPlaying.userId}`, "album", sql`${albums.id}`)}, ${albums.imageId},
+          ${favoriteImageFor(sql`${nowPlaying.userId}`, "album", sql`${trackAlbum.id}`)}, ${trackAlbum.imageId},
+          ${favoriteImageFor(sql`${nowPlaying.userId}`, "artist", sql`${artists.id}`)}, ${artists.imageId}
+        )`,
         startedAt: nowPlaying.startedAt,
       },
     })

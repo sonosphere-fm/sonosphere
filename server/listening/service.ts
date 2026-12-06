@@ -35,6 +35,9 @@ export type ScrobbleInput = {
   artist?: unknown;
   track?: unknown;
   album?: unknown;
+  albumArtist?: unknown;
+  releaseMbid?: unknown;
+  noAlbum?: unknown;
   timestamp?: unknown;
   duration?: unknown;
   /** MusicBrainz's id for the artist, which tells apart artists of one name. */
@@ -90,7 +93,15 @@ function prepareNames(input: ScrobbleInput): PreparedNames | null {
   if (!artist || !track) return null;
   const album = clean(input.album);
   return {
-    key: JSON.stringify([artist, track, album, Number(input.duration) || 0, input.artistMbid ?? null]),
+    key: JSON.stringify([
+      artist,
+      track,
+      album,
+      clean(input.albumArtist),
+      clean(input.releaseMbid),
+      Number(input.duration) || 0,
+      input.artistMbid ?? null,
+    ]),
     input,
     artist,
     track,
@@ -110,7 +121,18 @@ async function calculateNames(prepared: PreparedNames): Promise<TrackNames> {
   const sentDuration = Number(prepared.input.duration);
   const duration =
     Number.isFinite(sentDuration) && sentDuration > 0 && sentDuration <= 86_400 ? Math.round(sentDuration) : 0;
-  return { ...fixed, ...billed, duration, artistMbid };
+  const rawRelease = clean(prepared.input.releaseMbid).toLowerCase();
+  const releaseMbid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(rawRelease)
+    ? rawRelease
+    : undefined;
+  return {
+    ...fixed,
+    ...billed,
+    duration,
+    artistMbid,
+    releaseMbid,
+    albumArtist: clean(prepared.input.albumArtist) || undefined,
+  };
 }
 
 const computing = new Map<string, Promise<TrackNames>>();
@@ -212,7 +234,10 @@ export async function scrobbleMany(
   const resolved = await namesMany(pending.map((p) => p.input));
   pending.forEach((p, i) => {
     const n = resolved[i];
-    checked[p.index] = n ? { ...n, playedAt: p.playedAt } : refused("artistTrackRequired");
+    const noAlbum = p.input.noAlbum === true;
+    checked[p.index] = n
+      ? { ...n, ...(noAlbum ? { album: undefined, releaseMbid: undefined, noAlbum } : {}), playedAt: p.playedAt }
+      : refused("artistTrackRequired");
   });
   const plays = checked.filter((c): c is TrackNames & { playedAt: number } => "playedAt" in c);
   const resultsOf = (filed: { inserted: boolean; id: number | null } & TrackRef) => {
@@ -474,10 +499,18 @@ export async function blasts(userId: number, offset: number, z: Zone, viewerId =
 }
 
 /** Keeps an album only when one is named. */
-export async function editScrobble(id: number, input: ScrobbleInput): Promise<void> {
-  const ref = (await resolve(input)) ?? bad("artistTrackRequired");
-  const albumId = clean(input.album) ? ref.albumId : null;
-  if (!(await repo.refileScrobble(id, { ...ref, albumId }))) bad("alreadyTrackScrobbledSameTime");
+export async function editScrobble(src: repo.Scrobble, input: ScrobbleInput): Promise<void> {
+  const album = clean(input.album);
+  const albumArtist = clean(input.albumArtist);
+  const current = src.albumId === null ? null : await repo.scrobbleAlbum(src.albumId);
+  const keepAlbum =
+    current && album && !albumArtist && !clean(input.releaseMbid) && norm(album) === norm(current.title);
+  const normalized =
+    (await names({ ...input, albumArtist: albumArtist || current?.artist })) ?? bad("artistTrackRequired");
+  const ref = await resolveTrack(normalized, keepAlbum ? src.albumId! : undefined);
+  if (!(await repo.refileScrobble(src.id, { ...ref, albumId: album ? ref.albumId : null }))) {
+    bad("alreadyTrackScrobbledSameTime");
+  }
 }
 
 /** Names are used as typed (no community corrections). Returns how many plays changed. */
@@ -487,7 +520,7 @@ export async function editScrobbles(src: repo.Scrobble, scope: EditScope, input:
   const track = clean(input.track);
   const album = clean(input.album);
   if (scope === "track" && !track) bad("trackRequired");
-  return repo.refileScrobbles(src, { scope, artist, track, album });
+  return repo.refileScrobbles(src, { scope, artist, track, album, albumArtist: clean(input.albumArtist) || undefined });
 }
 
 /** Returns how many were newly loved. */

@@ -457,7 +457,7 @@ function LibraryArtists({ items, name, rank }: { items: TopArtist[]; name: strin
               <td className="c-rank">{rank + i}</td>
               <td className="c-art">
                 <Link to={artistUrl(a.name)} tabIndex={-1}>
-                  <Art image={a.image} kind="artist" />
+                  <Art image={a.image} kind="artist" itemId={a.id} />
                 </Link>
               </td>
               <td className="c-name">

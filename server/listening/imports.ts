@@ -150,6 +150,9 @@ function readRow(v: unknown): Row | null {
     artist,
     track,
     album: clean(r.album),
+    ...(r.noAlbum === true ? { noAlbum: true } : {}),
+    ...(clean(r.albumArtist) ? { albumArtist: clean(r.albumArtist) } : {}),
+    ...(UUID.test(clean(r.releaseMbid).toLowerCase()) ? { releaseMbid: clean(r.releaseMbid).toLowerCase() } : {}),
     ...(timestamp ? { timestamp } : {}),
     ...(recordingMbid ? { recordingMbid } : {}),
   };

@@ -13,6 +13,8 @@ import {
   nowPlaying,
   relayMirrors,
   scrobbles,
+  albumReleases,
+  albums,
   sessions,
   suspicionQueue,
   tracks,
@@ -165,6 +167,131 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     expect(await json(independently[0]!)).toMatchObject({ accepted: 0, ignored: 1 });
     expect(await json(independently[1]!)).toMatchObject({ accepted: 1, ignored: 0 });
     expect((await tallies(user.id)).track.map((row) => row.plays).sort()).toEqual([1, 2]);
+  });
+
+  test("soundtracks share an album across performers and album corrections preserve their credits", async () => {
+    const user = await listener("soundtrack");
+    const albumArtist = `Composer ${runId}`;
+    const inputs = ["Singer A", "Singer B"].map((name, index) => ({
+      artist: `${name} ${runId}`,
+      track: `Theme ${index}`,
+      album: `Soundtrack ${runId}`,
+      albumArtist,
+      timestamp: AT + index,
+      duration: 180,
+    }));
+    const results = await service.scrobbleMany(user.id, inputs, "import");
+    expect(results.every((result) => result.accepted)).toBe(true);
+    const filed = await db.select().from(scrobbles).where(eq(scrobbles.userId, user.id)).orderBy(scrobbles.playedAt);
+    expect(filed[0]!.albumId).toBe(filed[1]!.albumId);
+    expect(filed[0]!.artistId).not.toBe(filed[1]!.artistId);
+    expect(filed.map((row) => row.sentAlbumArtist)).toEqual([albumArtist, albumArtist]);
+    const catalog = await import("../catalog/repo");
+    const album = await catalog.findItem("album", filed[0]!.albumId!);
+    const composer = await catalog.findArtist(albumArtist);
+    expect(album!.artistId).toBe(composer!.id);
+    expect((await catalog.trackList(album!.id, user.id)).map((row) => row.artist)).toEqual(
+      inputs.map((row) => row.artist)
+    );
+    const source = await repo.findScrobble(user.id, filed[0]!.id);
+    await service.editScrobble(source!, { ...inputs[0], albumArtist: undefined, track: "Corrected theme" });
+    expect((await repo.findScrobble(user.id, source!.id))?.albumId).toBe(album!.id);
+    const updated = await repo.findScrobble(user.id, source!.id);
+    await service.editScrobbles(updated!, "album", { artist: inputs[0]!.artist, album: `Corrected ${runId}` });
+    const edited = await db.select().from(scrobbles).where(eq(scrobbles.userId, user.id)).orderBy(scrobbles.playedAt);
+    expect(edited.map((row) => row.artistId)).toEqual(filed.map((row) => row.artistId));
+    expect(edited[0]!.albumId).toBe(edited[1]!.albumId);
+    expect(edited[0]!.albumId).not.toBe(filed[0]!.albumId);
+    expect((await catalog.findItem("album", edited[0]!.albumId!))!.artistId).toBe(composer!.id);
+  });
+
+  test("JSON round trips keep corrected album owners and explicit album removals", async () => {
+    const user = await listener("corrected-export");
+    const target = await listener("corrected-reimport");
+    const releaseMbid = crypto.randomUUID();
+    const albumArtist = `Export composer ${runId}`;
+    const input = { ...song, albumArtist, releaseMbid, timestamp: AT };
+    await service.scrobbleMany(user.id, [input, { ...input, timestamp: AT + 1 }], "import");
+    const plays = await db.select().from(scrobbles).where(eq(scrobbles.userId, user.id)).orderBy(scrobbles.playedAt);
+    await db.insert(albumReleases).values({ mbid: releaseMbid, albumId: plays[0]!.albumId!, createdAt: now() });
+    await service.editScrobble(plays[0]!, { ...song, album: "Corrected release" });
+    await service.editScrobble(plays[1]!, { ...song, album: "" });
+    const response = await user.request("/api/me/export?format=json");
+    const { rows } = await parseImportFile(new File([await response.text()], "scrobbles.json"));
+    expect(rows[0]).toMatchObject({ album: "", noAlbum: true });
+    expect(rows[1]).toMatchObject({ album: "Corrected release", albumArtist });
+    expect(rows.every((row) => row.releaseMbid === undefined)).toBe(true);
+    await service.scrobbleMany(target.id, rows, "import");
+    const reimported = await db
+      .select()
+      .from(scrobbles)
+      .where(eq(scrobbles.userId, target.id))
+      .orderBy(scrobbles.playedAt);
+    const corrected = await repo.findScrobble(user.id, plays[0]!.id);
+    expect(reimported.map((play) => play.albumId)).toEqual([corrected!.albumId, null]);
+  });
+
+  test("verified releases reconcile history but leave personal album corrections alone", async () => {
+    const user = await listener("release-reconcile");
+    const releaseMbid = crypto.randomUUID();
+    const input = {
+      artist: `Release singer ${runId}`,
+      track: "Theme",
+      album: `Wrong ${runId}`,
+      releaseMbid,
+      timestamp: AT,
+    };
+    await service.scrobbleMany(user.id, [input], "import");
+    const [original] = await db.select().from(scrobbles).where(eq(scrobbles.userId, user.id));
+    expect(original!.sentReleaseMbid).toBe(releaseMbid);
+    const catalog = await import("../catalog/repo");
+    const target = await catalog.resolveTrack({
+      artist: input.artist,
+      track: "Another theme",
+      album: `Verified ${runId}`,
+    });
+    await db.insert(albumReleases).values({ mbid: releaseMbid, albumId: target.albumId!, createdAt: now() });
+    const admin = await import("../admin/catalogue.repo");
+    const actor = { id: user.id, username: "release-test" };
+    expect(
+      await admin.reconcileAlbum(original!.albumId!, target.albumId!, actor, { action: "catalogue.reconcile" })
+    ).toBe(1);
+    const [moved] = await db.select().from(scrobbles).where(eq(scrobbles.id, original!.id));
+    expect(moved!.albumId).toBe(target.albumId);
+    expect(moved!.artistId).toBe(original!.artistId);
+    expect(moved!.sentReleaseMbid).toBe(releaseMbid);
+    await repo.refileScrobble(original!.id, {
+      artistId: original!.artistId,
+      trackId: original!.trackId,
+      albumId: original!.albumId,
+    });
+    expect(
+      await admin.reconcileAlbum(original!.albumId!, target.albumId!, actor, { action: "catalogue.reconcile" })
+    ).toBe(0);
+    expect(
+      (await catalog.resolveTrack({ artist: input.artist, track: "Third theme", album: "Wrong again", releaseMbid }))
+        .albumId
+    ).toBe(target.albumId);
+  });
+
+  test("inferred album cleanup keeps mapped albums and detaches tracks from unused albums", async () => {
+    const catalog = await import("../catalog/repo");
+    const admin = await import("../admin/catalogue.repo");
+    const artist = `Cleanup ${runId}`;
+    const unused = await catalog.resolveTrack({ artist, track: "Unused theme", album: "Unused" });
+    const verified = await catalog.resolveTrack({ artist, track: "Verified theme", album: "Verified" });
+    await db.update(albums).set({ createdAt: AT }).where(eq(albums.artistId, unused.artistId));
+    await db.insert(albumReleases).values({ mbid: crypto.randomUUID(), albumId: verified.albumId!, createdAt: now() });
+    const ids = (await admin.inferredAlbumOrphans(100)).map((album) => album.id);
+    expect(ids).toContain(unused.albumId!);
+    expect(ids).not.toContain(verified.albumId!);
+    const actor = { id: null, username: "cleanup-test" };
+    expect(
+      await admin.deleteInferredAlbums([unused.albumId!, verified.albumId!], actor, { action: "catalogue.orphans" })
+    ).toBe(1);
+    const [track] = await db.select().from(tracks).where(eq(tracks.id, unused.trackId));
+    expect(track?.albumId).toBeNull();
+    expect(await catalog.findItem("album", verified.albumId!)).not.toBeNull();
   });
 
   test("public charts and listener rankings enforce eligibility while retaining personal history", async () => {

@@ -160,7 +160,15 @@ export type CleanupExample = { id: number; track: string; artist: string; played
 export type CleanupPreview = { count: number; examples: CleanupExample[] };
 export type LovedImported = { accepted: number; ignored: number };
 export type Loved = { loved: boolean };
-export type ExportRow = { artist: string; album: string | null; track: string; timestamp: number };
+export type ExportRow = {
+  artist: string;
+  album: string | null;
+  track: string;
+  timestamp: number;
+  albumArtist?: string;
+  releaseMbid?: string;
+  noAlbum?: boolean;
+};
 
 /** How long scrobbling can be paused for, in seconds; 0 lasts until it is turned back on. */
 export const SCROBBLE_PAUSES = { hour: 3600, eightHours: 28_800, untilResumed: 0 } as const;

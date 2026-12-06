@@ -111,7 +111,7 @@ function ScrobbleForm() {
                     onPick={(a) => setF({ ...f, artist: a.name })}
                     row={(a) => (
                       <>
-                        <Art image={a.image} kind="artist" />
+                        <Art image={a.image} kind="artist" itemId={a.id} />
                         <span>
                           <strong>{a.name}</strong>
                           <span>{t("player.listeners", { count: a.listeners })}</span>
@@ -134,7 +134,7 @@ function ScrobbleForm() {
                     onPick={(a) => setF({ ...f, album: a.title, artist: f.artist.trim() ? f.artist : a.artist })}
                     row={(a) => (
                       <>
-                        <Art image={a.image} />
+                        <Art image={a.image} itemId={a.id} />
                         <span>
                           <strong>{a.title}</strong>
                           <span>{a.artist}</span>

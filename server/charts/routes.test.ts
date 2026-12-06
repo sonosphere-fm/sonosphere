@@ -69,6 +69,7 @@ mock.module("../images/routes", () => ({
     return { data: new Uint8Array([1, 2, 3]), mime: "image/png", etag: "x" };
   },
 }));
+mock.module("../images/gallery", () => ({ favoriteArtwork: async () => [] }));
 mock.module("../listening/repo", () => ({
   series: async (scope: unknown, bucket: string) => {
     state.calls.push(`series:${bucket}:${JSON.stringify(scope)}`);
