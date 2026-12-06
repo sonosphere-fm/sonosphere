@@ -106,6 +106,7 @@ export async function appRoutes() {
   if (!mascot) throw new Error("The Sonia mascot is missing from the build.");
   const renderShell = compileShell(html, "en");
   const guidelines = await Bun.file(`${DIST}/guidelines.html`).text();
+  const notFoundTemplate = await Bun.file(`${DIST}/not-found.html`).text();
   const renderGuidelines = compileShell(guidelinesShell(html, guidelines), "en");
   const guestShells = new Map(
     await Promise.all(
@@ -176,7 +177,7 @@ export async function appRoutes() {
     const status = seo.status ?? 200;
     const notFound = status === 404;
     const locale = isLocale(viewer?.locale) ? viewer.locale : requestLocale(req);
-    const content = notFound ? await notFoundContent(mascot, locale) : seoContent(seo);
+    const content = notFound ? await notFoundContent(notFoundTemplate, mascot, locale) : seoContent(seo);
     const page = publicHome
       ? guestPage(requestLocale(req), found).replaceAll(GUEST_NONCE, nonce)
       : (notFound && locale !== "en" ? compileShell(html, locale) : renderShell)(

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { notFoundTemplate } from "../scripts/not-found";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -116,6 +117,7 @@ beforeAll(async () => {
   writeFileSync(join(dist, "index.html"), shell("<!--app-shell--><p>Loading app</p><!--/app-shell-->"));
   writeFileSync(join(dist, "home.html"), shell("__SHELL_HOME__"));
   writeFileSync(join(dist, "guidelines.html"), renderToString(createElement(GuidelinesDocument)));
+  writeFileSync(join(dist, "not-found.html"), notFoundTemplate());
   writeFileSync(join(dist, "staff.json"), JSON.stringify({ scripts: ["assets/staff.js"] }));
   writeFileSync(join(dist, "assets", "app.js"), "console.log('app')");
   writeFileSync(join(dist, "assets", "sonia-test.webp"), "mascot");

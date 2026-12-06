@@ -48,4 +48,9 @@ docker exec "$app" bun --no-env-file -e '
     assert(response.ok, `${path} returned ${response.status}`);
     assert((await response.arrayBuffer()).byteLength, `${path} returned an empty response`);
   }
+  const missing = await fetch("http://127.0.0.1:3000/__image_smoke_missing__", { signal: AbortSignal.timeout(3000) });
+  assert.equal(missing.status, 404);
+  const html = await missing.text();
+  assert.match(html, /class="mascot" src="\/assets\/sonia-[\w-]+\.webp"/);
+  assert.match(html, /action="\/search"/);
 '
