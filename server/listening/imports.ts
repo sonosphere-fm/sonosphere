@@ -163,6 +163,7 @@ type LfmTrack = {
   name?: string;
   artist?: LfmText;
   album?: LfmText;
+  albumArtist?: LfmText;
   date?: { uts?: string };
   "@attr"?: { nowplaying?: string };
 };
@@ -285,6 +286,7 @@ async function lastfmStep(j: StepJob, roundEnds: number) {
           artist: clean(text(t.artist)),
           track: clean(t.name),
           album: clean(text(t.album)),
+          albumArtist: clean(text(t.albumArtist)) || undefined,
           ...(Number.isSafeInteger(timestamp) && timestamp > 0 && { timestamp }),
         });
       }

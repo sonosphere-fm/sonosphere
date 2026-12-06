@@ -176,6 +176,8 @@ export async function source(link: repo.Link, artist: string, track: string): Pr
   return {
     proxy: `/api/music/stream?${new URLSearchParams({ id: song.id })}`,
     albumUrl: albumWebUrl(link.url, link.name, song.albumId),
+    ...(song.album ? { album: song.album } : {}),
+    ...(song.albumArtist ? { albumArtist: song.albumArtist } : {}),
   };
 }
 

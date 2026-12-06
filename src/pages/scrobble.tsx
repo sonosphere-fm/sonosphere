@@ -39,7 +39,7 @@ export function ScrobblePage() {
 
 function ScrobbleForm() {
   const { me } = useAuth();
-  const [f, setF] = useState({ artist: "", track: "", album: "", when: local() });
+  const [f, setF] = useState({ artist: "", track: "", album: "", albumArtist: "", when: local() });
   const act = useAction();
   const recent = useApi<UserRecent>(`/user/recent${qs({ name: me!.username, limit: 5 })}`);
   useTitle(TITLES.scrobble);
@@ -57,7 +57,14 @@ function ScrobbleForm() {
     act.run(async () => {
       const timestamp = f.when ? Math.floor(new Date(f.when).getTime() / 1000) : undefined;
       const r = await api<ScrobbleResponse>("/scrobble", {
-        body: { artist: f.artist, track: f.track, album: f.album, timestamp, source: "manual" },
+        body: {
+          artist: f.artist,
+          track: f.track,
+          album: f.album,
+          albumArtist: f.albumArtist || undefined,
+          timestamp,
+          source: "manual",
+        },
       });
       if (!r.accepted) throw new Error(r.details[0]?.reason || t("player.scrobbleIgnored"));
       setF({ ...f, track: "", when: local() });
@@ -84,7 +91,9 @@ function ScrobbleForm() {
                   search={findTracks}
                   rank={byTypedArtist}
                   text={(t) => t.title}
-                  onPick={(t) => setF({ ...f, track: t.title, artist: t.artist, album: t.album || "" })}
+                  onPick={(t) =>
+                    setF({ ...f, track: t.title, artist: t.artist, album: t.album || "", albumArtist: "" })
+                  }
                   row={(t) => (
                     <>
                       <Art image={t.image} />
@@ -127,11 +136,18 @@ function ScrobbleForm() {
                   <Suggest
                     label={t("player.album")}
                     value={f.album}
-                    onChange={(v) => setF({ ...f, album: v })}
+                    onChange={(v) => setF({ ...f, album: v, albumArtist: "" })}
                     search={findAlbums}
                     rank={byTypedArtist}
                     text={(a) => a.title}
-                    onPick={(a) => setF({ ...f, album: a.title, artist: f.artist.trim() ? f.artist : a.artist })}
+                    onPick={(a) =>
+                      setF({
+                        ...f,
+                        album: a.title,
+                        albumArtist: a.artist,
+                        artist: f.artist.trim() ? f.artist : a.artist,
+                      })
+                    }
                     row={(a) => (
                       <>
                         <Art image={a.image} itemId={a.id} />

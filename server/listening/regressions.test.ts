@@ -186,6 +186,18 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     expect(filed[0]!.albumId).toBe(filed[1]!.albumId);
     expect(filed[0]!.artistId).not.toBe(filed[1]!.artistId);
     expect(filed.map((row) => row.sentAlbumArtist)).toEqual([albumArtist, albumArtist]);
+    const connector = await listener("missing-album-credit");
+    const [same, edition] = await service.scrobbleMany(
+      connector.id,
+      [
+        { ...inputs[0], albumArtist: undefined },
+        { ...inputs[0], albumArtist: undefined, album: `${inputs[0]!.album} (Jhankar)`, timestamp: AT + 1 },
+      ],
+      "import"
+    );
+    expect(same).toMatchObject({ accepted: true, albumId: filed[0]!.albumId });
+    expect(edition).toMatchObject({ accepted: true });
+    expect(edition?.accepted && edition.albumId).not.toBe(filed[0]!.albumId);
     const catalog = await import("../catalog/repo");
     const album = await catalog.findItem("album", filed[0]!.albumId!);
     const composer = await catalog.findArtist(albumArtist);

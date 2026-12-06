@@ -136,6 +136,7 @@ export function TrackList<R extends Row>({
         title: r.title,
         artist: r.artist,
         album: r.album,
+        albumArtist: r.albumArtist,
         image: r.image,
         duration: r.duration,
       })),

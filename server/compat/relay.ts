@@ -62,7 +62,14 @@ async function accepted(res: Response) {
 
 async function mirror(userId: number, p: Params): Promise<void> {
   const method = String(p.method ?? "").toLowerCase();
-  const track = { artist: p.artist, track: p.track, album: p.album, duration: p.duration };
+  const track = {
+    artist: p.artist,
+    track: p.track,
+    album: p.album,
+    albumArtist: p.albumArtist,
+    releaseMbid: p.mbidRelease,
+    duration: p.duration,
+  };
   if (method === "track.scrobble") {
     const inputs = scrobbleInputs(p);
     if (inputs.length) await scrobbleMany(userId, inputs, "relay");

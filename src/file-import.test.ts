@@ -2,6 +2,16 @@ import { expect, test } from "bun:test";
 import { parseImportFile } from "./file-import";
 import { MAX_IMPORT_FILE_BYTES } from "./import-zip";
 
+test("imports a named CSV album-artist column separately from the performer", async () => {
+  const file = new File(
+    ["artist,track,album,album_artist,timestamp\nSinger,Theme,Soundtrack,Composer,1700000000"],
+    "history.csv"
+  );
+  expect((await parseImportFile(file)).rows).toEqual([
+    { artist: "Singer", track: "Theme", album: "Soundtrack", albumArtist: "Composer", timestamp: 1700000000 },
+  ]);
+});
+
 test("JSON history preserves album ownership and explicit album removals", async () => {
   const rows = [
     { artist: "Singer", track: "Theme", album: "Soundtrack", albumArtist: "Composer" },

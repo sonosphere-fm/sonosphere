@@ -108,6 +108,8 @@ const submittedTrack = object(
     additional_info: object(
       {
         artist_names: array(text),
+        release_artist_name: text,
+        release_mbid: uuid,
         artist_mbids: array(uuid),
         recording_mbid: uuid,
         duration: integer,

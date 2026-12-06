@@ -9,7 +9,7 @@ export type JellyfinAuth = {
   name: string;
 };
 
-export type JellyfinSource = { proxy: string; albumUrl: string };
+export type JellyfinSource = { proxy: string; albumUrl: string; album?: string; albumArtist?: string };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
@@ -28,6 +28,8 @@ export function pickJellyfin(items: unknown, artist: string, track: string): Mus
       {
         id,
         albumId: text(item.AlbumId) || null,
+        album: text(item.Album),
+        albumArtist: text(item.AlbumArtist),
         title: text(item.Name),
         artist: artists.join(", "),
       },

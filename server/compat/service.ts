@@ -473,6 +473,7 @@ const methods: Record<string, Method> = {
       track: p.track,
       album: p.album,
       albumArtist: p.albumArtist,
+      releaseMbid: p.mbidRelease,
       duration: p.duration,
     });
     if (!saved) fail(6, "Invalid parameters - artist and track are required");
@@ -494,6 +495,7 @@ const methods: Record<string, Method> = {
         track: p.track,
         album: p.album,
         albumArtist: p.albumArtist,
+        releaseMbid: p.mbidRelease,
         duration: p.duration,
       })) ?? fail(6, "Invalid parameters");
     await setLoved(uid, r.trackId, true);

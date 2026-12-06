@@ -1272,10 +1272,14 @@ async function loadTracks(tx: Tx, wants: TrackWant[], byKey: Map<string, TrackTo
   }
 }
 
-async function resolvePlayTracks(tx: Tx, wants: Map<string, TrackWant>): Promise<Map<string, TrackTotals>> {
-  const byKey = new Map<string, TrackTotals>();
+async function resolvePlayTracks(
+  tx: Tx,
+  wants: Map<string, TrackWant>,
+  existing?: Map<string, TrackTotals>
+): Promise<Map<string, TrackTotals>> {
   const all = [...wants.values()];
-  await loadTracks(tx, all, byKey);
+  const byKey = existing ?? new Map<string, TrackTotals>();
+  if (!existing) await loadTracks(tx, all, byKey);
   let missing = all.filter((w) => !byKey.has(w.key));
   if (missing.length) {
     for (const part of batches(missing)) {
@@ -1405,13 +1409,11 @@ async function resolvePlays(
 
   const albumWants = new Map<string, AlbumWant>();
   const trackWants = new Map<string, TrackWant>();
+  const trackKeyOf = (play: NewScrobble) => trackKey(artistIds.get(artistKey(play))!, play.track);
+  const needsAlbumFallback = (play: NewScrobble) =>
+    !!play.album && !play.albumArtist && !releases.has(play.releaseMbid ?? "");
   for (const play of plays) {
     const artistId = artistIds.get(artistKey(play))!;
-    if (play.album && !releases.has(play.releaseMbid ?? "")) {
-      const ownerId = albumOwner(play);
-      const key = albumKey(ownerId, play.album);
-      albumWants.set(key, { key, artistId: ownerId, title: play.album, titleNorm: norm(play.album) });
-    }
     const keyOfTrack = trackKey(artistId, play.track);
     const duration = playSeconds(play.duration);
     const existing = trackWants.get(keyOfTrack);
@@ -1428,10 +1430,39 @@ async function resolvePlays(
       existing.duration = duration;
     }
   }
+  const existingTracks = new Map<string, TrackTotals>();
+  await loadTracks(tx, [...trackWants.values()], existingTracks);
+  const fallbackTitles = new Map<number, string>();
+  const fallbackIds = new Set(
+    plays.filter(needsAlbumFallback).flatMap((play) => {
+      const id = existingTracks.get(trackKeyOf(play))?.albumId;
+      return id == null ? [] : [id];
+    })
+  );
+  for (const part of batches([...fallbackIds])) {
+    const rows = await tx
+      .select({ id: albums.id, title: albums.titleNorm })
+      .from(albums)
+      .where(inArray(albums.id, part));
+    for (const row of rows) fallbackTitles.set(row.id, row.title);
+  }
+  const fallbackAlbum = (play: NewScrobble) => {
+    if (!needsAlbumFallback(play)) return null;
+    const id = existingTracks.get(trackKeyOf(play))?.albumId;
+    return id != null && fallbackTitles.get(id) === norm(play.album!) ? id : null;
+  };
+  for (const play of plays) {
+    if (!play.album || releases.has(play.releaseMbid ?? "") || fallbackAlbum(play) !== null) continue;
+    const ownerId = albumOwner(play);
+    const key = albumKey(ownerId, play.album);
+    albumWants.set(key, { key, artistId: ownerId, title: play.album, titleNorm: norm(play.album) });
+  }
   const resolvedAlbums = await resolvePlayAlbums(tx, albumWants, newAlbums);
   const albumIdOf = (play: NewScrobble): number | null => {
     const mapped = releases.get(play.releaseMbid ?? "");
     if (mapped !== undefined) return mapped;
+    const fallback = fallbackAlbum(play);
+    if (fallback !== null) return fallback;
     const artistId = albumOwner(play);
     return play.album ? (resolvedAlbums.get(albumKey(artistId, play.album)) ?? null) : null;
   };
@@ -1441,7 +1472,7 @@ async function resolvePlays(
     const albumId = albumIdOf(play);
     if (albumId !== null && want.albumId === null) want.albumId = albumId;
   }
-  const resolvedTracks = await resolvePlayTracks(tx, trackWants);
+  const resolvedTracks = await resolvePlayTracks(tx, trackWants, existingTracks);
 
   const links = new Map<string, { albumId: number; trackId: number }>();
   for (const play of plays) {
@@ -1478,7 +1509,11 @@ async function resolvePlays(
   return plays.map((play) => {
     const artistId = artistIds.get(artistKey(play))!;
     const track = resolvedTracks.get(trackKey(artistId, play.track))!;
-    return { artistId, trackId: track.id, albumId: play.noAlbum ? null : knownAlbum(track, albumIdOf(play)) };
+    return {
+      artistId,
+      trackId: track.id,
+      albumId: play.noAlbum ? null : play.album ? albumIdOf(play) : knownAlbum(track, albumIdOf(play)),
+    };
   });
 }
 

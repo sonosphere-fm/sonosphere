@@ -22,4 +22,4 @@ export type MusicConnectBody = { kind: MusicKind; url: string; username: string;
 
 export type MusicAuth = SubsonicAuth | JellyfinAuth;
 
-export type MusicSource = { proxy: string; albumUrl: string };
+export type MusicSource = { proxy: string; albumUrl: string; album?: string; albumArtist?: string };

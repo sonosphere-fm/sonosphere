@@ -809,6 +809,20 @@ export async function resolveTrackTx(
     cache?.artists.get(artistKey) ?? (await getOrCreateArtistTx(tx, names.artist, names.artistMbid, evidence));
   cache?.artists.set(artistKey, artistId);
   let albumId = existingAlbumId ?? (await releaseAlbumTx(tx, names.releaseMbid));
+  if (albumId === null && names.album && !names.albumArtist) {
+    const [known] = await tx
+      .select({ id: albums.id })
+      .from(tracks)
+      .innerJoin(albums, eq(albums.id, tracks.albumId))
+      .where(
+        and(
+          eq(tracks.artistId, artistId),
+          eq(tracks.titleNorm, norm(names.track)),
+          eq(albums.titleNorm, norm(names.album))
+        )
+      );
+    albumId = known?.id ?? null;
+  }
   if (albumId === null && names.album) {
     const ownerKey = `${norm(names.albumArtist || names.artist)}\n${names.albumArtist ? "" : (names.artistMbid ?? "")}`;
     const albumArtistId =
@@ -834,7 +848,7 @@ export async function resolveTrackTx(
     skipBusyDuration
   );
   await creditTx(tx, trackId, artistId, names.guests ?? [], cache);
-  return { artistId, trackId, albumId: albumId ?? knownAlbumId };
+  return { artistId, trackId, albumId: names.album ? albumId : (albumId ?? knownAlbumId) };
 }
 
 export const resolveTrack = (names: TrackNames, existingAlbumId?: number): Promise<TrackRef> =>

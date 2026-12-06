@@ -194,6 +194,8 @@ export async function source(link: repo.Link, artist: string, track: string): Pr
   return {
     proxy: `/api/music/stream?${new URLSearchParams({ id: match.id })}`,
     albumUrl: jellyfinAlbumUrl(link.url, match.albumId),
+    ...(match.album ? { album: match.album } : {}),
+    ...(match.albumArtist ? { albumArtist: match.albumArtist } : {}),
   };
 }
 

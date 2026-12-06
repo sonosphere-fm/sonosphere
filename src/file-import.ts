@@ -101,6 +101,7 @@ const CSV_FIELDS = {
   artist: ["artist", "artist_name", "artistname"],
   track: ["track", "title", "name", "track_name", "trackname"],
   album: ["album", "album_name", "albumname"],
+  albumArtist: ["album_artist", "albumartist", "album artist"],
   timestamp: ["timestamp", "date", "played_at", "playedat", "uts", "time"],
 };
 
@@ -142,6 +143,7 @@ function csvImport(body: string, kind: ImportFile["kind"], options?: CsvOptions)
     offset: "+00:00",
   };
   const { mapping, offset } = settings;
+  const albumArtistColumn = settings.header ? column("albumArtist") : -1;
   let width = first.length;
   let missingNames = 0;
   const rows: ImportRow[] = [];
@@ -160,10 +162,12 @@ function csvImport(body: string, kind: ImportFile["kind"], options?: CsvOptions)
       return;
     }
     if (rows.length === IMPORT_MAX) throw importLimit();
+    const albumArtist = text(row[albumArtistColumn]);
     rows.push({
       artist,
       track,
       album: text(row[mapping.album]),
+      ...(albumArtist ? { albumArtist } : {}),
       timestamp: csvTimestamp(row[mapping.timestamp] ?? "", offset),
     });
   };

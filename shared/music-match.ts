@@ -1,4 +1,4 @@
-export type MusicMatch = { id: string; albumId: string | null };
+export type MusicMatch = { id: string; albumId: string | null; album?: string; albumArtist?: string };
 
 export const loose = (s: string) =>
   s
@@ -16,7 +16,7 @@ export const score = (want: string, got: string) => {
 };
 
 export function pickMatches(
-  candidates: { id: string; title: string; artist: string; albumId: string | null }[],
+  candidates: (MusicMatch & { title: string; artist: string })[],
   artist: string,
   track: string
 ): MusicMatch[] {
@@ -34,7 +34,8 @@ export function pickMatches(
   for (const song of found) {
     if (seen.has(song.id)) continue;
     seen.add(song.id);
-    picked.push({ id: song.id, albumId: song.albumId });
+    const { id, albumId, album, albumArtist } = song;
+    picked.push({ id, albumId, ...(album ? { album } : {}), ...(albumArtist ? { albumArtist } : {}) });
     if (picked.length === 3) break;
   }
   return picked;

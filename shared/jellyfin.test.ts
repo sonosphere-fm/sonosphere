@@ -58,7 +58,7 @@ describe("pickJellyfin", () => {
   test("allows items without a type and falls back to the album artist", () => {
     const item = { Id: "7", Name: "Song", AlbumArtist: "The Artist", Artists: ["", null] };
 
-    expect(pickJellyfin(item, "The Artist", "Song")).toEqual([{ id: "7", albumId: null }]);
+    expect(pickJellyfin(item, "The Artist", "Song")).toEqual([{ id: "7", albumId: null, albumArtist: "The Artist" }]);
   });
 
   test("returns nothing when the artist or title does not match", () => {

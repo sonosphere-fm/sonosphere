@@ -717,7 +717,7 @@ test("getOrCreateTrackTx reports a track that vanished after a conflict", async 
 });
 
 test("resolveTrackTx reuses resolved artists and albums and credits a guest", async () => {
-  state.rows = [[[11, 5, 200, true]], []];
+  state.rows = [[], [[11, 5, 200, true]], []];
 
   const cache = {
     artists: new Map([
@@ -739,6 +739,19 @@ test("resolveTrackTx reuses resolved artists and albums and credits a guest", as
   const credit = state.queries.find((query) => query.sql.includes('insert into "track_artists"'))!;
   expect(credit.params).toEqual([11, 8, 1]);
   expect(state.queries.some((query) => query.sql.includes("SET LOCAL statement_timeout = 60000"))).toBe(true);
+});
+
+test("an album credit omitted by a connector reuses the track's matching album", async () => {
+  state.rows = [[[5]], [[11, 5, 200, true]]];
+  const ref = await repo.resolveTrackTx(
+    conn as unknown as Tx,
+    { artist: "Singer", track: "Theme", album: "Soundtrack" },
+    { credits: new Map(), comments: new Map() },
+    { artists: new Map([["singer\n", 3]]), albums: new Map() }
+  );
+  expect(ref).toEqual({ artistId: 3, trackId: 11, albumId: 5 });
+  expect(state.queries[0]!.params).toEqual([3, "theme", "soundtrack"]);
+  expect(state.queries).toHaveLength(2);
 });
 
 test("resolveTrackTx uses the album artist without changing the performer", async () => {

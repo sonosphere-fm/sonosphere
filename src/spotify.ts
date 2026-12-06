@@ -8,7 +8,7 @@ export type SdkTrack = {
   type: "track" | "episode" | "ad";
   name: string;
   artists: { name: string }[];
-  album: { name: string; images: { url: string }[] };
+  album: { name: string; images: { url: string }[]; artists?: { name: string }[] };
   linked_from?: { uri: string | null };
 };
 export type SdkState = {

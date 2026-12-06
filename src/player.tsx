@@ -52,7 +52,14 @@ import {
 } from "./spotify";
 import { musicAlbumUrl, musicCoverUrl, musicDirectAllowed, musicMatches, musicStreamUrl } from "./music";
 
-export type PTrack = { title: string; artist: string; album?: string | null; image?: string | null; duration?: number };
+export type PTrack = {
+  title: string;
+  artist: string;
+  album?: string | null;
+  albumArtist?: string | null;
+  image?: string | null;
+  duration?: number;
+};
 const videoPath = (track: PTrack, mode?: VideoLookupMode) =>
   `/video${qs({ artist: track.artist, track: track.title, mode })}`;
 /** "saved": restored after a reload, waiting for a press of play (browsers don't let pages autoplay). */
@@ -75,7 +82,7 @@ type State = {
   videoId: string | null;
   spotify: { id: string; art: string | null } | null;
   source: PlaybackSource | null;
-  music: { direct: boolean; albumUrl: string; cover: string | null } | null;
+  music: { direct: boolean; albumUrl: string; cover: string | null; album?: string; albumArtist?: string } | null;
   position: number;
   length: number;
   scrobbled: boolean;
@@ -105,7 +112,7 @@ type SavedPlayback = {
   source?: PlaybackSource | null;
   art?: string | null;
   videoId?: string | null;
-  music?: { direct: boolean; albumUrl: string; cover?: string | null } | null;
+  music?: { direct: boolean; albumUrl: string; cover?: string | null; album?: string; albumArtist?: string } | null;
 };
 type SavedQueue = SavedPlayback & { queue: PTrack[]; revision?: string };
 type QueueCache = {
@@ -164,6 +171,8 @@ function loadSaved(userId: number | null, cache: { current: QueueCache | null })
               direct: !!v.music.direct,
               albumUrl: v.music.albumUrl,
               cover: typeof v.music.cover === "string" ? v.music.cover : null,
+              album: typeof v.music.album === "string" ? v.music.album : undefined,
+              albumArtist: typeof v.music.albumArtist === "string" ? v.music.albumArtist : undefined,
             }
           : null,
       position: Number(v.position) || 0,
@@ -203,10 +212,11 @@ function save(s: State, userId: number | null, at: Progress, cache: { current: Q
     };
     const previous = cache.current;
     if (!previous || previous.queue !== s.queue || previous.from !== from || previous.to !== to) {
-      const tracks = s.queue.slice(from, to).map(({ title, artist, album, image, duration }) => ({
+      const tracks = s.queue.slice(from, to).map(({ title, artist, album, albumArtist, image, duration }) => ({
         title,
         artist,
         album: album ?? undefined,
+        albumArtist: albumArtist ?? undefined,
         image: image ?? undefined,
         duration,
       }));
@@ -451,7 +461,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     s.uri = cur.uri;
     s.played = cur.uri;
     s.external = true;
-    const track = { title: cur.name, artist, album: cur.album.name, duration: Math.round(st.duration / 1000) };
+    const track = {
+      title: cur.name,
+      artist,
+      album: cur.album.name,
+      albumArtist: cur.album.artists?.[0]?.name,
+      duration: Math.round(st.duration / 1000),
+    };
     progress.set(st.position / 1000, st.duration / 1000);
     setState({
       ...empty,
@@ -683,7 +699,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       });
     });
 
-  const markMusic = (track: PTrack, direct: boolean, albumUrl: string, cover: string | null = null) => {
+  const markMusic = (
+    track: PTrack,
+    direct: boolean,
+    albumUrl: string,
+    cover: string | null,
+    metadata: { album?: string; albumArtist?: string }
+  ) => {
     const player = audio.current;
     const length = (player && Number.isFinite(player.duration) ? player.duration : 0) || track.duration || 0;
     setState((s) => ({
@@ -694,14 +716,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       status: "ready",
       playing: !(player?.paused ?? false),
       length,
-      music: { direct, albumUrl, cover },
+      music: { direct, albumUrl, cover, album: metadata.album, albumArtist: metadata.albumArtist },
     }));
     progress.set(progress.get().position, length);
     if (meRef.current) {
       const body = {
         artist: track.artist,
         track: track.title,
-        album: track.album || "",
+        album: metadata.album ?? track.album ?? "",
+        albumArtist: metadata.albumArtist ?? (metadata.album ? undefined : track.albumArtist),
         duration: Math.round(length) || track.duration || 0,
       };
       api<Ok>("/nowplaying", { body }).catch((e) => {
@@ -796,7 +819,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       cands.current = ids;
       setState((s) => ({ ...s, videoId: ids[0]!, source: "youtube", music: null, status: "ready", playing: true }));
       if (meRef.current) {
-        const body = { artist: t.artist, track: t.title, album: t.album || "", duration: t.duration || 0 };
+        const body = {
+          artist: t.artist,
+          track: t.title,
+          album: t.album || "",
+          albumArtist: t.albumArtist,
+          duration: t.duration || 0,
+        };
         api<Ok>("/nowplaying", { body }).catch((e) => {
           log.debug("could not report now playing", { artist: t.artist, track: t.title, error: e });
         });
@@ -835,7 +864,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             t,
             true,
             musicAlbumUrl(auth, matches[0]!.albumId),
-            musicCoverUrl(auth, matches[0]!.albumId || matches[0]!.id)
+            musicCoverUrl(auth, matches[0]!.albumId || matches[0]!.id),
+            matches[0]!
           );
           return true;
         } else directOff.current = true;
@@ -847,7 +877,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (!source || stale()) return false;
       if (!(await loadMusicAudio(source.proxy, from.current, signal))) return false;
       if (stale()) return false;
-      markMusic(t, false, source.albumUrl, null);
+      markMusic(t, false, source.albumUrl, null, source);
       return true;
     };
 
@@ -1097,7 +1127,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const body = {
           artist: t.artist,
           track: t.title,
-          album: t.album || "",
+          album: s.music?.album ?? t.album ?? "",
+          albumArtist: s.music?.albumArtist ?? (s.music?.album ? undefined : t.albumArtist),
           timestamp: r.startedAt,
           duration: Math.round(length),
           source: "player",
@@ -1300,7 +1331,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (run.current.token !== token) return true;
         if (!(await loadMusicAudio(source.proxy, at, signal))) return false;
         if (run.current.token !== token) return true;
-        markMusic(track, false, source.albumUrl, null);
+        markMusic(track, false, source.albumUrl, null, source);
         return true;
       })
       .then((ok) => {
@@ -1344,7 +1375,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const hasNext = state.index < state.queue.length - 1;
   const showCover =
     (state.status === "ready" && (state.spotify || state.source === "music")) || state.status === "saved";
-  const favorite = useTrackArtwork(track?.artist, track?.album, track?.image);
+  const favorite = useTrackArtwork(track?.albumArtist ?? track?.artist, track?.album, track?.image);
   const cover =
     favorite ||
     state.spotify?.art ||

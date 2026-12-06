@@ -15,7 +15,7 @@ export type SubsonicAuth = {
   direct: boolean;
 };
 
-export type SubsonicSource = { proxy: string; albumUrl: string };
+export type SubsonicSource = { proxy: string; albumUrl: string; album?: string; albumArtist?: string };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
@@ -28,7 +28,9 @@ export function pickSongs(songs: unknown, artist: string, track: string): MusicM
     if (!id) return [];
     const albumId =
       typeof song.albumId === "string" ? song.albumId : typeof song.albumId === "number" ? String(song.albumId) : null;
-    return [{ id, albumId, title: String(song.title ?? ""), artist: String(song.artist ?? "") }];
+    const album = typeof song.album === "string" ? song.album : undefined;
+    const albumArtist = typeof song.albumArtist === "string" ? song.albumArtist : undefined;
+    return [{ id, albumId, album, albumArtist, title: String(song.title ?? ""), artist: String(song.artist ?? "") }];
   });
   return pickMatches(candidates, artist, track);
 }

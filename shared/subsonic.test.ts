@@ -9,6 +9,11 @@ const song = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe("pickSongs", () => {
+  test("keeps the source album credit separate from the matched performer", () => {
+    expect(pickSongs(song({ album: "Soundtrack", albumArtist: "Composer" }), "The Artist", "Song")).toEqual([
+      { id: "1", albumId: null, album: "Soundtrack", albumArtist: "Composer" },
+    ]);
+  });
   test("orders exact matches before partial ones", () => {
     const songs = [
       song({ id: "1", title: "Other", artist: "Someone", albumId: "x" }),
