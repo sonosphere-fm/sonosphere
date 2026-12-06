@@ -155,14 +155,19 @@ export function ProfileStyleSettings({
       </div>
       {me?.banner && (
         <label className="style-banner-blur">
-          {t("settings.bannerBlur", { amount: value.bannerBlur ?? 0 })}
-          <input
-            type="range"
-            min={0}
-            max={20}
-            value={value.bannerBlur ?? 0}
-            onChange={(event) => onChange({ bannerBlur: event.currentTarget.valueAsNumber })}
-          />
+          <span>{t("settings.bannerBlur", { amount: value.bannerBlur ?? 0 })}</span>
+          <span className="style-banner-range">
+            <span className="style-banner-range-fill" aria-hidden="true">
+              <span style={{ width: `${((value.bannerBlur ?? 0) / 20) * 100}%` }} />
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={20}
+              value={value.bannerBlur ?? 0}
+              onChange={(event) => onChange({ bannerBlur: event.currentTarget.valueAsNumber })}
+            />
+          </span>
         </label>
       )}
       {mode !== "default" && (

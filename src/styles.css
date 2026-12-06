@@ -7980,6 +7980,65 @@
   .style-banner-blur {
     display: grid;
     gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .style-banner-range {
+    position: relative;
+    display: grid;
+    align-items: center;
+    height: 40px;
+    padding-inline: 12px;
+    border: 1px solid var(--control-edge);
+    background: var(--panel);
+  }
+  .style-banner-range-fill {
+    position: absolute;
+    inset-inline: 20px;
+    height: 6px;
+    background: var(--fill);
+    pointer-events: none;
+  }
+  .style-banner-range-fill > span {
+    display: block;
+    height: 100%;
+    background: var(--link);
+  }
+  .style-banner-range > input {
+    position: relative;
+    appearance: none;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .style-banner-range > input::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 20px;
+    background: var(--link);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+  }
+  .style-banner-range > input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 16px;
+    height: 20px;
+    background: var(--link);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+  }
+  .style-banner-range:has(input:focus-visible) {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  .style-banner-range:has(input:disabled) {
+    opacity: 0.55;
+  }
+  .style-banner-range > input:disabled {
+    cursor: default;
   }
   .style-preview-name {
     display: block;
