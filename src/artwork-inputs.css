@@ -1,0 +1,32 @@
+@layer components {
+  .astryx-text-input,
+  .astryx-text-area,
+  .astryx-selector,
+  .native-input {
+    border: 1px solid var(--edge);
+    @apply rounded-none;
+    background: var(--card);
+    box-shadow: none;
+  }
+  .astryx-text-input {
+    @apply min-h-[40px];
+  }
+  .astryx-selector {
+    box-shadow: none;
+  }
+  .astryx-text-input:focus-within,
+  .astryx-text-area:focus-within,
+  .astryx-selector:focus-within,
+  .native-input:focus {
+    outline: 0;
+    @apply border-site-accent;
+    box-shadow:
+      none,
+      0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .astryx-text-input input::placeholder,
+  .astryx-text-area textarea::placeholder,
+  .native-input::placeholder {
+    @apply text-site-muted opacity-[1];
+  }
+}

@@ -15,6 +15,15 @@ import { IMAGE_EDGES, type GalleryImage, type GalleryList, type GalleryVote } fr
 type Kind = "artist" | "album";
 type Props = { type: Kind; id: number; name: string; base: string };
 
+const galleryButton = "[border:0] [background:none] text-site-muted";
+const tileButton = "grid place-items-center w-[30px] h-[30px] p-[0] [@media(pointer:coarse)]:size-[40px]";
+const photoVoteButton =
+  "inline-flex items-center gap-[6px] w-auto h-[30px] p-[0_8px] [@media(pointer:coarse)]:h-[40px]";
+const voteButton = `gallery-vote ${galleryButton} [&:hover:not(:disabled):not([aria-pressed=true])]:text-site-ink aria-pressed:text-site-link disabled:opacity-[0.45] disabled:cursor-default`;
+const mainLabel = "bg-[var(--sun)] text-site-on-sun text-[12px] [font-weight:700] uppercase [letter-spacing:0.06em]";
+const photoNav =
+  "photo-nav absolute top-[50%] [translate:0_-50%] z-1 grid place-items-center size-[40px] [border:0] bg-[rgb(0_0_0/0.45)] text-[#fff] text-[20px] [transition:background-color_0.15s] [&:hover]:bg-[rgb(0_0_0/0.65)] [&:hover]:text-[#fff]";
+
 export function ImageGallery({ type, id, name, base }: Props) {
   const q = useApi<GalleryList>(`/gallery${qs({ type, id })}`);
   const { me } = useAuth();
@@ -51,7 +60,7 @@ export function ImageGallery({ type, id, name, base }: Props) {
           ) : (
             <section className="section">
               <Empty>{t("common.nothingHere")}</Empty>
-              <p className="gallery-back">
+              <p className="gallery-back m-[0] text-[14px] [font-weight:600]">
                 <Link to={`${base}/+images`}>{t("music.images")}</Link>
               </p>
             </section>
@@ -59,12 +68,12 @@ export function ImageGallery({ type, id, name, base }: Props) {
         }
         return (
           <section className="section">
-            <header className="section-head gallery-head">
+            <header className="section-head gallery-head items-center">
               <h2>{t("music.images")}</h2>
               {me && <UploadImage type={type} id={id} onDone={refresh} />}
             </header>
             {g.items.length ? (
-              <ul className="image-gallery">
+              <ul className="image-gallery grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-[20px] list-none m-[0] p-[0] [@media(max-width:560px)]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] [@media(max-width:560px)]:gap-[14px]">
                 {g.items.map((item, i) => (
                   <GalleryItem
                     key={item.id}
@@ -124,12 +133,22 @@ function useGalleryActions(
   return { me, act, canRemove, vote, favorite, remove, dialog: confirm.dialog };
 }
 
-function FavoriteButton({ item, busy, onClick }: { item: GalleryImage; busy: boolean; onClick: () => void }) {
+function FavoriteButton({
+  item,
+  busy,
+  counts,
+  onClick,
+}: {
+  item: GalleryImage;
+  busy: boolean;
+  counts?: boolean;
+  onClick: () => void;
+}) {
   const label = t(item.favorite ? "music.removeFavoriteArtwork" : "music.favoriteArtwork");
   return (
     <button
       type="button"
-      className="gallery-vote"
+      className={`${voteButton} ${counts ? photoVoteButton : tileButton}`}
       aria-label={label}
       title={label}
       aria-pressed={!!item.favorite}
@@ -157,29 +176,42 @@ function VoteButtons({
   onVote: (value: 1 | -1) => void;
 }) {
   const mine = canVote ? item.mine : 0;
+  const className = `${voteButton} ${counts ? photoVoteButton : tileButton}`;
   return (
     <>
       <button
         type="button"
-        className="gallery-vote"
+        className={className}
         aria-label={t("music.voteUp")}
         aria-pressed={mine === 1}
         disabled={!canVote || busy}
         onClick={() => onVote(1)}
       >
         <ThumbsUpIcon on={mine === 1} />
-        {counts && <span className="gallery-vote-count">{item.up}</span>}
+        {counts && (
+          <span className="gallery-vote-count text-[13px] [font-weight:700] [font-variant-numeric:tabular-nums]">
+            {item.up}
+          </span>
+        )}
       </button>
-      {!counts && <span className="gallery-score">{item.score}</span>}
+      {!counts && (
+        <span className="gallery-score flex-1 text-center [font-weight:700] [font-variant-numeric:tabular-nums]">
+          {item.score}
+        </span>
+      )}
       <button
         type="button"
-        className="gallery-vote"
+        className={className}
         aria-label={t("music.voteDown")}
         aria-pressed={mine === -1}
         disabled={!canVote || busy}
         onClick={() => onVote(-1)}
       >
-        {counts && <span className="gallery-vote-count">{item.down}</span>}
+        {counts && (
+          <span className="gallery-vote-count text-[13px] [font-weight:700] [font-variant-numeric:tabular-nums]">
+            {item.down}
+          </span>
+        )}
         <ThumbsDownIcon on={mine === -1} />
       </button>
     </>
@@ -188,7 +220,10 @@ function VoteButtons({
 
 function PersonalVote({ value }: { value: GalleryVote }) {
   return (
-    <span className="gallery-personal-vote" aria-live="polite">
+    <span
+      className="gallery-personal-vote [&:not(:empty)]:block [&:not(:empty)]:[margin-block-start:6px] [&:not(:empty)]:text-site-link [&:not(:empty)]:text-[13px] [&:not(:empty)]:[font-weight:600]"
+      aria-live="polite"
+    >
       {value !== 0 && t(value === 1 ? "music.youVotedUp" : "music.youVotedDown")}
     </span>
   );
@@ -214,22 +249,29 @@ function GalleryItem({
 
   return (
     <>
-      <li className="gallery-item">
-        <Link className="gallery-tile" to={`${base}/+images/${item.image}`} aria-label={label}>
-          <ImageWithFallback src={imageUrl(item.image, "small")} alt="" className="gallery-thumb" />
+      <li className="gallery-item min-w-[0]">
+        <Link
+          className="gallery-tile relative block w-full aspect-[1] p-[0] [border:1px_solid_var(--line)] bg-[var(--panel)] text-site-ink overflow-hidden [&:hover]:border-site-ink [&:hover]:text-site-ink"
+          to={`${base}/+images/${item.image}`}
+          aria-label={label}
+        >
+          <ImageWithFallback src={imageUrl(item.image, "small")} alt="" className="gallery-thumb block w-full h-full" />
           {item.main && (
-            <span className="gallery-main" aria-hidden="true">
+            <span
+              className={`gallery-main ${mainLabel} absolute [inset-block-start:0] start-[0] p-[3px_8px]`}
+              aria-hidden="true"
+            >
               {t("music.currentImage")}
             </span>
           )}
         </Link>
-        <div className="gallery-votes">
+        <div className="gallery-votes flex items-center gap-[2px] p-[2px_4px_2px_2px] [border-width:0_1px_1px] [border-style:solid] [border-color:var(--line)] bg-[var(--card)]">
           <VoteButtons item={item} busy={act.busy} canVote={!!me} onVote={vote} />
           {me && <FavoriteButton item={item} busy={act.busy} onClick={favorite} />}
           {canRemove && (
             <button
               type="button"
-              className="gallery-remove"
+              className={`gallery-remove ${galleryButton} ${tileButton} ms-auto [&:hover]:text-site-ink`}
               aria-label={t("music.removeImage")}
               title={t("music.removeImage")}
               onClick={remove}
@@ -239,11 +281,15 @@ function GalleryItem({
           )}
         </div>
         {me && <PersonalVote value={item.mine} />}
-        <p className="gallery-meta">
+        <p className="gallery-meta m-[6px_0_0] text-site-muted text-[13px] wrap-anywhere">
           {item.uploader ? (
-            <Link to={userUrl(item.uploader)}>{t("music.uploadedBy", { name: item.uploader })}</Link>
+            <Link className="text-site-muted [&:hover]:text-site-link" to={userUrl(item.uploader)}>
+              {t("music.uploadedBy", { name: item.uploader })}
+            </Link>
           ) : (
-            <time dateTime={new Date(item.createdAt * 1000).toISOString()}>{date(item.createdAt)}</time>
+            <time className="block" dateTime={new Date(item.createdAt * 1000).toISOString()}>
+              {date(item.createdAt)}
+            </time>
           )}
         </p>
         {act.note}
@@ -308,25 +354,32 @@ function GalleryPhoto({
   }, [next]);
 
   return (
-    <section className="section gallery-photo">
+    <section className="section gallery-photo [&>.section]:mt-[32px] [&_.section-head]:items-center">
       <header className="section-head gallery-head">
         <h2>
           <Link to={`${base}/+images`}>{t("music.images")}</Link>
         </h2>
-        <span className="photo-count">
+        <span className="photo-count text-site-muted text-[14px] [font-variant-numeric:tabular-nums]">
           {at + 1} / {items.length}
         </span>
         {me && <UploadImage type={type} id={id} onDone={onDone} />}
       </header>
-      <div className="photo-stage">
-        <div className="photo-backdrop" style={{ backgroundImage: `url(${imageUrl(item.image, "small")})` }} />
+      <div className="photo-stage relative overflow-hidden bg-[var(--panel)]">
+        <div
+          className="photo-backdrop absolute inset-[-40px] bg-cover bg-center [filter:blur(40px)_brightness(0.55)]"
+          style={{ backgroundImage: `url(${imageUrl(item.image, "small")})` }}
+        />
         {prev && (
-          <Link className="photo-nav photo-prev" to={`${base}/+images/${prev.image}`} aria-label={t("music.previous")}>
+          <Link
+            className={`${photoNav} photo-prev start-[10px]`}
+            to={`${base}/+images/${prev.image}`}
+            aria-label={t("music.previous")}
+          >
             <ChevLeftIcon />
           </Link>
         )}
         <ImageWithFallback
-          className="photo-full"
+          className="photo-full relative block w-full h-[min(70vh,640px)] [@media(max-width:560px)]:h-[min(60vh,480px)] [&>img]:object-contain"
           {...photoSource(item)}
           width={item.width ?? undefined}
           height={item.height ?? undefined}
@@ -334,25 +387,31 @@ function GalleryPhoto({
           loading="eager"
         />
         {next && (
-          <Link className="photo-nav photo-next" to={`${base}/+images/${next.image}`} aria-label={t("music.next")}>
+          <Link
+            className={`${photoNav} photo-next end-[10px]`}
+            to={`${base}/+images/${next.image}`}
+            aria-label={t("music.next")}
+          >
             <ChevronIcon />
           </Link>
         )}
       </div>
-      <div className="photo-bar">
-        <p className="photo-meta">
-          {item.main && <span className="gallery-main-open">{t("music.currentImage")}</span>}
+      <div className="photo-bar flex items-center justify-between gap-[8px_16px] flex-wrap p-[10px_0] [border-bottom:1px_solid_var(--line)]">
+        <p className="photo-meta flex items-center gap-[6px_12px] flex-wrap m-[0] text-site-muted text-[14px] [&_a]:text-site-muted [&_a:hover]:text-site-link">
+          {item.main && (
+            <span className={`gallery-main-open ${mainLabel} inline-block p-[1px_7px]`}>{t("music.currentImage")}</span>
+          )}
           {item.uploader && <Link to={userUrl(item.uploader)}>{t("music.uploadedBy", { name: item.uploader })}</Link>}
           <time dateTime={new Date(item.createdAt * 1000).toISOString()}>{date(item.createdAt)}</time>
           {me && item.uploaderId !== me.id && <ReportButton type="image" id={item.id} />}
         </p>
-        <div className="photo-votes">
+        <div className="photo-votes flex items-center gap-[4px]">
           <VoteButtons item={item} busy={act.busy} canVote={!!me} counts onVote={vote} />
-          {me && <FavoriteButton item={item} busy={act.busy} onClick={favorite} />}
+          {me && <FavoriteButton item={item} busy={act.busy} counts onClick={favorite} />}
           {canRemove && (
             <button
               type="button"
-              className="gallery-remove"
+              className={`gallery-remove ${galleryButton} ${tileButton} ms-[4px] [&:hover]:text-site-ink`}
               aria-label={t("music.removeImage")}
               title={t("music.removeImage")}
               onClick={remove}
@@ -365,16 +424,16 @@ function GalleryPhoto({
       {me && <PersonalVote value={item.mine} />}
       {act.note}
       {items.length > 1 && (
-        <ul className="photo-thumbs">
+        <ul className="photo-thumbs flex flex-wrap gap-[8px] m-[12px_0_0] p-[0] [list-style:none]">
           {items.map((it, n) => (
             <li key={it.id}>
               <Link
-                className="photo-thumb"
+                className="photo-thumb block size-[64px] bg-[var(--panel)] opacity-[0.5] [transition:opacity_0.15s] [&:hover:not([aria-current=page])]:opacity-[0.8] aria-[current=page]:opacity-[1]"
                 to={`${base}/+images/${it.image}`}
                 aria-current={it.id === item.id ? "page" : undefined}
                 aria-label={`${n + 1} / ${items.length}`}
               >
-                <ImageWithFallback className="photo-thumb-img" src={imageUrl(it.image, "small")} alt="" />
+                <ImageWithFallback className="photo-thumb-img w-full h-full" src={imageUrl(it.image, "small")} alt="" />
               </Link>
             </li>
           ))}

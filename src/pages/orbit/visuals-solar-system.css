@@ -1,0 +1,56 @@
+/* top artists: a little solar system */
+.o-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(44% + var(--r) * 17%);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 2px dashed color-mix(in srgb, var(--fg) 30%, transparent);
+  border-radius: 50%;
+}
+.o-orbit-arm {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--a));
+  animation: o-turn var(--t) linear infinite;
+}
+.o-orbit-moon {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 15cqw;
+  translate: -50% -50%;
+  transform: rotate(calc(-1 * var(--a)));
+  animation: o-turn var(--t) linear infinite reverse;
+}
+.o-orbit-moon .o-cover,
+.o-system-sun .o-cover {
+  width: 100%;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.o-system-sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30cqw;
+  translate: -50% -50%;
+}
+.o-system i {
+  position: absolute;
+  right: -4%;
+  bottom: -4%;
+  display: grid;
+  place-items: center;
+  min-width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--bg);
+  background: var(--fg);
+  font: 700 4cqw / 1 var(--display);
+  font-style: normal;
+}
+.o-system-sun i {
+  font-size: 6cqw;
+  min-width: 30%;
+}

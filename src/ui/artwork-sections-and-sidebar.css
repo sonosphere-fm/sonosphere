@@ -1,0 +1,27 @@
+@layer components {
+  .section-head {
+    border-bottom: 0;
+    @apply pb-[0] mb-[14px];
+  }
+  .section-head h2 {
+    @apply text-[26px];
+    font-weight: 400;
+  }
+  .section.sub .section-head {
+    @apply mb-[10px];
+  }
+  .section.sub .section-head h3 {
+    @apply flex-1 text-[17px] text-site-ink-2;
+  }
+  .side {
+    background: var(--panel);
+    @apply p-[20px];
+  }
+  .side .section:last-child {
+    @apply mb-[0];
+  }
+  .side .section-head h2 {
+    @apply text-[19px];
+    font-weight: 600;
+  }
+}

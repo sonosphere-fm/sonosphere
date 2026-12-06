@@ -1,0 +1,32 @@
+html[data-profile-shell="custom"]
+  .astryx-button[data-variant="primary"]:not(.bare):not(:disabled):not([aria-disabled="true"]) {
+  background: var(--profile-accent);
+  color: var(--profile-on-accent);
+  border-color: var(--profile-text);
+}
+html[data-profile-shell="custom"] .astryx-button[data-variant="primary"]:not(.bare):hover {
+  background: var(--profile-accent);
+  color: var(--profile-on-accent);
+  text-decoration: underline;
+}
+html[data-profile-shell="custom"]
+  :is(
+    .astryx-selector,
+    .astryx-text-input,
+    .astryx-text-area,
+    .astryx-dropdown-menu,
+    [role="listbox"],
+    .astryx-dialog
+  ) {
+  @apply bg-site-card text-site-ink;
+  border-color: var(--edge);
+}
+html[data-profile-shell="custom"] :focus-visible {
+  outline-color: var(--profile-text);
+}
+@media (forced-colors: active) {
+  html[data-profile-shell="custom"] :is(body, .site-header, footer.bg-site-bar, .vplayer-bar, .site-banner) {
+    background: Canvas;
+    color: CanvasText;
+  }
+}

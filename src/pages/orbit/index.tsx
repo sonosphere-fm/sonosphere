@@ -1,4 +1,14 @@
-import orbitCss from "./orbit.css" with { type: "text" };
+import storyShellCss from "./story-shell.css" with { type: "text" };
+import storyScenesCss from "./story-scenes.css" with { type: "text" };
+import visualsArtworkCss from "./visuals-artwork.css" with { type: "text" };
+import artistCountCss from "./artist-count-and-odometer.css" with { type: "text" };
+import topArtistCss from "./top-artist.css" with { type: "text" };
+import solarSystemCss from "./visuals-solar-system.css" with { type: "text" };
+import storyRankingsCss from "./story-rankings.css" with { type: "text" };
+import storyVisualsCss from "./visuals-story.css" with { type: "text" };
+import storyEndingsCss from "./story-endings.css" with { type: "text" };
+import posterCss from "./poster.css" with { type: "text" };
+import reducedMotionCss from "./reduced-motion.css" with { type: "text" };
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { ListeningStats, Report } from "../../../shared/listening";
@@ -10,7 +20,7 @@ import { clock, num, qs, useApi } from "../../lib";
 import { ErrorBox } from "../../ui/base";
 import { Mark } from "../../ui/brand";
 import { NotFound } from "../notfound";
-import { PosterPanel } from "./poster";
+import { orbitButton, orbitPrimaryButton, PosterPanel } from "./poster";
 import {
   Backdrop,
   Binary,
@@ -30,6 +40,31 @@ import {
 
 type Theme = "sun" | "blue" | "ink" | "paper" | "solar";
 type Slide = { id: string; theme: Theme; hold?: boolean; body: ReactNode };
+
+const orbitCss = [
+  storyShellCss,
+  storyScenesCss,
+  visualsArtworkCss,
+  artistCountCss,
+  topArtistCss,
+  solarSystemCss,
+  storyRankingsCss,
+  storyVisualsCss,
+  storyEndingsCss,
+  posterCss,
+  reducedMotionCss,
+].join("\n");
+
+const emptyState =
+  "absolute inset-0 grid place-content-center justify-items-center gap-[20px] p-[24px] text-center " +
+  "[--fg:var(--paper)] [--bg:var(--ink)] bg-(--bg) text-(color:--fg) [font:600_20px/1.4_var(--font)]";
+
+const toolControl =
+  "grid size-[44px] cursor-pointer place-items-center border-0 bg-none text-inherit [&>svg]:size-[22px]";
+const navControl =
+  "o-nav absolute z-4 grid cursor-pointer place-items-center border-0 text-(color:--fg) disabled:invisible [&>svg]:size-[22px]";
+const ranking = "o-rank grid list-none p-0";
+const rankLabel = "grid min-w-0 truncate [&>:first-child]:truncate";
 
 const DURATION = 7000;
 const HOLD_MS = 220;
@@ -75,12 +110,12 @@ export function FullOrbit() {
   const error = report.error ?? stats.error;
   const ready = report.data && stats.data;
   return (
-    <div className="orbit">
+    <div className="orbit fixed inset-0 z-50 font-(family-name:--font) [-webkit-font-smoothing:antialiased] [-webkit-tap-highlight-color:transparent]">
       <style href="orbit" precedence="route">
         {orbitCss}
       </style>
       {error ? (
-        <div className="o-empty">
+        <div className={emptyState}>
           <ErrorBox error={error} />
         </div>
       ) : ready && report.data!.totals.playcount ? (
@@ -92,9 +127,9 @@ export function FullOrbit() {
           x={extras.data ?? NO_EXTRAS}
         />
       ) : ready ? (
-        <div className="o-empty">
+        <div className={emptyState}>
           <p>{t("user.orbitEmpty", { year })}</p>
-          <Link className="o-btn" to={userUrl(name)}>
+          <Link className={`${orbitButton} bg-transparent`} to={userUrl(name)}>
             {t("user.orbitProfile")}
           </Link>
         </div>
@@ -115,9 +150,9 @@ function Scene({
   layout?: "split" | "flip" | "center" | "stack";
 }) {
   return (
-    <div className={`o-scene ${layout}`}>
-      {visual && <div className="o-visual">{visual}</div>}
-      <div className="o-copy">{children}</div>
+    <div className={`o-scene relative z-1 grid h-full ${layout}`}>
+      {visual && <div className="o-visual relative grid place-items-center [container-type:size]">{visual}</div>}
+      <div className="o-copy flex w-full min-w-0 flex-col gap-[2.2vh] [container-type:inline-size]">{children}</div>
     </div>
   );
 }
@@ -180,7 +215,7 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
         <>
           <Wall items={o.topArtists} />
           <Scene layout="center">
-            <div className="o-plate">
+            <div className="flex flex-col items-center gap-[2vh] bg-(--bg) px-[5vw] py-[4vh] shadow-[0_30px_90px_rgba(0,0,0,0.18)]">
               <p className="o-kicker">{t("user.orbitArtists")}</p>
               <h2 className="o-giant">
                 <Odometer value={num(o.artists)} />
@@ -230,11 +265,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       body: (
         <Scene visual={<System items={o.topArtists} />}>
           <p className="o-kicker">{t("user.orbitTopArtists")}</p>
-          <ol className="o-rank">
+          <ol className={ranking}>
             {o.topArtists.slice(0, 5).map((a, i) => (
-              <li key={a.id} style={vars({ "--i": i })}>
+              <li className="grid items-baseline" key={a.id} style={vars({ "--i": i })}>
                 <b>{i + 1}</b>
-                <span>
+                <span className={rankLabel}>
                   <Link to={artistUrl(a.name)}>{a.name}</Link>
                   <small>{plays(a.playcount)}</small>
                 </span>
@@ -252,11 +287,11 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       body: (
         <Scene layout="flip" visual={<Fan items={o.topTracks} />}>
           <p className="o-kicker">{t("user.orbitTopTracks")}</p>
-          <ol className="o-rank">
+          <ol className={ranking}>
             {o.topTracks.map((tr, i) => (
-              <li key={tr.id} style={vars({ "--i": i })}>
+              <li className="grid items-baseline" key={tr.id} style={vars({ "--i": i })}>
                 <b>{i + 1}</b>
-                <span>
+                <span className={rankLabel}>
                   <strong>{tr.title}</strong>
                   <small>
                     {tr.artist} · {plays(tr.playcount)}
@@ -279,7 +314,7 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
           <Backdrop image={album.image} />
           <Scene
             visual={
-              <div className="o-tilt" aria-hidden="true">
+              <div className="o-tilt w-[min(86cqw,86cqh)] perspective-[1200px]" aria-hidden="true">
                 <Cover image={album.image} label={album.title} />
               </div>
             }
@@ -353,9 +388,9 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
         id: "twinIntro",
         theme: "ink",
         body: (
-          <div className="o-stars">
+          <div className="o-stars absolute inset-0">
             <Scene layout="center">
-              <h2 className="o-big">{t("user.orbitTwinIntro")}</h2>
+              <h2 className="o-big max-w-[16ch]">{t("user.orbitTwinIntro")}</h2>
             </Scene>
           </div>
         ),
@@ -400,7 +435,7 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       hold: true,
       body: (
         <Scene layout="center">
-          <div className="o-mark">
+          <div className="grid aspect-square w-[min(30vh,40vw)] place-items-center rounded-full bg-(--accent) text-(color:--bg) [&>svg]:size-[70%]">
             <Mark />
           </div>
           <h2 className="o-huge">{t("user.orbitOutro")}</h2>
@@ -482,39 +517,53 @@ function Story({ name, year, o, x }: { name: string; year: number; o: Orbit; x: 
   };
 
   return (
-    <section className={`o-stage t-${slide.theme}`} aria-label={t("user.orbitTitle", { year })}>
-      <div className="o-progress" ref={barRef}>
+    <section
+      className={`o-stage absolute inset-0 touch-manipulation overflow-hidden bg-(--bg) text-(color:--fg) select-none t-${slide.theme}`}
+      aria-label={t("user.orbitTitle", { year })}
+    >
+      <div className="absolute inset-x-[16px] top-[12px] z-4 flex gap-[4px]" ref={barRef}>
         {slides.map((s, i) => (
-          <span key={s.id} className={i < index ? "done" : i === index ? "now" : ""}>
-            <i />
+          <span key={s.id} className="h-[3px] flex-1 overflow-hidden bg-[color-mix(in_srgb,var(--fg)_22%,transparent)]">
+            <i
+              className={`block h-full bg-(--fg) ${i < index ? "w-full" : i === index ? "w-[calc(var(--p,0)*100%)]" : "w-0"}`}
+            />
           </span>
         ))}
       </div>
-      <header className="o-top">
-        <span className="o-brand">
+      <header className="absolute top-[26px] right-[8px] left-[16px] z-4 flex items-center justify-between">
+        <span className="inline-flex items-center gap-[8px] [font:700_18px/1_var(--display)] [&>svg]:size-[26px]">
           <Mark /> sonosphere
-          <small>{t("user.orbitTitle", { year })}</small>
+          <small className="ml-[10px] border-l-2 border-[color-mix(in_srgb,var(--fg)_30%,transparent)] pl-[12px] tracking-[0.08em] uppercase opacity-80 [font:700_12px/1_var(--font)]">
+            {t("user.orbitTitle", { year })}
+          </small>
         </span>
-        <span className="o-tools">
+        <span className="flex">
           {!slide.hold && (
             <button
               type="button"
+              className={toolControl}
               onClick={() => setPaused((p) => !p)}
               aria-label={paused ? t("user.orbitPlay") : t("user.orbitPause")}
             >
               {paused ? <PlayIcon /> : <PauseIcon />}
             </button>
           )}
-          <Link to={userUrl(name)} aria-label={t("user.orbitClose")}>
+          <Link className={toolControl} to={userUrl(name)} aria-label={t("user.orbitClose")}>
             <CloseIcon />
           </Link>
         </span>
       </header>
-      <div className="o-slides" onPointerDown={down} onPointerUp={up} onPointerCancel={cancel} onPointerLeave={cancel}>
+      <div
+        className="absolute inset-0"
+        onPointerDown={down}
+        onPointerUp={up}
+        onPointerCancel={cancel}
+        onPointerLeave={cancel}
+      >
         {slides.map((s, i) => (
           <div
             key={s.id}
-            className={`o-slide t-${s.theme}${i === index ? " on" : ""}`}
+            className={`o-slide absolute inset-0 overflow-hidden bg-(--bg) text-(color:--fg) t-${s.theme}${i === index ? " on" : ""}`}
             aria-hidden={i !== index}
             inert={i !== index}
             role="group"
@@ -526,7 +575,7 @@ function Story({ name, year, o, x }: { name: string; year: number; o: Orbit; x: 
       </div>
       <button
         type="button"
-        className="o-nav prev"
+        className={`${navControl} left-[16px]`}
         onClick={() => go(index - 1)}
         disabled={index === 0}
         aria-label={t("user.orbitPrevious")}
@@ -535,7 +584,7 @@ function Story({ name, year, o, x }: { name: string; year: number; o: Orbit; x: 
       </button>
       <button
         type="button"
-        className="o-nav next"
+        className={`${navControl} right-[16px]`}
         onClick={() => go(index + 1)}
         disabled={index === last}
         aria-label={t("user.orbitNext")}
@@ -543,11 +592,11 @@ function Story({ name, year, o, x }: { name: string; year: number; o: Orbit; x: 
         <RightIcon />
       </button>
       {slide.id === "outro" && (
-        <div className="o-outro-actions">
-          <button type="button" className="o-btn primary" onClick={() => go(0)}>
+        <div className="absolute inset-x-0 bottom-[9vh] z-4 flex justify-center gap-[12px]">
+          <button type="button" className={`${orbitButton} ${orbitPrimaryButton}`} onClick={() => go(0)}>
             {t("user.orbitReplay")}
           </button>
-          <Link className="o-btn" to={userUrl(name)}>
+          <Link className={`${orbitButton} bg-transparent`} to={userUrl(name)}>
             {t("user.orbitProfile")}
           </Link>
         </div>

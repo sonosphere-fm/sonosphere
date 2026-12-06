@@ -1,0 +1,65 @@
+@layer components {
+  .md {
+    @apply whitespace-normal;
+  }
+  .md > :first-child {
+    @apply mt-[0];
+  }
+  .md > :last-child {
+    @apply mb-[0];
+  }
+  .md p,
+  .md ul,
+  .md ol,
+  .md blockquote {
+    @apply [margin:0_0_1em];
+  }
+  .md h2 {
+    @apply text-[1.35em];
+    @apply [margin:1.3em_0_0.45em];
+  }
+  .md h3 {
+    @apply text-[1.15em];
+    @apply [margin:1.2em_0_0.4em];
+  }
+  .md h4 {
+    @apply text-[1em];
+    @apply [margin:1.1em_0_0.35em];
+  }
+  .md ul,
+  .md ol {
+    @apply ps-[1.5em];
+  }
+  .md ul {
+    @apply [list-style:disc];
+  }
+  .md ol {
+    @apply [list-style:decimal];
+  }
+  .md li {
+    @apply [margin:0.15em_0];
+  }
+  .md blockquote {
+    @apply py-[2px];
+    padding-inline: 14px 0;
+    border-inline-start: 3px solid light-dark(#d6d6d6, #3a4385);
+    @apply text-site-ink-2;
+  }
+  .md code {
+    font:
+      0.88em ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace;
+    @apply [background:var(--panel)];
+    @apply [padding:1px_5px];
+    @apply rounded-none;
+  }
+  .md a {
+    @apply text-site-link;
+    @apply wrap-anywhere;
+  }
+  .md a:hover {
+    text-decoration: underline;
+  }
+}

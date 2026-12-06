@@ -1,0 +1,75 @@
+@layer components {
+  .dm-page {
+    @apply pt-[20px] pb-[20px];
+  }
+  .dm {
+    @apply grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    height: calc(100vh - 150px);
+    height: calc(100dvh - 150px);
+    @apply min-h-[440px];
+    background: var(--card);
+  }
+  @media (max-height: 590px) {
+    .dm {
+      @apply min-h-[0];
+    }
+  }
+  .dm-side {
+    @apply flex flex-col min-h-[0];
+    background: var(--panel);
+  }
+  .dm-title {
+    @apply text-[24px] m-[0];
+    padding: 18px 18px 6px;
+  }
+  .dm-tabs.dm-tabs {
+    @apply m-[0];
+    padding: 0 18px;
+  }
+  .dm-tabs .dot {
+    @apply ms-[8px] inline-block;
+    -webkit-text-stroke: 0;
+  }
+  .dm-hint {
+    @apply m-[0];
+    padding: 12px 18px 4px;
+  }
+  .dm-threads {
+    list-style: none;
+    @apply m-[0];
+    padding: 8px 0;
+    @apply overflow-y-auto flex-1 min-h-[0];
+  }
+  .dm-thread {
+    @apply flex gap-[12px] items-center;
+    padding: 10px 18px;
+    @apply text-site-ink;
+  }
+  .dm-thread:hover {
+    background: var(--fill);
+    text-decoration: none;
+    @apply text-site-ink;
+  }
+  .dm-thread.current {
+    background: var(--card);
+  }
+  .dm-thread .grow {
+    @apply min-w-[0] block;
+  }
+  .dm-thread-top {
+    @apply flex justify-between gap-[8px] items-baseline;
+  }
+  .dm-thread-top b {
+    @apply overflow-hidden text-ellipsis whitespace-nowrap [font-weight:600];
+  }
+  .dm-preview {
+    @apply block text-site-muted text-[14px] overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+  .dm-thread.unread .dm-preview {
+    @apply text-site-ink [font-weight:600];
+  }
+  .dm-none {
+    @apply p-[18px];
+  }
+}

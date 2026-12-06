@@ -1,0 +1,14 @@
+@layer components {
+  @media (pointer: coarse) {
+    .play-btn,
+    .c-love .astryx-button {
+      @apply relative;
+    }
+    .play-btn::after,
+    .c-love .astryx-button::after {
+      content: "";
+      @apply absolute;
+      @apply inset-[-6px];
+    }
+  }
+}

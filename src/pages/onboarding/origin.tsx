@@ -1,18 +1,19 @@
 import { t } from "../../i18n";
 import { LibraryIcon, StarIcon } from "../../icons";
-import { Card, Rise } from "./parts";
+import { Card, cardIconClass, Rise, titleClass } from "./parts";
 
 export default function Origin({ choose }: { choose: (route: "import" | "new") => void }) {
+  const iconClass = `${cardIconClass} bg-(--ob-blue) text-white`;
   return (
     <>
       <Rise i={0}>
-        <h2 className="ob-title">{t("onboarding.playedBefore")}</h2>
+        <h2 className={titleClass}>{t("onboarding.playedBefore")}</h2>
       </Rise>
-      <div className="ob-choices">
+      <div className="mt-6 grid gap-2.5">
         <Rise i={1}>
           <Card
             icon={
-              <span className="ob-card-icon">
+              <span className={iconClass}>
                 <LibraryIcon />
               </span>
             }
@@ -24,7 +25,7 @@ export default function Origin({ choose }: { choose: (route: "import" | "new") =
         <Rise i={2}>
           <Card
             icon={
-              <span className="ob-card-icon">
+              <span className={iconClass}>
                 <StarIcon />
               </span>
             }

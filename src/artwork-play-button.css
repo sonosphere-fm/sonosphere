@@ -1,0 +1,6 @@
+@layer components {
+  .astryx-button.play-btn {
+    @apply inline-flex items-center justify-center w-[26px] h-[26px] min-h-[26px] p-[0];
+    line-height: 1;
+  }
+}

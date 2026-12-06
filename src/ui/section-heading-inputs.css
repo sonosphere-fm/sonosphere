@@ -1,0 +1,7 @@
+@layer components {
+  .section-head,
+  .side .section-head {
+    border-top: 0;
+    @apply pt-[0];
+  }
+}

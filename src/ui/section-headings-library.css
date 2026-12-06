@@ -1,0 +1,28 @@
+@layer components {
+  .section-head {
+    border-top: 3px solid var(--ink);
+    border-bottom: 0;
+    @apply pt-[9px];
+    @apply items-baseline;
+  }
+  .section-head h2 {
+    @apply text-[22px] [font-weight:700];
+    letter-spacing: -0.015em;
+  }
+  .side {
+    @apply [background:none];
+    @apply p-[0];
+  }
+  .side .section-head {
+    border-top-width: 2px;
+  }
+  .side .section-head h2 {
+    @apply text-[17px] [font-weight:700];
+  }
+  .more,
+  .more-link .astryx-button {
+    @apply [font-family:var(--mono)] text-[12px] [font-weight:500] uppercase;
+    letter-spacing: 0.05em;
+    @apply text-site-link;
+  }
+}

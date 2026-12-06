@@ -1,0 +1,53 @@
+@layer components {
+  .tabs {
+    gap: 0 26px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs a,
+  .tabs button,
+  .tabs .astryx-button {
+    @apply h-auto;
+    padding: 12px 0 10px;
+    @apply text-[16px];
+    font-weight: 500;
+    @apply text-site-ink-2 rounded-none;
+    border-bottom: 3px solid transparent;
+  }
+  .tabs a:hover,
+  .tabs button:hover {
+    @apply text-site-ink border-b-[var(--edge)];
+  }
+  .tabs a.active,
+  .tabs button.active {
+    @apply text-site-ink border-b-site-accent;
+    -webkit-text-stroke: 0.55px currentColor;
+  }
+  .tabs.sub {
+    @apply gap-[6px];
+    border: 0;
+  }
+  .tabs.sub a,
+  .tabs.sub button {
+    padding: 6px 12px;
+    border: 0;
+    @apply rounded-none;
+    background: var(--panel);
+    @apply text-site-ink text-[12px];
+    font-weight: 700;
+    @apply uppercase;
+    letter-spacing: 0.07em;
+  }
+  .tabs.sub a:hover,
+  .tabs.sub button:hover {
+    background: var(--line);
+  }
+  .tabs.sub a.active,
+  .tabs.sub button.active {
+    background: var(--ink);
+    @apply text-site-bg;
+    -webkit-text-stroke: 0;
+  }
+  .toolbar .tabs {
+    @apply flex-1;
+  }
+}

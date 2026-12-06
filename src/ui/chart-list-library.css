@@ -1,0 +1,16 @@
+@layer components {
+  .chartlist td {
+    border-bottom-color: var(--line);
+  }
+  .chartlist tr:hover td {
+    @apply [background:var(--panel)];
+  }
+  .chartlist tr.now td {
+    @apply [background:var(--now)];
+  }
+  .chartlist .c-count,
+  .chartlist .c-time {
+    @apply text-[12.5px];
+    letter-spacing: -0.01em;
+  }
+}

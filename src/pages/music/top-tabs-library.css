@@ -1,0 +1,20 @@
+@layer components {
+  .top-tabs .tabs {
+    @apply mb-[0];
+    border-bottom: 0;
+    @apply gap-[4px];
+  }
+  .top-tabs .tabs a,
+  .top-tabs .tabs button {
+    @apply [background:var(--bg)];
+  }
+  .top-tabs .tabs a:hover,
+  .top-tabs .tabs button:hover {
+    @apply [background:var(--sun)];
+  }
+  .top-tabs .tabs a.active,
+  .top-tabs .tabs button.active {
+    @apply [background:var(--ink)];
+    @apply text-site-bg;
+  }
+}

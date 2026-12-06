@@ -1,0 +1,29 @@
+@layer components {
+  .userlist,
+  .feed,
+  .shouts,
+  .events,
+  .similar,
+  .obsessions,
+  .tagbars {
+    list-style: none;
+    @apply m-[0] p-[0];
+  }
+  .userlist li,
+  .feed li,
+  .shouts li,
+  .events li,
+  .similar li,
+  .obsessions li {
+    @apply flex gap-[12px] items-center [padding:10px_0];
+    border-bottom: 1px solid var(--line);
+  }
+  .userlist .grow > *,
+  .feed .grow > *,
+  .events .grow > *,
+  .similar .grow > *,
+  .obsession .grow > *,
+  .obsession > div > * {
+    @apply block overflow-hidden text-ellipsis;
+  }
+}

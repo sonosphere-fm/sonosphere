@@ -1,0 +1,11 @@
+@layer components {
+  .dot {
+    @apply [background:var(--card)];
+    @apply text-site-link;
+    @apply text-[12px];
+    @apply min-w-[20px];
+    @apply h-[20px] [line-height:20px];
+    @apply text-center;
+    @apply rounded-[10px] p-[0_5px];
+  }
+}

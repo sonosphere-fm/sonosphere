@@ -1,0 +1,12 @@
+@layer components {
+  .profile-theme .hero h1 {
+    @apply wrap-anywhere;
+  }
+  @media (forced-colors: active) {
+    .profile-theme[data-profile-accent="custom"]
+      :is(.bar > span, .taste-bar span, .tagbars i, figure .bg-site-accent, figure .bg-site-accent-dark) {
+      background: Highlight;
+      border-color: Highlight;
+    }
+  }
+}

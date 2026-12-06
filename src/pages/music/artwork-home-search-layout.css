@@ -1,0 +1,50 @@
+@layer components {
+  .home-page,
+  .search-page {
+    @apply pt-[0] pb-[0];
+  }
+  .home-page > .cols,
+  .home-page .state + .cols,
+  .search-page > .cols {
+    @apply gap-[0] items-stretch;
+  }
+  .home-page .cols > .main,
+  .search-page .cols > .main {
+    padding-block: 28px 48px;
+    padding-inline: 0 32px;
+    @apply min-w-[0];
+  }
+  .home-page .cols > .side,
+  .search-page .cols > .side {
+    background: var(--panel);
+    border-inline-start: 1px solid var(--line);
+    padding-block: 28px 48px;
+    padding-inline: 24px 0;
+    box-shadow: 100vw 0 0 100vw var(--panel);
+    clip-path: inset(0 -100vw 0 0);
+  }
+  [dir="rtl"] :is(.home-page, .search-page) .cols > .side {
+    box-shadow: -100vw 0 0 100vw var(--panel);
+    clip-path: inset(0 0 0 -100vw);
+  }
+  .home-page > .page-title {
+    @apply mt-[28px];
+  }
+  .home-page:not(:has(> .cols)) {
+    @apply pb-[48px];
+  }
+  @media (max-width: 900px) {
+    .home-page .cols > .main,
+    .search-page .cols > .main {
+      @apply pe-[0] pb-[24px];
+    }
+    .home-page .cols > .side,
+    .search-page .cols > .side {
+      border-inline-start: 0;
+      padding: 20px 16px;
+      box-shadow: none;
+      clip-path: none;
+      margin: 0 -16px;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+@layer components {
+  .astryx-dropdown-menu-item:hover *,
+  .astryx-dropdown-menu-item:focus * {
+    @apply text-site-link;
+  }
+}

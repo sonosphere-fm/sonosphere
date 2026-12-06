@@ -1,0 +1,61 @@
+@layer components {
+  :is(
+    button,
+    a,
+    label,
+    summary,
+    input,
+    select,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    [role="checkbox"],
+    [role="switch"],
+    [class*="astryx-"]
+  ):active:not([role="dialog"], [role="menu"], [role="listbox"], [popover]) {
+    @apply transform-none! scale-none!;
+  }
+  .astryx-dropdown-menu-item,
+  [role="menuitem"],
+  [role="option"] {
+    box-shadow: none !important;
+    @apply rounded-none;
+    font-weight: 500;
+  }
+  .astryx-dropdown-menu-item:hover,
+  .astryx-dropdown-menu-item:focus,
+  .astryx-dropdown-menu-item:focus-visible,
+  .astryx-dropdown-menu-item[data-highlighted],
+  .astryx-dropdown-menu-item[data-active],
+  [role="menuitem"]:focus,
+  [role="menuitem"]:focus-visible,
+  [role="option"]:focus-visible,
+  [role="option"][data-highlighted] {
+    background: var(--accent-faint);
+    @apply text-site-link;
+  }
+  @media not (forced-colors: active) {
+    .astryx-dropdown-menu-item,
+    [role="menuitem"],
+    [role="option"] {
+      outline: 0 !important;
+    }
+  }
+  @media (forced-colors: active) {
+    .astryx-dropdown-menu-item:focus,
+    .astryx-dropdown-menu-item[data-highlighted],
+    .astryx-dropdown-menu-item[data-active],
+    [role="menuitem"]:focus,
+    [role="option"]:focus-visible,
+    [role="option"][data-highlighted],
+    .suggest-list li.on,
+    .tag-suggest li.active {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+  .astryx-dropdown-menu-item .ico {
+    @apply w-[18px] h-[18px];
+  }
+}

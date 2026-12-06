@@ -1,0 +1,13 @@
+@layer components {
+  .hero-tabs {
+    @apply mt-[24px] pb-[24px];
+  }
+  .tabs:not(.sub),
+  .top-tabs .tabs,
+  .hero-tabs .tabs {
+    @apply ms-[0];
+  }
+  .tabs.wrap {
+    @apply ms-auto;
+  }
+}

@@ -98,7 +98,7 @@ export function ProfileSettings() {
           </button>
           <Input ref={file} type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" onChange={upload} />
           <div className="avatar-side">
-            <div className="avatar-actions">
+            <div className="avatar-actions flex items-center gap-[14px]">
               <Button kind="btn small" loading={img.busy} onClick={() => file.current?.click()}>
                 {me!.image ? t("settings.changePicture") : t("settings.uploadPicture")}
               </Button>
@@ -231,7 +231,7 @@ function BannerSettings() {
           onChange={upload}
           disabled={act.busy}
         />
-        <div className="avatar-actions">
+        <div className="avatar-actions flex items-center gap-[14px]">
           <Button kind="btn small" type="button" loading={act.busy} onClick={() => file.current?.click()}>
             {me!.banner ? t("settings.changeBanner") : t("settings.uploadBanner")}
           </Button>

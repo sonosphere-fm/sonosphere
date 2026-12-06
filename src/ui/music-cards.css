@@ -1,0 +1,35 @@
+@layer components {
+  .mcard {
+    @apply flex flex-col min-w-[0] text-site-ink;
+  }
+  .mcard .art {
+    @apply mb-[8px];
+  }
+  .mcard.artist .art {
+    @apply rounded-[50%];
+  }
+  .mcard strong {
+    @apply text-[16px] [line-height:1.25] truncate;
+  }
+  .mcard span {
+    @apply text-[13px] text-site-muted truncate;
+  }
+  .mcard:hover {
+    @apply text-site-ink;
+  }
+  .mcard:hover strong {
+    text-decoration: underline;
+  }
+  .mcard.artist {
+    @apply text-center;
+  }
+  .cardgrid.below {
+    gap: 22px 18px;
+  }
+  .side .cardgrid.below {
+    @apply gap-[12px];
+  }
+  .side .mcard strong {
+    @apply text-[14px];
+  }
+}

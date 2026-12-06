@@ -1,0 +1,7 @@
+@layer components {
+  .md-tool.on,
+  .md-tool.on:hover {
+    background: var(--ink);
+    @apply text-site-bg;
+  }
+}

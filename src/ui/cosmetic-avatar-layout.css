@@ -1,0 +1,74 @@
+/* ---------- Avatar wrapper ---------- */
+.cos-avatar {
+  @apply relative;
+  @apply inline-block;
+  @apply flex-none;
+  @apply max-w-full;
+  @apply align-middle;
+  @apply isolate;
+  line-height: 0;
+  --cos-ring: clamp(2px, calc(var(--avatar-size, 40px) * 0.06), 6px);
+}
+.hero-art > .cos-avatar {
+  @apply w-full!;
+  @apply h-auto!;
+  @apply aspect-square;
+}
+.avatar:has(.cos-avatar) {
+  @apply overflow-visible;
+}
+.cos-media {
+  @apply relative;
+  @apply z-1;
+  @apply block;
+  @apply w-full;
+  @apply h-full;
+  @apply rounded-[50%];
+  @apply overflow-hidden;
+}
+.cos-media > * {
+  @apply w-full;
+  @apply h-full;
+  @apply object-cover;
+}
+.profile-theme .hero-art:has(.cos-avatar),
+.profile-theme .hero:has(.cos-avatar) {
+  @apply overflow-visible;
+}
+.profile-theme .hero-art:has(> .cos-avatar) {
+  container-type: inline-size;
+}
+.profile-theme .hero-art:has(.cos-acc-ears-cat) {
+  --cos-rise: 20cqw;
+}
+.profile-theme .hero-art:has(.cos-acc-acc-horns, .cos-acc-acc-crown, .cos-acc-ears-wolf) {
+  --cos-rise: 27cqw;
+}
+.profile-theme .hero-art:has(.cos-acc-ears-fox) {
+  --cos-rise: 40cqw;
+}
+.profile-theme .hero-art:has(.cos-acc-ears-bunny) {
+  --cos-rise: 47cqw;
+}
+.profile-theme .hero-art > .cos-avatar {
+  margin-top: max(0px, var(--cos-rise, 0px) - 12px);
+}
+.cos-decoration {
+  @apply absolute;
+  @apply inset-[0px];
+  @apply pointer-events-none;
+}
+.cos-accessory {
+  @apply absolute;
+  @apply inset-[0px];
+  @apply w-full;
+  @apply h-full;
+  @apply overflow-visible;
+  @apply pointer-events-none;
+}
+.cos-layer-back {
+  @apply z-0;
+}
+.cos-layer-front {
+  @apply z-2;
+}

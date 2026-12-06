@@ -10,7 +10,7 @@ import type { ItemTags, TagCount, TagSuggestions } from "../../shared/tags";
 
 export function TagChips({ tags }: { tags: { name: string; count?: number }[] }) {
   return (
-    <span className="chips">
+    <span className="chips inline-flex flex-wrap gap-[6px]">
       {tags.map((tag) => (
         <Link key={tag.name} className="chip" to={tagUrl(tag.name)}>
           {tag.name}
@@ -139,7 +139,7 @@ function TagInput({
         <div className="tag-field" onMouseDown={focusField}>
           {mine.map((tag) => (
             <span key={tag} className="tag-token">
-              <span className="tag-token-label" title={tag}>
+              <span className="tag-token-label min-w-[0] overflow-hidden text-ellipsis" title={tag}>
                 {tag}
               </span>
               <button

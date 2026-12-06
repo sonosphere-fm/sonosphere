@@ -1,0 +1,6 @@
+@layer components {
+  .muted time,
+  time {
+    @apply [font-family:inherit];
+  }
+}

@@ -1,0 +1,12 @@
+.cos-decoration[data-motion="on"] .cos-frame-neon {
+  animation: cos-breathe 3.4s ease-in-out infinite;
+}
+.cos-decoration[data-motion="on"] .cos-frame-orbit .cos-frame-arm {
+  animation: cos-spin 24s linear infinite;
+}
+.cos-decoration[data-motion="on"] .cos-frame-ripple::before {
+  animation: cos-ring-pulse 4s ease-out infinite;
+}
+.cos-decoration[data-motion="on"] .cos-frame-eclipse::before {
+  animation: cos-eclipse-turn 30s linear infinite;
+}

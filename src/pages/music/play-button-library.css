@@ -1,0 +1,14 @@
+@layer components {
+  .astryx-button.play-btn.play-btn {
+    border-radius: 50%;
+    @apply [background:var(--card)];
+    border: 1.5px solid var(--ink);
+    @apply text-site-ink;
+  }
+  .astryx-button.play-btn.play-btn:hover,
+  .astryx-button.play-btn.play-btn.on {
+    @apply [background:var(--sun)];
+    border-color: var(--ink);
+    @apply text-site-on-sun;
+  }
+}

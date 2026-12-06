@@ -19,10 +19,12 @@ export function CopyField({ label, value }: { label: string; value: string }) {
       setTimeout(() => setCopied(false), 1500);
     });
   return (
-    <div className="copy-field">
-      <span className="copy-label">{label}</span>
-      <span className="copy-value">
-        <span onClick={selectContents}>{value}</span>
+    <div className="copy-field flex flex-col gap-[6px] self-stretch">
+      <span className="copy-label text-[13px] [font-weight:600] text-site-muted">{label}</span>
+      <span className="copy-value flex items-center gap-[10px] bg-site-bg py-[6px] ps-[12px] pe-[6px] shadow-[inset_0_1px_3px_var(--inset)]">
+        <span className="min-w-0 flex-1 wrap-anywhere text-[15px] tabular-nums" onClick={selectContents}>
+          {value}
+        </span>
         <Button kind="btn ghost small" type="button" onClick={copy}>
           {copied ? t("settings.copied") : t("settings.copy")}
         </Button>

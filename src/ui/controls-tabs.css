@@ -1,0 +1,39 @@
+@layer components {
+  .tabs {
+    @apply flex flex-wrap gap-[0];
+    border-bottom: 1px solid var(--line);
+    @apply mb-[24px];
+  }
+  .tabs a,
+  .tabs button {
+    @apply [padding:10px_14px] [font-weight:600] text-site-ink-2 [background:none];
+    border: 0;
+    border-bottom: 3px solid transparent;
+    @apply mb-[-1px];
+  }
+  .tabs a:hover,
+  .tabs button:hover {
+    @apply text-site-link;
+  }
+  .tabs a.active,
+  .tabs button.active {
+    @apply text-site-link;
+    @apply border-b-site-accent;
+  }
+  .tabs.sub {
+    border: 0;
+    @apply gap-[6px];
+  }
+  .tabs.sub a,
+  .tabs.sub button {
+    border: 2px solid var(--line);
+    @apply [padding:4px_12px];
+    @apply m-[0];
+  }
+  .tabs.sub a.active,
+  .tabs.sub button.active {
+    @apply border-site-accent;
+    background: var(--accent);
+    @apply text-site-on-accent;
+  }
+}

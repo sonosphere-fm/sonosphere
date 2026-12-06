@@ -1,0 +1,12 @@
+@layer components {
+  .astryx-button.astryx-button.astryx-button:is(:disabled, [aria-disabled="true"]):not(.bare):not([aria-busy="true"]),
+  .astryx-button.astryx-button.astryx-button:is(:disabled, [aria-disabled="true"]):not(.bare):not(
+    [aria-busy="true"]
+  ):hover {
+    background: var(--panel);
+    @apply border-site-panel text-site-muted;
+    @apply cursor-not-allowed;
+    box-shadow: none;
+    text-decoration: none;
+  }
+}

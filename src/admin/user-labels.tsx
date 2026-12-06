@@ -49,7 +49,7 @@ export function ManageLabelDefinitions() {
         </p>
       )}
       <p className="muted small">{t("admin.tagsHintPermissions")}</p>
-      <h3 className="user-label-editor-title">
+      <h3 className="user-label-editor-title mt-[22px]">
         {edit === null ? t("admin.createATag") : t("admin.editTagEverywhere")}
       </h3>
       <form className="form" onSubmit={save}>
@@ -94,7 +94,7 @@ export function ManageLabelDefinitions() {
           )}
         </div>
       </form>
-      <h3 className="user-label-editor-title">{t("admin.availableTags")}</h3>
+      <h3 className="user-label-editor-title mt-[22px]">{t("admin.availableTags")}</h3>
       {!d.labels.length && <p className="muted">{t("admin.noTagsCreated")}</p>}
       <ul className="plain">
         {d.labels.map((label) => (

@@ -5,6 +5,13 @@ import { listTemplates, renderAll, type Template, wrappedHome } from "./posters"
 
 type Rendered = { url: string; file: File };
 
+export const orbitButton =
+  "inline-flex min-h-[48px] cursor-pointer items-center justify-center border-2 border-(--fg) px-[22px] py-0 " +
+  "tracking-[0.05em] uppercase no-underline [font:700_15px/1_var(--font)]";
+export const orbitPrimaryButton = "bg-(--fg) text-(color:--bg)!";
+
+const posterImage = "absolute inset-0 size-full object-contain";
+
 export function PosterPanel({ name, year }: { name: string; year: number }) {
   const [templates, setTemplates] = useState<Template[] | null>(null);
   const [failed, setFailed] = useState<Record<string, true>>({});
@@ -53,13 +60,25 @@ export function PosterPanel({ name, year }: { name: string; year: number }) {
   };
 
   return (
-    <div className="o-poster">
+    <div className="o-poster relative z-1 h-full">
       <h2 className="o-big">{t("user.orbitPoster")}</h2>
-      <div className={`o-poster-stage ${current && !rendered ? "loading" : ""}`}>
+      <div
+        className={`o-poster-stage relative [&>svg]:absolute [&>svg]:inset-[35%] [&>svg]:text-(color:--accent) ${current && !rendered ? "loading" : ""}`}
+      >
         {rendered ? (
-          <img key={rendered.url} src={rendered.url} alt={t("user.orbitPosterAlt", { name, year })} />
+          <img
+            className={posterImage}
+            key={rendered.url}
+            src={rendered.url}
+            alt={t("user.orbitPosterAlt", { name, year })}
+          />
         ) : current ? (
-          <img className="ghost" src={current.preview} alt="" referrerPolicy="no-referrer" />
+          <img
+            className={`${posterImage} opacity-35 blur-[2px]`}
+            src={current.preview}
+            alt=""
+            referrerPolicy="no-referrer"
+          />
         ) : (
           <Mark />
         )}
@@ -67,10 +86,9 @@ export function PosterPanel({ name, year }: { name: string; year: number }) {
       {unreachable ? (
         <p className="o-sub">{t("user.orbitPosterUnavailable")}</p>
       ) : (
-        <div className="o-templates" role="radiogroup" aria-label={t("user.orbitPosterStyle")}>
+        <div className="o-templates grid-cols-3 gap-[12px]" role="radiogroup" aria-label={t("user.orbitPosterStyle")}>
           {templates?.map((tpl) => {
             const ready = done[tpl.slug];
-            const state = ready ? "" : failed[tpl.slug] ? "failed" : "loading";
             return (
               <button
                 key={tpl.slug}
@@ -78,27 +96,41 @@ export function PosterPanel({ name, year }: { name: string; year: number }) {
                 role="radio"
                 aria-checked={tpl.slug === chosen}
                 aria-label={tpl.name}
-                className={`o-tpl ${state}`}
+                className={`o-tpl aspect-[9/16] cursor-pointer border-[3px] border-transparent bg-none p-0 aria-checked:border-(--accent) ${!ready && failed[tpl.slug] ? "hidden" : ""}`}
                 onClick={() => setChosen(tpl.slug)}
               >
-                <img src={ready ? ready.url : tpl.preview} alt="" referrerPolicy="no-referrer" />
+                <img
+                  className={`size-full object-cover ${ready ? "" : "opacity-50"}`}
+                  src={ready ? ready.url : tpl.preview}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                />
               </button>
             );
           })}
         </div>
       )}
-      <div className="o-row">
+      <div className="flex flex-wrap items-center justify-start gap-[12px] [grid-area:actions]">
         {rendered && canShare && (
-          <button type="button" className="o-btn primary" onClick={share}>
+          <button type="button" className={`${orbitButton} ${orbitPrimaryButton}`} onClick={share}>
             {t("user.orbitShare")}
           </button>
         )}
         {rendered && (
-          <a className={`o-btn${canShare ? "" : " primary"}`} href={rendered.url} download={rendered.file.name}>
+          <a
+            className={`${orbitButton} ${canShare ? "bg-transparent" : orbitPrimaryButton}`}
+            href={rendered.url}
+            download={rendered.file.name}
+          >
             {t("user.orbitSave")}
           </a>
         )}
-        <a className="o-link" href={wrappedHome(chosen ?? "")} target="_blank" rel="noopener noreferrer">
+        <a
+          className="underline underline-offset-[3px] [font:600_15px/1_var(--font)]"
+          href={wrappedHome(chosen ?? "")}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {t("user.orbitMakeWrapped")}
         </a>
       </div>

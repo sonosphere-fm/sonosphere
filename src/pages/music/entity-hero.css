@@ -1,0 +1,57 @@
+@layer components {
+  [dir="rtl"] .mhero-img {
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 55%);
+    mask-image: linear-gradient(to left, transparent, #000 55%);
+  }
+  .mhero-img > img {
+    @apply object-center;
+  }
+  .mhero-img::after {
+    content: "";
+    @apply absolute inset-[0];
+    background: rgb(0 0 0 / var(--mhero-shade, 0));
+    transition: background-color 0.5s;
+  }
+  /* the clickable, visible right side of the hero picture */
+  .mhero-open {
+    @apply absolute top-[0] bottom-[0] end-[0] z-1 flex items-center justify-end;
+    width: min(28%, 420px);
+    padding: 0 22px;
+    @apply text-[#fff];
+  }
+  .mhero-open::after {
+    content: "";
+    @apply absolute inset-[0];
+    background: linear-gradient(to left, rgb(0 0 0 / 0.8) 0%, rgb(0 0 0 / 0.45) 45%, rgb(0 0 0 / 0) 100%);
+    @apply opacity-0;
+    transition: opacity 0.35s ease;
+  }
+  [dir="rtl"] .mhero-open::after {
+    background: linear-gradient(to right, rgb(0 0 0 / 0.8) 0%, rgb(0 0 0 / 0.45) 45%, rgb(0 0 0 / 0) 100%);
+  }
+  .mhero-open-label {
+    @apply relative z-1 inline-flex items-center gap-[10px] text-[18px] [font-weight:700] [line-height:1.2];
+    text-shadow: 0 0 10px rgb(0 0 0 / 0.3);
+    @apply opacity-0;
+    transform: translateX(-10px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.3s ease;
+  }
+  [dir="rtl"] .mhero-open-label {
+    transform: translateX(10px);
+  }
+  .mhero-open:hover::after,
+  .mhero-open:focus-visible::after {
+    @apply opacity-100;
+  }
+  .mhero-open:hover .mhero-open-label,
+  .mhero-open:focus-visible .mhero-open-label {
+    @apply opacity-100;
+    transform: none;
+    transition-delay: 60ms;
+  }
+  .mhero-open:focus-visible {
+    @apply outline-offset-[-3px];
+  }
+}

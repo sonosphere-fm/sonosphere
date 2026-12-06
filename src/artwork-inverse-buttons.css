@@ -1,0 +1,16 @@
+@layer components {
+  .astryx-button.inverse {
+    background: var(--accent);
+    @apply border-site-accent;
+  }
+  .astryx-button.inverse.inverse {
+    @apply text-site-on-accent;
+  }
+  .astryx-button.inverse.inverse:hover {
+    background: var(--accent-dark);
+    @apply border-site-accent-dark text-site-on-accent;
+  }
+  .astryx-button.outline-invert.outline-invert:hover {
+    @apply text-site-ink;
+  }
+}

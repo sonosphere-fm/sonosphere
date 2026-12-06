@@ -1,0 +1,12 @@
+@layer components {
+  .stat-value {
+    @apply [font-weight:700];
+    letter-spacing: -0.02em;
+  }
+  .stats.boxed {
+    border: 1.5px solid var(--ink);
+  }
+  .stats.boxed .stat {
+    border-inline-end-color: var(--ink);
+  }
+}

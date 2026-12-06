@@ -1,0 +1,7 @@
+@layer components {
+  @media (max-width: 600px) {
+    .hero h1 {
+      @apply text-[28px];
+    }
+  }
+}

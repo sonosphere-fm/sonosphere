@@ -1,0 +1,50 @@
+@layer components {
+  .bare {
+    @apply h-auto min-h-[0] min-w-[0] rounded-none;
+  }
+  .bare:hover,
+  .bare:active {
+    @apply bg-transparent;
+  }
+  .field {
+    @apply flex-1 min-w-[0];
+  }
+  .astryx-button {
+    font-weight: 600;
+    @apply whitespace-nowrap cursor-pointer;
+  }
+  .astryx-button[data-size="md"]:not(.bare) {
+    @apply h-[38px] [padding:0_16px] text-[16px];
+  }
+  .astryx-button[data-size="sm"]:not(.bare) {
+    @apply h-[30px] [padding:0_10px] text-[14px];
+  }
+  .astryx-button[data-variant="primary"]:hover {
+    @apply bg-[color:var(--primary-hover)];
+  }
+  .astryx-button[data-variant="secondary"]:hover,
+  .astryx-button[data-variant="destructive"]:hover {
+    @apply bg-site-ink text-site-bg;
+  }
+  .astryx-button.love.on {
+    @apply border-site-accent text-site-link;
+  }
+  .astryx-button.inverse {
+    background: var(--card);
+    @apply text-site-link;
+    border: 2px solid #fff;
+  }
+  .astryx-button.inverse:hover {
+    background: var(--ink);
+    @apply border-site-ink text-site-bg;
+  }
+  .astryx-button.outline-invert {
+    background: transparent;
+    @apply text-[#fff];
+    border: 2px solid #fff;
+  }
+  .astryx-button.outline-invert:hover {
+    background: var(--card);
+    @apply text-site-link;
+  }
+}

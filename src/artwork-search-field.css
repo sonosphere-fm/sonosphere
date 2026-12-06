@@ -1,0 +1,44 @@
+@layer components {
+  .search-field {
+    @apply flex items-stretch w-full h-[46px];
+    background: var(--card);
+    border: 1px solid var(--edge);
+    @apply rounded-none;
+    box-shadow: none;
+    @apply overflow-hidden;
+  }
+  .search-field:focus-within {
+    @apply border-site-accent;
+    box-shadow:
+      none,
+      0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .search-field .astryx-field,
+  .search-field .astryx-field > div,
+  .search-field .astryx-text-input {
+    @apply flex flex-1 min-w-[0] h-full;
+  }
+  .search-field .astryx-text-input.astryx-text-input {
+    @apply min-h-[0];
+    border: 0;
+    @apply rounded-none;
+    background: transparent;
+    box-shadow: none;
+    outline: 0;
+    padding: 0 14px;
+  }
+  .search-field input {
+    @apply w-full;
+  }
+  .astryx-button.search-go {
+    @apply inline-flex items-center justify-center flex-none w-[48px] h-auto p-[0];
+    border-inline-start: 1px solid var(--line);
+    @apply rounded-none;
+    background: var(--card);
+    @apply text-site-ink-2 text-[18px];
+  }
+  .astryx-button.search-go:hover {
+    background: var(--panel);
+    @apply text-site-ink;
+  }
+}

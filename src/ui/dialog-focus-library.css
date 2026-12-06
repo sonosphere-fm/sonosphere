@@ -1,0 +1,7 @@
+@layer components {
+  /* dialog titles get programmatic focus on open but aren't interactive */
+  .astryx-dialog .astryx-heading[tabindex="-1"]:focus,
+  .astryx-dialog .astryx-heading[tabindex="-1"]:focus-visible {
+    @apply [outline:none];
+  }
+}

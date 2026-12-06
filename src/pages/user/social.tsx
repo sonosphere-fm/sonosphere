@@ -353,7 +353,7 @@ export function UserTags({ name }: { name: string }) {
     if (!d.total) return <Empty>{tx("user.notTagged", { name: <Username name={name} /> })}</Empty>;
     return (
       <>
-        <div className="chips">
+        <div className="chips inline-flex flex-wrap gap-[6px]">
           {d.items.map((tc) => (
             <Button key={tc.name} kind="chip" onClick={() => setTag(tc.name)}>
               {tc.name} <b>{tc.count}</b>

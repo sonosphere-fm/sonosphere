@@ -1,0 +1,11 @@
+@layer components {
+  .c-dur,
+  .c-time {
+    @apply text-site-muted;
+    @apply text-[14px] whitespace-nowrap;
+    @apply text-end [font-variant-numeric:tabular-nums];
+  }
+  .c-time {
+    @apply w-[150px];
+  }
+}

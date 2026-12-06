@@ -1,0 +1,41 @@
+@layer components {
+  .c-actions {
+    @apply whitespace-nowrap text-end;
+  }
+  .c-bar {
+    @apply w-[1%];
+  }
+  .c-bar .bar {
+    @apply w-[260px];
+  }
+  .side .c-bar .bar,
+  .three .c-bar .bar {
+    @apply w-[130px];
+  }
+  .three .c-play,
+  .three .c-love {
+    @apply hidden;
+  }
+  .bar {
+    @apply relative block h-[28px] [line-height:28px] ps-[8px] text-[14px] whitespace-nowrap text-site-ink;
+  }
+  .bar > span {
+    @apply absolute start-[0] top-[0] bottom-[0];
+    background: var(--accent-tint);
+    @apply min-w-[2px];
+    border-inline-start: 3px solid var(--accent);
+  }
+  .bar b,
+  .bar em {
+    @apply relative not-italic;
+  }
+  .bar em {
+    @apply text-site-ink-2;
+  }
+  a.bar:hover > span {
+    background: #f6c6c2;
+  }
+  .chartlist.compact .c-name {
+    @apply w-auto;
+  }
+}

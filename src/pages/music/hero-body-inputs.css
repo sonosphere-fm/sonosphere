@@ -1,0 +1,11 @@
+@layer components {
+  .hero-body {
+    @apply gap-[14px];
+  }
+  .hero-body > .kicker {
+    @apply mb-[-8px];
+  }
+  .hero-body > .stats {
+    margin: 4px 0 6px;
+  }
+}

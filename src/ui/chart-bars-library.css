@@ -1,0 +1,8 @@
+@layer components {
+  .bar > span {
+    @apply [background:var(--accent-tint)];
+  }
+  a.bar:hover > span {
+    background: light-dark(var(--sun), #3d50e0);
+  }
+}

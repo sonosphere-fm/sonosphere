@@ -1,0 +1,47 @@
+@layer components {
+  .not-found {
+    @apply grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    @apply items-center;
+    gap: clamp(24px, 6vw, 80px);
+    @apply max-w-[880px] pt-[72px] pb-[96px];
+  }
+  .not-found-illustration,
+  .not-found-content {
+    @apply flex flex-col gap-[14px];
+  }
+  .not-found-illustration {
+    @apply items-center;
+  }
+  .not-found .mascot {
+    @apply w-[180px];
+  }
+  .not-found-code {
+    @apply text-[120px] [line-height:1] [font-weight:700] [letter-spacing:-0.05em] text-site-link;
+  }
+  .not-found h1 {
+    @apply text-[32px] [letter-spacing:-0.02em] text-site-ink;
+  }
+  .not-found form {
+    @apply w-full mt-[10px];
+  }
+  .not-found-search {
+    @apply w-full p-[8px_12px];
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .not-found-links {
+    @apply flex gap-[10px] flex-wrap;
+  }
+  @media (max-width: 560px) {
+    .not-found {
+      @apply grid-cols-[minmax(0,_1fr)] pt-[40px];
+    }
+    .not-found .mascot {
+      @apply w-[140px];
+    }
+    .not-found-code {
+      @apply text-[88px];
+    }
+  }
+}

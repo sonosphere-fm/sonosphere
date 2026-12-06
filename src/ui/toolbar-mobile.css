@@ -1,0 +1,8 @@
+@layer components {
+  @media (max-width: 600px) {
+    .toolbar {
+      @apply items-stretch;
+      @apply flex-col;
+    }
+  }
+}

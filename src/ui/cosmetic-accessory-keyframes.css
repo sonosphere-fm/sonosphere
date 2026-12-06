@@ -1,0 +1,164 @@
+@keyframes cos-twitch {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: -14deg;
+  }
+  40% {
+    rotate: 4deg;
+  }
+  60% {
+    rotate: -8deg;
+  }
+  80% {
+    rotate: 1deg;
+  }
+}
+@keyframes cos-bounce {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: 9deg;
+  }
+  50% {
+    rotate: -3deg;
+  }
+  75% {
+    rotate: 5deg;
+  }
+}
+@keyframes cos-droop {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30%,
+  70% {
+    rotate: -38deg;
+  }
+}
+@keyframes cos-swivel {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  35% {
+    rotate: -9deg;
+  }
+  70% {
+    rotate: 4deg;
+  }
+}
+@keyframes cos-tilt {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  40%,
+  60% {
+    rotate: 7deg;
+  }
+}
+@keyframes cos-wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: 7deg;
+  }
+  75% {
+    rotate: -7deg;
+  }
+}
+@keyframes cos-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+@keyframes cos-ember {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cos-pulse {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.12;
+  }
+}
+@keyframes cos-glint {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 150px 0;
+  }
+}
+@keyframes cos-settle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: 2deg;
+  }
+}
+@keyframes cos-lift {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+@keyframes cos-waggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 6deg;
+  }
+  70% {
+    rotate: -6deg;
+  }
+}
+@keyframes cos-swing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 14deg;
+  }
+  60% {
+    rotate: -10deg;
+  }
+  80% {
+    rotate: 4deg;
+  }
+}
+@keyframes cos-pin-shine {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}

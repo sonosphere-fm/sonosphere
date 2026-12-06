@@ -1,0 +1,111 @@
+.ob-stars {
+  animation: ob-fade 1.6s ease both;
+}
+@keyframes ob-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.ob-system {
+  left: 50%;
+  top: 26%;
+  transform: scale(0.46);
+}
+.ob:not([data-step="hello"], [data-step="done"]) .ob-system {
+  left: 75%;
+  top: 50%;
+  transform: scale(0.86);
+}
+.ob[data-step="done"] .ob-system {
+  top: 33%;
+  transform: scale(0.72);
+}
+.ob-orbit {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-22deg);
+  perspective: 2400px;
+}
+.ob-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(67.8deg);
+}
+.ob-planet .planet-sphere {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ob-pop 1s var(--ob-spring) 0.1s both;
+}
+@keyframes ob-pop {
+  from {
+    transform: scale(0);
+  }
+}
+.ob-planet .planet-ring {
+  stroke-dasharray: 1.02 1.02;
+  animation: ob-draw 1.2s var(--ob-out) 0.4s both;
+}
+@keyframes ob-draw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ob-sat {
+  position: absolute;
+  left: 290px;
+  top: 290px;
+  width: 60px;
+  height: 60px;
+  transform: rotate(var(--ob-a)) translateX(270px) rotate(calc(-1 * var(--ob-a))) rotateX(-67.8deg) rotate(22deg);
+}
+.ob-sat img {
+  animation: ob-show 0.9s var(--ob-spring) both;
+}
+.ob-sat.off img {
+  animation: ob-hide 0.5s ease forwards;
+}
+@keyframes ob-show {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes ob-hide {
+  to {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+.ob-burst i {
+  position: absolute;
+  left: 30px;
+  top: 30px;
+  width: 580px;
+  height: 580px;
+  border: 3px solid var(--ob-sun);
+  border-radius: 50%;
+  box-sizing: border-box;
+  opacity: 0;
+  animation: ob-burst 2s var(--ob-out) both;
+}
+.ob-burst i:nth-child(2) {
+  animation-delay: 0.22s;
+}
+.ob-burst i:nth-child(3) {
+  animation-delay: 0.44s;
+}
+@keyframes ob-burst {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}

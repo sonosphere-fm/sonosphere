@@ -1,0 +1,33 @@
+@layer components {
+  .art {
+    @apply block aspect-[1];
+    background: var(--panel);
+    @apply overflow-hidden;
+    @apply w-full;
+  }
+  .image-frame {
+    @apply block;
+    @apply relative overflow-hidden;
+  }
+  .image-frame > img,
+  .image-frame.art > svg {
+    @apply absolute inset-[0] w-full;
+    @apply h-full object-cover;
+    border-radius: inherit;
+  }
+  .image-frame:not(.art-eager):not([data-state="loaded"]) > img {
+    @apply opacity-[0];
+  }
+  .image-placeholder {
+    @apply grid place-items-center;
+    @apply w-full;
+    @apply h-full text-site-muted;
+    @apply text-[14px];
+  }
+  .avatar {
+    @apply block flex-none;
+    border-radius: 50%;
+    @apply overflow-hidden;
+    background: var(--panel);
+  }
+}

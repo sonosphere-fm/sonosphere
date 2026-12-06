@@ -1,0 +1,27 @@
+@layer components {
+  .tabs a:hover,
+  .tabs button:hover,
+  .hero-tabs .tabs a:hover,
+  .top-tabs .tabs a:hover,
+  .top-tabs .tabs button:hover {
+    background: var(--fill-hover);
+  }
+  .hero-tabs .tabs a:hover,
+  .top-tabs .tabs a:hover,
+  .top-tabs .tabs button:hover {
+    background: var(--card);
+  }
+  .tabs.sub {
+    @apply gap-[4px];
+  }
+  .tabs.sub a,
+  .tabs.sub button {
+    border: 0;
+    @apply ms-[0];
+    background: var(--fill);
+  }
+  .tabs.sub a:hover,
+  .tabs.sub button:hover {
+    background: var(--fill-hover);
+  }
+}

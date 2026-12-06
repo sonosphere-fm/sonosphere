@@ -1,0 +1,37 @@
+@layer components {
+  .astryx-button.scrobble-menu-trigger.scrobble-menu-trigger {
+    @apply relative w-[var(--scrobble-action-size)] min-w-[var(--scrobble-action-size)] h-[var(--scrobble-action-size)] min-h-[var(--scrobble-action-size)] p-[0];
+    background: transparent;
+    @apply text-site-muted opacity-0 pointer-events-none;
+  }
+  .astryx-button.scrobble-menu-trigger.scrobble-menu-trigger::after {
+    content: "";
+    @apply absolute inset-[-6px];
+  }
+  .astryx-button.scrobble-menu-trigger.scrobble-menu-trigger .ico {
+    @apply w-[16px] h-[16px];
+  }
+  .astryx-button.scrobble-menu-trigger.scrobble-menu-trigger:hover,
+  .astryx-button.scrobble-menu-trigger.scrobble-menu-trigger[aria-expanded="true"] {
+    background: var(--fill-hover);
+    @apply text-site-ink;
+  }
+  .chartlist tr:is(:hover, :has(:focus-visible)) .track-tail:has(.scrobble-menu-trigger) > .track-time,
+  .track-tail:has(.scrobble-menu-trigger[aria-expanded="true"]) > .track-time {
+    translate: calc(-1 * var(--scrobble-action-space)) 0;
+  }
+  .chartlist tr:is(:hover, :has(:focus-visible)) .astryx-button.scrobble-menu-trigger.scrobble-menu-trigger,
+  .astryx-button.scrobble-menu-trigger.scrobble-menu-trigger[aria-expanded="true"] {
+    @apply opacity-100 pointer-events-auto;
+  }
+  .astryx-dropdown-menu-item.scrobble-menu-item {
+    @apply min-h-[32px] [padding:4px_8px];
+  }
+  .astryx-dropdown-menu-item.scrobble-menu-item .ico {
+    @apply w-[16px] h-[16px];
+  }
+  .astryx-dropdown-menu-item.scrobble-menu-item.scrobble-menu-delete,
+  .astryx-dropdown-menu-item.scrobble-menu-item.scrobble-menu-delete * {
+    @apply text-site-bad!;
+  }
+}

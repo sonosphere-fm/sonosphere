@@ -1,0 +1,18 @@
+@layer components {
+  .dp-foot {
+    @apply flex items-center gap-[14px] mt-[12px];
+  }
+  .dp-foot:empty {
+    @apply hidden;
+  }
+  .dp .dp-done {
+    @apply ms-auto;
+    padding: 8px 18px;
+    @apply rounded-none;
+    background: var(--accent);
+    @apply text-site-on-accent [font-weight:700] text-[13px] [letter-spacing:0.08em] uppercase;
+  }
+  .dp .dp-done:hover {
+    background: var(--accent-dark);
+  }
+}

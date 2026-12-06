@@ -1,0 +1,34 @@
+@layer components {
+  @media (max-width: 860px) {
+    .site-nav > a:not(.join) {
+      padding: 0 8px;
+      @apply text-[14px];
+    }
+    .site-header .wrap {
+      @apply relative;
+    }
+    .side {
+      @apply p-[16px];
+    }
+    .hero-tabs .tabs {
+      @apply flex-nowrap overflow-x-auto;
+      scrollbar-width: none;
+    }
+    .hero-tabs .tabs a {
+      @apply whitespace-nowrap;
+    }
+  }
+  @media (max-width: 900px) {
+    .site-header .wrap {
+      @apply flex-nowrap pt-[0] pb-[0];
+    }
+  }
+  @media (max-width: 520px) {
+    .site-nav > a[href="/"] {
+      @apply hidden;
+    }
+    .logo {
+      @apply text-[22px];
+    }
+  }
+}

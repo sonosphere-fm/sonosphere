@@ -1,0 +1,59 @@
+html[data-profile-shell="custom"] :is(.site-header, #root > footer, footer.bg-site-bar, .vplayer-bar, .vplayer-x) {
+  background: var(--profile-shell-bar);
+  color: #fff;
+}
+html[data-profile-shell="custom"] .site-header :is(.logo, .site-nav > a, .site-nav > .astryx-button, .menu-toggle),
+html[data-profile-shell="custom"] footer.bg-site-bar :is(a, h2, .text-white, .text-site-sun),
+html[data-profile-shell="custom"]
+  .vplayer
+  :is(
+    .vplayer-meta,
+    .vplayer-meta a,
+    .vplayer-meta > span,
+    .vplayer-meta small,
+    .vplayer-meta em,
+    .vplayer-bar > button,
+    .vplayer-bar > a
+  ) {
+  color: #fff;
+}
+html[data-profile-shell="custom"] .site-header .site-nav > a.join,
+html[data-profile-shell="custom"] footer.bg-site-bar a.bg-site-sun {
+  background: var(--card);
+  color: var(--profile-text);
+}
+html[data-profile-shell="custom"]
+  :is(
+    .site-header .site-nav > a:hover,
+    .site-header .menu-toggle:hover,
+    .vplayer-bar > button:hover,
+    .vplayer-bar > a:hover,
+    .vplayer-x:hover
+  ) {
+  background: #ffffff24;
+  color: #fff;
+}
+html[data-profile-shell="custom"] .site-header .site-nav > a.active {
+  box-shadow: inset 0 -3px 0 #fff;
+}
+html[data-profile-shell="custom"] :is(.site-header, footer.bg-site-bar, .vplayer) :focus-visible {
+  outline-color: #fff;
+}
+html[data-profile-shell="custom"] .vplayer-bar > button:disabled {
+  color: #ffffff80;
+}
+html[data-profile-shell="custom"] .vplayer-screen {
+  background: var(--black);
+}
+html[data-profile-shell="custom"] .vplayer-bar svg [fill="#222"] {
+  fill: var(--profile-bar);
+}
+html[data-profile-shell="custom"] .vplayer-bar svg [stroke="#222"] {
+  stroke: var(--profile-bar);
+}
+html[data-profile-shell="custom"] .vplayer-progress {
+  background: var(--panel);
+}
+html[data-profile-shell="custom"] .vplayer-progress > div {
+  background: linear-gradient(90deg, var(--profile-accent), var(--profile-accent-end));
+}

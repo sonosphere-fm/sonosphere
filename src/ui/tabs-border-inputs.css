@@ -1,0 +1,5 @@
+@layer components {
+  .tabs {
+    border-bottom: 0;
+  }
+}

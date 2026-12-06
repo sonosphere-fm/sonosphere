@@ -11,6 +11,13 @@ import { canImportFile, FilePreview } from "../ui/import-file-preview";
 import { ImportReadError, useImportFile } from "../use-import-file";
 import { ImportHistorySection, importSource } from "./import-history";
 
+const importRowClass =
+  "import-row flex w-full items-end gap-[10px] [&_label]:flex [&_label]:min-w-0 [&_label]:flex-1 " +
+  "[&_label]:flex-col [&_label]:gap-[4px] [&_label]:text-[14px] [&_label]:[font-weight:600] " +
+  "[&_input[type=file]]:p-[3px] [&_.astryx-button]:flex-none " +
+  "[@media(max-width:600px)]:grid [@media(max-width:600px)]:justify-items-start " +
+  "[@media(max-width:600px)]:[&_label]:w-full";
+
 export const active = (j: ImportJob | null | undefined) => !!j && ["uploading", "queued", "running"].includes(j.status);
 
 // Polls every two seconds while an import is running on the server.
@@ -170,7 +177,7 @@ export function ImportUploadRecovery({
       ? "player.uploadRestartLastfm"
       : "player.uploadRestartFile";
   return (
-    <div className="import-progress">
+    <div className="grid gap-[10px] [&_.btn]:justify-self-start">
       <p role="status">{t(message, { what: importSource(job) })}</p>
       {ready && (
         <Button kind="btn small" type="button" disabled={action.busy} onClick={() => recover(true)}>
@@ -193,7 +200,7 @@ function ImportProgress({ job, onCancel }: { job: ImportJob; onCancel: () => voi
 
   if (job.status === "done") {
     return (
-      <div className="import-progress" role="status">
+      <div className="grid gap-[10px] [&_.btn]:justify-self-start" role="status">
         <p className="form-ok">
           {skipped > 0
             ? t("player.importDoneSkipped", { items, what, skipped: num(skipped) })
@@ -204,7 +211,7 @@ function ImportProgress({ job, onCancel }: { job: ImportJob; onCancel: () => voi
   }
   if (job.status === "failed") {
     return (
-      <div className="import-progress" role="status">
+      <div className="grid gap-[10px] [&_.btn]:justify-self-start" role="status">
         <p className="form-error">
           {job.accepted > 0
             ? t("player.importFailedKept", { what, error: job.error ?? "", items })
@@ -215,7 +222,7 @@ function ImportProgress({ job, onCancel }: { job: ImportJob; onCancel: () => voi
   }
   if (job.status === "cancelled") {
     return (
-      <div className="import-progress" role="status">
+      <div className="grid gap-[10px] [&_.btn]:justify-self-start" role="status">
         <p className="muted">
           {job.accepted > 0 ? t("player.importCancelledAfter", { what, items }) : t("player.importCancelled", { what })}
         </p>
@@ -225,7 +232,7 @@ function ImportProgress({ job, onCancel }: { job: ImportJob; onCancel: () => voi
 
   if (job.status === "uploading") {
     return (
-      <div className="import-progress">
+      <div className="grid gap-[10px] [&_.btn]:justify-self-start">
         <p>{t("player.uploadPending")}</p>
         <Button kind="btn ghost small" type="button" onClick={onCancel}>
           {t("player.cancelImport")}
@@ -243,13 +250,16 @@ function ImportProgress({ job, onCancel }: { job: ImportJob; onCancel: () => voi
   else if (job.accepted) done = t("player.progressUnknownAdded", counts);
 
   return (
-    <div className="import-progress" role="status">
-      <div className="import-head">
+    <div className="grid gap-[10px] [&_.btn]:justify-self-start" role="status">
+      <div className="flex items-center gap-[10px] [&_.spinner_svg]:size-[18px] [&_.spinner_svg]:text-site-link">
         <Spinner />
         <b>{heading}</b>
       </div>
-      <div className="import-track">
-        <span style={{ width: `${job.status === "queued" ? 0 : Math.max(pct, 1)}%` }} />
+      <div className="h-[8px] overflow-hidden rounded-[4px] bg-site-panel">
+        <span
+          className="block h-full rounded-[4px] bg-site-accent motion-safe:[transition:width_0.6s_ease]!"
+          style={{ width: `${job.status === "queued" ? 0 : Math.max(pct, 1)}%` }}
+        />
       </div>
       <p className="muted small">
         {done} {t("player.carriesOn")}
@@ -399,7 +409,7 @@ export function ImportPage() {
     <div className="wrap page">
       <div className="mx-auto max-w-[700px]">
         <h1 className="page-title">{t("player.importTitle")}</h1>
-        <div className="import-status">
+        <div className="[&:not(:empty)]:mb-[28px]">
           {statusNote}
           {job?.status === "uploading" && !uploading && !download ? (
             <ImportUploadRecovery job={job} ready={uploadReady} onChange={setJob} />
@@ -426,7 +436,7 @@ export function ImportPage() {
         </div>
         <Section title={t("player.importFromLastfm")}>
           <div className="card form">
-            <form className="import-row" onSubmit={fromLastfm}>
+            <form className={importRowClass} onSubmit={fromLastfm}>
               <label>
                 {t("player.lastfmUsername")}
                 <Input
@@ -454,7 +464,7 @@ export function ImportPage() {
               </Button>
             </form>
             {download && (
-              <div className="import-progress">
+              <div className="grid gap-[10px] [&_.btn]:justify-self-start">
                 <p>{t("player.keepTabOpen")}</p>
                 <p role="status" className="tabular-nums">
                   {download.total
@@ -498,7 +508,7 @@ export function ImportPage() {
               {t("player.importCsvDownloadSample")}
             </a>
             <p>{t("player.spotifyFileIntro", { count: SPOTIFY_MIN_SECONDS })}</p>
-            <div className="import-row">
+            <div className={importRowClass}>
               <label>
                 {t("player.file")}
                 <Input
@@ -555,7 +565,11 @@ export function ImportPage() {
             {imp.note}
           </fieldset>
           {uploading && (
-            <div className="import-progress" role="status" aria-label={t("player.uploading")}>
+            <div
+              className="grid gap-[10px] [&_.btn]:justify-self-start"
+              role="status"
+              aria-label={t("player.uploading")}
+            >
               <p className="tabular-nums">{progress || t("player.uploading")}</p>
               <p className="muted small">{t("player.keepPageOpen")}</p>
             </div>
@@ -569,7 +583,10 @@ export function ImportPage() {
 
 export function ImportReading() {
   return (
-    <div role="status" className="import-head">
+    <div
+      role="status"
+      className="flex items-center gap-[10px] [&_.spinner_svg]:size-[18px] [&_.spinner_svg]:text-site-link"
+    >
       <Spinner />
       <span>{t("player.readingImportFile")}</span>
     </div>

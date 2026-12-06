@@ -1,0 +1,98 @@
+@layer components {
+  .recs {
+    @apply columns-3;
+    @apply gap-x-[20px];
+    @apply mb-[36px];
+  }
+  .recs.four {
+    @apply columns-4;
+  }
+  .rec .rcard-cap {
+    @apply end-[44px];
+  }
+  .rec .rcard-cap strong {
+    @apply whitespace-normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .rec .rcard-cap strong i {
+    @apply not-italic;
+    font-weight: 400;
+    @apply opacity-85;
+  }
+  .rec-img .astryx-button.play-btn.play-btn,
+  .rec-img .astryx-button.dismiss.dismiss {
+    @apply absolute;
+    @apply z-2;
+    @apply top-[10px];
+    @apply w-[36px];
+    @apply h-[36px];
+    @apply min-h-[36px];
+    @apply p-[0];
+    border: 0;
+    @apply rounded-[50%];
+    background: rgb(0 0 0 / 0.45);
+    @apply text-[#fff];
+    box-shadow: none;
+    transition:
+      background-color 0.15s,
+      opacity 0.15s;
+  }
+  .rec-img .astryx-button.play-btn.play-btn:hover,
+  .rec-img .astryx-button.dismiss.dismiss:hover {
+    background: rgb(0 0 0 / 0.65);
+    @apply text-[#fff];
+  }
+  .rec-img .astryx-button.play-btn.play-btn {
+    @apply start-[10px];
+  }
+  .rec-img .astryx-button.play-btn.play-btn.on {
+    background: var(--accent);
+    @apply text-site-on-accent;
+  }
+  .astryx-button.dismiss.dismiss {
+    @apply w-[28px];
+    @apply h-[28px];
+    @apply p-[0];
+    background: none;
+    @apply text-site-muted;
+    box-shadow: none;
+  }
+  .astryx-button.dismiss.dismiss:hover,
+  .astryx-button.dismiss.dismiss.on {
+    @apply text-site-ink;
+  }
+  .rec-img .astryx-button.dismiss.dismiss {
+    @apply end-[10px];
+  }
+  .rec:has(.dismiss.on) .rcard-img,
+  .rec:has(.dismiss.on) > p,
+  tr:has(.dismiss.on) > td:not(.c-actions) {
+    @apply opacity-35;
+  }
+  @media (hover: hover) {
+    .rec-img .astryx-button.dismiss.dismiss:not(.on),
+    tr .astryx-button.dismiss.dismiss:not(.on) {
+      @apply opacity-0;
+    }
+    .rec:hover .astryx-button.dismiss.dismiss,
+    .rec:focus-within .astryx-button.dismiss.dismiss,
+    tr:hover .astryx-button.dismiss.dismiss,
+    tr:focus-within .astryx-button.dismiss.dismiss {
+      @apply opacity-100;
+    }
+  }
+  @media (max-width: 1000px) {
+    .recs,
+    .recs.four {
+      @apply columns-2;
+    }
+  }
+  @media (max-width: 480px) {
+    .recs,
+    .recs.four {
+      @apply columns-1;
+    }
+  }
+}

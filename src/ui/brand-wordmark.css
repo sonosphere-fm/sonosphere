@@ -1,0 +1,38 @@
+@layer components {
+  .wordmark {
+    @apply inline-flex;
+    @apply items-center;
+    @apply text-[34px];
+    line-height: 1;
+  }
+  :root:not([data-profile-shell="custom"]) .wordmark,
+  .ob-planet,
+  .orbit-banner-mark {
+    --ring-mid: #e3b532;
+    --ring-dark: #cca035;
+  }
+  .logo .wordmark svg.brand-logo {
+    height: 0.935em;
+    @apply w-auto;
+    @apply overflow-visible;
+  }
+  .logo .wordmark svg.logo-small {
+    @apply hidden;
+    @apply h-[1em];
+    @apply w-[1em];
+    @apply overflow-visible;
+  }
+  @media (max-width: 480px) {
+    .site-header .logo .wordmark svg.brand-logo {
+      @apply hidden;
+    }
+    .site-header .logo .wordmark svg.logo-small {
+      @apply block;
+    }
+  }
+  @media (max-width: 520px) {
+    .wordmark {
+      @apply text-[30px];
+    }
+  }
+}

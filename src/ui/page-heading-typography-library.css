@@ -1,0 +1,6 @@
+@layer components {
+  .page h2 {
+    @apply [font-weight:700];
+    letter-spacing: -0.015em;
+  }
+}

@@ -49,9 +49,12 @@ function SignInMethods() {
       )}
       <ul className="plain">
         {q.data?.providers.map((p) => (
-          <li key={p.id} className="row between">
-            <span className="oauth-row">
-              <span className={`oauth-chip oauth-${p.id}`}>
+          <li key={p.id} className="row between oauth-row">
+            <span className="inline-flex items-center gap-[8px]">
+              <span
+                className="inline-grid size-[28px] place-items-center bg-site-panel data-[provider=discord]:bg-[#5865f2] data-[provider=discord]:text-white data-[provider=google]:bg-[#f2f2f2] data-[provider=twitch]:bg-[#9146ff] data-[provider=twitch]:text-white [&>svg]:size-[16px]"
+                data-provider={p.id}
+              >
                 <OAuthMark id={p.id} />
               </span>
               <b>{p.label}</b>{" "}

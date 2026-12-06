@@ -1,0 +1,36 @@
+@layer components {
+  @media (max-width: 600px) {
+    .recs,
+    .recs.four {
+      @apply columns-2;
+      @apply gap-x-[10px];
+    }
+    .rec .rcard-cap {
+      @apply start-[8px];
+      @apply bottom-[8px];
+      @apply end-[30px];
+    }
+    .rec .rcard-cap strong {
+      @apply text-[14px];
+    }
+    .rec .rcard-cap span {
+      @apply text-[12px];
+    }
+    .rec .rcard-cap span + span {
+      @apply hidden;
+    }
+    .rec-img .astryx-button.play-btn.play-btn,
+    .rec-img .astryx-button.dismiss.dismiss {
+      @apply w-[30px];
+      @apply h-[30px];
+      @apply min-h-[30px];
+      @apply top-[6px];
+    }
+    .rec-img .astryx-button.play-btn.play-btn {
+      @apply start-[6px];
+    }
+    .rec-img .astryx-button.dismiss.dismiss {
+      @apply end-[6px];
+    }
+  }
+}

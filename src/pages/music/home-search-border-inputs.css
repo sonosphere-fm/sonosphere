@@ -1,0 +1,12 @@
+@layer components {
+  .home-page .cols > .main,
+  .search-page .cols > .main {
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 900px) {
+    .home-page .cols > .main,
+    .search-page .cols > .main {
+      border-top: 0;
+    }
+  }
+}

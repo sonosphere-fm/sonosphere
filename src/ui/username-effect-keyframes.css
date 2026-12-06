@@ -1,0 +1,119 @@
+@keyframes cos-ice-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 1px #76cfff40);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 0 2px #76cfffaa) drop-shadow(0 0 8px #76cfff40);
+  }
+}
+@keyframes cos-fire-glow {
+  from {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 1px #f5792040);
+  }
+  to {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 -1px 2px #f57920aa) drop-shadow(0 -3px 8px #f5792040);
+  }
+}
+@keyframes cos-chrome-sweep {
+  0%,
+  100% {
+    background-position: 50% 0%;
+  }
+  50% {
+    background-position: 50% 100%;
+  }
+}
+@keyframes cos-neon-flicker {
+  0%,
+  18%,
+  22%,
+  26%,
+  60%,
+  64%,
+  100% {
+    color: var(--_lit);
+    text-shadow: var(--_glow);
+  }
+  20%,
+  24%,
+  62% {
+    color: color-mix(in srgb, var(--ink) 45%, var(--link));
+    text-shadow: none;
+  }
+}
+@keyframes cos-gradient {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes cos-glitch {
+  0%,
+  94%,
+  100% {
+    text-shadow:
+      -1px 0 #cd5587,
+      1px 0 #318995;
+  }
+  95% {
+    text-shadow:
+      -3px 0 #cd5587,
+      3px 0 #318995;
+  }
+}
+@keyframes cos-hop {
+  0%,
+  40%,
+  100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-0.16em);
+  }
+}
+@keyframes cos-equalize {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes cos-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-name [data-name-fx],
+  .hero-name [data-name-fx]::after,
+  .hero-name [data-name-fx] > span,
+  .hero-name .cos-name-particles i,
+  .cos-eq i {
+    animation: none !important;
+  }
+  .hero-name [data-name-fx="shimmer"],
+  .hero-name [data-name-fx="spotlight"] {
+    background: none;
+    -webkit-text-fill-color: var(--ink);
+    @apply text-site-ink;
+  }
+  .hero-name [data-name-fx="decrypt"] .cos-decrypt-scramble {
+    @apply hidden;
+  }
+  .hero-name [data-name-fx="decrypt"] .cos-decrypt-real {
+    @apply opacity-100!;
+  }
+}

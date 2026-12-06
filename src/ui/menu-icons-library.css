@@ -1,0 +1,5 @@
+@layer components {
+  .astryx-dropdown-menu-item .ico {
+    @apply size-[20px];
+  }
+}

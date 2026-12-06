@@ -1,0 +1,11 @@
+@layer components {
+  @media (max-width: 900px) {
+    .c-time {
+      @apply table-cell;
+    }
+    .side .c-bar .bar,
+    .three .c-bar .bar {
+      @apply w-[130px];
+    }
+  }
+}

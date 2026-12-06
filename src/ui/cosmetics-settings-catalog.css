@@ -1,0 +1,80 @@
+.cos-master {
+  @apply grid;
+  @apply gap-[4px];
+  @apply justify-items-start;
+}
+.cos-slot-tabs {
+  @apply flex flex-wrap gap-[4px];
+}
+.cos-slot-tabs button {
+  @apply inline-flex items-center gap-[6px] capitalize;
+}
+.cos-slot-tabs button.active .cos-item-icon {
+  @apply text-inherit;
+}
+.cos-slot-tabs button[data-equipped]::after {
+  content: "";
+  @apply inline-block;
+  @apply w-[6px];
+  @apply h-[6px];
+  background: currentColor;
+  @apply opacity-60;
+  @apply align-middle;
+}
+.cos-count {
+  @apply text-[0.75em] opacity-60;
+}
+.cos-settings {
+  @apply grid gap-[16px];
+}
+.cos-grid {
+  @apply grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  @apply gap-[8px];
+  @apply mt-[16px];
+}
+.cos-item {
+  @apply grid;
+  align-content: start;
+  @apply gap-[10px] pb-[12px];
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.cos-item:hover {
+  background: var(--card);
+}
+.cos-item[data-equipped] {
+  background: var(--now);
+  @apply border-site-link;
+}
+.cos-item-main {
+  @apply grid justify-items-center;
+  align-content: start;
+  @apply gap-[6px];
+  @apply w-full;
+  @apply min-h-[72px];
+  @apply p-[28px_12px_0];
+  border: 0;
+  background: none;
+  @apply text-site-ink;
+  font: inherit;
+  @apply text-center;
+  @apply cursor-pointer;
+}
+.cos-item-main[aria-pressed="true"] {
+  @apply cursor-default;
+}
+.cos-item-main .cos-avatar {
+  @apply mb-[8px];
+}
+.cos-item-sample {
+  @apply max-w-full;
+  @apply wrap-anywhere;
+  @apply text-[22px];
+  font-weight: 700;
+}
+.cos-item .cos-swatches {
+  @apply justify-center;
+  @apply flex-wrap;
+  @apply px-[12px];
+}

@@ -181,7 +181,7 @@ function BoardTable({ d, me }: { d: LeaderPage; me?: string }) {
   const language = locale();
   const rows = useMemo(() => tableRows(d, language, me), [d, language, me]);
   return (
-    <div className="leader-scroll">
+    <div className="leader-scroll overflow-x-auto mb-[14px]">
       <table className="chartlist leader-table">
         <thead>
           <tr>
@@ -221,7 +221,7 @@ function tableRows(d: LeaderPage, language: ReturnType<typeof locale>, me?: stri
       <tr key={u.id} className={u.username === me ? "now" : undefined}>
         <td className="c-rank">{from + i}</td>
         <td className="c-user">
-          <span className="leader-user">
+          <span className="leader-user flex items-center gap-[10px]">
             <Avatar user={u} size={32} />
             <Link className="strong" to={userUrl(u.username)}>
               <Username user={u} />

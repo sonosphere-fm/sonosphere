@@ -1,0 +1,28 @@
+@layer components {
+  @media (max-width: 600px) {
+    .chartlist td {
+      padding: 6px 4px;
+    }
+    .c-rank {
+      @apply w-[22px];
+      @apply text-[13px];
+    }
+    .c-art {
+      @apply w-[44px];
+    }
+    .c-bar .bar,
+    .side .c-bar .bar,
+    .three .c-bar .bar {
+      @apply w-auto;
+      @apply p-[0];
+      @apply text-site-ink-2;
+      @apply text-[13px];
+    }
+    .c-bar .bar > span {
+      @apply hidden;
+    }
+    .c-bar .bar b {
+      font-weight: 500;
+    }
+  }
+}

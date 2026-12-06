@@ -1,0 +1,12 @@
+@layer components {
+  @media (max-width: 600px) {
+    .tiles .rcard-cap {
+      @apply start-[8px];
+      @apply end-[8px];
+      @apply bottom-[8px];
+    }
+    .tiles .rcard-cap strong {
+      @apply text-[14px];
+    }
+  }
+}

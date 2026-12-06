@@ -1,0 +1,8 @@
+@layer components {
+  @media (max-width: 480px) {
+    .recs,
+    .recs.four {
+      @apply columns-2;
+    }
+  }
+}

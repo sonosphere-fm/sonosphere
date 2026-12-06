@@ -1,0 +1,11 @@
+@layer components {
+  .top-tabs .tabs {
+    border-bottom: 0;
+    @apply mb-[-1px] flex-nowrap overflow-x-auto;
+    scrollbar-width: none;
+  }
+  .top-tabs .tabs a,
+  .top-tabs .tabs button {
+    @apply whitespace-nowrap flex-none;
+  }
+}

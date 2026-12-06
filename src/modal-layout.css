@@ -1,0 +1,26 @@
+@layer components {
+  .astryx-dialog {
+    background: var(--card);
+    @apply text-site-ink;
+    --astryx-dialog-padding: 24px;
+    --astryx-dialog-padding-inline: 24px;
+    @apply rounded-none;
+  }
+  .astryx-dialog .astryx-dialog-header {
+    @apply p-[0]!;
+    margin: 0 0 14px !important;
+    @apply items-center min-h-[0];
+  }
+  .astryx-dialog .astryx-dialog-header :is(h1, h2, h3) {
+    @apply text-[22px] [font-weight:700] [line-height:1.2] m-[0];
+  }
+  .astryx-dialog .astryx-dialog-header-end-content {
+    @apply me-[-8px];
+  }
+  .astryx-dialog .form > p:first-child {
+    @apply mt-[0];
+  }
+  .astryx-dialog .astryx-layout-header > div {
+    @apply p-[0]!;
+  }
+}

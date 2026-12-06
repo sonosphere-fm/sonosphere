@@ -1,0 +1,9 @@
+@layer components {
+  @media (max-width: 600px) {
+    .c-actions {
+      width: 1%;
+      @apply ps-[4px];
+      @apply pe-[4px];
+    }
+  }
+}

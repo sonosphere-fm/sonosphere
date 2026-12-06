@@ -1,0 +1,123 @@
+@layer components {
+  .tabs {
+    border-bottom: 2px solid var(--ink);
+  }
+  .tabs.sub,
+  .hero-tabs .tabs,
+  .top-tabs .tabs {
+    border-bottom: 0;
+  }
+  .hero:has(.hero-tabs) {
+    border-bottom: 2px solid var(--ink);
+  }
+  .tabs a:hover,
+  .tabs button:hover,
+  .hero-tabs .tabs a:hover,
+  .top-tabs .tabs a:hover,
+  .top-tabs .tabs button:hover {
+    background: var(--fill-hover);
+    @apply text-site-ink;
+  }
+  .tabs a.active:hover,
+  .tabs button.active:hover,
+  .hero-tabs .tabs a.active:hover,
+  .top-tabs .tabs a.active:hover,
+  .top-tabs .tabs button.active:hover,
+  .tabs.sub a.active:hover,
+  .tabs.sub button.active:hover {
+    background: var(--ink);
+    @apply text-site-bg;
+  }
+
+  .tabs,
+  .hero-tabs .tabs,
+  .top-tabs .tabs {
+    @apply gap-[2px];
+    border-bottom: 0;
+  }
+  .tabs a,
+  .tabs button,
+  .tabs .astryx-button,
+  .hero-tabs .tabs a,
+  .top-tabs .tabs a,
+  .top-tabs .tabs button {
+    background: none;
+    @apply text-site-ink-2;
+    padding: 6px 10px;
+    @apply text-[16px] [font-weight:500];
+  }
+  .tabs a:hover,
+  .tabs button:hover,
+  .hero-tabs .tabs a:hover,
+  .top-tabs .tabs a:hover,
+  .top-tabs .tabs button:hover {
+    background: var(--tint);
+    @apply text-site-ink;
+  }
+  .tabs a.active,
+  .tabs button.active,
+  .hero-tabs .tabs a.active,
+  .top-tabs .tabs a.active,
+  .top-tabs .tabs button.active,
+  .tabs a.active:hover,
+  .tabs button.active:hover,
+  .hero-tabs .tabs a.active:hover,
+  .top-tabs .tabs a.active:hover,
+  .top-tabs .tabs button.active:hover {
+    background: var(--sun);
+    @apply text-site-on-sun [font-weight:700];
+  }
+  .hero:has(.hero-tabs) {
+    border-bottom: 0;
+  }
+  .hero-tabs {
+    @apply pb-[14px] ms-[-10px];
+  }
+  .tabs:not(.sub) {
+    @apply ms-[-10px];
+  }
+  .tabs.sub {
+    @apply ms-[0] gap-[4px];
+  }
+  .tabs.sub a,
+  .tabs.sub button {
+    background: var(--fill);
+    padding: 5px 11px;
+    @apply text-[11px] [font-weight:500] text-site-ink;
+  }
+  .tabs.sub a:hover,
+  .tabs.sub button:hover {
+    background: var(--fill-hover);
+  }
+  .tabs.sub a.active,
+  .tabs.sub button.active,
+  .tabs.sub a.active:hover,
+  .tabs.sub button.active:hover {
+    background: var(--sun);
+    @apply text-site-on-sun [font-weight:500];
+  }
+  .hero-tabs {
+    @apply ms-auto;
+  }
+
+  .hero:has(.hero-tabs) {
+    border-bottom: 2px solid var(--ink);
+  }
+  .tabs:not(.sub) {
+    @apply pb-[12px];
+    border-bottom: 2px solid var(--ink);
+  }
+  .hero-tabs .tabs,
+  .top-tabs .tabs {
+    @apply pb-[0];
+    border-bottom: 0;
+  }
+
+  .hero:has(.hero-tabs),
+  .tabs:not(.sub) {
+    border-bottom: 0;
+  }
+  .tabs:not(.sub) {
+    @apply pb-[0];
+  }
+}

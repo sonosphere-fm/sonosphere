@@ -1,0 +1,25 @@
+@layer components {
+  .yours {
+    @apply flex items-center gap-[10px] mb-[20px];
+  }
+  .yours > div {
+    @apply flex flex-col [line-height:1.2];
+  }
+  .yours span {
+    @apply text-[11px] [font-weight:600] uppercase [letter-spacing:0.06em] text-site-muted;
+  }
+  .yours a,
+  .yours b {
+    @apply text-[18px] [font-weight:700] text-site-ink;
+  }
+  .mpage .chip {
+    background: var(--card);
+    border: 1px solid var(--line);
+    @apply text-site-link rounded-none;
+    padding: 3px 12px;
+  }
+  .mpage .chip:hover {
+    background: var(--accent);
+    @apply border-site-accent text-site-on-accent;
+  }
+}

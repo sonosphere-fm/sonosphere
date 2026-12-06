@@ -1,0 +1,68 @@
+@layer components {
+  .orbit-banner {
+    @apply [background:var(--sun)] text-site-on-sun;
+    border-bottom: 1px solid var(--sun-dark);
+  }
+  .orbit-banner-in {
+    @apply flex items-center gap-[12px];
+  }
+  .orbit-banner-link {
+    @apply flex-1 min-w-[0] flex items-center gap-[16px] [padding:14px_0] text-inherit [text-decoration:none];
+  }
+  .orbit-banner-mark {
+    @apply flex-none grid place-items-center w-[52px] h-[52px] rounded-[50%] [background:var(--bar)] text-site-sun;
+  }
+  .orbit-banner-mark .brand-mark {
+    @apply w-[34px] h-[34px];
+  }
+  .orbit-banner-text {
+    @apply flex-1 min-w-[0] grid gap-[2px];
+  }
+  .orbit-banner-text small,
+  .orbit-banner-text strong {
+    @apply text-inherit;
+  }
+  .orbit-banner-text small {
+    @apply text-[12px] [font-weight:700] [letter-spacing:0.08em] uppercase;
+  }
+  .orbit-banner-text strong {
+    @apply font-site-display;
+    font-size: clamp(22px, 3.2vw, 34px);
+    @apply [font-weight:800] [line-height:1.05] [letter-spacing:-0.02em];
+  }
+  .orbit-banner-go {
+    @apply flex-none inline-flex items-center gap-[8px] [padding:10px_16px] [background:var(--on-sun)] text-site-sun [font-weight:700];
+  }
+  .orbit-banner-link:hover {
+    @apply text-inherit;
+  }
+  .orbit-banner-link:hover .orbit-banner-go {
+    @apply [background:var(--bar)];
+  }
+  .orbit-banner-link:focus-visible {
+    outline: 2px solid var(--on-sun);
+    outline-offset: 2px;
+  }
+  .orbit-banner .orbit-banner-x {
+    @apply flex-none [background:none];
+    border: 0;
+    @apply text-inherit p-[4px] cursor-pointer [opacity:0.7];
+  }
+  .orbit-banner .orbit-banner-x:hover {
+    @apply [opacity:1];
+  }
+  @media (max-width: 640px) {
+    .orbit-banner-link {
+      @apply flex-wrap gap-[12px];
+    }
+    .orbit-banner-mark {
+      @apply w-[40px] h-[40px];
+    }
+    .orbit-banner-mark .brand-mark {
+      @apply w-[26px] h-[26px];
+    }
+    .orbit-banner-go {
+      @apply w-full justify-center;
+    }
+  }
+}

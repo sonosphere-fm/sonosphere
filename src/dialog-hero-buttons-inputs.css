@@ -1,0 +1,19 @@
+@layer components {
+  .astryx-dialog .astryx-button.astryx-button[data-variant="secondary"]:not(.bare),
+  .hero .astryx-button.astryx-button:not(.bare):not(.play-btn):not([data-variant="primary"]) {
+    background: var(--fill);
+    border: 0;
+    @apply text-site-ink;
+  }
+  .astryx-dialog .astryx-button.astryx-button[data-variant="secondary"]:not(.bare):hover,
+  .hero .astryx-button.astryx-button:not(.bare):not(.play-btn):not([data-variant="primary"]):hover {
+    background: var(--fill-hover);
+    @apply text-site-ink;
+  }
+  .hero .astryx-button.astryx-button:not(.bare):not(.play-btn):not([data-variant="primary"]) {
+    background: var(--bg);
+  }
+  .hero .astryx-button.astryx-button:not(.bare):not(.play-btn):not([data-variant="primary"]):hover {
+    background: var(--card);
+  }
+}

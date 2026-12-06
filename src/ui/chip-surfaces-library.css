@@ -1,0 +1,24 @@
+@layer components {
+  .chip,
+  .hero .chip,
+  a.chip.chip,
+  .chip.chip a {
+    @apply [background:var(--fill)] [border:0];
+    @apply [padding:3px_10px] text-site-ink;
+  }
+  .chip.chip a {
+    @apply [background:none];
+    @apply p-[0];
+  }
+  .chip:hover,
+  .hero .chip:hover {
+    @apply [background:var(--fill-hover)];
+    @apply text-site-ink;
+  }
+  .hero .chip {
+    @apply [background:var(--bg)];
+  }
+  .hero .chip:hover {
+    @apply [background:var(--card)];
+  }
+}

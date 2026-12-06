@@ -1,0 +1,5 @@
+@layer components {
+  .main > .btn {
+    @apply mb-[34px];
+  }
+}

@@ -1,0 +1,14 @@
+@layer components {
+  @media (max-width: 600px) {
+    .c-time {
+      @apply whitespace-normal;
+      @apply text-[12px];
+      line-height: 1.25;
+      @apply w-[76px];
+      @apply min-w-[76px];
+    }
+    .c-time .np {
+      @apply whitespace-normal;
+    }
+  }
+}

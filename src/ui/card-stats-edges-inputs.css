@@ -1,0 +1,9 @@
+@layer components {
+  .card,
+  .stats.boxed {
+    border: 1px solid var(--line);
+  }
+  .stats.boxed .stat {
+    border-inline-end-color: var(--line);
+  }
+}

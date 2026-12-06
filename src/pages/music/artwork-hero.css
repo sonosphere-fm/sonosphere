@@ -1,0 +1,69 @@
+@layer components {
+  .hero {
+    @apply relative overflow-hidden;
+    background: var(--panel);
+    @apply text-site-ink;
+    border: 0;
+    padding: 34px 0 0;
+  }
+  .hero:not(:has(.hero-tabs)) {
+    @apply pb-[34px];
+  }
+  .hero > .wrap {
+    @apply relative;
+  }
+  .hero-sub,
+  .hero .muted,
+  .hero .stat-label,
+  .hero .stat-hint {
+    @apply text-[var(--edge)];
+  }
+  .hero .hero-sub a {
+    text-decoration: underline;
+  }
+  .hero a:hover,
+  .hero .stat-value a:hover {
+    @apply text-[#fff];
+    text-decoration: underline;
+  }
+  .hero .chip {
+    background: rgba(255, 255, 255, 0.16);
+    @apply text-[#fff];
+  }
+  .hero .chip:hover {
+    background: var(--card);
+    @apply text-site-ink;
+    text-decoration: none;
+  }
+  .hero .chip b {
+    @apply text-[#d8d8d8];
+  }
+  .hero .astryx-button.bare {
+    @apply text-[#fff];
+  }
+  .hero .form-error {
+    @apply text-[#ffb3ad];
+  }
+  .hero-tabs {
+    @apply relative z-2 mt-[26px];
+  }
+  .hero-tabs .tabs {
+    border-bottom: 0;
+    @apply mb-[0];
+  }
+  .hero-tabs .tabs a {
+    @apply text-[#d2d2d2];
+  }
+  .hero-tabs .tabs a:hover {
+    @apply text-[#fff];
+    text-decoration: none;
+    border-bottom-color: rgba(255, 255, 255, 0.35);
+  }
+  .hero-tabs .tabs a.active {
+    @apply text-[#fff] border-b-site-accent;
+  }
+  .hero-art .art-user,
+  .hero-art:has(.art-user) {
+    @apply rounded-[50%] overflow-hidden;
+  }
+}

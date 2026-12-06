@@ -1,0 +1,56 @@
+/* poster: the make a wrapped picker */
+.o-poster {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    "stage head"
+    "stage picker"
+    "stage actions"
+    "stage .";
+  align-content: center;
+  gap: 3vh 5vw;
+  padding: 96px calc(var(--pad-x) + 56px) 48px;
+}
+.o-poster > .o-big {
+  grid-area: head;
+  font-size: min(var(--big), 8svh);
+}
+.o-poster > .o-sub,
+.o-templates {
+  grid-area: picker;
+}
+.o-poster-stage {
+  grid-area: stage;
+  height: calc(100svh - 160px);
+}
+.o-poster-stage.loading {
+  animation: o-blink 1.4s ease-in-out infinite;
+}
+.o-templates {
+  display: grid;
+  max-width: min(420px, 40svh);
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .o-poster {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6vh;
+    padding: 76px var(--pad-x) 72px;
+  }
+  .o-poster-stage {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  .o-templates {
+    display: flex;
+    max-width: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .o-tpl {
+    flex: none;
+    width: 13vw;
+  }
+}

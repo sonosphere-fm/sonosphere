@@ -1,0 +1,6 @@
+@layer components {
+  .more-link {
+    @apply text-end;
+    margin: 12px 0 0;
+  }
+}

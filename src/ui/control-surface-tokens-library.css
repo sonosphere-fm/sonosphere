@@ -1,0 +1,8 @@
+@layer components {
+  :root {
+    --fill: light-dark(#e6e0d2, #232429);
+    --fill-hover: light-dark(#d9d2c3, #303137);
+    --edge: light-dark(#bfb7a5, #45464f);
+    --control-edge: light-dark(#8a8272, #6f707a);
+  }
+}

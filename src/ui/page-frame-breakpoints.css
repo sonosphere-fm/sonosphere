@@ -1,0 +1,29 @@
+@layer components {
+  @media (max-width: 1100px) {
+    .cols {
+      grid-template-columns: minmax(0, 1fr) 280px;
+      @apply gap-[28px];
+    }
+  }
+  @media (max-width: 900px) {
+    .cols,
+    .cols.even,
+    .cols.three {
+      @apply grid-cols-1;
+      @apply gap-[8px];
+    }
+  }
+  @media (max-width: 600px) {
+    .wrap {
+      @apply ps-[16px];
+      @apply pe-[16px];
+    }
+    .page {
+      @apply pt-[18px];
+      @apply pb-[32px];
+    }
+    .page-title {
+      @apply text-[26px];
+    }
+  }
+}

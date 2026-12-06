@@ -13,6 +13,7 @@ import { Username } from "../ui/username";
 import { Hero } from "./music/shared";
 
 const SOURCES: Record<string, string> = { musicbrainz: "MusicBrainz", ticketmaster: "Ticketmaster" };
+const SOURCE_LAYOUT = "event-source flex flex-col gap-[4px] m-0 mb-[24px] text-[14px]";
 
 function Source({ e }: { e: EventData }) {
   const site = SOURCES[e.source];
@@ -23,7 +24,7 @@ function Source({ e }: { e: EventData }) {
   );
   if (site) {
     const label = t("events.listedOn", { source: site });
-    return <p className="event-source">{e.url ? out(label) : <span className="muted">{label}</span>}</p>;
+    return <p className={SOURCE_LAYOUT}>{e.url ? out(label) : <span className="muted">{label}</span>}</p>;
   }
   const user = e.creator ? (
     <Link to={userUrl(e.creator)}>
@@ -33,7 +34,7 @@ function Source({ e }: { e: EventData }) {
     t("events.deletedUser")
   );
   return (
-    <p className="event-source">
+    <p className={SOURCE_LAYOUT}>
       <span className="muted">{tx("events.addedBy", { user })}</span>
       {e.url && out(t("events.tickets"))}
     </p>

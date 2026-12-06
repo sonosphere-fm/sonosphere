@@ -143,9 +143,9 @@ function LibraryFilterForm({ values }: { values: string[] }) {
   };
 
   return (
-    <form className="library-filters" onSubmit={apply}>
+    <form className="mb-[14px] flex flex-wrap [align-items:end] [gap:8px_14px]" onSubmit={apply}>
       {filterFields.map(([key, label], i) => (
-        <div className="library-filter-field" key={key}>
+        <div className="grid min-w-0 flex-[1_1_9rem] gap-[4px] text-[15px] text-site-muted" key={key}>
           <span>{t(label)}</span>
           <Input
             name={key}

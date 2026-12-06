@@ -1,0 +1,20 @@
+@layer components {
+  .astryx-button span {
+    @apply text-inherit;
+  }
+  .astryx-button[data-variant="primary"]:not(.inverse):not(.outline-invert),
+  .astryx-button[data-variant="primary"]:not(.inverse):not(.outline-invert):hover {
+    @apply text-site-on-accent;
+  }
+  .astryx-button.outline-invert.outline-invert {
+    @apply text-[#fff];
+  }
+  .astryx-button.outline-invert.outline-invert:hover {
+    @apply text-site-link;
+  }
+  .astryx-button.astryx-button:disabled:not(.bare):not([aria-busy="true"]),
+  .astryx-button.astryx-button[aria-disabled="true"]:not(.bare):not([aria-busy="true"]) {
+    background: var(--fill);
+    @apply border-[color:var(--fill)] text-site-muted cursor-default;
+  }
+}

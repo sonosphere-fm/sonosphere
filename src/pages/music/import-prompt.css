@@ -1,0 +1,11 @@
+@layer components {
+  .import-prompt {
+    @apply mb-[40px] [padding:32px_28px] [background:var(--panel)];
+  }
+  .import-prompt h2 {
+    @apply [margin:0_0_8px] text-[26px];
+  }
+  .import-prompt p {
+    @apply [margin:0_0_20px] max-w-[62ch] text-site-ink-2;
+  }
+}

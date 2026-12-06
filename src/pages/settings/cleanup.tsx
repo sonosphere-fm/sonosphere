@@ -78,8 +78,8 @@ function CleanupTool({ kind }: { kind: CleanupKind }) {
   };
 
   return (
-    <div className="cleanup-tool">
-      <b>{t(copy.title)}</b>
+    <div className="flex flex-col items-start gap-[10px] border-t border-site-line py-[16px] last:pb-0 [&>p]:m-0">
+      <b className="text-[16px]">{t(copy.title)}</b>
       <p className="muted small">{t(copy.hint)}</p>
       {usesRange && (
         <div className="form">
@@ -107,13 +107,16 @@ function CleanupTool({ kind }: { kind: CleanupKind }) {
       </div>
       {check.note}
       {preview && preview.count > 0 && (
-        <div className="cleanup-result">
+        <div className="flex w-full flex-col items-start gap-[10px]">
           <p>{t("settings.cleanupFound", { count: preview.count })}</p>
           {preview.examples.length > 0 && (
-            <ul className="cleanup-examples">
+            <ul className="m-0 w-full list-none p-0">
               {preview.examples.map((example) => (
-                <li key={example.id}>
-                  <span>
+                <li
+                  key={example.id}
+                  className="flex items-baseline justify-between gap-[12px] border-t border-site-line py-[6px]"
+                >
+                  <span className="wrap-anywhere">
                     <b>{example.track}</b> · {example.artist}
                   </span>
                   <span className="muted small">{dateTime(example.playedAt)}</span>
@@ -137,7 +140,7 @@ export function CleanupSettings() {
   return (
     <Section title={t("settings.cleanup")}>
       <p>{t("settings.cleanupHint")}</p>
-      <div className="cleanup-tools">
+      <div className="mt-[16px]">
         <CleanupTool kind="duplicates" />
         <CleanupTool kind="short" />
         <CleanupTool kind="range" />

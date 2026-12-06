@@ -1,0 +1,5 @@
+@layer components {
+  .footer-theme .form-error {
+    @apply [margin:0] text-[#ff8f7d] text-[12px];
+  }
+}

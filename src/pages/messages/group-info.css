@@ -1,0 +1,33 @@
+@layer components {
+  .dm-info {
+    @apply flex flex-col gap-[12px];
+    @apply max-w-[520px];
+    margin: 0 auto;
+    @apply w-full;
+  }
+  .dm-info p {
+    @apply m-[0];
+  }
+  .dm-info h3 {
+    @apply [margin:8px_0_0] text-[15px];
+  }
+  .dm-info > button {
+    @apply self-start;
+  }
+  .dm-members {
+    list-style: none;
+    @apply m-[0] p-[0];
+    @apply flex flex-col;
+  }
+  .dm-members li {
+    @apply flex items-center gap-[10px] [padding:8px_0];
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .dm-members li:last-child {
+    box-shadow: none;
+  }
+  .dm-members .grow {
+    @apply flex-1;
+    @apply min-w-[0] truncate;
+  }
+}

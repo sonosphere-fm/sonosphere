@@ -1,0 +1,53 @@
+.o-rank {
+  gap: 1.6vh;
+}
+.o-rank li {
+  grid-template-columns: calc(var(--big) * 0.9) minmax(0, 1fr);
+  font: 700 calc(var(--big) * 0.62) / 1.05 var(--display);
+  opacity: 0;
+}
+.on .o-rank li {
+  animation: o-slide 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.3s + var(--i) * 0.11s);
+}
+.o-rank li:first-child span {
+  font-size: calc(var(--big) * 0.85);
+}
+.o-rank b {
+  color: var(--accent);
+}
+.t-sun .o-rank b,
+.t-paper .o-rank b {
+  color: var(--blue);
+}
+.o-rank small {
+  font: 500 calc(var(--sub) * 0.85) / 1.3 var(--font);
+  opacity: 0.75;
+}
+@keyframes o-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .o-rank {
+    gap: 0.8vh;
+  }
+  .o-rank li {
+    font-size: 5.4vw;
+  }
+  .o-rank li {
+    grid-template-columns: 9vw minmax(0, 1fr);
+  }
+  .o-rank li:first-child span {
+    font-size: 7vw;
+  }
+  .o-rank small {
+    font-size: 3.4vw;
+  }
+}

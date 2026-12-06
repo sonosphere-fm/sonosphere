@@ -1,0 +1,7 @@
+@layer components {
+  .hero a.astryx-button:hover,
+  .hero a.chip:hover,
+  .hero .chip a:hover {
+    text-decoration: none;
+  }
+}

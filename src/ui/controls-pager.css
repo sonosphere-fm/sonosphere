@@ -1,0 +1,22 @@
+@layer components {
+  .pager {
+    @apply flex justify-center;
+    @apply items-center gap-[4px];
+    @apply mt-[22px] flex-wrap;
+  }
+  .pager button {
+    @apply [background:none];
+    border: 2px solid var(--line);
+    @apply [padding:4px_11px] [font-weight:600];
+  }
+  .pager button:hover:not(:disabled) {
+    @apply border-site-ink;
+  }
+  .pager button.on {
+    background: var(--accent);
+    @apply border-site-accent text-site-on-accent;
+  }
+  .pager i {
+    @apply [padding:0_4px] text-site-muted not-italic;
+  }
+}

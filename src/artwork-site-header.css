@@ -1,0 +1,46 @@
+@layer components {
+  .site-header {
+    background: var(--black);
+  }
+  .site-header .wrap {
+    @apply gap-[8px];
+  }
+  .logo,
+  .logo:hover {
+    @apply text-site-link;
+  }
+  .site-nav {
+    @apply gap-[2px] self-stretch flex-1 justify-end min-w-[0];
+  }
+  .site-nav > a {
+    @apply flex items-center h-full;
+    padding: 0 12px;
+    @apply text-[#fff] text-[15px];
+    font-weight: 600;
+  }
+  .site-nav > a:hover {
+    background: var(--bar-hover);
+    @apply text-[#fff];
+  }
+  .site-nav > a.active {
+    background: none;
+    @apply text-[#fff];
+    box-shadow: inset 0 -3px 0 var(--accent);
+  }
+  .site-nav > a.join {
+    @apply h-[34px] self-center ms-[8px];
+    padding: 0 16px;
+    background: var(--accent);
+    @apply text-site-on-accent rounded-none text-[13px];
+    font-weight: 700;
+    @apply uppercase;
+    letter-spacing: 0.07em;
+  }
+  .site-nav > a.join:hover {
+    background: var(--accent-dark);
+  }
+  .dot {
+    background: var(--accent);
+    @apply text-site-on-accent;
+  }
+}

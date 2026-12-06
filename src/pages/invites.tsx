@@ -20,7 +20,7 @@ export function Invites() {
         {(d) => (
           <div className="cols">
             <div className="main">
-              <p className="invite-intro">{t("user.invitesIntro")}</p>
+              <p className="invite-intro mb-[16px] text-site-ink-2">{t("user.invitesIntro")}</p>
               {d.mine ? (
                 <YourInvites link={d.mine.link} invited={d.mine.invited} />
               ) : (
@@ -45,9 +45,9 @@ export function Invites() {
 
 export function YourInvites({ link, invited }: { link: string; invited: number }) {
   return (
-    <div className="invite-link">
+    <div className="invite-link grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[24px] [.main>&]:mb-[34px] [@media(max-width:560px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:560px)]:gap-[12px]">
       <CopyField label={t("user.yourInviteLink")} value={link} />
-      <div className="stat">
+      <div className="stat text-end [@media(max-width:560px)]:text-start">
         <div className="stat-label">{t("user.joinedFromLink")}</div>
         <div className="stat-value">{num(invited)}</div>
       </div>
@@ -59,7 +59,7 @@ function Rewards() {
   return (
     <Section title={t("user.invitePerks")}>
       <p>{t("user.invitePerksIntro")}</p>
-      <ul className="plain invite-roles">
+      <ul className="plain invite-roles mt-[4px] mb-[16px]">
         {INVITE_TIERS.map((tier) => (
           <Role key={tier.role} role={tier} need={t("user.inviteTier", { count: tier.invited })}>
             {[
@@ -81,7 +81,7 @@ function DiscordRoles({ signedIn }: { signedIn: boolean }) {
   return (
     <Section title="Discord">
       <p>{t("user.inviteRoles")}</p>
-      <ul className="plain invite-roles">
+      <ul className="plain invite-roles mt-[4px] mb-[16px]">
         <Role role={LINKED_ROLE} need={t("user.linkedRole")} />
       </ul>
       {signedIn && d && !d.linked && (
@@ -101,12 +101,12 @@ function DiscordRoles({ signedIn }: { signedIn: boolean }) {
 function Role({ role, need, children }: { role: { role: string; color: string }; need: string; children?: string }) {
   return (
     <li>
-      <div className="role-head">
-        <i className="role-swatch" style={{ background: role.color }} />
+      <div className="flex items-center gap-[10px]">
+        <i className="role-swatch w-[12px] h-[12px] flex-none" style={{ background: role.color }} />
         <b>{role.role}</b>
-        <span className="muted">{need}</span>
+        <span className="muted ms-auto text-[14px]">{need}</span>
       </div>
-      {children && <p className="role-perks">{children}</p>}
+      {children && <p className="role-perks [margin:2px_0_0] ms-[22px] text-site-ink-2 text-[14px]">{children}</p>}
     </li>
   );
 }
@@ -139,10 +139,10 @@ export function InviteLanding() {
     <div className="wrap page">
       <Async q={q}>
         {(d) => (
-          <div className="invite-landing">
+          <div className="mx-auto flex max-w-[720px] flex-col items-center gap-[14px] pt-[48px] pb-[24px] text-center">
             <Avatar user={d.inviter} size={88} />
-            <h1 className="page-title">{t("user.invitedYou", { name: d.inviter.username })}</h1>
-            <p>{t("user.invitedYouBody")}</p>
+            <h1 className="page-title m-0">{t("user.invitedYou", { name: d.inviter.username })}</h1>
+            <p className="mb-[8px] max-w-[560px] text-site-ink-2">{t("user.invitedYouBody")}</p>
             <Button kind="btn" href="/join">
               {t("common.join")}
             </Button>

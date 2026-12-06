@@ -1,0 +1,13 @@
+@layer components {
+  .cardgrid.lead > :first-child {
+    @apply col-[span_2] row-[span_2];
+  }
+  .cardgrid.lead > :first-child .rcard-cap strong {
+    @apply text-[24px];
+  }
+  @media (max-width: 700px) {
+    .cardgrid.lead > :first-child {
+      @apply col-[span_2] row-auto;
+    }
+  }
+}

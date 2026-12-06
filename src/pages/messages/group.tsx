@@ -190,7 +190,12 @@ export function GroupConversation({ id }: { id: number }) {
         <Link to="/messages" className="dm-back" aria-label={t("messages.backToConversations")}>
           <ChevLeftIcon />
         </Link>
-        <button type="button" className="dm-who dm-who-group" onClick={() => setInfo(!info)} aria-expanded={info}>
+        <button
+          type="button"
+          className="dm-who cursor-pointer border-0 p-0 text-start [background:none] [font:inherit]"
+          onClick={() => setInfo(!info)}
+          aria-expanded={info}
+        >
           <GroupAvatar g={g} myId={myId} size={36} />
           <span>
             <b>
@@ -230,7 +235,10 @@ export function GroupConversation({ id }: { id: number }) {
               const prev = shown.messages[i - 1];
               if (m.event) {
                 return (
-                  <li key={m.id} className="dm-event">
+                  <li
+                    key={m.id}
+                    className="dm-event mx-0 mt-3 mb-0.5 items-center text-center [&_.dm-day]:self-stretch"
+                  >
                     <DayDivider prev={prev} at={m.at} />
                     <span className="muted small">{m.body}</span>
                   </li>
@@ -249,7 +257,7 @@ export function GroupConversation({ id }: { id: number }) {
                 >
                   <DayDivider prev={prev} at={m.at} />
                   {!mine && !joined && (
-                    <span className="dm-sender muted small">
+                    <span className="dm-sender muted small px-1.5 pb-[3px] text-[13px]">
                       {m.name} <UserLabels name={m.name} />
                     </span>
                   )}
@@ -357,14 +365,14 @@ function GroupInfo({ d, onDone }: { d: DmGroupPage; onDone: () => void }) {
 
   return (
     <div className="dm-info">
-      <div className="dm-info-head">
-        <h2>{t("messages.groupDetails")}</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="m-0 text-[20px]">{t("messages.groupDetails")}</h2>
         <Button kind="link small" type="button" onClick={onDone}>
           {t("messages.done")}
         </Button>
       </div>
       {owner && (
-        <form className="dm-info-title" onSubmit={rename}>
+        <form className="flex items-center gap-2 [&>:first-child]:min-w-0 [&>:first-child]:flex-1" onSubmit={rename}>
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -387,7 +395,7 @@ function GroupInfo({ d, onDone }: { d: DmGroupPage; onDone: () => void }) {
             </Link>
             {u.id === g.owner && <span className="badge off">{t("messages.owner")}</span>}
             {owner && u.id !== me!.id && (
-              <span className="dm-member-actions">
+              <span className="dm-member-actions flex gap-[12px]">
                 <Button kind="link small" type="button" onClick={() => makeOwner(u)}>
                   {t("messages.makeOwner")}
                 </Button>

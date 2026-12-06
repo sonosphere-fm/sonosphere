@@ -1,0 +1,27 @@
+@layer components {
+  .astryx-dropdown-menu,
+  [role="listbox"] {
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+    @apply rounded-none;
+  }
+  .astryx-dropdown-menu-item:hover,
+  [role="option"]:hover {
+    background: var(--accent-faint);
+    @apply text-site-link;
+  }
+  .astryx-selector {
+    border: 1px solid var(--edge);
+    background: var(--card);
+    font-weight: 500;
+    @apply rounded-none;
+  }
+  .astryx-selector:focus-within {
+    outline: 2px solid var(--accent);
+    @apply outline-offset-[-1px];
+  }
+  .astryx-field-label {
+    font-family: inherit;
+  }
+}

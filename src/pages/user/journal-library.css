@@ -1,0 +1,30 @@
+@layer components {
+  .journal-list {
+    @apply [list-style:none];
+    @apply m-[0] p-[0];
+  }
+  .journal-list li {
+    @apply [padding:18px_0];
+    border-bottom: 1px solid var(--line);
+  }
+  .journal-list li:first-child {
+    @apply pt-[0];
+  }
+  .journal-list h3 {
+    @apply [margin:0_0_2px] text-[22px];
+  }
+  .journal-list p {
+    @apply [margin:0_0_8px];
+  }
+  .journal-post .prose {
+    @apply text-[17px] [line-height:1.6];
+    @apply [margin:18px_0_22px];
+  }
+  .journal-post .row {
+    @apply mb-[28px];
+  }
+  .journal-by {
+    @apply flex items-center gap-[6px];
+    @apply flex-wrap;
+  }
+}

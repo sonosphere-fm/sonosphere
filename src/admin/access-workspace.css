@@ -1,0 +1,33 @@
+.access-workspace {
+  @apply grid gap-[2.5rem] max-w-[60rem];
+}
+.access-header h2,
+.access-section h3 {
+  @apply m-[0] font-(family-name:--font-site-display) [letter-spacing:-0.025em] [line-height:1.15];
+}
+.access-header h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+.access-header p {
+  @apply max-w-[62ch] m-[0.5rem_0_0] text-site-muted;
+}
+.access-section {
+  @apply grid gap-[1rem] min-w-[0];
+}
+.access-section h3 {
+  @apply text-[1.375rem];
+}
+.access-inline-form,
+.access-row {
+  @apply flex flex-wrap [align-items:end] gap-[0.75rem];
+}
+.access-row {
+  @apply [align-items:start];
+}
+.access-inline-form > label,
+.access-row > label {
+  @apply grid flex-[1_1_14rem] gap-[0.3rem] max-w-[22rem] min-w-[0] [font-weight:600];
+}
+.access-inline-form > :not(label, button) {
+  @apply basis-full;
+}

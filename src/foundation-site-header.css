@@ -1,0 +1,40 @@
+@layer components {
+  .site-header {
+    @apply [background:var(--bar)];
+    @apply text-[#fff];
+    @apply sticky top-[0] z-100;
+  }
+  .site-header .wrap {
+    @apply flex items-center gap-[20px];
+    @apply h-[var(--site-header-height)];
+  }
+  .logo {
+    @apply flex items-center gap-[8px] text-[26px] [font-weight:700] [letter-spacing:-0.02em] text-[#fff];
+  }
+  .logo:hover {
+    @apply text-[#fff];
+  }
+  .logo svg {
+    @apply w-[28px];
+    @apply h-[28px];
+  }
+  .site-nav {
+    @apply flex items-center gap-[4px];
+    @apply ms-auto;
+  }
+  .site-nav > a {
+    @apply text-[#fff];
+    @apply [font-weight:600];
+    @apply p-[8px_12px];
+  }
+  .site-nav > a:hover,
+  .site-nav > a.active {
+    @apply [background:var(--bar-hover)];
+    @apply text-[#fff];
+  }
+  .site-nav > a.join {
+    @apply [background:var(--card)];
+    @apply text-site-link;
+    @apply ms-[6px];
+  }
+}

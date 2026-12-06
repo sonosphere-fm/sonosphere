@@ -1,0 +1,8 @@
+@layer components {
+  @media (pointer: coarse) {
+    .inline-form > .astryx-button,
+    .toolbar .astryx-button {
+      @apply min-h-[40px];
+    }
+  }
+}

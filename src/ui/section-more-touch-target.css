@@ -1,0 +1,9 @@
+@layer components {
+  @media (pointer: coarse) {
+    .section-head .more {
+      @apply inline-block;
+      padding: 10px 0;
+      margin: -10px 0;
+    }
+  }
+}

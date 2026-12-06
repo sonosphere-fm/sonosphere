@@ -1,0 +1,10 @@
+@layer components {
+  .c-count,
+  .chartlist .c-count,
+  .chartlist .c-time,
+  .c-rank {
+    @apply font-site [font-variant-numeric:tabular-nums];
+    @apply text-[14px];
+    letter-spacing: 0;
+  }
+}

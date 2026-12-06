@@ -1,0 +1,4 @@
+.cos-empty {
+  @apply col-span-full;
+  @apply m-[0px];
+}

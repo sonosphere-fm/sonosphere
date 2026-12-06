@@ -1,0 +1,11 @@
+.feed-links {
+  @apply flex;
+  @apply flex-wrap;
+  @apply gap-[4px_16px];
+  @apply mt-[48px];
+  @apply text-site-muted;
+  @apply text-[14px];
+}
+.feed-links a {
+  @apply text-site-ink-2;
+}

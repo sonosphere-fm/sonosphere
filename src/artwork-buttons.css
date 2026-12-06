@@ -1,0 +1,26 @@
+@layer components {
+  .astryx-button:not(.bare) {
+    @apply rounded-none;
+    font-weight: 700;
+    @apply uppercase;
+    letter-spacing: 0.07em;
+  }
+  .astryx-button[data-size="md"]:not(.bare) {
+    @apply h-[40px];
+    padding: 0 18px;
+    @apply text-[13px];
+  }
+  .astryx-button[data-size="sm"]:not(.bare) {
+    @apply h-[30px];
+    padding: 0 12px;
+    @apply text-[12px];
+  }
+  .astryx-button[data-variant="secondary"] {
+    background: var(--panel);
+    @apply border-site-panel text-site-ink;
+  }
+  .astryx-button[data-variant="secondary"]:hover {
+    background: var(--line);
+    @apply border-site-line text-site-ink;
+  }
+}

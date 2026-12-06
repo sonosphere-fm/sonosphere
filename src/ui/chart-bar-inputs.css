@@ -1,0 +1,5 @@
+@layer components {
+  a.bar:hover > span {
+    background: var(--bar-fill-hover);
+  }
+}

@@ -65,8 +65,8 @@ function gridSize(value: string) {
 function Fold({ title, open, children }: { title: string; open: boolean; children: ReactNode }) {
   const [initial] = useState(open);
   return (
-    <details className="chart-fold" open={initial}>
-      <summary>
+    <details className="chart-fold group/chart-fold" open={initial}>
+      <summary className="flex cursor-pointer list-none items-center justify-between border-b-2 border-site-ink pb-[6px] text-[17px] font-bold group-open/chart-fold:mb-[12px] [&::-webkit-details-marker]:hidden group-open/chart-fold:[&>.ico]:rotate-180">
         {title}
         <ChevDownIcon />
       </summary>
@@ -77,9 +77,13 @@ function Fold({ title, open, children }: { title: string; open: boolean; childre
 
 const ChartPlaceholder = memo(function ChartPlaceholder({ cols, rows }: { cols: number; rows: number }) {
   return (
-    <div className="cm-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }} aria-hidden>
+    <div
+      className="cm-grid grid max-w-[720px] gap-[4px]"
+      style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}
+      aria-hidden
+    >
       {Array.from({ length: cols * rows }, (_, i) => (
-        <span key={i} />
+        <span key={i} className="aspect-square bg-site-panel" />
       ))}
     </div>
   );
@@ -225,9 +229,19 @@ export function ChartMaker() {
   return (
     <div className="wrap page">
       <h1 className="page-title">{t("music.chartMaker")}</h1>
-      <form className="chart-maker" onSubmit={generate}>
-        <div className="cm-bar">
-          <label className="cm-user">
+      <form
+        className="[&_label]:grid [&_label]:gap-[6px] [&_label]:text-[14px] [&_label:not(.check)]:font-semibold"
+        onSubmit={generate}
+      >
+        <div
+          className="cm-bar mb-[32px] grid grid-cols-[minmax(160px,1.4fr)_repeat(2,minmax(120px,1fr))_84px_84px_minmax(120px,1fr)_auto] items-end gap-[12px] bg-site-panel p-[20px]
+            [@media(max-width:1100px)]:grid-cols-3 [@media(max-width:560px)]:grid-cols-2
+            [&_:is(.astryx-selector,.native-input,.astryx-button)]:box-border
+            [&_:is(.astryx-selector,.native-input,.astryx-button):not(.dp-trigger)]:h-[40px]
+            [&_:is(.astryx-selector,.native-input,.astryx-button):not(.dp-trigger)]:min-h-[40px]
+            [&_.astryx-selector]:w-full"
+        >
+          <label className="[@media(max-width:560px)]:col-span-full">
             {t("music.chartUsername")}
             <Input value={form.username} onChange={(e) => set("username", e.target.value)} maxLength={64} required />
           </label>
@@ -252,7 +266,7 @@ export function ChartMaker() {
               options={periodOptions()}
             />
           </label>
-          <label className="cm-num">
+          <label>
             {t("music.chartColumns")}
             <Input
               type="number"
@@ -262,7 +276,7 @@ export function ChartMaker() {
               onChange={(e) => set("width", e.target.value)}
             />
           </label>
-          <label className="cm-num">
+          <label>
             {t("music.chartRows")}
             <Input
               type="number"
@@ -285,7 +299,7 @@ export function ChartMaker() {
             {t("music.chartMake")}
           </Button>
           {form.period === "custom" && (
-            <span className="daterange cm-dates">
+            <span className="daterange col-span-full">
               <label>
                 {t("user.from")}{" "}
                 <DatePicker
@@ -313,14 +327,14 @@ export function ChartMaker() {
           )}
         </div>
 
-        <div className="cm-body">
-          <div className="cm-stage">
+        <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-[40px] [@media(max-width:900px)]:grid-cols-[minmax(0,1fr)]">
+          <div className="cm-stage grid min-w-0 gap-[12px]">
             {status && (
               <p className={error ? "form-error" : "text-site-muted"} role={error ? "alert" : "status"}>
                 {status}
               </p>
             )}
-            <div className="cm-canvas">
+            <div className="cm-canvas overflow-auto">
               {chart ? (
                 <img src={chart.url} width={chart.width} height={chart.height} alt={t("music.chartGenerated")} />
               ) : (
@@ -329,10 +343,10 @@ export function ChartMaker() {
             </div>
             {!chart && <p className="text-site-muted">{t("music.chartPlaceholder")}</p>}
             {chart && (
-              <div className="cm-meta">
+              <div className="grid gap-[8px] text-[13px] text-site-muted">
                 <p>{t("music.chartSize", { count: chart.count, width: chart.width, height: chart.height })}</p>
                 {lines.length > 0 && (
-                  <ul>
+                  <ul className="list-disc ps-[20px]">
                     {lines.map((line) => (
                       <li key={line}>{line}</li>
                     ))}
@@ -346,7 +360,7 @@ export function ChartMaker() {
             )}
           </div>
 
-          <aside className="cm-side">
+          <aside className="cm-side grid gap-[24px] [&>.section]:m-0 [&>.section>.section-head]:mb-[12px]">
             <label>
               {t("music.chartPreset")}
               <Select

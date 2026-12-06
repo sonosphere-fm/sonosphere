@@ -51,6 +51,12 @@ function settingsFor(regional: string) {
 type Bound = string | "now" | undefined;
 const bound = (b: Bound) => (b === "now" ? new Date() : parse(b));
 
+const focusRing = "focus-visible:outline-2 focus-visible:outline-site-accent focus-visible:outline-offset-[1px]";
+const popupNav =
+  "grid size-[36px] place-items-center rounded-none [&_.ico]:size-[20px] disabled:text-(color:--edge) [&:hover:not(:disabled)]:bg-site-panel [@media(max-width:480px)]:size-[44px]";
+const amPmButton =
+  "h-[36px] w-[42px] text-[14px] font-semibold text-site-ink-2 aria-pressed:bg-site-ink aria-pressed:text-site-bg";
+
 type NumProps = {
   value: number;
   min: number;
@@ -87,7 +93,7 @@ function Num({ value, min, max, onChange, label, onEnter }: NumProps) {
   };
   return (
     <input
-      className="dp-num"
+      className={`h-[38px] w-[46px] rounded-none border border-(color:--edge) bg-site-card p-0 text-center text-[17px] tabular-nums ${focusRing}`}
       inputMode="numeric"
       aria-label={label}
       value={draft ?? pad(value)}
@@ -318,16 +324,16 @@ export function DatePicker({
     });
   })();
   const hint = placeholder ?? (time ? t("common.pickDateTime") : t("common.pickDate"));
-  const popClass = "dp dp-pop" + (at?.up ? " up" : "") + (presets ? " with-presets" : "");
-  const dayClass = (d: Date) =>
-    "dp-day" +
-    (d.getMonth() !== cur.getMonth() ? " out" : "") +
-    (same(d, today) ? " today" : "") +
-    (same(d, sel) ? " sel" : "");
+  const popupLayout = presets
+    ? "min-[481px]:grid min-[481px]:grid-cols-[132px_1fr] min-[481px]:w-[452px] min-[481px]:p-0"
+    : "";
+  const popupDirection = at?.up ? "min-[481px]:-translate-y-full" : "";
+  const mobilePopup =
+    "[@media(max-width:480px)]:fixed [@media(max-width:480px)]:inset-x-0 [@media(max-width:480px)]:bottom-0 [@media(max-width:480px)]:top-auto [@media(max-width:480px)]:w-auto [@media(max-width:480px)]:border-0 [@media(max-width:480px)]:border-t-[3px] [@media(max-width:480px)]:border-site-accent [@media(max-width:480px)]:p-[16px] [@media(max-width:480px)]:pb-[calc(16px+env(safe-area-inset-bottom))] [@media(max-width:480px)]:[box-shadow:0_0_0_100vmax_rgba(0,0,0,0.4)]";
 
   const popup = open && (
     <div
-      className={popClass}
+      className={`dp-pop absolute z-60 w-[316px] scroll-m-[16px] rounded-none border border-(color:--art-glyph) bg-site-card p-[12px] text-[15px] font-normal text-site-ink [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-site-accent [&_button]:focus-visible:outline-offset-[1px] ${popupLayout} ${popupDirection} ${mobilePopup}`}
       ref={pop}
       role="dialog"
       aria-modal="true"
@@ -336,32 +342,42 @@ export function DatePicker({
       onKeyDown={trap}
     >
       {presets && (
-        <div className="dp-presets">
+        <div className="mb-[10px] flex flex-wrap gap-[6px] border-b border-site-line pb-[12px] [@media(max-width:480px)]:flex-nowrap [@media(max-width:480px)]:overflow-x-auto min-[481px]:m-0 min-[481px]:flex-col min-[481px]:flex-nowrap min-[481px]:gap-[2px] min-[481px]:rounded-bl-[6px] min-[481px]:border-e min-[481px]:border-b-0 min-[481px]:bg-site-card min-[481px]:px-[8px] min-[481px]:py-[12px]">
           {presets.map(([l, f]) => (
-            <button type="button" key={l} onClick={() => commit(f())}>
+            <button
+              type="button"
+              key={l}
+              className="rounded-none bg-site-panel px-[10px] py-[4px] text-[14px] font-medium [&:hover]:bg-site-line [@media(max-width:480px)]:flex-none [@media(max-width:480px)]:px-[12px] [@media(max-width:480px)]:py-[8px] min-[481px]:bg-transparent min-[481px]:py-[8px] min-[481px]:text-start min-[481px]:[&:hover]:bg-site-panel"
+              onClick={() => commit(f())}
+            >
               {l}
             </button>
           ))}
         </div>
       )}
-      <div className="dp-main">
-        <div className="dp-head">
+      <div className={presets ? "min-[481px]:p-[12px]" : undefined}>
+        <div className="mb-[6px] flex items-center gap-[4px]">
           <button
             type="button"
-            className="dp-nav"
+            className={popupNav}
             aria-label={mode === "days" ? t("common.previousMonth") : t("common.previousYear")}
             disabled={noPrev}
             onClick={() => go(addMonths(cur, mode === "days" ? -1 : -12))}
           >
             <ChevLeftIcon />
           </button>
-          <button type="button" className="dp-title" aria-live="polite" onClick={toggleMode}>
+          <button
+            type="button"
+            className="inline-flex h-[36px] flex-1 items-center justify-center gap-[4px] rounded-none text-[16px] font-bold [&:hover]:bg-site-panel [&_.ico]:size-[16px] [&_.ico]:text-site-muted [@media(max-width:480px)]:h-[44px]"
+            aria-live="polite"
+            onClick={toggleMode}
+          >
             {mode === "days" ? cur.toLocaleDateString(language, { month: "long", year: "numeric" }) : year}
             <ChevDownIcon />
           </button>
           <button
             type="button"
-            className="dp-nav"
+            className={popupNav}
             aria-label={mode === "days" ? t("common.nextMonth") : t("common.nextYear")}
             disabled={noNext}
             onClick={() => go(addMonths(cur, mode === "days" ? 1 : 12))}
@@ -370,9 +386,13 @@ export function DatePicker({
           </button>
         </div>
         {calendar ? (
-          <div className="dp-grid" ref={grid} role="grid" onKeyDown={gridKey}>
+          <div className="grid grid-cols-[repeat(7,1fr)] gap-[2px]" ref={grid} role="grid" onKeyDown={gridKey}>
             {calendar.weekdays.map(({ day, label }) => (
-              <span key={day} className="dp-wd" aria-hidden>
+              <span
+                key={day}
+                className="pt-[4px] pb-[6px] text-center text-[12px] font-semibold tracking-[0.04em] text-site-muted uppercase"
+                aria-hidden
+              >
                 {label}
               </span>
             ))}
@@ -386,7 +406,15 @@ export function DatePicker({
                 aria-pressed={same(d, sel)}
                 aria-current={same(d, today) ? "date" : undefined}
                 aria-label={label}
-                className={dayClass(d)}
+                className={`relative h-[38px] rounded-none tabular-nums aria-[current=date]:font-bold aria-[current=date]:after:absolute aria-[current=date]:after:start-1/2 aria-[current=date]:after:bottom-[5px] aria-[current=date]:after:ms-[-2px] aria-[current=date]:after:size-[4px] aria-[current=date]:after:rounded-full aria-[current=date]:after:bg-current aria-pressed:bg-site-accent aria-pressed:font-bold aria-pressed:focus-visible:outline-offset-[2px]! [&:hover:not(:disabled):not([aria-pressed=true])]:bg-site-panel [@media(max-width:480px)]:h-[44px] ${
+                  same(d, sel)
+                    ? "text-site-on-accent"
+                    : same(d, today)
+                      ? "text-site-link"
+                      : d.getMonth() !== month
+                        ? "text-site-muted"
+                        : ""
+                } disabled:text-[light-dark(#d2d2d2,#3a4385)]`}
                 onClick={() => pickDay(d)}
               >
                 {d.getDate()}
@@ -394,7 +422,7 @@ export function DatePicker({
             ))}
           </div>
         ) : (
-          <div className="dp-months" ref={grid} onKeyDown={gridKey}>
+          <div className="grid grid-cols-[repeat(3,1fr)] gap-[6px] py-[6px]" ref={grid} onKeyDown={gridKey}>
             {Array.from({ length: 12 }, (_, i) => new Date(cur.getFullYear(), i, 1)).map((d) => {
               const dead = (!!lo && addMonths(d, 1) <= day0(lo)) || (!!hi && d > day0(hi));
               const on = d.getMonth() === cur.getMonth();
@@ -405,7 +433,7 @@ export function DatePicker({
                   disabled={dead}
                   tabIndex={on ? 0 : -1}
                   data-on={on ? "" : undefined}
-                  className={"dp-month" + (on ? " sel" : "")}
+                  className="h-[52px] rounded-none font-medium data-on:bg-site-accent data-on:font-bold data-on:enabled:text-site-on-accent disabled:text-[light-dark(#d2d2d2,#3a4385)] [&:hover:not(:disabled):not([data-on])]:bg-site-panel"
                   onClick={() => pickMonth(d)}
                 >
                   {d.toLocaleDateString(language, { month: "short" })}
@@ -415,8 +443,8 @@ export function DatePicker({
           </div>
         )}
         {time && (
-          <div className="dp-time">
-            <span className="dp-time-label">{t("common.time")}</span>
+          <div className="mt-[10px] flex items-center gap-[6px] border-t border-site-line pt-[12px]">
+            <span className="me-auto text-[14px] font-semibold">{t("common.time")}</span>
             <Num
               label={t("common.hour")}
               value={h12 ? h % 12 || 12 : h}
@@ -425,7 +453,7 @@ export function DatePicker({
               onChange={(n) => setTime(h12 ? (n % 12) + (pm ? 12 : 0) : n, m)}
               onEnter={close}
             />
-            <b>:</b>
+            <b className="font-bold">:</b>
             <Num
               label={t("common.minute")}
               value={m}
@@ -435,25 +463,47 @@ export function DatePicker({
               onEnter={close}
             />
             {h12 && (
-              <span className="dp-ampm" role="group" aria-label={t("common.amOrPm")}>
-                <button type="button" aria-pressed={!pm} onClick={() => pm && setTime(h - 12, m)}>
+              <span
+                className="ms-[6px] inline-flex overflow-hidden rounded-none border border-(color:--edge)"
+                role="group"
+                aria-label={t("common.amOrPm")}
+              >
+                <button
+                  type="button"
+                  className={amPmButton}
+                  aria-pressed={!pm}
+                  onClick={() => pm && setTime(h - 12, m)}
+                >
                   {t("common.am")}
                 </button>
-                <button type="button" aria-pressed={pm} onClick={() => !pm && setTime(h + 12, m)}>
+                <button
+                  type="button"
+                  className={amPmButton}
+                  aria-pressed={pm}
+                  onClick={() => !pm && setTime(h + 12, m)}
+                >
                   {t("common.pm")}
                 </button>
               </span>
             )}
           </div>
         )}
-        <div className="dp-foot">
+        <div className="mt-[12px] flex items-center gap-[14px] empty:hidden">
           {!off(today) && (
-            <button type="button" className="dp-link" onClick={() => (time ? commit(new Date()) : pickDay(today))}>
+            <button
+              type="button"
+              className="text-[14px] font-semibold text-site-link [&:hover]:underline"
+              onClick={() => (time ? commit(new Date()) : pickDay(today))}
+            >
               {time ? t("common.now") : t("common.today")}
             </button>
           )}
           {time && (
-            <button type="button" className="dp-done" onClick={() => close()}>
+            <button
+              type="button"
+              className="ms-auto rounded-none bg-site-accent px-[18px] py-[8px] text-[13px] font-bold tracking-[0.08em] text-site-on-accent uppercase [&:hover]:bg-(--accent-dark)"
+              onClick={() => close()}
+            >
               {t("common.done")}
             </button>
           )}
@@ -464,7 +514,7 @@ export function DatePicker({
 
   return (
     <div
-      className={"dp" + (compact ? " compact" : "")}
+      className={`dp date-picker relative font-normal ${compact ? "compact inline-block w-auto" : "w-full"}`}
       ref={root}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
@@ -479,14 +529,18 @@ export function DatePicker({
       <button
         type="button"
         ref={trigger}
-        className={"dp-trigger native-input" + (open ? " open" : "")}
+        className={`dp-trigger native-input flex w-full items-center rounded-none border bg-site-card text-start ${focusRing} focus:border-site-accent ${
+          open
+            ? "border-site-accent [box-shadow:none,0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)]"
+            : "border-(color:--edge)"
+        } ${compact ? "gap-[8px] px-[10px] py-[6px] text-[15px] [.daterange_&]:h-[34px] [.daterange_&]:min-h-[34px] [.daterange_&]:px-[12px] [.daterange_&]:py-0 [.daterange_&]:font-normal [.daterange_&]:text-site-ink [.daterange_&_.ico]:size-[16px]" : "gap-[10px] px-[12px] py-[10px] text-[16px]"} [&_.ico]:size-[18px] [&_.ico]:flex-none [&_.ico]:text-site-muted`}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={t("common.fieldValue", { label, value: shown || hint })}
         onClick={() => (open ? close() : show())}
       >
         <CalendarIcon />
-        <span className={shown ? "" : "ph"}>{shown || hint}</span>
+        <span className={shown ? undefined : "text-site-muted"}>{shown || hint}</span>
       </button>
       {open && createPortal(popup, document.body)}
     </div>

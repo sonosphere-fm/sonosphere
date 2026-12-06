@@ -1,0 +1,7 @@
+@layer components {
+  @media (max-width: 600px) {
+    .events li {
+      @apply flex-wrap;
+    }
+  }
+}

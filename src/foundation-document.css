@@ -1,0 +1,25 @@
+@layer components {
+  * {
+    @apply box-border;
+  }
+  html {
+    --site-header-height: 54px;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply m-[0] [background:var(--bg)];
+    @apply text-site-ink;
+    font: 400 16px / 1.45 var(--font);
+  }
+  img {
+    outline: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+    @apply outline-offset-[-1px];
+  }
+  #root {
+    @apply min-h-screen;
+    @apply flex flex-col;
+  }
+  main {
+    @apply flex-1;
+  }
+}

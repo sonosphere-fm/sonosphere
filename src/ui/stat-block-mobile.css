@@ -1,0 +1,14 @@
+@layer components {
+  @media (max-width: 600px) {
+    .stats {
+      gap: 16px 22px;
+    }
+    .stat-value {
+      @apply text-[20px];
+    }
+    .stats.boxed .stat {
+      min-width: 50%;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+}

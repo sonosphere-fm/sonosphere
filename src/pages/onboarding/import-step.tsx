@@ -9,7 +9,16 @@ import { api, num } from "../../lib";
 import { canImportFile, FilePreview } from "../../ui/import-file-preview";
 import { useAction } from "../../ui/base";
 import { active, ImportReading, ImportUploadRecovery, useImportJob } from "../import";
-import { Rise, Stage } from "./parts";
+import {
+  actionsClass,
+  eyebrowClass,
+  ledeClass,
+  outlineButtonKind,
+  progressTrackClass,
+  Rise,
+  Stage,
+  titleClass,
+} from "./parts";
 
 type Transfer = { label: string; done: number; total: number };
 
@@ -131,6 +140,11 @@ function useImporter(onStart: () => void) {
   };
 }
 
+const statusClass =
+  "ob-status absolute bottom-5 left-(--ob-gutter) grid w-[280px] gap-0.5 bg-(--ob-paper) px-4 py-3.5 text-(--ob-ink)";
+const statusLabelClass = `${eyebrowClass} text-(--ob-subtle-ink)`;
+const statusMessageClass = "m-0 mt-1.5 text-[14px] text-(--ob-subtle-ink)";
+
 function ImportStatus({
   job,
   transfer,
@@ -142,9 +156,9 @@ function ImportStatus({
 }) {
   if (error) {
     return (
-      <div className="ob-status" role="alert">
-        <span className="ob-eyebrow">{t("onboarding.importStopped")}</span>
-        <p>{error}</p>
+      <div className={statusClass} role="alert">
+        <span className={statusLabelClass}>{t("onboarding.importStopped")}</span>
+        <p className={statusMessageClass}>{error}</p>
       </div>
     );
   }
@@ -168,11 +182,11 @@ function ImportStatus({
         job.accepted > 0 ? t("player.importCancelledAfter", { what, items }) : t("player.importCancelled", { what });
     }
     return (
-      <div className="ob-status" role={job.status === "failed" ? "alert" : "status"}>
-        <span className="ob-eyebrow">
+      <div className={statusClass} role={job.status === "failed" ? "alert" : "status"}>
+        <span className={statusLabelClass}>
           {t(job.status === "done" ? "onboarding.importFinished" : "onboarding.importStopped")}
         </span>
-        <p>{message}</p>
+        <p className={statusMessageClass}>{message}</p>
       </div>
     );
   }
@@ -187,19 +201,24 @@ function ImportStatus({
   } else return null;
   const pct = total ? Math.max(2, Math.round((done / total) * 100)) : 100;
   return (
-    <div className="ob-status" role="status">
-      <span className="ob-eyebrow">{label}</span>
-      <b>
+    <div className={statusClass} role="status">
+      <span className={statusLabelClass}>{label}</span>
+      <b className="tabular-nums">
         {num(done)}
-        {total > 0 && <span> {t("onboarding.ofTotal", { total: num(total) })}</span>}
+        {total > 0 && (
+          <span className="font-normal text-(--ob-subtle-ink)"> {t("onboarding.ofTotal", { total: num(total) })}</span>
+        )}
       </b>
-      <div className="ob-bar">
-        <div className="ob-bar-fill" style={{ width: `${pct}%` }} />
+      <div className={progressTrackClass}>
+        <div className="ob-bar-fill h-full bg-(--ob-blue)" style={{ width: `${pct}%` }} />
       </div>
-      {transfer && <p>{t("onboarding.keepOpen")}</p>}
+      {transfer && <p className={statusMessageClass}>{t("onboarding.keepOpen")}</p>}
     </div>
   );
 }
+
+const importRowClass = "flex items-center gap-2.5 [&>:first-child]:min-w-0 [&>:first-child]:flex-1";
+const importLabelClass = `${eyebrowClass} text-site-ink-2`;
 
 function ImportForm({
   busy,
@@ -229,11 +248,11 @@ function ImportForm({
     if (user.trim()) onLastfm(user.trim());
   };
   return (
-    <form className="ob-import" onSubmit={submit}>
-      <label className="ob-eyebrow" htmlFor="onboarding-lastfm-username">
+    <form className="ob-import mt-6 grid gap-2 bg-site-card p-5 text-site-ink" onSubmit={submit}>
+      <label className={importLabelClass} htmlFor="onboarding-lastfm-username">
         {t("onboarding.lastfmUsername")}
       </label>
-      <div className="ob-import-row">
+      <div className={importRowClass}>
         <Input
           id="onboarding-lastfm-username"
           value={user}
@@ -247,9 +266,9 @@ function ImportForm({
           {t("onboarding.importAction")}
         </Button>
       </div>
-      <span className="ob-eyebrow">{t("onboarding.orFromFile")}</span>
-      <div className="ob-import-row">
-        <p>{t("player.importFileFormats")}</p>
+      <span className={`${importLabelClass} mt-3.5`}>{t("onboarding.orFromFile")}</span>
+      <div className={importRowClass}>
+        <p className="m-0 text-[15px] text-site-ink-2">{t("player.importFileFormats")}</p>
         {!selection && (
           <Button kind="btn ghost" type="button" disabled={busy} onClick={() => file.current?.click()}>
             {t("onboarding.chooseFile")}
@@ -285,7 +304,7 @@ function ImportForm({
             onUpdate={(settings) => onFile(selection.file, settings)}
             onDirty={onPreviewDirty}
           />
-          <div className="ob-import-row">
+          <div className={importRowClass}>
             <Button
               kind="btn"
               type="button"
@@ -338,10 +357,10 @@ export default function ImportStep({
   return (
     <Stage leaving={leaving}>
       <Rise i={0}>
-        <h2 className="ob-title">{t("onboarding.importTitle")}</h2>
+        <h2 className={titleClass}>{t("onboarding.importTitle")}</h2>
       </Rise>
       <Rise i={1}>
-        <p className="ob-lede">{t("onboarding.importBody")}</p>
+        <p className={ledeClass}>{t("onboarding.importBody")}</p>
       </Rise>
       <Rise i={2}>
         <ImportForm
@@ -360,8 +379,8 @@ export default function ImportStep({
         {importer.action.note}
         {recovery}
       </Rise>
-      <Rise i={3} className="ob-actions">
-        <Button kind="btn outline-invert" type="button" onClick={onNext} disabled={importer.action.busy}>
+      <Rise i={3} className={actionsClass}>
+        <Button kind={outlineButtonKind} type="button" onClick={onNext} disabled={importer.action.busy}>
           {t("onboarding.later")}
         </Button>
       </Rise>

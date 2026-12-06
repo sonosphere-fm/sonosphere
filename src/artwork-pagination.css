@@ -1,0 +1,14 @@
+@layer components {
+  .astryx-pagination .astryx-button {
+    border: 0;
+    @apply rounded-none;
+    letter-spacing: 0;
+  }
+  .astryx-pagination .astryx-button:hover {
+    background: var(--panel);
+  }
+  .astryx-pagination .astryx-button[aria-current="page"] {
+    background: var(--ink);
+    @apply text-site-bg;
+  }
+}

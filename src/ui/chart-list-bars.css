@@ -1,0 +1,10 @@
+@layer components {
+  .bar > span {
+    background: #fbe4e2;
+    border-inline-start: 0;
+    @apply min-w-[0];
+  }
+  .chartlist tr:not(:first-child) .c-bar em {
+    @apply hidden;
+  }
+}

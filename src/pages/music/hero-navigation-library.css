@@ -1,0 +1,28 @@
+@layer components {
+  .hero-tabs .tabs {
+    @apply gap-[4px] [border:0];
+  }
+  .hero-tabs .tabs a {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ece7db;
+    @apply [border:0];
+  }
+  .hero-tabs .tabs a:hover {
+    @apply [background:var(--sun)];
+    @apply text-site-on-sun [border:0];
+  }
+  .hero-tabs .tabs a.active {
+    @apply [background:var(--bg)];
+    @apply text-site-ink [border:0];
+  }
+  .hero .chip {
+    @apply [background:none];
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #fff;
+  }
+  .hero .chip:hover {
+    @apply [background:var(--sun)];
+    border-color: var(--sun);
+    @apply text-site-on-sun;
+  }
+}

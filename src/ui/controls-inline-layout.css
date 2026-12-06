@@ -1,0 +1,16 @@
+@layer components {
+  .inline-form {
+    @apply flex gap-[8px];
+    @apply items-center;
+    @apply flex-wrap;
+    @apply [margin:10px_0];
+  }
+  .row {
+    @apply flex gap-[10px];
+    @apply items-center;
+    @apply flex-wrap;
+  }
+  .row.between {
+    @apply justify-between;
+  }
+}

@@ -1,0 +1,35 @@
+@layer components {
+  .native-input:focus {
+    outline: 2px solid var(--accent);
+    @apply outline-offset-[-1px];
+    @apply border-site-accent;
+  }
+  input[type="checkbox"] {
+    @apply accent-site-accent;
+  }
+  input[type="checkbox"]:not(:has(~ span .astryx-checkbox-indicator)) {
+    @apply w-[16px];
+    @apply h-[16px];
+  }
+  input[type="file"] {
+    @apply w-full p-[6px];
+    background: var(--card);
+    @apply cursor-pointer;
+  }
+  input[type="file"]::file-selector-button {
+    @apply h-[32px];
+    @apply me-[12px] [padding:0_16px];
+    border: 0;
+    background: var(--fill);
+    @apply text-site-ink;
+    font: inherit;
+    @apply text-[13px] [font-weight:600] [letter-spacing:0.06em] uppercase;
+    @apply cursor-pointer;
+  }
+  input[type="file"]::file-selector-button:hover {
+    background: var(--fill-hover);
+  }
+  .select {
+    @apply [padding:6px_8px] [font-weight:500];
+  }
+}

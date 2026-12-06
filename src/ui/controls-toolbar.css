@@ -1,0 +1,11 @@
+@layer components {
+  .toolbar {
+    @apply flex items-center justify-between gap-[14px];
+    @apply flex-wrap;
+    @apply mb-[14px];
+  }
+  .toolbar .page-title,
+  .toolbar .tabs {
+    @apply mb-[0];
+  }
+}

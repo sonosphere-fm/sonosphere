@@ -1,0 +1,126 @@
+.cos-pixel-letter {
+  @apply relative inline-block;
+}
+.cos-pixel-letter > span {
+  @apply inline-block;
+}
+.cos-pixel-letter > i {
+  @apply absolute inset-[22%_0] opacity-0;
+  background: var(--pixel-color);
+  clip-path: polygon(
+    0 20%,
+    33% 20%,
+    33% 0,
+    67% 0,
+    67% 20%,
+    100% 20%,
+    100% 60%,
+    67% 60%,
+    67% 100%,
+    33% 100%,
+    33% 80%,
+    0 80%
+  );
+}
+[data-name-fx="pixel-mixtape"] .cos-pixel-letter > i {
+  clip-path: polygon(
+    0 0,
+    40% 0,
+    40% 20%,
+    60% 20%,
+    60% 0,
+    100% 0,
+    100% 55%,
+    80% 55%,
+    80% 75%,
+    60% 75%,
+    60% 100%,
+    40% 100%,
+    40% 75%,
+    20% 75%,
+    20% 55%,
+    0 55%
+  );
+}
+[data-name-fx="pixel-arcade"] .cos-pixel-letter > i {
+  clip-path: polygon(
+    36% 0,
+    100% 0,
+    100% 24%,
+    64% 24%,
+    64% 44%,
+    88% 44%,
+    88% 64%,
+    58% 64%,
+    58% 83%,
+    32% 83%,
+    32% 100%,
+    5% 100%,
+    5% 68%,
+    30% 68%,
+    30% 41%,
+    12% 41%,
+    12% 20%,
+    36% 20%
+  );
+}
+[data-name-fx="pixel-mixtape"] {
+  --pixel-color: light-dark(#af3858, #f27683);
+  --pixel-y: -0.2em;
+  --pixel-x: 0em;
+}
+[data-name-fx="pixel-orbit"] {
+  --pixel-color: light-dark(#4056b3, #aabaff);
+  --pixel-y: 0em;
+  --pixel-x: 0.17em;
+}
+[data-name-fx="pixel-garden"] {
+  --pixel-color: light-dark(#316c44, #74cb8f);
+  --pixel-y: -0.29em;
+  --pixel-x: 0em;
+}
+[data-name-fx="pixel-arcade"] {
+  --pixel-color: light-dark(#9b36ae, #ed80f4);
+  --pixel-y: 0.12em;
+  --pixel-x: -0.15em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-cos-hidden]) .profile-theme[data-effects-active="on"] .hero-name .cos-pixel-letter > span,
+  :root:not([data-cos-hidden]) .cos-item-main:is(:hover, :focus-visible) .cos-pixel-letter > span {
+    animation: cos-pixel-resolve 4.4s steps(5) infinite;
+    animation-delay: calc(var(--letter) * 48ms);
+  }
+  :root:not([data-cos-hidden]) .profile-theme[data-effects-active="on"] .hero-name .cos-pixel-letter > i,
+  :root:not([data-cos-hidden]) .cos-item-main:is(:hover, :focus-visible) .cos-pixel-letter > i {
+    animation: cos-pixel-fragments 4.4s steps(5) infinite;
+    animation-delay: calc(var(--letter) * 48ms);
+  }
+}
+@keyframes cos-pixel-resolve {
+  0%,
+  7%,
+  32%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  13%,
+  21% {
+    opacity: 0.08;
+    transform: translate(var(--pixel-x), var(--pixel-y));
+  }
+}
+@keyframes cos-pixel-fragments {
+  0%,
+  7%,
+  32%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  13%,
+  21% {
+    opacity: 1;
+    transform: translate(var(--pixel-x), var(--pixel-y));
+  }
+}

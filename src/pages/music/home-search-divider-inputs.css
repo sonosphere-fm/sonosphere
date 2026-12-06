@@ -1,0 +1,24 @@
+@layer components {
+  .home-page .cols > .main,
+  .search-page .cols > .main {
+    border-top: 0;
+    @apply relative;
+  }
+  .home-page .cols > .main::before,
+  .search-page .cols > .main::before {
+    content: "";
+    @apply absolute top-[0] inset-x-[0];
+    border-top: 1px solid;
+    border-image: linear-gradient(var(--line), var(--line)) 1 / 1px 0 0 / 0 0 0 100vw;
+    @apply pointer-events-none;
+  }
+  [dir="rtl"] :is(.home-page, .search-page) .cols > .main::before {
+    border-image-outset: 0 100vw 0 0;
+  }
+  @media (max-width: 900px) {
+    .home-page .cols > .main::before,
+    .search-page .cols > .main::before {
+      @apply hidden;
+    }
+  }
+}

@@ -129,7 +129,7 @@ function SpotifySetup({
           ),
         })}
       </p>
-      <ol className="steps">
+      <ol className="mb-[18px] mt-0 list-decimal ps-[22px] [&>li]:my-[8px] [&>li]:leading-[1.5] [&>li::marker]:font-bold [&>li::marker]:text-site-muted">
         <li>
           {tx("settings.spotifyStep1", {
             dashboard: (
@@ -145,8 +145,10 @@ function SpotifySetup({
             redirect: <b>{t("settings.spotifyRedirectUris")}</b>,
             add: <b>{t("settings.spotifyAdd")}</b>,
           })}
-          <span className="copy-row">
-            <code onClick={selectContents}>{redirectUri}</code>
+          <span className="mt-[6px] flex flex-wrap items-center gap-[8px]">
+            <code className="wrap-anywhere bg-(--fill) px-[8px] py-[4px]" onClick={selectContents}>
+              {redirectUri}
+            </code>
             <Button kind="btn ghost small" type="button" onClick={copy}>
               {copied ? t("settings.copied") : t("settings.copy")}
             </Button>
@@ -482,7 +484,7 @@ function SpotifySettings() {
           !d.enabled ? (
             <p className="muted">{t("settings.spotifyDisabled")}</p>
           ) : (
-            <div className="spotify">
+            <div className="[&_p]:[margin:0_0_10px] [&_.row]:mt-[16px] [&_.row]:gap-[10px] [&_.form]:mb-[14px]">
               {outcome && !(outcome.ok && d.link?.broken) && (
                 <p className={outcome.ok ? "form-ok" : "form-error"}>{t(outcome.text)}</p>
               )}
@@ -788,16 +790,21 @@ function Service({
     if (open) setShown(true);
   }, [open]);
   return (
-    <div id={id} ref={cardRef} className={`card service${shown ? " open" : ""}`}>
-      <button type="button" className="service-head" aria-expanded={shown} onClick={() => setShown((v) => !v)}>
-        <span className="service-name">
+    <div id={id} ref={cardRef} className={`card service p-0${shown ? " open" : ""}`}>
+      <button
+        type="button"
+        className="service-head flex w-full cursor-pointer items-center gap-[12px] border-0 bg-none px-[18px] py-[14px] text-start text-inherit [font:inherit] hover:bg-(--accent-faint) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-site-link [&>svg]:text-site-muted [&>svg]:transition-transform [&>svg]:duration-150 aria-expanded:[&>svg]:[transform:rotate(180deg)]"
+        aria-expanded={shown}
+        onClick={() => setShown((v) => !v)}
+      >
+        <span className="flex flex-1 flex-col gap-[2px]">
           <b>{name}</b>
           <span className="muted small">{blurb}</span>
         </span>
         {badge}
         <ChevDownIcon />
       </button>
-      {shown && <div className="service-body">{children}</div>}
+      {shown && <div className="service-body [padding:4px_18px_18px]">{children}</div>}
     </div>
   );
 }
@@ -828,8 +835,8 @@ function ConnectedSession({
     });
   };
   return (
-    <li>
-      <div className="grow">
+    <li className="flex items-center gap-[14px] border-b-0 bg-site-panel px-[18px] py-[14px] not-first:mt-[8px]">
+      <div className="flex min-w-0 grow flex-col items-start gap-[2px] wrap-anywhere">
         <b>{displayLabel || session.app}</b>
         {displayLabel && <span className="muted small">{session.app}</span>}
         <span className="muted small">
@@ -842,7 +849,7 @@ function ConnectedSession({
             {t("settings.editSessionLabel")}
           </Button>
         ) : (
-          <form className="form" onSubmit={rename}>
+          <form className="form mt-[8px] w-full" onSubmit={rename}>
             <label>
               {t("settings.sessionLabel")}
               <Input value={label} maxLength={SESSION_LABEL_MAX} onChange={(e) => setLabel(e.target.value)} />
@@ -886,6 +893,12 @@ const SessionsList = memo(function SessionsList({
   return <ul className="plain connected-apps">{rows}</ul>;
 });
 
+const applicationDetails = "api-app group [&>:not(summary,p)]:[margin-inline:42px_18px]";
+const applicationSummary =
+  "flex cursor-pointer list-none items-center gap-[10px] px-[18px] py-[14px] hover:bg-(--fill-hover) [&::-webkit-details-marker]:hidden [&>svg]:size-[14px] [&>svg]:flex-none [&>svg]:text-site-muted [&>svg]:transition-transform [&>svg]:duration-150 group-open:[&>svg]:[transform:rotate(90deg)]";
+const applicationKeys =
+  "keys grid grid-cols-[auto_1fr] gap-x-[12px] gap-y-[4px] text-[14px] [&>dd]:m-0 [&>dd]:wrap-anywhere [&>dt]:text-site-muted";
+
 const ApiAppsList = memo(function ApiAppsList({
   items,
   adding,
@@ -903,14 +916,14 @@ const ApiAppsList = memo(function ApiAppsList({
     () =>
       items.map((a) => (
         <li key={a.id}>
-          <details className="api-app">
-            <summary>
+          <details className={applicationDetails}>
+            <summary className={applicationSummary}>
               <ChevronIcon />
               <b>{a.name}</b>
               <span className="muted small">{a.apiKey.slice(0, 8)}…</span>
             </summary>
-            {a.description && <p className="muted small">{a.description}</p>}
-            <dl className="keys">
+            {a.description && <p className="muted small mb-[6px] mt-0">{a.description}</p>}
+            <dl className={`${applicationKeys} mb-[10px] mt-[8px] items-center`}>
               <dt>{t("settings.apiKey")}</dt>
               <dd>
                 <code>{a.apiKey}</code>
@@ -924,7 +937,7 @@ const ApiAppsList = memo(function ApiAppsList({
                 <CallbackField app={a} onSaved={onCreated} />
               </dd>
             </dl>
-            <Button kind="link small" onClick={() => onDelete(a)}>
+            <Button kind="link small mb-[16px]" onClick={() => onDelete(a)}>
               {t("settings.deleteApiAccount")}
             </Button>
           </details>
@@ -935,11 +948,11 @@ const ApiAppsList = memo(function ApiAppsList({
   return (
     <>
       {!items.length && <p className="muted">{t("settings.noApiAccounts")}</p>}
-      <ul className="plain api-apps">
+      <ul className="plain api-apps mb-[20px] [&>li]:border-b-0 [&>li]:bg-site-panel [&>li]:p-0 [&>li+li]:mt-[8px]">
         {rows}
         <li>
-          <details className="api-app" onToggle={(e) => onAddingChange(e.currentTarget.open)}>
-            <summary>
+          <details className={applicationDetails} onToggle={(e) => onAddingChange(e.currentTarget.open)}>
+            <summary className={applicationSummary}>
               <ChevronIcon />
               <b>{t("settings.newApiAccount")}</b>
             </summary>
@@ -995,27 +1008,33 @@ export function AppSettings() {
         </p>
       )}
       <Section title={t("settings.streamingServices")}>
-        <div className="services">
+        <div className="[&>.service+.service]:mt-[-1.5px]">
           <MusicServerSettings />
           <SpotifySettings />
           <DiscordSettings />
         </div>
       </Section>
       <Section title={t("settings.connectedApplications")} sectionRef={appsRef}>
-        <div id="scrobblers" className="connect-card">
-          <p>{t("settings.customServerIntro")}</p>
-          <div className="connect-method">
+        <div
+          id="scrobblers"
+          className="mb-[16px] flex flex-col items-start gap-[14px] bg-site-panel px-[24px] py-[22px]"
+        >
+          <p className="m-0 text-site-ink-2">{t("settings.customServerIntro")}</p>
+          <div className="flex flex-col gap-[6px] self-stretch">
             <CopyField label={t("settings.lastfmServerUrl")} value={`${window.location.origin}/2.0/`} />
             <span className="muted small">{t("settings.lastfmServerHint")}</span>
           </div>
-          <div className="connect-method">
+          <div className="flex flex-col gap-[6px] self-stretch">
             <CopyField label={t("settings.listenbrainzServerUrl")} value={window.location.origin} />
             <span className="muted small">{t("settings.listenbrainzServerHint")}</span>
           </div>
           <Suspense fallback={<Spinner />}>
             <NewToken onCreated={q.reload} />
           </Suspense>
-          <Link className="connect-more" to="/help#pano-scrobbler">
+          <Link
+            className="mt-auto inline-flex items-center gap-[6px] font-semibold text-site-link"
+            to="/help#pano-scrobbler"
+          >
             {t("settings.setupDetails")} <Arrow />
           </Link>
           <Relay onCreated={q.reload} />
@@ -1046,6 +1065,10 @@ export function AppSettings() {
   );
 }
 
+const tokenForm = "flex flex-col items-start gap-[12px]";
+const tokenReveal =
+  "flex flex-col gap-[8px] self-stretch bg-(--accent-faint) p-[14px] [&>p]:m-0 [&>p]:text-[13px] [&>p]:text-site-ink-2";
+
 function NewToken({ onCreated }: { onCreated: () => void }) {
   const act = useAction();
   const robot = useTurnstile("listentoken");
@@ -1061,14 +1084,14 @@ function NewToken({ onCreated }: { onCreated: () => void }) {
 
   if (token) {
     return (
-      <div className="token-reveal">
+      <div className={tokenReveal}>
         <CopyField label={t("settings.yourToken")} value={token} />
         <p>{t("settings.tokenOnce")}</p>
       </div>
     );
   }
   return (
-    <div className="new-token">
+    <div className={tokenForm}>
       <TokenLabel value={label} onChange={setLabel} />
       {robot.view}
       {act.note}
@@ -1083,12 +1106,12 @@ function Relay({ onCreated }: { onCreated: () => void }) {
   const [opened, setOpened] = useState(false);
   return (
     <details
-      className="relay"
+      className="group self-stretch border-t border-site-line pt-[14px] [&>p]:[margin:12px_0_0] [&>p]:text-site-ink-2"
       onToggle={(e) => {
         if (e.currentTarget.open) setOpened(true);
       }}
     >
-      <summary>
+      <summary className="inline-flex cursor-pointer list-none items-center gap-[6px] text-[13px] font-semibold text-site-muted [&::-webkit-details-marker]:hidden group-open:[&>.ico]:[transform:rotate(180deg)]">
         {t("settings.relayTitle")}
         <ChevDownIcon />
       </summary>
@@ -1117,7 +1140,7 @@ function RelayDeliveryStatus() {
       <p className="muted small">{t("settings.relayDeliveryHint")}</p>
       <Async q={q}>
         {(status) => (
-          <dl className="keys">
+          <dl className={`${applicationKeys} mt-[8px]`}>
             <dt>{t("settings.relayDeliveryQueued")}</dt>
             <dd>{num(status.queued)}</dd>
             <dt>{t("settings.relayDeliveryRetrying")}</dt>
@@ -1151,7 +1174,7 @@ function RelayLink({ onCreated }: { onCreated: () => void }) {
   if (token) {
     const base = `${window.location.origin}/relay/${token}`;
     return (
-      <div className="token-reveal">
+      <div className={`${tokenReveal} mt-[14px]`}>
         <CopyField label={t("settings.lastfmRelayUrl")} value={`${base}/2.0/`} />
         <CopyField label={t("settings.listenbrainzRelayUrl")} value={`${base}/1/`} />
         <p>{t("settings.tokenOnce")}</p>
@@ -1160,7 +1183,7 @@ function RelayLink({ onCreated }: { onCreated: () => void }) {
     );
   }
   return (
-    <div className="new-token">
+    <div className={`${tokenForm} mt-[14px]`}>
       <TokenLabel value={label} onChange={setLabel} />
       {robot.view}
       {act.note}
@@ -1173,7 +1196,7 @@ function RelayLink({ onCreated }: { onCreated: () => void }) {
 
 function TokenLabel({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
-    <label>
+    <label className="grid gap-[4px]">
       {t("settings.sessionLabelOptional")}
       <Input value={value} maxLength={SESSION_LABEL_MAX} onChange={(e) => onChange(e.target.value)} />
     </label>
@@ -1197,7 +1220,7 @@ function NewApp({ onCreated }: { onCreated: () => void }) {
   };
 
   return (
-    <form className="form new-app" onSubmit={create}>
+    <form className="form items-stretch [padding:4px_0_20px]" onSubmit={create}>
       <label>
         {t("settings.applicationName")}
         <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required maxLength={60} />
@@ -1218,7 +1241,7 @@ function NewApp({ onCreated }: { onCreated: () => void }) {
       <p className="muted small">{tx("settings.callbackHint", { param: <code>?token=</code> })}</p>
       {robot.view}
       {act.note}
-      <Button kind="btn" loading={act.busy}>
+      <Button kind="btn self-start" loading={act.busy}>
         {t("settings.createApiAccount")}
       </Button>
     </form>
@@ -1240,7 +1263,10 @@ function CallbackField({ app, onSaved }: { app: ApiApp; onSaved: () => void }) {
   };
 
   return (
-    <form className="callback-field" onSubmit={submit}>
+    <form
+      className="flex max-w-[520px] flex-wrap items-center gap-[8px] [&_.astryx-text-input]:h-[32px] [&_.astryx-text-input]:min-h-[32px] [&_.astryx-text-input]:min-w-[200px] [&_.astryx-text-input]:flex-1 [&_input]:h-[32px] [&_input]:min-h-[32px] [&_input]:py-0 [&_input]:text-[14px]"
+      onSubmit={submit}
+    >
       <Input
         value={v}
         onChange={(e) => setV(e.target.value)}
@@ -1249,7 +1275,7 @@ function CallbackField({ app, onSaved }: { app: ApiApp; onSaved: () => void }) {
         aria-label={t("settings.callbackUrl")}
       />
       {v.trim() !== saved && (
-        <Button kind="btn small" loading={act.busy}>
+        <Button kind="btn small h-[32px] min-h-[32px] py-0" loading={act.busy}>
           {t("settings.save")}
         </Button>
       )}

@@ -1,0 +1,24 @@
+@layer components {
+  .ico {
+    @apply w-[1em] h-[1em] flex-none inline-block align-[-0.125em];
+  }
+  .astryx-button .ico {
+    @apply align-middle;
+  }
+  .astryx-button > span > span {
+    @apply inline-flex items-center gap-[6px];
+  }
+  .bare.love {
+    @apply text-[20px];
+  }
+  .play-btn .ico {
+    @apply w-[12px] h-[12px];
+  }
+  .more .ico,
+  p .ico {
+    @apply align-[-0.15em];
+  }
+  .arrow .ico {
+    @apply w-[0.85em] h-[0.85em] [margin:0_0.3em] align-[-0.1em];
+  }
+}

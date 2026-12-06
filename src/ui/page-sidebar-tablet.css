@@ -1,0 +1,17 @@
+@layer components {
+  @media (max-width: 900px) {
+    .cols > .side {
+      @apply grid;
+      @apply grid-cols-2;
+      @apply gap-x-[28px];
+      align-items: start;
+    }
+    .cols > .side > :not(.section) {
+      @apply col-span-full;
+    }
+    .cols > .side > .section {
+      @apply mb-[24px];
+      @apply min-w-[0];
+    }
+  }
+}

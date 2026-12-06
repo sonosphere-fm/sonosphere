@@ -1,0 +1,14 @@
+@layer components {
+  .inline-form:has(.astryx-text-input) > .astryx-button.astryx-button {
+    @apply min-h-[40px] px-[16px];
+  }
+  .inline-form > .check {
+    @apply items-center gap-[8px];
+    @apply ms-[10px] [line-height:24px];
+  }
+  @media (max-width: 640px) {
+    .inline-form > .check {
+      @apply ms-[0];
+    }
+  }
+}

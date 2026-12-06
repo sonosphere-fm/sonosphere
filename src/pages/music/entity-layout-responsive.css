@@ -1,0 +1,60 @@
+@layer components {
+  @media (max-width: 900px) {
+    .mpage .cols {
+      @apply grid-cols-[minmax(0,1fr)] gap-[0];
+    }
+    .mpage .side {
+      border-top: 4px solid var(--panel);
+      @apply pt-[26px];
+    }
+  }
+  @media (max-width: 700px) {
+    .mhero-img {
+      @apply w-full;
+      -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+      mask-image: linear-gradient(to bottom, #000 40%, transparent);
+    }
+    /* the text sits right on the picture here */
+    .mhero-img::after {
+      background: rgb(0 0 0 / calc(var(--mhero-shade, 0) * 1.4));
+    }
+    .mhero-open {
+      @apply hidden;
+    }
+    .mpage .section-head h2 {
+      @apply text-[20px];
+    }
+    .mpage .main > .section {
+      padding: 20px 0 22px;
+    }
+    .cardgrid.below[data-cols="4"] {
+      @apply grid-cols-2;
+    }
+    .cardgrid.below[data-cols="6"] {
+      @apply grid-cols-3;
+    }
+    .listeners2 .userlist {
+      @apply grid-cols-[minmax(0,1fr)];
+    }
+  }
+  @media (max-width: 900px) {
+    .mpage .side > .section:has(.cardgrid.below .mcard.artist) {
+      @apply hidden;
+    }
+  }
+  .mpage .state.empty .mascot {
+    @apply hidden;
+  }
+  .mpage .state.empty {
+    background: none;
+    padding: 4px 0 0;
+    @apply text-start text-[15px];
+  }
+  .listeners2 .userlist li {
+    border-bottom: 0;
+    padding: 6px 0;
+  }
+  .mpage .main > .section:last-child {
+    @apply pb-[0];
+  }
+}

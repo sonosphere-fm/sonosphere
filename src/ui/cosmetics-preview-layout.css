@@ -1,0 +1,10 @@
+.cos-preview {
+  @apply flex;
+  @apply items-center;
+  @apply gap-[18px];
+  @apply min-h-[160px];
+  @apply p-[36px_28px];
+  @apply rounded-none;
+  @apply overflow-hidden;
+  background: transparent;
+}

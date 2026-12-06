@@ -93,6 +93,9 @@ function decisionCopy(r: StaffReport, action: Decision) {
 }
 
 const PILL = "text-[12px] font-semibold text-site-accent-dark";
+const REPORT_QUOTE =
+  "mx-0 my-[10px] max-h-[220px] overflow-auto border-s-[3px] border-solid border-[var(--line)] " +
+  "bg-[light-dark(#f6f3ee,#121636)] px-[14px] py-[10px] wrap-anywhere";
 const AUTHOR_LINE: Record<string, AdminKey> = {
   user: "admin.authorAccount",
   image: "admin.authorUploaded",
@@ -111,14 +114,17 @@ function Timeline({ id }: { id: number }) {
   return (
     <Async q={q}>
       {({ events }) => (
-        <ol className="report-timeline small">
+        <ol className="small m-0 mt-[6px] list-decimal ps-[24px] wrap-anywhere">
           {events.map((event) => (
-            <li key={event.kind === "audit" ? event.id : event.kind}>
+            <li
+              key={event.kind === "audit" ? event.id : event.kind}
+              className="border-t border-solid border-[var(--line)] py-[6px]"
+            >
               <b>{timelineLabel(event)}</b>
               {" · "}
               <time dateTime={new Date(event.at * 1000).toISOString()}>{dateTime(event.at)}</time>
               {event.actor && <> · {t("admin.timelineActor", { name: event.actor })}</>}
-              {event.note && <p className="report-timeline-note">{event.note}</p>}
+              {event.note && <p className="whitespace-pre-wrap">{event.note}</p>}
             </li>
           ))}
         </ol>
@@ -278,7 +284,7 @@ export function Reports() {
               {d.items.length === 0 && (
                 <Empty>{status === "open" ? t("admin.nothingWaiting") : t("admin.noReportsMatch")}</Empty>
               )}
-              <ul className="reports [&>li]:py-[14px] [&>li]:px-3">
+              <ul className="m-0 list-none p-0 [&_.row]:mt-[10px] [&_p]:mx-0 [&_p]:my-[6px]">
                 {d.items.map((r) => {
                   const dm = r.type === "dm" || r.type === "group";
                   const automatic = r.reason === "listening";
@@ -291,7 +297,10 @@ export function Reports() {
                   if (r.authorBanned) authorState = <span className="muted"> {t("admin.bannedParen")}</span>;
                   else if (r.authorSuspended) authorState = <span className="muted"> {t("admin.suspendedParen")}</span>;
                   return (
-                    <li key={r.id} className={picked.has(r.id) ? PICKED_BG : ""}>
+                    <li
+                      key={r.id}
+                      className={`border-b border-solid border-[var(--line)] px-3 py-[14px] ${picked.has(r.id) ? PICKED_BG : ""}`}
+                    >
                       <div className="row gap-2">
                         {r.status === "open" && (
                           <Input
@@ -312,7 +321,12 @@ export function Reports() {
                         )}
                       </div>
                       {r.type === "image" && (
-                        <img className="adm-report-image" src={imageUrl(r.text, "small")} alt="" loading="lazy" />
+                        <img
+                          className="mx-0 my-[8px] block max-h-[240px] max-w-[min(240px,100%)] rounded-[6px] object-contain"
+                          src={imageUrl(r.text, "small")}
+                          alt=""
+                          loading="lazy"
+                        />
                       )}
                       {r.duplicate && (
                         <p>
@@ -327,7 +341,7 @@ export function Reports() {
                         </p>
                       )}
                       {r.type !== "image" && !artist && (
-                        <blockquote className={dm ? "adm-dm-snap" : undefined}>
+                        <blockquote className={`${REPORT_QUOTE} ${dm ? "whitespace-pre-wrap" : "whitespace-pre-line"}`}>
                           {(automatic ? r.detail : r.text) || <span className="muted">{t("admin.emptyParen")}</span>}
                         </blockquote>
                       )}

@@ -1,0 +1,55 @@
+.cos-name-particles {
+  @apply hidden;
+}
+.hero-name .cos-name-particles {
+  @apply block;
+  @apply absolute;
+  @apply inset-[0px];
+  @apply pointer-events-none;
+  -webkit-text-fill-color: currentColor;
+}
+.cos-name-particles i {
+  @apply absolute;
+  left: calc(5% + var(--particle) * 11%);
+  top: calc(15% + mod(var(--particle) * 37, 70) * 1%);
+  @apply w-[0.12em];
+  @apply h-[0.12em];
+  @apply opacity-65;
+  animation-play-state: paused;
+}
+[data-name-fx="sparkle"] .cos-name-particles i {
+  background: light-dark(#a46c0b, #ffe7a1);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  @apply w-[0.24em];
+  @apply h-[0.24em];
+  filter: drop-shadow(0 0 1px #fff8) drop-shadow(0 0 3px #ffcf33aa);
+}
+[data-name-fx="frost"] .cos-name-particles i {
+  border: 1px solid light-dark(#367ca5, #d5f7ff);
+  box-shadow:
+    0 0 1px #fff,
+    0 0 4px #8bdfff99,
+    0 0 9px #8bdfff40;
+  rotate: 45deg;
+}
+[data-name-fx="fire"] .cos-name-particles i {
+  background: light-dark(#d35d1d, #ffb85c);
+  @apply rounded-[50%];
+  box-shadow:
+    0 0 1px #ffe2b0,
+    0 0 4px #ff7529aa,
+    0 0 10px #ff752944;
+  @apply top-[80%];
+}
+.profile-theme[data-effects-active="on"] .hero-name .cos-name-particles i {
+  animation: cos-sparkle-trail 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--particle) * -0.37s);
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="frost"] .cos-name-particles i {
+  animation-name: cos-snow-drift;
+  animation-duration: 4s;
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="fire"] .cos-name-particles i {
+  animation-name: cos-ember-rise;
+  animation-duration: 2s;
+}

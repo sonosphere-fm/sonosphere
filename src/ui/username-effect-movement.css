@@ -1,0 +1,58 @@
+[data-name-fx="bounce"] > span {
+  @apply inline-block whitespace-pre;
+}
+.cos-eq {
+  @apply hidden;
+}
+.hero-name [data-name-fx="eq"] {
+  @apply inline-block;
+}
+.hero-name .cos-eq {
+  @apply flex;
+  @apply absolute;
+  @apply bottom-[-0.15em];
+  @apply start-[0px];
+  @apply w-full;
+  @apply h-[0.12em];
+  @apply gap-[3px];
+  @apply pointer-events-none;
+}
+.cos-eq i {
+  background: currentColor;
+  @apply flex-1;
+  transform-origin: bottom;
+  transform: scaleY(0.5);
+}
+.profile-theme[data-effects-active="on"]
+  .hero-name
+  :is([data-name-fx="rainbow"], [data-name-fx="wave"], [data-name-fx="chrome"]) {
+  animation: cos-gradient 6s linear infinite;
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="glitch"] {
+  animation: cos-glitch 7s steps(1) infinite;
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="neon"] {
+  animation: cos-neon-flicker 5s linear infinite;
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="bounce"] > span {
+  animation: cos-hop 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--letter) * 90ms);
+}
+.profile-theme[data-effects-active="on"][data-now-playing="on"] .cos-eq i {
+  animation: cos-equalize 1.3s ease-in-out infinite;
+  animation-delay: calc(var(--bar-index) * -170ms);
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="typewriter"] {
+  @apply inline-block;
+  animation: cos-type 1.5s steps(16) 1;
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="frost"] {
+  animation: cos-ice-shimmer 4s ease-in-out infinite;
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="fire"] {
+  animation: cos-fire-glow 2s ease-in-out infinite alternate;
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="chrome"] {
+  background-size: 100% 300%;
+  animation: cos-chrome-sweep 4s ease-in-out infinite;
+}

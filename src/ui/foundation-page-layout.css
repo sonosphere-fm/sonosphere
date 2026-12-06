@@ -1,0 +1,19 @@
+@layer components {
+  .wrap {
+    @apply w-full max-w-[1180px];
+    @apply m-[0_auto] p-[0_20px];
+  }
+  .page {
+    @apply pt-[24px] pb-[48px];
+  }
+  .narrow {
+    @apply max-w-[560px];
+  }
+  .narrow-col:not(:has(> .state)) {
+    @apply max-w-[640px];
+  }
+  .page-title {
+    @apply text-[34px];
+    @apply mb-[18px];
+  }
+}

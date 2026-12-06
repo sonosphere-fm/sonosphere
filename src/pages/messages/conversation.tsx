@@ -213,12 +213,12 @@ export function Conversation({ id, back }: { id: number; back: string }) {
   let footer;
   if (thread.incoming) {
     footer = (
-      <div className="dm-request">
-        <p>
+      <div className="dm-request bg-(--accent-tint) px-[18px] pt-[14px] pb-[16px]">
+        <p className="m-0 mb-[10px]">
           <b>{tx("messages.wantsToMessage", { name: <Username user={other} /> })}</b>{" "}
           <span className="muted">{t("messages.wontKnow")}</span>
         </p>
-        <div className="dm-request-actions">
+        <div className="flex flex-wrap gap-[8px]">
           <Button
             kind="btn"
             type="button"

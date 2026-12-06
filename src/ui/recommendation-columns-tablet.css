@@ -1,0 +1,9 @@
+@layer components {
+  @media (min-width: 601px) and (max-width: 900px) {
+    .recs,
+    .recs.four {
+      @apply columns-3;
+      @apply gap-x-[16px];
+    }
+  }
+}

@@ -1,0 +1,5 @@
+@layer components {
+  .astryx-selector :focus-visible {
+    @apply [outline:0];
+  }
+}

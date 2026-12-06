@@ -1,0 +1,58 @@
+@layer components {
+  a {
+    @apply text-inherit;
+    text-decoration: none;
+  }
+  a:hover {
+    @apply text-site-link;
+  }
+  p a,
+  .prose a,
+  .state a,
+  li > a:only-child {
+    @apply text-site-link;
+  }
+  p a:hover,
+  .prose a:hover {
+    text-decoration: underline;
+  }
+  :is(.prose, .md, .state, p:not([class])) a:not(.astryx-button, .chip, .btn) {
+    text-decoration: underline;
+    @apply underline-offset-[2px];
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply m-[0] [font-weight:700];
+    @apply [line-height:1.15];
+  }
+  h2 {
+    @apply text-[22px];
+  }
+  h3 {
+    @apply text-[17px];
+    @apply mb-[8px];
+  }
+  h4 {
+    @apply text-[13px] uppercase;
+    @apply [letter-spacing:0.06em] text-site-muted;
+    @apply m-[14px_0_4px];
+  }
+  p {
+    @apply m-[0_0_12px];
+  }
+  code,
+  pre {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    @apply text-[13px] [background:var(--panel)];
+  }
+  code {
+    @apply p-[1px_5px];
+  }
+  pre {
+    @apply p-[14px];
+    @apply overflow-x-auto [line-height:1.5];
+    @apply m-[0_0_16px];
+  }
+}

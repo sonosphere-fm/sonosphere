@@ -1,0 +1,20 @@
+@layer components {
+  .chip {
+    @apply [background:none];
+    border: 1.5px solid var(--ink);
+    @apply [padding:2px_8px] text-[12px] [font-weight:500];
+    letter-spacing: 0.01em;
+    @apply text-site-ink;
+  }
+  .chip:hover {
+    @apply [background:var(--sun)];
+    border-color: var(--ink);
+    @apply text-site-on-sun;
+    text-decoration: none;
+  }
+  .badge {
+    @apply [background:var(--ink)];
+    @apply text-site-bg;
+    @apply [font-weight:500];
+  }
+}

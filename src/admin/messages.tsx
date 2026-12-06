@@ -65,7 +65,7 @@ function DmStatus({ s }: { s: string }) {
 
 function Pair({ users }: { users: DmPerson[] }) {
   return (
-    <span className="adm-pair">
+    <span className="adm-pair inline-flex flex-wrap items-center gap-[8px]">
       {users.map((u, i) => (
         <span key={u.id ?? i} className={WHO}>
           {i > 0 && <span className="muted small">{t("admin.and")}</span>}
@@ -461,7 +461,7 @@ export function Transcript() {
               <p className="muted small">{t("admin.openedReason", { ago: ago(data.openedAt), reason: data.reason })}</p>
               {flash.note}
               {more && (
-                <div className="adm-dm-more">
+                <div className="adm-dm-more flex justify-center [margin:0_0_12px]">
                   <Button kind="btn ghost small" type="button" loading={busy} onClick={() => loadOlder(msgs[0].id)}>
                     {t("admin.loadOlder")}
                   </Button>
@@ -478,7 +478,7 @@ export function Transcript() {
                     const deletedBy = m.bySender ? t("admin.theSender", { name }) : m.deletedBy || t("admin.staff");
                     return (
                       <li key={m.id} className={[m.deletedAt ? "gone" : "", side].join(" ")}>
-                        <div className="adm-dm-meta">
+                        <div className="adm-dm-meta flex flex-wrap items-center [gap:4px_10px] mb-[4px]">
                           {who?.username ? (
                             <Link className="strong" to={adminUrl(name)}>
                               {name}

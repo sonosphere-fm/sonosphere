@@ -1,0 +1,6 @@
+@layer components {
+  .methods ul li {
+    @apply [padding:3px_0];
+    border: 0;
+  }
+}

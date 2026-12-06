@@ -78,8 +78,8 @@ export function ConversationSearch({
 
   return (
     <Modal title={t("messages.searchConversation")} onClose={onClose}>
-      <div className="dm-search">
-        <form onSubmit={submit}>
+      <div className="grid gap-3 p-4">
+        <form className="grid grid-cols-[minmax(0,1fr)_auto] gap-2" onSubmit={submit}>
           <Input
             aria-label={t("messages.searchMessages")}
             placeholder={t("messages.searchMessages")}
@@ -108,14 +108,19 @@ export function ConversationSearch({
           </p>
         )}
         {!!result?.hits.length && (
-          <ul className="dm-search-results">
+          <ul className="m-0 max-h-[40vh] list-none overflow-y-auto p-0">
             {result.hits.map((hit) => (
               <li key={hit.id}>
-                <button type="button" disabled={busy} onClick={() => jump(hit)}>
+                <button
+                  type="button"
+                  className="grid w-full gap-1 border-t border-site-line p-2 text-start hover:bg-site-panel focus-visible:bg-site-panel"
+                  disabled={busy}
+                  onClick={() => jump(hit)}
+                >
                   <span className="muted small">
                     {hit.name ?? who(hit.from)} · {dateTime(hit.at)}
                   </span>
-                  <span className="dm-search-body">{hit.body}</span>
+                  <span className="wrap-anywhere whitespace-pre-wrap">{hit.body}</span>
                 </button>
               </li>
             ))}

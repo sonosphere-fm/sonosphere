@@ -1,0 +1,33 @@
+@layer components {
+  .adm-dm-open textarea {
+    @apply w-full;
+  }
+  .adm-dm {
+    list-style: none;
+    @apply m-[0] p-[0];
+    @apply flex flex-col gap-[6px];
+  }
+  .adm-dm li {
+    @apply [padding:10px_14px];
+    background: var(--panel);
+    @apply rounded-[4px];
+    @apply max-w-[88%];
+  }
+  .adm-dm li.hi {
+    @apply self-end;
+    background: var(--card);
+  }
+  .adm-dm li.gone {
+    background: light-dark(#fbeeee, #3a1e34);
+  }
+  .adm-dm-body {
+    @apply m-[0] whitespace-pre-wrap;
+    @apply wrap-anywhere;
+  }
+  .adm-dm li.gone .adm-dm-body {
+    color: light-dark(#6b5151, #d8b4c0);
+  }
+  .adm-dm-people li {
+    @apply flex-wrap;
+  }
+}

@@ -1,0 +1,10 @@
+@layer components {
+  .badge {
+    @apply inline-block;
+    background: var(--ink);
+    @apply text-site-bg;
+    @apply text-[11px] [font-weight:700] uppercase;
+    @apply [letter-spacing:0.05em];
+    @apply [padding:1px_6px];
+  }
+}

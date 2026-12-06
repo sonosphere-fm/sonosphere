@@ -1,10 +1,17 @@
-import onboardingCss from "./onboarding.css" with { type: "text" };
 import { lazy, Suspense, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { t } from "../i18n";
 import { TITLES, useAuth, useTitle } from "../lib";
+import importStepCss from "./onboarding/import-step.css" with { type: "text" };
+import partsCss from "./onboarding/parts.css" with { type: "text" };
 import { Stage, type Step } from "./onboarding/parts";
+import responsiveCss from "./onboarding/responsive.css" with { type: "text" };
+import scrobbleCss from "./onboarding/scrobble.css" with { type: "text" };
+import shellCss from "./onboarding/shell.css" with { type: "text" };
+import systemCss from "./onboarding/system.css" with { type: "text" };
 import { Sky, System } from "./onboarding/system";
+
+const onboardingCss = [shellCss, systemCss, partsCss, scrobbleCss, importStepCss, responsiveCss].join("\n");
 
 const Hello = lazy(() => import("./onboarding/hello"));
 const Origin = lazy(() => import("./onboarding/origin"));
@@ -94,7 +101,11 @@ export function Onboarding() {
 
   const at = order.indexOf(step);
   return (
-    <div className="ob" data-step={step} style={{ top }}>
+    <div
+      className="ob fixed inset-x-0 bottom-0 z-[90] isolate overflow-hidden bg-(--ob-blue) text-white [font:400_16px/1.45_var(--font)]"
+      data-step={step}
+      style={{ top }}
+    >
       <style href="onboarding" precedence="route">
         {onboardingCss}
       </style>
@@ -104,18 +115,20 @@ export function Onboarding() {
         <Suspense
           key={step}
           fallback={
-            <Stage leaving={leaving}>
+            <Stage leaving={leaving} step={step}>
               <p role="status">{t("common.loading")}</p>
             </Stage>
           }
         >
-          <Stage leaving={leaving}>{content}</Stage>
+          <Stage leaving={leaving} step={step}>
+            {content}
+          </Stage>
         </Suspense>
       )}
       {(step === "import" || importing) && (
         <Suspense
           fallback={
-            <Stage leaving={leaving}>
+            <Stage leaving={leaving} step={step}>
               <p role="status">{t("common.loading")}</p>
             </Stage>
           }
@@ -129,7 +142,7 @@ export function Onboarding() {
         </Suspense>
       )}
       <nav
-        className="ob-progress"
+        className="ob-progress absolute bottom-7 left-1/2 flex -translate-x-1/2 gap-1.5"
         role="progressbar"
         aria-label={`${t("onboarding.progress")}: ${at + 1}/${order.length}`}
         aria-valuemin={1}
@@ -137,11 +150,15 @@ export function Onboarding() {
         aria-valuenow={at + 1}
       >
         {order.map((s, i) => (
-          <span key={s} aria-hidden="true" className={i === at ? "on" : i < at ? "past" : ""} />
+          <span
+            key={s}
+            aria-hidden="true"
+            className={`h-[3px] w-6 ${i === at ? "on bg-(--ob-sun)" : i < at ? "past bg-white/75" : "bg-white/30"}`}
+          />
         ))}
       </nav>
       {step !== "done" && (
-        <Link className="ob-skip" to="/">
+        <Link className="ob-skip absolute top-[18px] right-(--ob-gutter) text-[15px] text-white no-underline" to="/">
           {t("onboarding.skip")}
         </Link>
       )}

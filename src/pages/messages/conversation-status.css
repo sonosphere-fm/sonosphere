@@ -1,0 +1,14 @@
+@layer components {
+  .dm-day {
+    @apply self-stretch text-center;
+    @apply [margin:10px_0_12px];
+  }
+  .dm-day span {
+    @apply text-[13px] text-site-muted;
+    background: var(--panel);
+    @apply [padding:2px_10px];
+  }
+  .dm-typing {
+    @apply [margin:10px_4px_0];
+  }
+}

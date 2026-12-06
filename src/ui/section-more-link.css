@@ -1,0 +1,5 @@
+@layer components {
+  .more-link .more {
+    @apply [font-weight:400];
+  }
+}

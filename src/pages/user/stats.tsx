@@ -35,6 +35,15 @@ function calendar(language: string) {
 
 const weekday = (d: string) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
 
+const pixelClass = "pixel block aspect-square rounded-[2px]";
+const pixelShades = [
+  "bg-[var(--fill)]",
+  "bg-[color-mix(in_oklab,var(--accent)_35%,var(--fill))]",
+  "bg-[color-mix(in_oklab,var(--accent)_60%,var(--fill))]",
+  "bg-[color-mix(in_oklab,var(--accent)_80%,var(--fill))]",
+  "bg-[var(--accent)]",
+];
+
 // Thresholds split the year's listening days into four equal-sized shades.
 function levels(days: DayCount[]) {
   const counts = days.map((d) => d.count).sort((a, b) => a - b);
@@ -69,16 +78,17 @@ const PixelGrid = memo(function PixelGrid({
       const date = day.toISOString().slice(0, 10);
       const count = counts.get(date) ?? 0;
       const place = { gridRow: 2 + ((lead + i) % 7), gridColumn: 2 + Math.floor((lead + i) / 7) };
-      if (date > today) return <span key={date} className="pixel future" style={place} />;
+      if (date > today) return <span key={date} className={`${pixelClass} future bg-transparent`} style={place} />;
       const tip = count
         ? t("user.pixelTip", { date: longDate.format(day), count })
         : t("user.pixelTipNone", { date: longDate.format(day) });
-      if (!count) return <span key={date} className="pixel" style={place} title={tip} />;
+      if (!count) return <span key={date} className={`${pixelClass} ${pixelShades[0]}`} style={place} title={tip} />;
+      const shade = level(count);
       return (
         <Link
           key={date}
-          className="pixel"
-          data-level={level(count)}
+          className={`${pixelClass} ${pixelShades[shade]} [&:hover]:brightness-[1.15]`}
+          data-level={shade}
           style={place}
           title={tip}
           aria-label={tip}
@@ -89,28 +99,35 @@ const PixelGrid = memo(function PixelGrid({
     return { jan1, lead, weeks: Math.ceil((lead + total) / 7), cells };
   }, [name, year, today, days, longDate]);
   return (
-    <div className="pixels-wrap">
-      <div className="pixels" style={{ gridTemplateColumns: `2.25rem repeat(${grid.weeks}, minmax(0, 1fr))` }}>
+    <div className="overflow-x-auto">
+      <div
+        className="pixels grid min-w-[640px] gap-[3px] text-[12px] text-site-muted"
+        style={{ gridTemplateColumns: `2.25rem repeat(${grid.weeks}, minmax(0, 1fr))` }}
+      >
         {months.map((m, i) => (
           <span
             key={m}
-            className="pixels-month"
+            className="pixels-month row-[1] whitespace-nowrap"
             style={{ gridColumn: 2 + Math.floor((grid.lead + (Date.UTC(year, i, 1) - grid.jan1) / 86400000) / 7) }}
           >
             {m}
           </span>
         ))}
         {weekdays.map((d, i) => (
-          <span key={d} className="pixels-day" style={{ gridRow: 2 + i }}>
+          <span key={d} className="pixels-day col-[1] [line-height:1] self-center" style={{ gridRow: 2 + i }}>
             {i % 2 ? "" : d}
           </span>
         ))}
         {grid.cells}
       </div>
-      <div className="pixels-legend muted small">
+      <div className="muted small mt-[8px] flex items-center justify-end gap-[3px]">
         {t("user.less")}
-        {[0, 1, 2, 3, 4].map((l) => (
-          <span key={l} className="pixel" data-level={l || undefined} />
+        {pixelShades.map((shade, l) => (
+          <span
+            key={shade}
+            className={`${pixelClass} ${shade} w-[12px] first-of-type:ms-[4px] last-of-type:me-[4px]`}
+            data-level={l || undefined}
+          />
         ))}
         {t("user.more")}
       </div>
@@ -126,7 +143,7 @@ function MilestoneList({ name }: { name: string }) {
     <>
       {data.items.length > 0 && (
         <Section title={t("user.milestones")}>
-          <ul className="feed milestones">
+          <ul className="feed [&_.art]:w-[44px] [&_.art]:flex-none">
             {data.items.map(({ n, track }) => (
               <li key={n}>
                 <Art image={track.image} />
@@ -154,7 +171,7 @@ function MilestoneList({ name }: { name: string }) {
       )}
       {data.firsts.length > 0 && (
         <Section title={t("user.firstPlays")}>
-          <ul className="feed milestones">
+          <ul className="feed [&_.art]:w-[44px] [&_.art]:flex-none">
             {data.firsts.map(({ plays, track }) => (
               <li key={track.id}>
                 <Art image={track.image} />
@@ -202,7 +219,7 @@ export function StatsBody({ s, name }: { s: ListeningStats; name: string }) {
   const card = `/api/user/year-card${qs({ name, year: s.year, ...clock() })}`;
   return (
     <div className="report">
-      <div className="report-head">
+      <div className="flex flex-wrap items-baseline justify-between gap-[12px]">
         {title}
         <Button kind="btn ghost small" href={card} download>
           {t("user.yearCard")}

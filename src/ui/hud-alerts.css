@@ -1,0 +1,87 @@
+@layer components {
+  /* bottom left, clear of the player in the bottom right */
+  .hud {
+    --hud-edge: 24px;
+    --hud-max-height: calc(100dvh - var(--site-header-height) - 2 * var(--hud-edge));
+    @apply fixed;
+    inset-inline-start: var(--hud-edge);
+    bottom: var(--hud-edge);
+    @apply z-45;
+    @apply flex;
+    @apply flex-col;
+    @apply gap-[8px];
+    @apply w-[340px];
+    max-width: calc(100vw - 48px);
+    max-height: var(--hud-max-height);
+    @apply overflow-y-auto;
+    @apply [scrollbar-width:thin];
+    @apply m-[0];
+    @apply p-[0];
+    list-style: none;
+  }
+  .hud-item {
+    @apply flex-none;
+    @apply flex;
+    @apply gap-[12px];
+    @apply items-start;
+    @apply p-[12px];
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    @apply text-[14px];
+    line-height: 1.4;
+  }
+  .hud-with-receipts {
+    max-height: min(50dvh, var(--hud-max-height));
+  }
+  .hud-body {
+    @apply flex-1;
+    @apply min-w-[0];
+    @apply flex;
+    @apply flex-col;
+    @apply gap-[2px];
+    @apply text-site-ink;
+    @apply wrap-anywhere;
+  }
+  a.hud-body,
+  a.hud-body:hover {
+    @apply text-site-ink;
+    text-decoration: none;
+  }
+  .hud-body .muted {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    @apply overflow-hidden;
+  }
+  .hud-x {
+    @apply flex-none;
+    @apply grid;
+    @apply place-items-center;
+    @apply w-[24px];
+    @apply h-[24px];
+    @apply p-[0];
+    border: 0;
+    background: none;
+    @apply text-site-muted;
+    @apply cursor-pointer;
+  }
+  .hud-x:hover {
+    @apply text-site-ink;
+  }
+  .hud-x svg {
+    @apply w-[16px];
+    @apply h-[16px];
+  }
+  /* below this width the alerts and the player no longer fit side by side, so alerts drop in from the top */
+  @media (max-width: 767px) {
+    .hud {
+      --hud-edge: 12px;
+      top: calc(var(--site-header-height) + var(--hud-edge));
+      @apply bottom-auto;
+      inset-inline: var(--hud-edge);
+      @apply w-auto;
+      @apply max-w-none;
+    }
+  }
+}

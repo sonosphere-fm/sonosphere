@@ -1,0 +1,7 @@
+@layer components {
+  /* The theme's error text is cobalt in light mode; destructive menu items use the site danger color. */
+  .astryx-dropdown-menu-item[data-variant="destructive"],
+  .astryx-dropdown-menu-item[data-variant="destructive"] * {
+    @apply text-site-bad!;
+  }
+}

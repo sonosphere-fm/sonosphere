@@ -25,6 +25,9 @@ const MODES: [Mode, MessageKey][] = [
   ["gradient", "settings.gradient"],
 ];
 
+const STYLE_FIELDS = "grid w-full grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-[14px]";
+const STYLE_FIELD = "style-field flex flex-col gap-[4px] text-[14px] font-semibold";
+
 function ColorField({
   label,
   value,
@@ -53,7 +56,7 @@ function ColorField({
     }
   };
   return (
-    <div className="style-field">
+    <div className={STYLE_FIELD}>
       <span>{label}</span>
       <ColorPicker label={label} value={value} onChange={onChange} />
       <div className="flex flex-wrap gap-3">
@@ -111,9 +114,13 @@ export function ProfileStyleSettings({
   const appearance = { profileAccent: custom ? start : null, profileAccentEnd: mode === "gradient" ? end : null };
 
   return (
-    <fieldset className="style-settings" disabled={disabled}>
+    <fieldset className="style-settings m-0 grid w-full min-w-0 gap-[14px] border-0 p-0" disabled={disabled}>
       <div
-        className="profile-theme style-preview"
+        className={
+          "profile-theme style-preview group/profile-preview relative isolate flex items-center gap-[16px] " +
+          "border-t-[3px] border-solid border-site-accent bg-site-panel p-[18px] " +
+          "data-[profile-accent=custom]:bg-(--profile-page)"
+        }
         data-profile-accent={custom ? "custom" : undefined}
         style={
           {
@@ -123,18 +130,26 @@ export function ProfileStyleSettings({
         }
         aria-label={t("settings.profilePreview")}
       >
-        {me?.banner && <ImageWithFallback className="hero-banner" src={imageUrl(me.banner)} alt="" />}
+        {me?.banner && <ImageWithFallback className="hero-banner -z-1" src={imageUrl(me.banner)} alt="" />}
         <Avatar user={me!} size={72} plain />
         <div className="grow">
-          <Username className="style-preview-name" user={me!} font={value.usernameFont} />
+          <Username
+            className={
+              "style-preview-name mb-[10px] block text-[32px] leading-[1.15] font-bold tracking-[-0.02em] " +
+              "text-site-ink [overflow-wrap:anywhere] " +
+              "group-data-[profile-accent=custom]/profile-preview:text-(color:--profile-text)"
+            }
+            user={me!}
+            font={value.usernameFont}
+          />
           <div className="bar">
-            <span style={{ width: "72%" }} />
+            <span className="w-[72%]" />
             <b>{t("settings.previewScrobbles", { count: 120 })}</b>
           </div>
         </div>
       </div>
-      <div className="row style-fields">
-        <label>
+      <div className={STYLE_FIELDS}>
+        <label className="flex w-full flex-col gap-[4px] text-[14px] font-semibold">
           {t("settings.usernameFont")}
           <UsernameFontPicker
             value={value.usernameFont}
@@ -142,11 +157,26 @@ export function ProfileStyleSettings({
             disabled={disabled}
           />
         </label>
-        <div className="style-field">
+        <div className={STYLE_FIELD}>
           <span>{t("settings.colorStyle")}</span>
-          <div className="theme-pick" role="group" aria-label={t("settings.profileColorStyle")}>
+          <div
+            className="m-0 flex h-[40px] gap-[3px] bg-(--fill) p-[3px]"
+            role="group"
+            aria-label={t("settings.profileColorStyle")}
+          >
             {MODES.map(([key, name]) => (
-              <button key={key} type="button" aria-pressed={mode === key} onClick={() => setMode(key)}>
+              <button
+                className={
+                  "flex-1 cursor-pointer border-0 bg-none px-[10px] py-0 text-[15px] leading-[inherit] " +
+                  "font-semibold whitespace-nowrap text-site-ink-2 " +
+                  "aria-[pressed=false]:hover:bg-(--fill-hover) aria-[pressed=false]:hover:text-site-ink " +
+                  "aria-pressed:cursor-default aria-pressed:bg-site-card aria-pressed:text-site-ink"
+                }
+                key={key}
+                type="button"
+                aria-pressed={mode === key}
+                onClick={() => setMode(key)}
+              >
                 {t(name)}
               </button>
             ))}
@@ -154,13 +184,33 @@ export function ProfileStyleSettings({
         </div>
       </div>
       {me?.banner && (
-        <label className="style-banner-blur">
+        <label className="grid gap-[4px] text-[14px] font-semibold tabular-nums">
           <span>{t("settings.bannerBlur", { amount: value.bannerBlur ?? 0 })}</span>
-          <span className="style-banner-range">
-            <span className="style-banner-range-fill" aria-hidden="true">
-              <span style={{ width: `${((value.bannerBlur ?? 0) / 20) * 100}%` }} />
+          <span
+            className={
+              "relative grid h-[40px] items-center border border-[var(--control-edge)] bg-site-panel px-[12px] " +
+              "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 " +
+              "has-[input:focus-visible]:outline-site-link has-disabled:opacity-55"
+            }
+          >
+            <span className="pointer-events-none absolute inset-x-[20px] h-[6px] bg-[var(--fill)]" aria-hidden="true">
+              <span
+                className="block h-full bg-site-link"
+                style={{ width: `${((value.bannerBlur ?? 0) / 20) * 100}%` }}
+              />
             </span>
             <input
+              className={
+                "relative m-0 h-full w-full cursor-pointer appearance-none bg-transparent disabled:cursor-default " +
+                "[&::-webkit-slider-thumb]:h-[20px] [&::-webkit-slider-thumb]:w-[16px] " +
+                "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-none " +
+                "[&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-solid " +
+                "[&::-webkit-slider-thumb]:border-site-ink [&::-webkit-slider-thumb]:bg-site-link " +
+                "[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:h-[20px] [&::-moz-range-thumb]:w-[16px] " +
+                "[&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border " +
+                "[&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-site-ink " +
+                "[&::-moz-range-thumb]:bg-site-link"
+              }
               type="range"
               min={0}
               max={20}
@@ -171,7 +221,7 @@ export function ProfileStyleSettings({
         </label>
       )}
       {mode !== "default" && (
-        <div className="row style-fields">
+        <div className={STYLE_FIELDS}>
           <ColorField label={t("settings.accent")} value={start} onChange={setStart} />
           {mode === "gradient" && <ColorField label={t("settings.secondColor")} value={end} onChange={setEnd} second />}
         </div>

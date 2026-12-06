@@ -1,0 +1,33 @@
+@layer components {
+  .dm-composer {
+    @apply [padding:10px_18px_14px];
+    background: var(--card);
+    box-shadow: 0 -1px 0 var(--line);
+  }
+  .dm-composer .form-error {
+    @apply [margin:0_0_8px];
+  }
+  .dm-composer-row {
+    @apply flex gap-[8px];
+    @apply items-end;
+  }
+  .dm-composer-row textarea {
+    @apply min-h-[44px];
+  }
+  .dm-composer-row > button {
+    @apply h-[44px] min-h-[44px];
+    @apply m-[0] flex-none;
+  }
+  .dm-composer textarea {
+    @apply flex-1;
+    @apply min-w-[0] resize-none;
+    font: inherit;
+    @apply [padding:9px_12px];
+    @apply rounded-none text-site-ink;
+    @apply [line-height:1.4];
+    @apply max-h-[160px];
+  }
+  .dm-composer textarea:focus {
+    outline: none;
+  }
+}

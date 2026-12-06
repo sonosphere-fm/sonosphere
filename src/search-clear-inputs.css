@@ -1,0 +1,6 @@
+@layer components {
+  /* the narrow clear button would otherwise clip its icon */
+  .search-field .search-clear.search-clear {
+    @apply p-[0] min-w-[0];
+  }
+}

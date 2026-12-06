@@ -1393,23 +1393,43 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           <NowCtx.Provider value={now}>
             {children}
             <div
-              className={track ? "vplayer" : "vplayer off"}
+              className={
+                "vplayer fixed end-[24px] bottom-[24px] z-40 w-[360px] max-w-[calc(100vw_-_24px)] " +
+                "shadow-[0_8px_28px_rgba(0,0,0,0.35)] [--player-focus:var(--sun)] " +
+                "[&_:focus-visible]:[outline-color:var(--player-focus)] [@media(max-width:600px)]:end-[12px] " +
+                "[@media(max-width:600px)]:bottom-[12px] [@media(max-width:600px)]:w-[260px]" +
+                (track ? "" : " off hidden")
+              }
               role="region"
               aria-label={t("player.player")}
               aria-hidden={!track}
             >
-              <button type="button" className="vplayer-x" aria-label={t("player.closePlayer")} onClick={close}>
+              <button
+                type="button"
+                className={
+                  "vplayer-x absolute end-0 top-[-36px] size-[28px] grid place-items-center border-0 bg-[#4a4a4a] text-[#fff] " +
+                  "cursor-pointer hover:bg-[#5a5a5a] [&_svg]:size-[16px]"
+                }
+                aria-label={t("player.closePlayer")}
+                onClick={close}
+              >
                 <CloseIcon />
               </button>
-              <div className="vplayer-screen">
+              <div className="vplayer-screen relative aspect-video bg-[#000]">
                 <div
-                  className="vplayer-video"
+                  className="vplayer-video absolute inset-0 [&_iframe]:block [&_iframe]:size-full [&_iframe]:border-0"
                   ref={mount}
                   style={{ visibility: state.status === "ready" && state.source === "youtube" ? "visible" : "hidden" }}
                 />
                 {showCover && <Cover key={`${state.index}:${state.status}:${state.spotify?.id}`} src={coverSrc} />}
                 {!showCover && state.status === "missing" && embedBlocked ? (
-                  <div className="vplayer-blank vplayer-blocked">
+                  <div
+                    className={
+                      "vplayer-blank vplayer-blocked absolute inset-0 flex flex-col gap-[10px] p-[24px] text-center text-[#fff] " +
+                      "[&_p]:m-0 [&_p]:max-w-[36ch] [&_p]:leading-[1.45] [&_a]:text-[#fff] [&_a]:[font-weight:600] " +
+                      "[&_a]:underline"
+                    }
+                  >
                     <p>{t("player.youtubeBlocked")}</p>
                     <a href={`https://www.youtube.com/watch?v=${embedBlocked}`} target="_blank" rel="noreferrer">
                       {t("player.watchOnYouTube")}
@@ -1418,7 +1438,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                 ) : (
                   !showCover &&
                   state.status !== "ready" && (
-                    <div className="vplayer-blank">
+                    <div className="vplayer-blank absolute inset-0 grid place-items-center text-[#fff] [&_svg]:size-[36px]">
                       <Mark />
                     </div>
                   )
@@ -1442,10 +1462,29 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               />
               <SeekBar enabled={live(state.status)} onSeek={seek} />
               {track && (
-                <div className="vplayer-bar">
-                  <div className="vplayer-meta">
+                <div
+                  className={
+                    "vplayer-bar flex items-center gap-[4px] min-h-[62px] py-[8px] ps-[16px] pe-[10px] bg-[#222] text-[#fff] " +
+                    "[@media(max-width:600px)]:min-h-[52px] [@media(max-width:600px)]:ps-[12px] [@media(max-width:600px)]:gap-0 " +
+                    "[&>:is(button,a)]:flex-none [&>:is(button,a)]:w-[40px] [&>:is(button,a)]:h-[40px] [&>:is(button,a)]:grid " +
+                    "[&>:is(button,a)]:place-items-center [&>:is(button,a)]:border-0 [&>:is(button,a)]:bg-none " +
+                    "[&>:is(button,a)]:text-[#fff] [&>:is(button,a)]:cursor-pointer [&>:is(button,a):hover]:text-[#d4d4d4] " +
+                    "[&>button:disabled]:text-[#6b6b6b] [&>button:disabled]:cursor-default [&_:where(svg)]:size-[20px] " +
+                    "[@media(max-width:600px)]:[&>:is(button,a)]:w-[34px]"
+                  }
+                >
+                  <div
+                    className={
+                      "vplayer-meta flex-1 min-w-0 leading-[1.3] text-[15px] [&>*]:truncate [&>*]:block [&_a]:text-[#fff] " +
+                      "[&_a:hover]:text-[#fff] [&>span]:text-[#c8c8c8] [&>span_a]:text-[#c8c8c8] [&>span_a]:text-[13.5px] " +
+                      "[&>span_a:hover]:text-[#e6e6e6] [&_em]:not-italic [&_em]:text-[13px] [&_em]:text-[#7fdc9c] " +
+                      "[&_em_svg]:size-[12px] [&_em_svg]:align-[-1px] [&>span.vplayer-line]:flex " +
+                      "[&>span.vplayer-line]:items-center [&>span.vplayer-line]:gap-[0.4em] " +
+                      "[&>span.vplayer-line]:overflow-visible"
+                    }
+                  >
                     {state.station && (
-                      <small>
+                      <small className="text-[11px] [font-weight:700] uppercase tracking-[0.06em] text-[#ff8d8d] [&_svg]:size-[12px] [&_svg]:align-[-1px]">
                         <ScrobbleIcon /> {state.station.title}
                       </small>
                     )}
@@ -1533,15 +1572,18 @@ function TrackMeta({
       onOpenSources={onOpenSources}
     />
   );
+  const lineClass =
+    "vplayer-line [&>:is(a,.vplayer-status)]:min-w-0 [&>:is(a,.vplayer-status)]:overflow-hidden " +
+    "[&>:is(a,.vplayer-status)]:text-ellipsis [&>em]:flex-none";
   if (status === "missing")
     return (
-      <span className="vplayer-line">
+      <span className={lineClass}>
         <span className="vplayer-status">{t("player.trackUnavailable")}</span> {menu}
       </span>
     );
   if (status === "finding")
     return (
-      <span className="vplayer-line">
+      <span className={lineClass}>
         <span className="vplayer-status">{t("player.finding", { title: track.title })}</span> {menu}
       </span>
     );
@@ -1550,7 +1592,7 @@ function TrackMeta({
       <Link to={trackUrl(track.artist, track.title)} className="strong">
         {track.title}
       </Link>
-      <span className="vplayer-line">
+      <span className={lineClass}>
         <Link to={artistUrl(track.artist)}>{track.artist}</Link>
         <span aria-hidden>·</span>
         {menu}
@@ -1605,7 +1647,12 @@ function SourceMenu({
     };
   }, [open]);
   const label = t(SOURCE_LABELS[playing ?? usable(order, available)[0] ?? "youtube"]);
-  if (!canSwitch) return <span className="vplayer-source-label">{label}</span>;
+  const sourceItem =
+    "flex flex-1 items-center justify-between gap-[12px] min-w-0 py-[7px] pe-[9px] ps-[2px] border-0 bg-none " +
+    "text-[#fff] [font:inherit] text-[13.5px] text-start no-underline cursor-pointer hover:bg-[#3b3b3b] " +
+    "[&_svg]:size-[14px]";
+  if (!canSwitch)
+    return <span className="vplayer-source-label flex-none not-italic text-[#c8c8c8] text-[13.5px]">{label}</span>;
   const shown = draft ?? order;
   const drop = () => {
     if (draft) onReorder(draft);
@@ -1620,10 +1667,13 @@ function SourceMenu({
     onReorder(move(order, at, to));
   };
   return (
-    <span className="vplayer-source" ref={box}>
+    <span className="vplayer-source relative inline-block flex-none" ref={box}>
       <button
         type="button"
-        className="vplayer-source-btn"
+        className={
+          "vplayer-source-btn inline-flex items-center gap-[3px] p-0 border-0 bg-none text-[#c8c8c8] [font:inherit] " +
+          "text-[13.5px] cursor-pointer hover:text-[#fff] [&_.ico]:size-[9px] [&_.ico]:text-[#9a9a9a]"
+        }
         aria-expanded={open}
         aria-label={t("player.playbackSource")}
         title={t("player.playbackSource")}
@@ -1635,8 +1685,15 @@ function SourceMenu({
         {label} <ChevDownIcon />
       </button>
       {open && (
-        <span className="vplayer-source-menu">
-          <span className="vplayer-source-hint">{t("player.sourceOrderHint")}</span>
+        <span
+          className={
+            "vplayer-source-menu absolute start-0 bottom-[calc(100%+10px)] z-2 block w-[240px] p-[4px] bg-[#2d2d2d] " +
+            "shadow-[0_6px_20px_rgba(0,0,0,0.4)] whitespace-normal [&_ol]:m-0 [&_ol]:p-0 [&_ol]:list-none"
+          }
+        >
+          <span className="vplayer-source-hint block p-[6px_8px_8px] text-[#9a9a9a] text-[12px] leading-[1.4]">
+            {t("player.sourceOrderHint")}
+          </span>
           <ol>
             {shown.map((item) => {
               const name = t(SOURCE_LABELS[item]);
@@ -1653,11 +1710,14 @@ function SourceMenu({
                   }}
                   onDrop={(e) => e.preventDefault()}
                   onDragEnd={drop}
-                  className={`vplayer-source-row${grabbed === item ? " is-grabbed" : ""}`}
+                  className={`flex items-center${grabbed === item ? " opacity-50" : ""}`}
                 >
                   <button
                     type="button"
-                    className="vplayer-source-grip"
+                    className={
+                      "vplayer-source-grip grid place-items-center flex-none w-[28px] h-[32px] p-0 border-0 bg-none " +
+                      "text-[#9a9a9a] cursor-grab touch-none hover:text-[#fff] active:cursor-grabbing [&_svg]:size-[14px]"
+                    }
                     aria-label={t("player.moveSource", { name })}
                     onPointerDown={() => setGrabbed(item)}
                     onPointerUp={() => setGrabbed(null)}
@@ -1668,7 +1728,7 @@ function SourceMenu({
                   {available[item] === false ? (
                     <Link
                       to="/settings/applications"
-                      className="vplayer-source-item setup"
+                      className={`${sourceItem} [&_small]:text-[#9a9a9a] [&_small]:text-[12px]`}
                       onClick={() => setOpen(false)}
                     >
                       <span>{name}</span>
@@ -1677,7 +1737,7 @@ function SourceMenu({
                   ) : (
                     <button
                       type="button"
-                      className="vplayer-source-item"
+                      className={sourceItem}
                       onClick={() => {
                         setOpen(false);
                         onReorder([item, ...order.filter((s) => s !== item)], item);
@@ -1791,12 +1851,12 @@ const ServerMark = () => (
 function Cover({ src }: { src: string | null }) {
   return (
     <ImageWithFallback
-      className="vplayer-art"
+      className="vplayer-art absolute inset-0 size-full object-contain [&>img]:object-contain"
       src={src}
       alt=""
       loading="eager"
       fallback={
-        <span className="vplayer-blank">
+        <span className="vplayer-blank absolute inset-0 grid place-items-center text-[#fff] [&_svg]:size-[36px]">
           <Mark />
         </span>
       }
@@ -1834,7 +1894,11 @@ function SeekBar({ enabled, onSeek }: { enabled: boolean; onSeek: (sec: number) 
 
   return (
     <div
-      className={length ? "vplayer-progress seekable" : "vplayer-progress"}
+      className={
+        "vplayer-progress relative h-[4px] bg-[#6b6b6b] touch-none " +
+        "focus-visible:[outline:2px_solid_var(--player-focus)] focus-visible:outline-offset-2" +
+        (length ? " group/seek cursor-pointer before:absolute before:inset-[-8px_0] before:content-['']" : "")
+      }
       role="slider"
       aria-label={t("player.seek")}
       tabIndex={length ? 0 : -1}
@@ -1851,8 +1915,18 @@ function SeekBar({ enabled, onSeek }: { enabled: boolean; onSeek: (sec: number) 
       onPointerCancel={() => setDrag(null)}
       onKeyDown={onKeyDown}
     >
-      <div style={{ width: `${Math.min(100, shown * 100)}%` }} />
-      {length > 0 && <span className="vplayer-time">{shownTime}</span>}
+      <div className="h-full bg-site-accent" style={{ width: `${Math.min(100, shown * 100)}%` }} />
+      {length > 0 && (
+        <span
+          className={
+            "vplayer-time absolute end-[6px] bottom-[8px] px-[6px] py-px text-[12px] text-[#fff] bg-[rgba(0,0,0,0.6)] " +
+            "pointer-events-none opacity-0 [transition:opacity_0.15s] group-hover/seek:opacity-100 " +
+            "group-focus-visible/seek:opacity-100"
+          }
+        >
+          {shownTime}
+        </span>
+      )}
     </div>
   );
 }
@@ -1936,7 +2010,7 @@ export function StationButton({
         )}
       </Button>
       {error && (
-        <span className="form-error station-error" role="alert">
+        <span className="form-error self-center m-0" role="alert">
           {error}
         </span>
       )}

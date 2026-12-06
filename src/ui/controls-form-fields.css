@@ -1,0 +1,32 @@
+@layer components {
+  .form label input,
+  .form label textarea {
+    @apply [font-weight:400];
+    @apply text-[16px];
+    @apply w-full;
+  }
+  .form .row {
+    @apply w-full;
+  }
+  .check {
+    @apply flex! flex-row! items-start gap-[12px] [font-weight:400]!;
+    @apply text-[15px];
+  }
+  .form > label.check {
+    @apply gap-[12px];
+  }
+  .check input:not(:has(~ span .astryx-checkbox-indicator)) {
+    @apply w-[16px]!;
+    @apply mt-[3px] flex-none;
+  }
+  .form-error {
+    @apply text-site-accent-dark;
+    @apply [font-weight:600];
+    @apply m-[0];
+  }
+  .form-ok {
+    @apply text-site-ok;
+    @apply [font-weight:600];
+    @apply m-[0];
+  }
+}

@@ -1,0 +1,10 @@
+@layer components {
+  .more-link .astryx-button {
+    @apply text-site-link;
+    font-weight: 400;
+  }
+  .more-link svg {
+    @apply w-[14px];
+    @apply h-[14px];
+  }
+}

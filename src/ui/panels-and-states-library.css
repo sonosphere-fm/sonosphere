@@ -1,0 +1,15 @@
+@layer components {
+  .card {
+    border: 1.5px solid var(--ink);
+  }
+  .state {
+    @apply [background:var(--panel)];
+  }
+  .state.error {
+    @apply [background:var(--bad-tint)];
+    @apply text-site-bad;
+  }
+  .form-error {
+    @apply text-site-bad;
+  }
+}

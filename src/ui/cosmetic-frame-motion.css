@@ -1,0 +1,68 @@
+.cos-avatar[data-now-playing="on"] > .cos-decoration[data-motion="on"] .cos-frame-vinyl {
+  animation: cos-spin 3.6s linear infinite;
+}
+.cos-avatar[data-now-playing="on"] > .cos-decoration[data-motion="on"] .cos-frame-tape .cos-frame-reels i {
+  animation: cos-spin 2.8s linear infinite;
+}
+.cos-avatar[data-now-playing="on"] > .cos-decoration[data-motion="on"] .cos-frame-arcade .cos-frame-arm {
+  animation: cos-spin 3s linear infinite;
+}
+.cos-avatar:is(:hover, :focus-within) > .cos-decoration[data-motion="on"] .cos-frame-garden .cos-garden {
+  animation: cos-wiggle 1.2s ease-in-out;
+}
+.cos-avatar[data-offscreen] .cos-frame,
+.cos-avatar[data-offscreen] .cos-frame *,
+.cos-avatar[data-offscreen] .cos-frame::before,
+.cos-avatar[data-offscreen] .cos-frame *::before,
+.cos-avatar[data-offscreen] .cos-frame::after,
+.cos-avatar[data-offscreen] .cos-frame *::after {
+  animation-play-state: paused !important;
+}
+@keyframes cos-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+@keyframes cos-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes cos-eclipse-turn {
+  from {
+    rotate: -35deg;
+  }
+  to {
+    rotate: 325deg;
+  }
+}
+@keyframes cos-ring-pulse {
+  0%,
+  70% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  76% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cos-decoration *,
+  .cos-decoration *::before,
+  .cos-decoration *::after,
+  .cos-frame,
+  .cos-frame::before,
+  .cos-frame::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

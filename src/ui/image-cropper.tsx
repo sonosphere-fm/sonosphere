@@ -5,6 +5,8 @@ import { locale, t } from "../i18n";
 
 type Source = { url: string; width: number; height: number };
 const center: Point = { x: 0, y: 0 };
+const cropToolClass =
+  "inline-flex h-[64px] w-[96px] flex-[0_0_96px] cursor-pointer flex-col items-center justify-center gap-[2px] rounded-none border border-site-sun bg-site-sun p-[4px] text-[13px] font-semibold text-[#17150f] [&:hover:not(:disabled)]:border-site-sun-dark [&:hover:not(:disabled)]:bg-site-sun-dark disabled:cursor-default disabled:opacity-40";
 
 export function ImageCropper({
   file,
@@ -168,7 +170,9 @@ export function ImageCropper({
             className="block w-full max-h-[420px] object-contain"
           />
         )}
-        <p className="crop-hint">{t("common.gifHint")}</p>
+        <p className="crop-hint text-[12px] text-site-muted [margin:0_0_22px] [line-height:1.6]">
+          {t("common.gifHint")}
+        </p>
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -193,10 +197,15 @@ export function ImageCropper({
         if (!busy) onClose();
       }}
     >
-      <div className="image-cropper" aria-busy={busy}>
-        <div className={`crop-workspace ${banner ? "is-banner" : "is-avatar"} ${dragging ? "is-dragging" : ""}`}>
+      <div
+        className="flex-[1_1_auto] min-h-0 overflow-y-auto px-[24px] pb-[24px] text-site-ink [@media(max-width:520px)]:px-[14px] [@media(max-width:520px)]:pb-[18px]"
+        aria-busy={busy}
+      >
+        <div
+          className={`crop-workspace relative grid place-items-center overflow-hidden border border-site-line bg-[#171923] ${banner ? "is-banner" : "is-avatar"} [@media(max-height:760px)]:px-[18px] [@media(max-height:760px)]:py-[16px] [@media(height>760px)]:[padding:28px_30px_46px] [@media(height>760px)_and_(max-width:520px)]:[padding:20px_18px_40px]`}
+        >
           <div
-            className="crop-frame"
+            className={`crop-frame group/crop-frame isolate relative w-full touch-none select-none overflow-hidden bg-[#232633] [box-shadow:0_0_0_2000px_#0002] [outline:1px_solid_#ffffffb3] focus-visible:[outline:3px_solid_var(--sun)] focus-visible:outline-offset-[4px] ${banner ? "max-w-none" : "max-w-[clamp(160px,calc(75dvh-400px),340px)]"} ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
             style={{ aspectRatio: aspect }}
             tabIndex={source && !busy ? 0 : -1}
             role="group"
@@ -237,7 +246,7 @@ export function ImageCropper({
           >
             {source ? (
               <img
-                className="crop-photo"
+                className="pointer-events-none absolute max-w-none select-none object-fill"
                 src={source.url}
                 draggable={false}
                 alt=""
@@ -250,24 +259,37 @@ export function ImageCropper({
                 }}
               />
             ) : (
-              <span className="crop-loading">{error ? t("common.chooseAnother") : t("common.openingPicture")}</span>
+              <span className="crop-loading grid place-items-center h-full p-[18px] text-[#d2d1d9] text-center text-[14px]">
+                {error ? t("common.chooseAnother") : t("common.openingPicture")}
+              </span>
             )}
-            <div className="crop-guides" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
+            <div
+              className={`pointer-events-none absolute inset-0 [transition:opacity_0.15s] motion-reduce:[transition:none] group-focus-visible/crop-frame:opacity-100 ${dragging ? "opacity-100" : "opacity-0"}`}
+              aria-hidden="true"
+            >
+              <i className="absolute inset-y-0 start-[33.333%] w-px bg-[#ffffff70]" />
+              <i className="absolute inset-y-0 start-[66.666%] w-px bg-[#ffffff70]" />
+              <i className="absolute inset-x-0 top-[33.333%] h-px bg-[#ffffff70]" />
+              <i className="absolute inset-x-0 top-[66.666%] h-px bg-[#ffffff70]" />
             </div>
-            {!banner && <div className="crop-circle" aria-hidden="true" />}
+            {!banner && (
+              <div
+                className="crop-circle pointer-events-none absolute inset-0 rounded-[50%] border border-[#fff9] [box-shadow:0_0_0_160px_#0008]"
+                aria-hidden="true"
+              />
+            )}
           </div>
         </div>
-        <div className="crop-controls">
-          <label className="crop-zoom">
-            <span>
+        <div className="flex items-center gap-[28px] pt-[22px] pb-[16px] [@media(max-width:520px)]:flex-wrap [@media(max-width:520px)]:gap-[18px] [@media(max-height:760px)]:pt-[14px] [@media(max-height:760px)]:pb-[10px]">
+          <label className="crop-zoom block min-w-0 flex-1 text-[13px] font-semibold [@media(max-width:520px)]:basis-full">
+            <span className="flex justify-between">
               {t("common.zoom")}{" "}
-              <output>{zoom.toLocaleString(locale(), { style: "percent", maximumFractionDigits: 0 })}</output>
+              <output className="font-normal text-site-muted tabular-nums">
+                {zoom.toLocaleString(locale(), { style: "percent", maximumFractionDigits: 0 })}
+              </output>
             </span>
             <input
+              className="block w-full cursor-pointer [margin:10px_0_0] accent-site-sun-dark"
               type="range"
               min="1"
               max="4"
@@ -277,8 +299,9 @@ export function ImageCropper({
               onChange={(e) => changeZoom(Number(e.target.value))}
             />
           </label>
-          <div className="crop-tools">
+          <div className="flex gap-[8px] [@media(max-width:520px)]:mt-[-12px]">
             <button
+              className={cropToolClass}
               type="button"
               disabled={!source || busy}
               onClick={() => {
@@ -290,7 +313,7 @@ export function ImageCropper({
             >
               ↻ <span>{t("common.rotate")}</span>
             </button>
-            <button type="button" disabled={!source || busy} onClick={reset}>
+            <button className={cropToolClass} type="button" disabled={!source || busy} onClick={reset}>
               {t("common.reset")}
             </button>
           </div>
@@ -300,7 +323,7 @@ export function ImageCropper({
             {error}
           </p>
         )}
-        <div className="crop-footer">
+        <div className="flex justify-end gap-[10px] border-t border-site-line pt-[18px]">
           <Button kind="btn ghost" type="button" disabled={busy} onClick={onClose}>
             {t("common.cancel")}
           </Button>

@@ -1,0 +1,29 @@
+@layer components {
+  .hero-inner {
+    @apply flex gap-[26px];
+    @apply items-start;
+  }
+  .hero-art {
+    @apply w-[190px] flex-none;
+  }
+  .hero-body {
+    @apply flex-1;
+    @apply min-w-[0];
+    @apply flex flex-col gap-[12px];
+  }
+  .hero h1 {
+    @apply text-[44px] [letter-spacing:-0.03em] wrap-anywhere text-site-ink;
+  }
+  .hero-sub {
+    @apply text-site-ink-2;
+    @apply text-[17px];
+  }
+  .hero-sub a {
+    @apply text-site-link;
+    @apply [font-weight:600];
+  }
+  .kicker {
+    @apply text-[13px] [font-weight:700] uppercase;
+    @apply [letter-spacing:0.08em] text-site-link;
+  }
+}

@@ -1,0 +1,12 @@
+@layer components {
+  /* labels sit beside the name and drop below it only when there's no room */
+  .hero-name {
+    @apply flex flex-wrap items-center [gap:6px_12px];
+  }
+  .hero-name .user-labels {
+    @apply m-[0] gap-[6px];
+  }
+  .profile-about {
+    @apply min-w-[0] wrap-anywhere;
+  }
+}

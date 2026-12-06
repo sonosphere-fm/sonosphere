@@ -1,0 +1,50 @@
+@layer components {
+  .leader-periods {
+    @apply mb-[16px];
+  }
+  .leaderboards {
+    columns: 2 260px;
+    column-gap: 28px;
+  }
+  .leaderboards > .section {
+    @apply break-inside-avoid;
+  }
+  .leaders li {
+    @apply gap-[10px] [padding:8px_0];
+  }
+  .leaders b {
+    font-variant-numeric: tabular-nums;
+    @apply whitespace-nowrap;
+  }
+  .leader-boards-nav {
+    @apply mb-[12px];
+  }
+  .leader-table th {
+    @apply p-[8px];
+    border-bottom: 2px solid var(--line);
+    @apply text-site-muted;
+    @apply text-[12px] [font-weight:700] [letter-spacing:0.05em];
+    @apply text-start uppercase;
+    @apply whitespace-nowrap;
+  }
+  .leader-table :is(th, td).c-num {
+    @apply w-[1%] text-end;
+    font-variant-numeric: tabular-nums;
+    @apply whitespace-nowrap;
+  }
+  .leader-table .c-user {
+    @apply w-full;
+  }
+  .leader-table .c-artist {
+    @apply whitespace-nowrap;
+  }
+  .leader-table .bar {
+    font-variant-numeric: tabular-nums;
+  }
+  .invite-leaders .rank,
+  .leaders .rank {
+    @apply w-[24px] text-end text-site-muted;
+    @apply [font-weight:700];
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,98 @@
+/* The route owns the root palette; previews use the same tokens locally. */
+@layer components {
+  :root[data-profile-shell="custom"],
+  .profile-theme[data-profile-accent="custom"] {
+    --bg: var(--profile-bg);
+    --panel: var(--profile-panel);
+    --card: var(--profile-card);
+    --fill: var(--profile-fill);
+    --fill-hover: var(--profile-fill-hover);
+    --edge: var(--profile-edge);
+    --control-edge: var(--muted);
+    --line: var(--profile-line);
+    --ink: light-dark(#171215, #fff8fc);
+    --ink-2: light-dark(#352a30, #f1e6ed);
+    --muted: light-dark(#51454b, #d6cbd2);
+    --accent: var(--profile-accent);
+    --accent-dark: var(--profile-text);
+    --on-accent: var(--profile-on-accent);
+    --link: var(--profile-text);
+    --sun: var(--profile-accent);
+    --sun-dark: var(--profile-accent);
+    --on-sun: var(--profile-on-accent);
+    --accent-tint: var(--profile-tint);
+    --accent-faint: var(--profile-faint);
+    --now: var(--accent-tint);
+    --now-hover: var(--profile-now-hover);
+    --np: var(--profile-text);
+    --bar-fill-hover: var(--now-hover);
+    --bar: var(--profile-bar);
+    --bar-hover: #ffffff24;
+    --banner: var(--profile-fill);
+    --black: var(--profile-black);
+    --zebra: var(--profile-zebra);
+    --tint: var(--profile-wash);
+    --art-none: var(--profile-panel);
+    --art-glyph: var(--profile-edge);
+    --scroll: var(--profile-edge);
+    --scroll-thin: var(--profile-edge);
+    background: var(--profile-page);
+  }
+  .profile-theme[data-profile-accent="custom"] .hero {
+    background: var(--profile-surface);
+    border-top: 3px solid var(--profile-accent);
+  }
+  .profile-theme[data-profile-accent="custom"] .hero-banner::after {
+    background: var(--profile-banner-shade);
+  }
+  .profile-theme[data-profile-accent="custom"] :is(.hero h1, .section-head h2, .toolbar h2, .report-title) {
+    color: var(--profile-text);
+  }
+  .profile-theme[data-profile-accent="custom"] :is(.stats.boxed, .notice) {
+    background: var(--profile-surface);
+  }
+  .profile-theme[data-profile-accent="custom"] :is(.section-head, .tabs) {
+    border-color: var(--profile-accent);
+  }
+  .profile-theme[data-profile-accent="custom"] .section-head {
+    box-shadow: inset 0 -1px color-mix(in srgb, var(--profile-accent) 28%, var(--bg));
+    @apply pb-[8px];
+  }
+  .profile-theme[data-profile-accent="custom"] :is(.section-head h2, .toolbar h2) a {
+    color: var(--profile-text);
+  }
+  .profile-theme[data-profile-accent="custom"] :is(.bar > span, .taste-bar span, .tagbars i) {
+    background: var(--profile-chart);
+    border-inline-start: 3px solid var(--profile-text);
+  }
+  .profile-theme[data-profile-accent="custom"] :is(.taste-bar span, .tagbars i) {
+    background: linear-gradient(90deg, var(--profile-accent), var(--profile-accent-end));
+  }
+  .profile-theme[data-profile-accent="custom"] a.bar:hover > span {
+    background: var(--now-hover);
+  }
+  .profile-theme[data-profile-accent="custom"] figure .bg-site-accent,
+  .profile-theme[data-profile-accent="custom"] figure .bg-site-accent-dark {
+    background: linear-gradient(0deg, var(--profile-accent), var(--profile-accent-end));
+    border-top: 2px solid var(--profile-text);
+  }
+  .profile-theme[data-profile-accent="custom"] .chartlist tr:hover td {
+    background: var(--accent-faint);
+  }
+  .profile-theme[data-profile-accent="custom"] .chartlist tr.now td {
+    background: var(--now);
+  }
+  .profile-theme[data-profile-accent="custom"] .astryx-button.bare:not(.play-btn):not(.love) {
+    color: var(--profile-text);
+  }
+  .profile-theme[data-profile-accent="custom"] .astryx-button.bare.love.on {
+    color: var(--profile-text);
+  }
+  .profile-theme[data-profile-accent="custom"] :focus-visible {
+    outline-color: var(--profile-text);
+  }
+  .profile-theme[data-profile-accent="custom"] ::selection {
+    background: var(--profile-accent);
+    color: var(--profile-on-accent);
+  }
+}

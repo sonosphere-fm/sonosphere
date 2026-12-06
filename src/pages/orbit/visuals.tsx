@@ -5,6 +5,9 @@ import { Mark } from "../../ui/brand";
 
 export const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
+const squareVisual = "relative aspect-square w-[min(100cqw,100cqh)]";
+const squareGraphic = "size-[min(100cqw,100cqh)]";
+
 export function Cover({
   image,
   round,
@@ -18,16 +21,19 @@ export function Cover({
 }) {
   const [broken, setBroken] = useState(false);
   return (
-    <span className={`o-cover${round ? " round" : ""}`}>
+    <span
+      className={`o-cover relative grid aspect-square place-items-center overflow-hidden bg-(--accent) text-(color:--bg) [container-type:inline-size] ${round ? "rounded-full" : ""}`}
+    >
       {image && !broken ? (
         <img
+          className="absolute inset-0 size-full object-cover"
           src={imageUrl(image, small ? "small" : "large")}
           alt=""
           onError={() => setBroken(true)}
           draggable={false}
         />
       ) : (
-        <b>{[...label][0]?.toUpperCase()}</b>
+        <b className="[font:700_56cqw/1_var(--display)]">{[...label][0]?.toUpperCase()}</b>
       )}
     </span>
   );
@@ -37,8 +43,13 @@ export function Backdrop({ image }: { image: string | null }) {
   const [broken, setBroken] = useState(false);
   if (!image || broken) return null;
   return (
-    <div className="o-backdrop" aria-hidden="true">
-      <img src={imageUrl(image)} alt="" onError={() => setBroken(true)} />
+    <div className="absolute inset-[-10%] overflow-hidden" aria-hidden="true">
+      <img
+        className="size-full object-cover blur-[60px] saturate-[1.6] brightness-[0.5]"
+        src={imageUrl(image)}
+        alt=""
+        onError={() => setBroken(true)}
+      />
     </div>
   );
 }
@@ -47,13 +58,15 @@ export function Backdrop({ image }: { image: string | null }) {
 export function Odometer({ value }: { value: string }) {
   let col = 0;
   return (
-    <span className="o-odo" aria-label={value}>
+    <span className="inline-flex" aria-label={value}>
       {[...value].map((ch, i) =>
         /\d/.test(ch) ? (
-          <span key={i} className="o-odo-col" aria-hidden="true">
-            <span className="o-odo-strip" style={vars({ "--d": Number(ch), "--c": col++ })}>
+          <span key={i} className="inline-block h-[1em] overflow-hidden" aria-hidden="true">
+            <span className="o-odo-strip flex flex-col" style={vars({ "--d": Number(ch), "--c": col++ })}>
               {"0123456789".split("").map((d) => (
-                <span key={d}>{d}</span>
+                <span className="h-[1em] leading-none" key={d}>
+                  {d}
+                </span>
               ))}
             </span>
           </span>
@@ -70,7 +83,7 @@ export function Odometer({ value }: { value: string }) {
 export function PlanetRing({ items }: { items: { name: string; image: string | null }[] }) {
   const moons = items.slice(0, 6);
   return (
-    <div className="o-ring" aria-hidden="true">
+    <div className={`${squareVisual} transform-3d perspective-[1400px]`} aria-hidden="true">
       <div className="o-ring-plane">
         <div className="o-ring-spin">
           {moons.map((m, i) => (
@@ -84,7 +97,7 @@ export function PlanetRing({ items }: { items: { name: string; image: string | n
           ))}
         </div>
       </div>
-      <div className="o-ring-planet">
+      <div className="absolute top-[28%] left-[28%] grid aspect-square w-[44%] place-items-center rounded-full bg-(--accent) text-(color:--bg) [&>svg]:size-[72%]">
         <Mark />
       </div>
     </div>
@@ -93,12 +106,12 @@ export function PlanetRing({ items }: { items: { name: string; image: string | n
 
 export function Vinyl({ image, label }: { image: string | null; label: string }) {
   return (
-    <div className="o-vinyl" aria-hidden="true">
+    <div className="relative aspect-[1.72] w-[min(100cqw,172cqh)]" aria-hidden="true">
       <div className="o-sleeve">
         <Cover image={image} label={label} />
       </div>
       <div className="o-record">
-        <div className="o-record-label">
+        <div className="o-record-label absolute inset-[31%]">
           <Cover image={image} label={label} round />
         </div>
       </div>
@@ -128,7 +141,7 @@ export function System({ items }: { items: { name: string; image: string | null 
   const [sun, ...moons] = items.slice(0, 5);
   if (!sun) return null;
   return (
-    <div className="o-system" aria-hidden="true">
+    <div className={`o-system ${squareVisual} [container-type:inline-size]`} aria-hidden="true">
       {moons.map((m, i) => (
         <div
           key={m.name}
@@ -156,7 +169,7 @@ const FAN = [0, -1, 1, -2, 2];
 export function Fan({ items }: { items: { title: string; image: string | null }[] }) {
   const cards = items.slice(0, 5);
   return (
-    <div className="o-fan" aria-hidden="true">
+    <div className={squareVisual} aria-hidden="true">
       {cards.map((c, i) => (
         <div key={`${c.title}-${i}`} className="o-fan-card" style={vars({ "--i": i, "--o": FAN[i] ?? 0 })}>
           <Cover image={c.image} label={c.title} />
@@ -178,7 +191,7 @@ export function Wheel({ values, peak, labels }: { values: number[]; peak: number
   const gap = values.length > 12 ? 0.02 : 0.05;
   const inner = 36;
   return (
-    <svg className="o-wheel" viewBox="-100 -100 200 200" aria-hidden="true">
+    <svg className={`o-wheel ${squareGraphic} overflow-visible`} viewBox="-100 -100 200 200" aria-hidden="true">
       <circle r={inner - 6} className="o-wheel-core" />
       {values.map((v, i) => {
         const a0 = -Math.PI / 2 + i * step + gap;
@@ -250,7 +263,7 @@ export function Target({ pct }: { pct: number }) {
   });
   const you = 6 + Math.min(1, pct / 50) * 24;
   return (
-    <svg className="o-target" viewBox="-100 -100 200 200" aria-hidden="true">
+    <svg className={squareGraphic} viewBox="-100 -100 200 200" aria-hidden="true">
       {[90, 70, 50, 30].map((r) => (
         <circle key={r} r={r} className="o-target-ring" />
       ))}
@@ -264,11 +277,14 @@ export function Target({ pct }: { pct: number }) {
 
 export function Binary({ me, them }: { me: string; them: { name: string; image: string | null } }) {
   return (
-    <div className="o-binary" aria-hidden="true">
-      <div className="o-binary-path" />
+    <div className={squareVisual} aria-hidden="true">
+      <div className="absolute inset-[22%] rounded-full border-2 border-dashed border-[color-mix(in_srgb,var(--fg)_35%,transparent)]" />
       <div className="o-binary-spin">
         <div className="o-binary-body a">
-          <span className="o-binary-me" title={me}>
+          <span
+            className="o-binary-me grid aspect-square place-items-center rounded-full bg-(--accent) text-(color:--bg) [&>svg]:size-[68%]"
+            title={me}
+          >
             <Mark />
           </span>
         </div>
@@ -282,7 +298,11 @@ export function Binary({ me, them }: { me: string; them: { name: string; image: 
 
 export function Emblem({ status }: { status: OrbitStatus }) {
   return (
-    <svg className={`o-emblem ${status}`} viewBox="-100 -100 200 200" aria-hidden="true">
+    <svg
+      className={`o-emblem ${squareGraphic} overflow-visible ${status}`}
+      viewBox="-100 -100 200 200"
+      aria-hidden="true"
+    >
       {status === "singleStar" && (
         <>
           <ellipse rx="86" ry="30" className="line" transform="rotate(-20)" />

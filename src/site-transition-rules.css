@@ -1,0 +1,7 @@
+@layer components {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  } /* nothing fades: a click repaints once */
+}

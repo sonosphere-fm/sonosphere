@@ -1,0 +1,13 @@
+@layer components {
+  .card {
+    border: 0;
+    background: var(--card);
+  }
+  .stats.boxed {
+    border: 0;
+    background: var(--panel);
+  }
+  .stats.boxed .stat {
+    border-inline-end: 0;
+  }
+}

@@ -28,9 +28,13 @@ const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 
 export function Sky() {
   return (
-    <div className="ob-stars" aria-hidden="true">
+    <div className="ob-stars pointer-events-none absolute inset-0" aria-hidden="true">
       {STARS.map((s, i) => (
-        <i key={i} style={{ left: s.left, top: s.top, width: s.size, height: s.size, opacity: s.opacity }} />
+        <i
+          key={i}
+          className="absolute bg-white"
+          style={{ left: s.left, top: s.top, width: s.size, height: s.size, opacity: s.opacity }}
+        />
       ))}
     </div>
   );
@@ -55,7 +59,12 @@ function Satellites({ count }: { count: number }) {
       className={shown(i) ? "ob-sat" : "ob-sat off"}
       style={v({ "--ob-a": `${(i / SLOTS) * 360}deg`, filter: `brightness(${depth(i / SLOTS)})` })}
     >
-      <img src={imageUrl(a.image as string, "small")} alt="" draggable={false} />
+      <img
+        className="block size-full object-cover"
+        src={imageUrl(a.image as string, "small")}
+        alt=""
+        draggable={false}
+      />
     </div>
   ));
 }
@@ -87,7 +96,11 @@ export function System({ step }: { step: Step }) {
     return () => watch.disconnect();
   }, []);
   return (
-    <div className="ob-system" ref={box} aria-hidden="true">
+    <div
+      className="ob-system pointer-events-none absolute size-[640px] -mt-[320px] -ml-[320px]"
+      ref={box}
+      aria-hidden="true"
+    >
       <div className="ob-orbit">
         <div className="ob-plane">
           {step === "done" && (
@@ -99,7 +112,11 @@ export function System({ step }: { step: Step }) {
           )}
         </div>
       </div>
-      <svg className="ob-planet" viewBox="-6 -6 52 52" aria-hidden="true">
+      <svg
+        className="ob-planet absolute top-[110px] left-[110px] size-[420px] overflow-visible text-(--ob-sun)"
+        viewBox="-6 -6 52 52"
+        aria-hidden="true"
+      >
         <Planet />
       </svg>
       {step !== "hello" && step !== "origin" && (

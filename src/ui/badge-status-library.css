@@ -1,0 +1,10 @@
+@layer components {
+  .badge.warn {
+    @apply [background:var(--accent-tint)];
+    @apply text-site-ink;
+  }
+  .badge.off {
+    @apply [background:var(--fill)];
+    @apply text-site-muted;
+  }
+}

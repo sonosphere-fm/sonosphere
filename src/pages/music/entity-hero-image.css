@@ -1,0 +1,13 @@
+@layer components {
+  .mhero-img {
+    @apply absolute;
+    @apply top-[0];
+    @apply bottom-[0];
+    @apply end-[0];
+    width: min(62%, 900px);
+    @apply bg-cover;
+    @apply bg-center;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 55%);
+    mask-image: linear-gradient(to right, transparent, #000 55%);
+  }
+}

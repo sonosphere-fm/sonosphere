@@ -1,0 +1,16 @@
+@layer components {
+  .modal {
+    background: var(--card);
+    @apply w-full max-w-[460px] p-[20px];
+    border-top: 4px solid var(--accent);
+    @apply max-h-[80vh] overflow-auto;
+  }
+  .modal header {
+    @apply flex justify-between;
+    @apply items-start gap-[10px];
+    @apply mb-[12px];
+  }
+  .modal h3 {
+    @apply m-[0] text-[19px];
+  }
+}

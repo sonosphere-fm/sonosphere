@@ -1,0 +1,19 @@
+@layer components {
+  @media (hover: none) {
+    .track-tail:has(.scrobble-menu-trigger) > .track-time {
+      translate: calc(-1 * var(--scrobble-action-space)) 0;
+    }
+    .astryx-button.scrobble-menu-trigger.scrobble-menu-trigger {
+      @apply opacity-100;
+      @apply pointer-events-auto;
+    }
+  }
+  @media (pointer: coarse) {
+    .astryx-button.scrobble-menu-trigger.scrobble-menu-trigger::after {
+      @apply inset-[-8px];
+    }
+    .astryx-dropdown-menu-item.scrobble-menu-item {
+      @apply min-h-[44px];
+    }
+  }
+}

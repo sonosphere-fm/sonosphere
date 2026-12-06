@@ -1,0 +1,44 @@
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-[6px] [background:var(--accent)];
+    @apply text-site-on-accent;
+    border: 2px solid var(--accent);
+    @apply p-[7px_16px] [font-weight:600];
+    @apply rounded-[0] whitespace-nowrap;
+  }
+  .btn:hover {
+    @apply [background:var(--accent-dark)];
+    @apply border-site-accent-dark text-site-on-accent;
+  }
+  .btn.ghost {
+    @apply [background:transparent];
+    @apply text-site-ink;
+    @apply border-site-ink;
+  }
+  .btn.ghost:hover {
+    @apply [background:var(--ink)];
+    @apply text-site-bg;
+  }
+  .btn.small {
+    @apply p-[3px_10px] text-[14px];
+  }
+  .btn.danger {
+    @apply [background:var(--ink)];
+    @apply border-site-ink;
+  }
+  .btn.love.on {
+    @apply border-site-accent text-site-link;
+  }
+  .link {
+    @apply [background:none] [border:0];
+    @apply p-[0] text-site-link;
+    @apply [font-weight:500];
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+  .link.on {
+    @apply text-site-ink;
+    @apply [font-weight:700];
+  }
+}

@@ -1,0 +1,9 @@
+@layer components {
+  .mpage .main > .section,
+  .mpage .side {
+    border-top: 0;
+  }
+  .mpage .main > .section {
+    @apply [padding:0_0_34px];
+  }
+}

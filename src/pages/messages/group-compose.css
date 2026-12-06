@@ -1,0 +1,57 @@
+@layer components {
+  .dm-info > .field {
+    @apply flex-none;
+  }
+  .dm-back.dm-back-step {
+    @apply inline-flex;
+    border: 0;
+    background: none;
+    @apply cursor-pointer;
+  }
+  .dm-head > .astryx-button {
+    @apply ms-auto;
+  }
+  .dm-members li:has(> .dm-suggest) {
+    @apply p-[0];
+  }
+  .dm-suggest {
+    @apply flex flex-1 items-center gap-[10px];
+    @apply min-w-[0] [padding:8px_6px];
+    border: 0;
+    background: none;
+    @apply text-inherit;
+    font: inherit;
+    @apply text-start;
+    @apply cursor-pointer;
+  }
+  .dm-suggest:hover {
+    background: var(--fill);
+  }
+  .dm-tags {
+    @apply flex flex-wrap gap-[6px];
+    @apply m-[0] p-[0];
+    list-style: none;
+  }
+  .dm-tags li {
+    @apply inline-flex items-center gap-[6px] [padding:4px_6px_4px_4px];
+    background: var(--fill);
+    @apply text-[14px];
+  }
+  .dm-tags button {
+    @apply inline-flex flex-none items-center justify-center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    @apply p-[2px];
+    border: 0;
+    background: none;
+    @apply text-site-muted;
+    @apply cursor-pointer;
+  }
+  .dm-tags button:hover {
+    @apply text-site-ink;
+  }
+  .dm-tags svg {
+    @apply w-[14px];
+    @apply h-[14px];
+  }
+}
