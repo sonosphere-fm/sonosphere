@@ -264,7 +264,7 @@ export const OrbitBanner = memo(function OrbitBanner() {
           to={`/user/${encodeURIComponent(me.username)}/full-orbit/${year}`}
           className="orbit-banner-link group/orbit flex min-w-0 flex-1 items-center gap-[16px] py-[14px] text-inherit no-underline hover:text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-on-sun upto-640:flex-wrap upto-640:gap-[12px]"
         >
-          <span className="orbit-banner-mark grid size-[52px] flex-none place-items-center rounded-[50%] [--ring-mid:#e3b532] [--ring-dark:#cca035] [background:var(--bar)] text-site-sun upto-640:size-[40px]">
+          <span className="orbit-banner-mark grid size-[52px] flex-none place-items-center rounded-[50%] [--ring-mid:#e3b532] [--ring-dark:#cca035] [background:var(--bar)] text-site-sun upto-640:size-[40px] [:root[data-profile-shell=custom]_&]:[--ring-dark:initial] [:root[data-profile-shell=custom]_&]:[--ring-mid:initial] [:root[data-profile-shell=custom]_&]:bg-site-on-sun">
             <Mark className="brand-mark size-[34px] upto-640:size-[26px]" />
           </span>
           <span className="orbit-banner-text grid min-w-0 flex-1 gap-[2px]">
