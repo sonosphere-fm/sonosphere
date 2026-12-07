@@ -36,6 +36,7 @@ import {
   playlistTracks,
   recDislikes,
   recordingMbids,
+  importRecordings,
   scrobbles,
   scrobbleReceiptRows,
   shouts,
@@ -443,6 +444,9 @@ async function mergeTracksTx(tx: Tx, moves: ItemMove[]) {
     moved_recordings AS (
       UPDATE ${recordingMbids} ref SET track_id = move.target FROM move WHERE ref.track_id = move.source
     ),
+    moved_import_recordings AS (
+      UPDATE ${importRecordings} ref SET track_id = move.target FROM move WHERE ref.track_id = move.source
+    ),
     moved_obsessions AS (
       UPDATE ${obsessions} ref SET track_id = move.target FROM move WHERE ref.track_id = move.source
     )
@@ -837,6 +841,7 @@ const orphanReferences = {
     albumTracks.trackId,
     trackArtists.trackId,
     recordingMbids.trackId,
+    importRecordings.trackId,
   ],
   album: [tracks.albumId, albumTracks.albumId, nowPlaying.albumId, albumFolds.albumId, albumReleases.albumId],
   artist: [

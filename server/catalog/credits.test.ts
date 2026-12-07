@@ -164,7 +164,7 @@ test("track credits use the recording id attached to the track", async () => {
   expect(await response.json()).toEqual(state.credits);
   expect(state.calls).toEqual(["track:Artist:Track", "credits:track:mbid-recording:Artist:Track"]);
   expect(state.queries[0]!.sql).toContain('from "recording_mbids"');
-  expect(state.queries[0]!.params).toEqual([9, 1]);
+  expect(state.queries[0]!.params).toEqual([9, true, 1]);
 });
 
 test("a track without a recording id asks for credits by name", async () => {

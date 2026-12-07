@@ -71,8 +71,8 @@ function fakeStore(results: ScrobbleResult[] = [accepted]) {
   const calls: {
     nowPlaying: [number, unknown][];
     scrobbles: [number, unknown[], string][];
-    mbids: { mbid: string; trackId: number }[][];
-  } = { nowPlaying: [], scrobbles: [], mbids: [] };
+    verification: { mbid: string; trackId: number }[][];
+  } = { nowPlaying: [], scrobbles: [], verification: [] };
   const store: SubmissionStore = {
     async setNowPlaying(userId, input) {
       calls.nowPlaying.push([userId, input]);
@@ -82,8 +82,8 @@ function fakeStore(results: ScrobbleResult[] = [accepted]) {
       calls.scrobbles.push([userId, inputs, source]);
       return results;
     },
-    async saveRecordingMbids(pairs) {
-      calls.mbids.push(pairs);
+    async verifyRecordingMbids(pairs) {
+      calls.verification.push(pairs);
     },
   };
   return { calls, store };
@@ -172,7 +172,12 @@ test("malformed JSON uses the ListenBrainz parse error", async () => {
   );
 });
 
-test("writes accepted recording MBIDs and uses the supplied source", async () => {
+test("submission bodies above the byte limit are rejected before JSON parsing", async () => {
+  const error = await requestError(" ".repeat(2 * 1024 * 1024 + 1));
+  expect(error).toMatchObject({ status: 413, key: "payloadTooLarge" });
+});
+
+test("passes the submitted listens to the writer with the supplied source", async () => {
   const first = listen();
   const second = listen({
     track_metadata: {
@@ -185,17 +190,10 @@ test("writes accepted recording MBIDs and uses the supplied source", async () =>
   const { calls, store } = fakeStore([accepted, { accepted: false, reason: "duplicateScrobble" }]);
   await writeSubmission(7, submission, "relay", store);
   expect(calls.scrobbles).toEqual([[7, submission.listens, "relay"]]);
-  expect(calls.mbids).toEqual([[{ mbid: RECORDING_MBID, trackId: 3 }]]);
+  expect(calls.verification).toEqual([[{ mbid: RECORDING_MBID, trackId: 3 }]]);
 });
 
-test("a duplicate play still stores its recording MBID mapping", async () => {
-  const submission = parseSubmission({ listen_type: "single", payload: [listen()] }, { at: AT });
-  const { calls, store } = fakeStore([{ accepted: false, reason: "duplicateScrobble", trackId: 9 }]);
-  await writeSubmission(7, submission, "relay", store);
-  expect(calls.mbids).toEqual([[{ mbid: RECORDING_MBID, trackId: 9 }]]);
-});
-
-test("playing_now saves the recording MBID for the resolved local track", async () => {
+test("playing_now verifies the recording claim against the resolved track", async () => {
   const playing = listen();
   delete (playing as { listened_at?: number }).listened_at;
   const submission = parseSubmission({ listen_type: "playing_now", payload: [playing] }, { at: AT });
@@ -203,7 +201,7 @@ test("playing_now saves the recording MBID for the resolved local track", async 
   await writeSubmission(7, submission, "relay", store);
   expect(calls.nowPlaying).toEqual([[7, submission.listens[0]]]);
   expect(calls.scrobbles).toEqual([]);
-  expect(calls.mbids).toEqual([[{ mbid: RECORDING_MBID, trackId: 3 }]]);
+  expect(calls.verification).toEqual([[{ mbid: RECORDING_MBID, trackId: 3 }]]);
 });
 
 test("ordinary submissions only use the local writer", async () => {
@@ -212,13 +210,12 @@ test("ordinary submissions only use the local writer", async () => {
   expect(reply).toEqual({ status: "ok" });
   expect(calls.scrobbles).toHaveLength(1);
   expect(calls.scrobbles[0]![2]).toBe("lb:navidrome");
-  expect(calls.mbids).toEqual([[{ mbid: RECORDING_MBID, trackId: 3 }]]);
 });
 
-test("local recording MBID failures are surfaced to the relay", async () => {
+test("local scrobble write failures are surfaced to the relay", async () => {
   const submission = parseSubmission({ listen_type: "single", payload: [listen()] }, { at: AT });
   const { store } = fakeStore();
-  store.saveRecordingMbids = async () => {
+  store.scrobbleMany = async () => {
     throw new Error("local write failed");
   };
   await expect(writeSubmission(7, submission, "relay", store)).rejects.toThrow("local write failed");

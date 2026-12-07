@@ -91,7 +91,9 @@ export function playingLinks(userId?: number) {
         gt(nowPlaying.expiresAt, now()),
         eq(discordRichPresence.on, true),
         eq(discordRichPresence.broken, false),
-        eq(users.banned, false)
+        eq(users.banned, false),
+        eq(users.privateListening, false),
+        eq(users.hideRecent, false)
       )
     );
 }

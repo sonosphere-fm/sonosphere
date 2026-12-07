@@ -61,12 +61,25 @@ export const findByName = async (name: string): Promise<User | null> =>
       .where(eq(users.usernameNorm, norm(name)))
       .limit(1)
   )) ?? aliasUser(name);
-export async function findNames(names: string[]): Promise<Map<string, User>> {
-  const found = new Map<string, User>();
+const listeningNameCols = {
+  id: users.id,
+  username: users.username,
+  usernameNorm: users.usernameNorm,
+  banned: users.banned,
+  hideRecent: users.hideRecent,
+  privateListening: users.privateListening,
+};
+export type ListeningUser = Pick<User, keyof typeof listeningNameCols>;
+
+export async function findNames(names: string[]): Promise<Map<string, ListeningUser>> {
+  const found = new Map<string, ListeningUser>();
   const keys = [...new Set(names.map(norm))];
   if (!keys.length) return found;
   const byNorm = new Map(
-    (await db.select().from(users).where(inArray(users.usernameNorm, keys))).map((row) => [row.usernameNorm, row])
+    (await db.select(listeningNameCols).from(users).where(inArray(users.usernameNorm, keys))).map((row) => [
+      row.usernameNorm,
+      row,
+    ])
   );
   const missing = keys.filter((key) => !byNorm.has(key));
   const aliases = await Promise.all(missing.map((key) => aliasUser(key)));

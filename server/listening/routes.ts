@@ -1,7 +1,9 @@
 import { invalidateSessionViewer } from "../auth/session";
 import { requireItem, requireTrack } from "../catalog/service";
-import { need } from "../guards";
-import { bad, int, missing, oneOf, Router, throttle, type Ctx } from "../http";
+import { confirmed, need } from "../guards";
+import { bad, HttpError, int, ipOf, missing, oneOf, Router, throttle, type Ctx } from "../http";
+import { ipNetwork } from "../ip-network";
+import { charge } from "../kv";
 import { requestLocale } from "../i18n";
 import { listeningChanged } from "../realtime";
 import { clean, now } from "../util";
@@ -33,7 +35,7 @@ async function ownScrobble(c: Ctx) {
 }
 
 router.post<ScrobbleResponse>("/api/scrobble", async (c) => {
-  const u = need(c);
+  const u = confirmed(need(c));
   await throttle(`scrobble-web:${u.id}`, 200, 3600, "tooManyScrobblesFromWebsite");
   const list: unknown[] = Array.isArray(c.body.tracks) ? c.body.tracks : [c.body];
   if (list.length > 500) bad("tooManyScrobblesPerRequest");
@@ -54,7 +56,7 @@ router.post<ScrobbleResponse>("/api/scrobble", async (c) => {
 router.post<Ok>("/api/nowplaying", async (c) => {
   const u = need(c);
   if (c.body.stop) await repo.clearNowPlaying(u.id);
-  else if (!(await setNowPlaying(u.id, c.body))) bad("artistTrackRequired");
+  else if (!(await setNowPlaying(confirmed(u).id, c.body))) bad("artistTrackRequired");
   return { ok: true };
 });
 
@@ -129,9 +131,13 @@ router.post<Ok>("/api/scrobbles/undo", async (c) => {
 });
 
 router.post<LovedImported>("/api/love/import", async (c) => {
-  const u = need(c);
+  const u = confirmed(need(c));
   const list: unknown[] = Array.isArray(c.body.tracks) ? c.body.tracks : [];
-  if (list.length > 5000) bad("tooManyLovesPerRequest");
+  if (list.length > 300) bad("loveImportBatchTooLarge", { max: 300 });
+  if (!list.length) return { accepted: 0, ignored: 0 };
+  await throttle(`love-import:${ipNetwork(ipOf(c.req))}`, 30, 3600);
+  const wait = await charge(`love:${u.id}`, list.length, 300, 3600);
+  if (wait) throw new HttpError(429, "goingABitFast", wait);
   const accepted = await importLoved(u.id, list);
   return { accepted, ignored: list.length - accepted };
 });

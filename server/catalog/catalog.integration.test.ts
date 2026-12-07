@@ -254,7 +254,7 @@ suite("catalog, image and search integration", () => {
       expect.objectContaining({ trackId: targetTrack, position: 1 }),
     ]);
     expect(await db.select().from(recordingMbids).where(eq(recordingMbids.mbid, mbid))).toEqual([
-      { mbid, trackId: targetSecond },
+      { mbid, trackId: targetSecond, verified: false },
     ]);
     expect(await db.select().from(obsessions).where(eq(obsessions.userId, userId))).toEqual([
       expect.objectContaining({ trackId: targetTrack }),

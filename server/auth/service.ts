@@ -1,5 +1,6 @@
 import { loginBanned, refuseBannedSignup } from "./ips";
 import { bad, fail } from "../http";
+import { bump } from "../kv";
 import { clearAdminClaims, configAdminClaims, configAdmins, isStaff, roleOf, syncAdmins } from "../site/roles";
 import { setting } from "../site/settings";
 import { type User } from "../users/repo";
@@ -130,7 +131,13 @@ export async function signUp(
 
 export async function logIn(ident: string, password: string, ip: string, account?: User | null): Promise<User> {
   const u = account === undefined ? await repo.findByLogin(norm(ident)) : account;
-  if (!u || !(await passwordMatches(u, password))) return fail(401, "wrongUsernamePassword");
+  if (!u) return fail(401, "wrongUsernamePassword");
+  const misses = `login-miss:${u.id}`;
+  if ((await bump(misses, 0, 3600_000)) >= 100) return fail(429, "tooManyAttempts");
+  if (!(await passwordMatches(u, password))) {
+    await bump(misses, 1, 3600_000);
+    return fail(401, "wrongUsernamePassword");
+  }
   if (u.banned) return fail(403, "accountBanned");
   if (await loginBanned(u, ip)) return fail(403, "bannedFromService");
   return u;

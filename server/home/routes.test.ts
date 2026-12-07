@@ -78,6 +78,7 @@ mock.module("../listening/loved", () => ({
 }));
 
 mock.module("../listening/repo", () => ({
+  SITE_MAX_DEPTH: 5000,
   counts: async (scope: unknown) => {
     state.calls.push(`counts:${JSON.stringify(scope)}`);
     if (state.countsGate) await state.countsGate;
@@ -252,14 +253,21 @@ test("tag charts page through used tags", async () => {
   expect(state.calls).toEqual(["tagChart:5:5", "usedTagCount"]);
 });
 
-test("artist charts carry the viewer and requested window", async () => {
+test("artist charts carry the viewer and use only a supported period", async () => {
   state.tops.artists = { items: [{ id: 1, name: "Artist" }], total: 9 };
 
-  const response = await request("/api/charts?kind=artists&from=100&to=200&limit=3&page=2");
+  const response = await request("/api/charts?kind=artists&period=7day&from=100&to=200&limit=3&page=2");
 
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ items: state.tops.artists.items, total: 9, limit: 3, page: 2, offset: 3 });
-  expect(state.calls).toEqual([`top:artists:${JSON.stringify({ from: 100, to: 200, viewerId: 7 })}:3:3`]);
+  const from = Math.floor((NOW - WEEK) / 60) * 60;
+  expect(state.calls).toEqual([`top:artists:${JSON.stringify({ from, to: 4102444800, viewerId: 7 })}:3:3`]);
+});
+
+test("public chart routes reject offsets beyond their cached results", async () => {
+  expect((await request("/api/charts?kind=artists&limit=50&page=101")).status).toBe(400);
+  expect((await request("/api/charts/overview?limit=50&page=101")).status).toBe(400);
+  expect(state.calls).toEqual([]);
 });
 
 test("an unknown chart kind is refused without a query", async () => {
@@ -378,7 +386,7 @@ test("a failed overview is not cached and is retried", async () => {
 test("the overview cache evicts the least recently used entry", async () => {
   state.user = null;
   state.actor = null;
-  const call = (n: number) => request(`/api/charts/overview?from=${40_000 + n}&limit=7`);
+  const call = (n: number) => request(`/api/charts/overview?limit=1&page=${n + 1}`);
 
   for (let i = 0; i < 500; i++) await call(i);
   await call(600);

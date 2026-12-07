@@ -276,6 +276,19 @@ router.post<ScrobblesDeleted>("/api/me/cleanup", async (c) => {
   const u = owner(c);
   const { kind, range } = cleanupSelection(c);
   await throttle(`cleanup-delete:${u.id}`, 20, 3600, "tooManyCleanupActions");
+  if (kind === "range") {
+    if (!u.passwordHash) fail(403, "passwordRequiredForSecurityChange");
+    const password = typeof c.body.password === "string" ? c.body.password : "";
+    if (!(await confirmedBy(u, password))) bad("passwordIncorrect");
+    await audit(u, {
+      action: "user.cleanup-range",
+      targetType: "user",
+      targetId: u.id,
+      label: u.username,
+      subjectId: u.id,
+      data: range,
+    });
+  }
   const deleted = await deleteCleanupScrobbles(u.id, kind, range);
   if (deleted) listeningChanged(u.id, "scrobbles");
   return { deleted, receipt: null };

@@ -8,9 +8,11 @@ import {
   importChunks,
   importFeedback,
   importJobs,
+  importRecordings,
   listeningSuspicion,
   lovedTracks,
   nowPlaying,
+  recordingMbids,
   relayMirrors,
   scrobbles,
   albumReleases,
@@ -48,6 +50,7 @@ async function listener(label: string, fields: Partial<typeof users.$inferInsert
       email: `${username}@example.test`,
       passwordHash: "unused",
       registeredAt: AT,
+      emailVerifiedAt: AT,
       ...fields,
     })
     .returning({ id: users.id });
@@ -167,6 +170,44 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     expect(await json(independently[0]!)).toMatchObject({ accepted: 0, ignored: 1 });
     expect(await json(independently[1]!)).toMatchObject({ accepted: 1, ignored: 0 });
     expect((await tallies(user.id)).track.map((row) => row.plays).sort()).toEqual([1, 2]);
+  });
+
+  test("listening write and import upload require a verified account", async () => {
+    const user = await listener("unverified", { emailVerifiedAt: null });
+    expect((await user.request("/api/scrobble", "POST", { ...song, timestamp: AT })).status).toBe(403);
+    expect((await user.request("/api/import", "POST", { total: 1 })).status).toBe(403);
+    expect((await service.scrobbleMany(user.id, [{ ...song, timestamp: AT }], "lb:fixture"))[0]?.accepted).toBe(false);
+    expect(await service.setNowPlaying(user.id, song)).toBeNull();
+    expect(await tallies(user.id)).toEqual({ artist: [], album: [], track: [] });
+  });
+
+  test("staged import bytes are charged once and an over-quota chunk is not stored", async () => {
+    const user = await listener("import-byte-limit");
+    const { job } = await json<ImportState>(await user.request("/api/import", "POST", { total: IMPORT_CHUNK + 1 }));
+    const path = `/api/import/${job!.id}/chunk`;
+    const first = { n: 0, rows: Array.from({ length: IMPORT_CHUNK }, () => ({ ...song, timestamp: AT })) };
+    const readBytes = async () => {
+      const [saved] = await db
+        .select({ bytes: importJobs.uploadBytes })
+        .from(importJobs)
+        .where(eq(importJobs.id, job!.id));
+      return saved!.bytes;
+    };
+    expect((await user.request(path, "POST", first)).status).toBe(200);
+    const bytes = await readBytes();
+    expect(bytes).toBeGreaterThan(0);
+    expect((await user.request(path, "POST", first)).status).toBe(200);
+    expect(await readBytes()).toBe(bytes);
+
+    await db
+      .update(importJobs)
+      .set({ uploadBytes: 512 * 1024 * 1024 })
+      .where(eq(importJobs.id, job!.id));
+    const second = { n: 1, rows: [{ ...song, timestamp: AT + 1 }] };
+    expect((await user.request(path, "POST", second)).status).toBe(413);
+    const staged = await db.select({ n: importChunks.n }).from(importChunks).where(eq(importChunks.jobId, job!.id));
+    expect(staged).toEqual([{ n: 0 }]);
+    expect((await user.request(`/api/import/${job!.id}`, "DELETE")).status).toBe(200);
   });
 
   test("soundtracks share an album across performers and album corrections preserve their credits", async () => {
@@ -411,6 +452,7 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     }
     await db.update(users).set({ suspended: true }).where(eq(users.id, suspended.id));
     await db.update(users).set({ banned: true }).where(eq(users.id, banned.id));
+    await db.update(users).set({ emailVerifiedAt: null }).where(eq(users.id, newUnverified.id));
     const [{ artistId, albumId, trackId }] = results;
     const window = { from: at - 60, to: at + 1 };
     const rankedIds = [established.id, verified.id];
@@ -743,6 +785,8 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
       { createdAt: AT },
     ]);
     expect(await db.select().from(importFeedback).where(eq(importFeedback.jobId, job!.id))).toEqual([]);
+    expect(await db.select().from(importRecordings).where(eq(importRecordings.jobId, job!.id))).toEqual([]);
+    expect(await db.select().from(recordingMbids).where(eq(recordingMbids.mbid, recordingMbid))).toEqual([]);
   });
 
   test("fails an incomplete staged import instead of proceeding to loved tracks", async () => {

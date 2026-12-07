@@ -8,7 +8,6 @@ import { tr, type ErrorKey } from "../i18n";
 import { charge, getJson, setJson } from "../kv";
 import { readNames, namesVersion, writeNames } from "./names-cache";
 import type { Locale } from "../../shared/i18n/core";
-import { saveRecordingMbids } from "../listenbrainz/repo";
 import { clean, norm, now } from "../util";
 import * as Sentry from "@sentry/bun";
 import * as mbdb from "../metadata/mbdb";
@@ -548,14 +547,8 @@ export async function importListenBrainz(
 ): Promise<{ accepted: number; latest: number; results: ScrobbleResult[] }> {
   let latest = 0;
   const results = await scrobbleMany(userId, plays, "import", "en", undefined, (write) => write(tx), false);
-  if (results.length) {
-    const pairs: { mbid: string; trackId: number }[] = [];
-    for (const [i, r] of results.entries()) {
-      const play = plays[i]!;
-      if (r.accepted) latest = Math.max(latest, play.timestamp ?? 0);
-      if (r.trackId && play.recordingMbid) pairs.push({ mbid: play.recordingMbid, trackId: r.trackId });
-    }
-    await saveRecordingMbids(pairs, tx);
+  for (const [i, result] of results.entries()) {
+    if (result.accepted) latest = Math.max(latest, plays[i]!.timestamp ?? 0);
   }
   return { accepted: results.filter((r) => r.accepted).length, latest, results };
 }

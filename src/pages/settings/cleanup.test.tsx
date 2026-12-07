@@ -10,7 +10,7 @@ function render() {
   return load(
     renderToStaticMarkup(
       <MemoryRouter>
-        <CleanupSettings />
+        <CleanupSettings hasPassword />
       </MemoryRouter>
     )
   );

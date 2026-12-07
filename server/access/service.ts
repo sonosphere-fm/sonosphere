@@ -77,9 +77,10 @@ export async function accessFor(userId: number, conn?: Conn): Promise<Access> {
 }
 
 export async function mayListen(userId: number, conn: Conn = db): Promise<boolean> {
-  const { permissionSql } = await import("./sql");
+  const { permissionSql, staffSql } = await import("./sql");
   const [row] = await conn.execute(
-    sql`SELECT NOT banned AND ${permissionSql(sql`${userId}`, "listening.write")} AS allowed FROM users WHERE id = ${userId}`
+    sql`SELECT NOT banned AND (email_verified_at IS NOT NULL OR ${staffSql(sql`${userId}`)})
+      AND ${permissionSql(sql`${userId}`, "listening.write")} AS allowed FROM users WHERE id = ${userId}`
   );
   return row?.allowed === true;
 }

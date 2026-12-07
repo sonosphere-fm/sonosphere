@@ -35,7 +35,7 @@ const state = {
   captures: [] as unknown[],
 };
 
-const store = { setNowPlaying: async () => null, scrobbleMany: async () => [], saveRecordingMbids: async () => {} };
+const store = { setNowPlaying: async () => null, scrobbleMany: async () => [], verifyRecordingMbids: async () => {} };
 const mirrorStore = { queue: async () => 1, accept: async () => {}, drop: async () => {} };
 
 mock.module("@sentry/bun", () => ({ captureException: (error: unknown) => state.captures.push(error) }));

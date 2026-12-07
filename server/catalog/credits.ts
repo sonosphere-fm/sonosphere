@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "../db/client";
 import { recordingMbids } from "../db/schema";
 import { bad, ipOf, oneOf, Router, throttle } from "../http";
@@ -29,7 +29,11 @@ router.get<Credits>("/api/credits", async (c) => {
   const job = (async () => {
     let mbid = "mbid" in item ? (item.mbid ?? "") : "";
     if (kind === "track") {
-      const [recording] = await db.select().from(recordingMbids).where(eq(recordingMbids.trackId, item.id)).limit(1);
+      const [recording] = await db
+        .select()
+        .from(recordingMbids)
+        .where(and(eq(recordingMbids.trackId, item.id), eq(recordingMbids.verified, true)))
+        .limit(1);
       mbid = recording?.mbid ?? "";
     }
     try {

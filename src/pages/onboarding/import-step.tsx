@@ -331,11 +331,13 @@ function ImportForm({
 export default function ImportStep({
   visible,
   leaving,
+  emailConfirmed,
   onStart,
   onNext,
 }: {
   visible: boolean;
   leaving: boolean;
+  emailConfirmed: boolean;
   onStart: () => void;
   onNext: () => void;
 }) {
@@ -364,17 +366,21 @@ export default function ImportStep({
         <p className={ledeClass}>{t("onboarding.importBody")}</p>
       </Rise>
       <Rise i={2}>
-        <ImportForm
-          busy={importer.busy}
-          loading={importer.action.busy}
-          onLastfm={importer.fromLastfm}
-          onFile={importer.fromFile}
-          selection={importer.selection}
-          onConfirm={importer.confirmFile}
-          previewDirty={importer.previewDirty}
-          previewVersion={importer.previewVersion}
-          onPreviewDirty={importer.setPreviewDirty}
-        />
+        {emailConfirmed ? (
+          <ImportForm
+            busy={importer.busy}
+            loading={importer.action.busy}
+            onLastfm={importer.fromLastfm}
+            onFile={importer.fromFile}
+            selection={importer.selection}
+            onConfirm={importer.confirmFile}
+            previewDirty={importer.previewDirty}
+            previewVersion={importer.previewVersion}
+            onPreviewDirty={importer.setPreviewDirty}
+          />
+        ) : (
+          <p className={ledeClass}>{t("onboarding.importConfirmEmail")}</p>
+        )}
         {importer.parsing && <ImportReading />}
         {importer.statusNote}
         {importer.action.note}

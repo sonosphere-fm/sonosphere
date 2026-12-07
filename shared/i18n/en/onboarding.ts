@@ -9,6 +9,7 @@ export default {
   newBody: "Start fresh. We'll show you how it works.",
   importTitle: "Bring your whole history",
   importBody: "Every scrobble, loved track and chart comes with you, so your recommendations are smart from day one.",
+  importConfirmEmail: "Confirm your email before importing. You can import your history later from Settings.",
   later: "Later",
   scrobbleTitle: "Every play leaves a trace",
   scrobbleBody: "That trace is a scrobble. They add up into your charts, your stats and recommendations that get you.",

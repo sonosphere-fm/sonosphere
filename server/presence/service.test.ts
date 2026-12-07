@@ -65,6 +65,7 @@ mock.module("@sentry/bun", () => ({
 }));
 mock.module("../mail", () => ({ SITE_URL: SITE }));
 mock.module("../realtime", () => ({
+  onListeningProfileChange: () => {},
   onListeningChange: (listener: (userId: number) => void) => {
     state.listening.push(listener);
   },

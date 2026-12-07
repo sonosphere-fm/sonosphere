@@ -330,6 +330,22 @@ const recordingMatches = (credits: number[], title: string) => db()`
 
 export type Recording = { mbid: string; title: string; artist: string; artistMbid: string };
 
+export async function matchingRecordings(
+  candidates: { mbid: string; trackId: number; artist: string; title: string }[]
+): Promise<{ mbid: string; trackId: number }[]> {
+  if (!available() || !candidates.length) return [];
+  const mb = db();
+  return mb<{ mbid: string; trackId: number }[]>`
+    SELECT c.mbid::text AS mbid, c."trackId"
+    FROM jsonb_to_recordset(${mb.json(candidates)}::jsonb) AS c(mbid uuid, "trackId" integer, artist text, title text)
+    JOIN recording r ON r.gid = c.mbid AND r.key = mbkey(c.title)
+    JOIN artist_credit_name acn ON acn.artist_credit = r.artist_credit AND acn.position = 0
+    JOIN artist a ON a.id = acn.artist
+    WHERE a.key = mbkey(c.artist)
+      OR EXISTS (SELECT 1 FROM artist_alias aa WHERE aa.artist = a.id AND aa.key = mbkey(c.artist))
+  `;
+}
+
 /** The most played recording MusicBrainz has with that artist and title. */
 export async function recordingOf(artistName: string, title: string): Promise<Recording | null> {
   const credits = await db()<{ id: number }[]>`${recordingCredits(artistName)}`;

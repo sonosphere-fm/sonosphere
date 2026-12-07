@@ -104,7 +104,7 @@ export async function profileDetails(
   const [streak, tasteMatch, obsessions] = await Promise.all([
     open ? cachedStreak(u.id, z) : 0,
     overview && open && viewer && viewer.id !== u.id ? taste(viewer.id, u.id) : null,
-    overview ? obsessionsOf(u.id, viewer?.id, 1) : [],
+    overview && open ? obsessionsOf(u.id, viewer?.id, 1) : [],
   ]);
   return { streak, taste: tasteMatch, obsession: obsessions[0] ?? null };
 }

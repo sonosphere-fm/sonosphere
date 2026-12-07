@@ -1,4 +1,5 @@
 import { tr, type ErrorKey } from "../i18n";
+import { readCapped } from "../request-body";
 import type { ScrobbleInput } from "../listening/service";
 import type { Params } from "../../shared/i18n/core";
 import type { ScrobbleResult } from "../../shared/listening";
@@ -15,7 +16,8 @@ type Options = { allowImport?: boolean; at?: number };
 export class SubmissionError extends Error {
   constructor(
     public key: ErrorKey,
-    public params?: Params
+    public params?: Params,
+    public status = 400
   ) {
     super(tr("en", `errors.${key}`, params));
   }
@@ -104,19 +106,15 @@ export function parseSubmissionJson(json: string, options: Options = {}): Submis
 }
 
 export async function readSubmission(req: Request, options: Options = {}): Promise<Submission> {
-  let value: unknown;
-  try {
-    value = await req.json();
-  } catch {
-    return invalid("cannotParseJsonDocument");
-  }
-  return parseSubmission(value, options);
+  const body = await readCapped(req, 2 * 1024 * 1024).catch(() => invalid("cannotParseJsonDocument"));
+  if (!body) throw new SubmissionError("payloadTooLarge", undefined, 413);
+  return parseSubmissionJson(new TextDecoder().decode(body), options);
 }
 
 export type SubmissionStore = {
   setNowPlaying: (userId: number, input: ScrobbleInput) => Promise<{ trackId: number } | null>;
   scrobbleMany: (userId: number, inputs: ScrobbleInput[], source: string) => Promise<ScrobbleResult[]>;
-  saveRecordingMbids: (pairs: { mbid: string; trackId: number }[]) => Promise<void>;
+  verifyRecordingMbids: (pairs: { mbid: string; trackId: number }[]) => Promise<void>;
 };
 
 /** Durable storage for a relay submission between upstream acceptance and the local write. */
@@ -135,16 +133,15 @@ export async function writeSubmission(
   if (submission.type === "playing_now") {
     const [listen] = submission.listens as [Submitted];
     const ref = await store.setNowPlaying(userId, listen);
-    if (ref && listen.mbid) await store.saveRecordingMbids([{ mbid: listen.mbid, trackId: ref.trackId }]);
+    if (ref && listen.mbid) await store.verifyRecordingMbids([{ mbid: listen.mbid, trackId: ref.trackId }]);
     return;
   }
   const results = await store.scrobbleMany(userId, submission.listens, source);
-  const pairs: { mbid: string; trackId: number }[] = [];
-  for (const [i, result] of results.entries()) {
-    const mbid = submission.listens[i]!.mbid;
-    if (result.trackId && mbid) pairs.push({ mbid, trackId: result.trackId });
-  }
-  await store.saveRecordingMbids(pairs);
+  const pairs = results.flatMap(({ trackId }, i) => {
+    const mbid = submission.listens[i]?.mbid;
+    return trackId && mbid ? [{ mbid, trackId }] : [];
+  });
+  if (pairs.length) await store.verifyRecordingMbids(pairs);
 }
 
 export async function submitLocally(userId: number, req: Request, store: SubmissionStore): Promise<SubmissionReply> {

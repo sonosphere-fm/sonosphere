@@ -4,7 +4,7 @@ import { crossSite, ipOf, tokenOf } from "./http";
 import { hits, publish, subscribe } from "./kv";
 import { nowPlayingExpiry } from "./listening/now-playing";
 import { lifetimeRecentKey, recentTotals } from "./listening/recent-cache";
-import { findById, findNames, followersWatchingListening, type User } from "./users/repo";
+import { findById, findNames, followersWatchingListening, type ListeningUser } from "./users/repo";
 import { canSee } from "./users/service";
 import type { FollowingListeningEvent, ListeningEvent, SelfNowPlayingEvent } from "../shared/live";
 import { logger } from "../shared/log";
@@ -19,7 +19,6 @@ export type SocketData = {
   ip: string;
   listening: Set<number>;
   listenVersion: number;
-  resolved: Map<string, User | null>;
   checkedAt: number;
   typedAt: number;
   msgs: number;
@@ -96,7 +95,6 @@ export async function upgrade(req: Request, server: Server<SocketData>): Promise
     ip,
     listening: new Set(),
     listenVersion: 0,
-    resolved: new Map(),
     checkedAt: Date.now() - Math.floor(Math.random() * SESSION_RECHECK_MS),
     typedAt: 0,
     msgs: 0,
@@ -184,15 +182,13 @@ export const websocket = {
       const version = ++d.listenVersion;
       clearListening(ws);
       const unique = [...new Set(names as string[])];
-      const unresolved = unique.filter((name) => !d.resolved.has(name));
-      (unresolved.length ? findNames(unresolved) : Promise.resolve(new Map<string, User>()))
+      if (!unique.length) return;
+      findNames(unique)
         .then((found) => {
           if (version !== d.listenVersion) return;
-          for (const name of unresolved) d.resolved.set(name, found.get(name) ?? null);
-          const targets = new Map<number, User>();
-          for (const name of unique) {
-            const user = d.resolved.get(name);
-            if (user && !user.banned) targets.set(user.id, user);
+          const targets = new Map<number, ListeningTarget>();
+          for (const user of found.values()) {
+            if (!user.banned) targets.set(user.id, user);
           }
           d.listening = new Set(targets.keys());
           const viewer = d.userId ? { id: d.userId } : null;
@@ -274,7 +270,7 @@ type Fanout =
   | { ls: ListeningChange[] }
   | { profile: number }
   | { following: number[] };
-type ListeningTarget = Pick<User, "id" | "username" | "hideRecent" | "privateListening" | "banned">;
+type ListeningTarget = Omit<ListeningUser, "usernameNorm">;
 const LISTENING_CACHE_MS = 60_000;
 const LISTENING_FLUSH_MS = 100;
 const listeningTargets = new Map<number, { user: ListeningTarget; expires: number }>();

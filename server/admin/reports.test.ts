@@ -72,6 +72,10 @@ mock.module("../site/roles", () => ({
   configAdminIds: async () => state.configured,
 }));
 mock.module("../site/audit", () => ({ audit: async () => {} }));
+mock.module("../users/service", () => ({
+  canSee: (target: Viewer) => !target.privateListening && !target.hideRecent,
+}));
+mock.module("../users/repo", () => ({ findById: async () => state.author ?? author }));
 mock.module("../site/repo", () => ({ parseObject: () => state.parsed }));
 mock.module("../kv", () => ({
   attempt: async () => true,
@@ -276,10 +280,22 @@ test("the listening investigation uses the captured range and refuses invalid wi
 
   expect(response.status).toBe(200);
   expect(body).toMatchObject({ captured: { from: 950_000, to: 990_000 }, from: 950_000, to: 990_000 });
-  expect(state.calls).toContainEqual(["pairs", 9, 950_000, 990_000]);
+  expect(state.calls).toContainEqual(["pairs", 9, 950_000, 990_000, undefined, [[950_000, 990_000]]]);
 
   const invalid = await request("/api/admin/reports/20/listening?from=200&to=100");
   expect(invalid.status).toBe(400);
+});
+
+test("the listening investigation respects profile privacy and the captured evidence permission", async () => {
+  state.found = { ...report(), reason: "listening", targetType: "user", targetId: 9, createdAt: 1_000_000 };
+  state.parsed = { listening: { from: 950_000, to: 990_000 } };
+  state.author = { ...author, privateListening: true };
+  expect((await request("/api/admin/reports/20/listening")).status).toBe(403);
+  state.author = author;
+  state.user = moderator;
+  state.actor = moderator;
+  expect((await request("/api/admin/reports/20/listening?from=940000")).status).toBe(403);
+  expect(state.calls.some(([kind]) => kind === "pairs")).toBe(false);
 });
 
 test("the listening investigation rejects other report kinds and missing reports", async () => {

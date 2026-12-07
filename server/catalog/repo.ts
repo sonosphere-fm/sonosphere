@@ -221,7 +221,7 @@ async function heard(artistId: number, mbid: string): Promise<boolean | null> {
     .select({ mbid: recordingMbids.mbid })
     .from(recordingMbids)
     .innerJoin(tracks, eq(tracks.id, recordingMbids.trackId))
-    .where(eq(tracks.artistId, artistId))
+    .where(and(eq(tracks.artistId, artistId), eq(recordingMbids.verified, true)))
     .orderBy(asc(recordingMbids.mbid))
     .limit(cap + 1);
   const confirmed = await creditsAny(
@@ -308,7 +308,7 @@ export async function getOrCreateArtistTx(
         .select({ mbid: recordingMbids.mbid })
         .from(recordingMbids)
         .innerJoin(tracks, eq(tracks.id, recordingMbids.trackId))
-        .where(eq(tracks.artistId, main.id))
+        .where(and(eq(tracks.artistId, main.id), eq(recordingMbids.verified, true)))
         .limit(1);
       if (linked) throw new ArtistEvidenceNeeded(main.id, main.mbid, mbid);
     }

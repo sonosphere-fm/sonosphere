@@ -104,7 +104,7 @@ function pageTitle(name: string, tab: Tab) {
   return userTitle(name, TITLE_TABS[tab] ?? tab);
 }
 
-const LISTENING_TABS: Tab[] = ["library", "library-artist", "report", "loved", "neighbours"];
+const LISTENING_TABS: Tab[] = ["library", "library-artist", "report", "loved", "neighbours", "obsessions"];
 
 const setBlock = (username: string, block: boolean) => api<BlockResult>("/block", { body: { username, block } });
 
@@ -126,7 +126,13 @@ function profileTabs(u: Profile, base: string, locked: boolean) {
   ];
   if (!locked) return tabs;
   // A private listener's profile has no listening tabs, numbers or station for anyone else.
-  const listening = new Set([`${base}/listening-report`, `${base}/library`, `${base}/loved`, `${base}/soundalikes`]);
+  const listening = new Set([
+    `${base}/listening-report`,
+    `${base}/library`,
+    `${base}/loved`,
+    `${base}/soundalikes`,
+    `${base}/earworms`,
+  ]);
   return tabs.filter((t) => !listening.has(t[0]));
 }
 

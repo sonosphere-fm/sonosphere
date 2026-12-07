@@ -3,6 +3,7 @@ import { and, desc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
 import { db, type Conn } from "../db/client";
 import { banMarks, userIps, users } from "../db/schema";
 import { fail } from "../http";
+import { hextets } from "../ip-network";
 import { isStaff } from "../site/roles";
 import { now } from "../util";
 import type { User } from "../users/repo";
@@ -13,14 +14,6 @@ const NOTE_EVERY = 3600;
 const KEEP = 365 * DAY;
 const BAN_LOOKBACK = 30 * DAY;
 const MAX_NOTED = 50_000;
-
-function hextets(ip: string): string[] {
-  const [head, tail = ""] = ip.toLowerCase().split("::");
-  const a = head ? head.split(":") : [];
-  const b = tail ? tail.split(":") : [];
-  const fill = ip.includes("::") ? Array<string>(8 - a.length - b.length).fill("0") : [];
-  return [...a, ...fill, ...b].map((h) => h.replace(/^0+(?=.)/, ""));
-}
 
 const mappedV4 = (ip: string) => /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1];
 

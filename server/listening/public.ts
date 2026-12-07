@@ -310,7 +310,6 @@ async function publicNowPlaying(req: Request, server?: Server<SocketData>): Prom
         ip: ipOf(req),
         listening: new Set(),
         listenVersion: 0,
-        resolved: new Map(),
         checkedAt: Date.now(),
         typedAt: 0,
         msgs: 0,

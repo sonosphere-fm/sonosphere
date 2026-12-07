@@ -319,6 +319,9 @@ describe.skipIf(!databaseUrl)("authentication and privacy routes (disposable Pos
     expect((await call("/api/me/sessions", undefined, acting)).status).toBe(403);
     expect((await call("/api/me/totp/setup", { password }, acting)).status).toBe(403);
     expect((await call("/api/admin/users", undefined, acting)).status).toBe(403);
+    for (const path of ["/api/music", "/api/music/source?artist=Artist&track=Song", "/api/music/stream?id=track"]) {
+      expect((await call(path, undefined, acting)).status).toBe(403);
+    }
 
     const stopped = await call("/api/me/stop-impersonating", {}, acting);
     expect(stopped.status).toBe(200);
@@ -328,6 +331,7 @@ describe.skipIf(!databaseUrl)("authentication and privacy routes (disposable Pos
 
   test("recent RSS links resolve the exact play after it leaves the first page", async () => {
     const sid = await signup("feedlistener");
+    await db.update(users).set({ emailVerifiedAt: 1 }).where(eq(users.username, "feedlistener"));
     const recent = "/api/user/recent?name=feedlistener";
     const feed = "/api/feeds/feedlistener/recent";
     const played = await call("/api/scrobble", { artist: "Feed Artist", track: "Earlier play" }, sid);
@@ -365,6 +369,7 @@ describe.skipIf(!databaseUrl)("authentication and privacy routes (disposable Pos
   test("hide-recent keeps charts public; private listening restricts both to the owner", async () => {
     const sid = await signup("privateuser");
     const other = await signup("otheruser");
+    await db.update(users).set({ emailVerifiedAt: 1 }).where(eq(users.username, "privateuser"));
     const scrobble = await call("/api/scrobble", { artist: "Fixture Artist", track: "Fixture Track" }, sid);
     expect(scrobble.status).toBe(200);
     expect(await scrobble.json()).toMatchObject({ accepted: 1 });
@@ -392,6 +397,9 @@ describe.skipIf(!databaseUrl)("authentication and privacy routes (disposable Pos
     const full = await call(profile);
     expect(full.status).toBe(200);
     expect(await full.json()).toMatchObject({ playcount: 1, streak: 1, taste: null, obsession: null });
+    expect((await call("/api/obsessions", { artist: "Fixture Artist", track: "Fixture Track" }, sid)).status).toBe(200);
+    const earworms = "/api/user/obsessions?name=privateuser";
+    expect(await (await call(earworms)).json()).toMatchObject({ items: [{ title: "Fixture Track" }], total: 1 });
     expect((await nowPlaying(request(playing)))?.status).toBe(200);
     await db.update(users).set({ hideRecent: true }).where(filter);
     await expectVisibility(recent, true, other);
@@ -402,12 +410,17 @@ describe.skipIf(!databaseUrl)("authentication and privacy routes (disposable Pos
     await expectVisibility(top, true, other);
     await expectVisibility(recent, false, sid);
     await expectVisibility(top, false, sid);
+    expect((await call(earworms, undefined, other)).status).toBe(403);
+    expect(await (await call(earworms, undefined, sid)).json()).toMatchObject({
+      items: [{ title: "Fixture Track" }],
+      total: 1,
+    });
     const privateDetails = await call(profileDetails, undefined, other);
     expect(privateDetails.status).toBe(200);
-    expect(await privateDetails.json()).toMatchObject({ streak: 0, taste: null });
+    expect(await privateDetails.json()).toMatchObject({ streak: 0, taste: null, obsession: null });
     const ownerDetails = await call(profileDetails, undefined, sid);
     expect(ownerDetails.status).toBe(200);
-    expect(await ownerDetails.json()).toMatchObject({ streak: 1, taste: null });
+    expect(await ownerDetails.json()).toMatchObject({ streak: 1, taste: null, obsession: { title: "Fixture Track" } });
     expect((await nowPlaying(request(playing, undefined, sid)))?.status).toBe(403);
 
     await db.update(users).set({ banned: true }).where(filter);

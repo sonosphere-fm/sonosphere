@@ -1,5 +1,6 @@
 import { bad, ipOf, limit, limitWindows, Router, throttle, tokenOf } from "../http";
 import { requestLocale } from "../i18n";
+import { ipNetwork } from "../ip-network";
 import { need } from "../guards";
 import { disconnect } from "../realtime";
 import { clean, norm } from "../util";
@@ -36,7 +37,7 @@ router.get<MeResponse>("/api/me", async (c) => ({ user: c.user ? await me(c.user
 router.get<AuthConfig>("/api/auth/config", () => ({ turnstile: turnstileSiteKey(), oauth: oauthProviders() }));
 
 router.post<Session>("/api/auth/signup", async (c) => {
-  const ip = ipOf(c.req);
+  const ip = ipNetwork(ipOf(c.req));
   await limitWindows(
     { kind: "sliding", key: `signup:${ip}`, max: 5, seconds: 3600, message: "tooManySignups" },
     { kind: "fixed", key: `signup-d:${ip}`, max: 15, seconds: 86_400, message: "tooManySignupsToday" }
@@ -52,10 +53,11 @@ router.post<Session>("/api/auth/signup", async (c) => {
 });
 
 router.post<LoginResult>("/api/auth/login", async (c) => {
-  await limit(`login:${ipOf(c.req)}`, 10, 300);
+  const ip = ipNetwork(ipOf(c.req));
+  await limit(`login:${ip}`, 10, 300);
   const ident = String(c.body.username || "");
   const account = await findByLogin(norm(ident));
-  await limit(loginKey(ipOf(c.req), ident, account), 30, 3600);
+  await limit(loginKey(ip, ident, account), 30, 3600);
   await checkTurnstile(c.body.turnstile, ipOf(c.req), "login");
   const u = await logIn(ident, String(c.body.password || ""), ipOf(c.req), account);
   return finishLogin(c, u, safeNext(c.body.next));
@@ -64,7 +66,7 @@ router.post<LoginResult>("/api/auth/login", async (c) => {
 router.post<Ok>("/api/auth/forgot", async (c) => {
   const email = clean(c.body.email, 200).toLowerCase();
   if (!validEmail(email)) bad("enterValidEmailAddress");
-  const ip = ipOf(c.req);
+  const ip = ipNetwork(ipOf(c.req));
   await limitWindows(
     { kind: "sliding", key: `forgot-m:${ip}`, max: 3, seconds: 30, message: "waitBeforeAskingAgain" },
     { kind: "sliding", key: `forgot:${ip}`, max: 20, seconds: 3600, message: "tooManyResetRequestsFrom" }
@@ -84,7 +86,7 @@ router.post<Ok>("/api/auth/forgot", async (c) => {
 });
 
 router.post<LoginResult>("/api/auth/reset", async (c) => {
-  await limit(`reset:${ipOf(c.req)}`, 10, 3600);
+  await limit(`reset:${ipNetwork(ipOf(c.req))}`, 10, 3600);
   const password = String(c.body.password || "");
   if (password.length < MIN_PASSWORD) bad("passwordsNeedLeast8Characters");
   const u = await resetPassword(c.body.token, await hashPassword(password));
@@ -92,7 +94,7 @@ router.post<LoginResult>("/api/auth/reset", async (c) => {
 });
 
 router.post<Ok & { approvalPending: boolean }>("/api/auth/verify", async (c) => {
-  await limit(`verify:${ipOf(c.req)}`, 20, 3600);
+  await limit(`verify:${ipNetwork(ipOf(c.req))}`, 20, 3600);
   const { approvalPending } = await confirmEmail(c.body.token);
   return { ok: true, approvalPending };
 });
@@ -106,7 +108,7 @@ router.post<Ok>("/api/me/verify", async (c) => {
     { kind: "fixed", key: `verify-send-d:${u.id}`, max: 30, seconds: 86_400, message: "tooManyLinksSentToday" },
     {
       kind: "sliding",
-      key: `verify-send-ip:${ipOf(c.req)}`,
+      key: `verify-send-ip:${ipNetwork(ipOf(c.req))}`,
       max: 30,
       seconds: 3600,
       message: "tooManyRequestsFromHere",

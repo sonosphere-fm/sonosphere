@@ -1,4 +1,4 @@
-import { bad, missing, oneOf, Router, type Viewer } from "../http";
+import { bad, fail, missing, oneOf, Router, type Viewer } from "../http";
 import { adminOnly, staff } from "../guards";
 import { configAdminIds, isAdmin } from "../site/roles";
 import { idList, note, paging } from "./common";
@@ -9,6 +9,9 @@ import { allows } from "../../shared/access";
 import type { ListeningEvidence, ListeningInvestigation } from "../../shared/listening-evidence";
 import { listeningPairs } from "../listening/evidence";
 import { parseObject } from "../site/repo";
+import { audit } from "../site/audit";
+import { canSee } from "../users/service";
+import { findById } from "../users/repo";
 
 export const router = new Router({ jsonOnly: true });
 
@@ -124,9 +127,13 @@ router.get<ReportTimeline>("/api/admin/reports/:id/timeline", async (c) => {
 });
 
 router.get<ListeningInvestigation>("/api/admin/reports/:id/listening", async (c) => {
-  staff(c, "reports.read");
-  const r = (await repo.findReport(Number(c.params[0]))) ?? missing("reportNotFound");
+  const me = staff(c, "reports.read");
+  const id = Number(c.params[0]);
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) missing("reportNotFound");
+  const r = (await repo.findReport(id)) ?? missing("reportNotFound");
   if (r.reason !== "listening" || r.targetType !== "user") bad("unknownAction");
+  const target = (await findById(r.targetId)) ?? missing("userNotFound");
+  if (target.banned || !canSee(target, me)) fail(403, "userKeepsTheirListeningPrivate");
   const captured = (parseObject(r.snapshot).listening as ListeningEvidence | undefined) ?? null;
   const to = c.q.has("to") ? Number(c.q.get("to")) : (captured?.to ?? r.createdAt);
   const defaultFrom = Math.max(captured?.from ?? r.createdAt - 86400, to - 7 * 86400);
@@ -134,7 +141,19 @@ router.get<ListeningInvestigation>("/api/admin/reports/:id/listening", async (c)
   if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 0 || to < from || to - from > 7 * 86400) {
     bad("invalidRange", { range: `${from}:${to}` });
   }
-  return { captured, from, to, pairs: await listeningPairs(r.targetId, from, to) };
+  if ((!captured || from < captured.from || to > captured.to) && !allows(me, "users.private.read")) {
+    fail(403, "permissionDenied");
+  }
+  const pairs = await listeningPairs(r.targetId, from, to, undefined, [[from, to]]);
+  await audit(me, {
+    action: "report.listening.read",
+    targetType: "report",
+    targetId: r.id,
+    subjectId: target.id,
+    label: target.username,
+    data: { from, to },
+  });
+  return { captured, from, to, pairs };
 });
 
 router.post<ReportsClosed>("/api/admin/reports/bulk", async (c) => {

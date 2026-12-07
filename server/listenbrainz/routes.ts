@@ -456,7 +456,7 @@ async function lookups(items: { artist: string; title: string }[]): Promise<Json
     const mb = found[i];
     return mb && ours ? [{ mbid: mb.mbid, trackId: ours.id }] : [];
   });
-  if (writes.length) await repo.saveRecordingMbids(writes);
+  if (writes.length) await repo.saveVerifiedRecordingMbids(writes);
   const ours = resolved.map(({ n }) => tracks.get(trackKey(n.artist, n.track)));
   const known = await repo.recordingsOf(ours.flatMap((t) => (t ? [t.id] : [])));
   const out = items.map((): Json => ({}));
@@ -769,7 +769,7 @@ export async function handleListenBrainz(req: Request): Promise<Response> {
   try {
     return reply(200, await route.run(c), rate);
   } catch (e) {
-    if (e instanceof SubmissionError) return reply(400, { code: 400, error: e.message }, rate);
+    if (e instanceof SubmissionError) return reply(e.status, { code: e.status, error: e.message }, rate);
     if (e instanceof HttpError)
       return reply(
         e.status,

@@ -3,6 +3,7 @@ import { Button, Input, useConfirm } from "../../kit";
 import { api, dateTime, invalidateAll } from "../../lib";
 import { t } from "../../i18n";
 import { Section, useAction } from "../../ui/base";
+import { ConfirmField } from "./shared";
 import type { CleanupKind, CleanupPreview, ScrobblesDeleted } from "../../../shared/listening";
 
 const COPY = {
@@ -29,10 +30,11 @@ const COPY = {
   },
 } as const;
 
-function CleanupTool({ kind }: { kind: CleanupKind }) {
+function CleanupTool({ kind, hasPassword }: { kind: CleanupKind; hasPassword: boolean }) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [preview, setPreview] = useState<CleanupPreview | null>(null);
+  const [password, setPassword] = useState("");
   const check = useAction();
   const remove = useAction();
   const c = useConfirm();
@@ -63,8 +65,9 @@ function CleanupTool({ kind }: { kind: CleanupKind }) {
       run: () =>
         remove.run(async () => {
           const result = await api<ScrobblesDeleted>("/me/cleanup", {
-            body: { kind, ...(range ? { from: range.from, to: range.to } : {}) },
+            body: { kind, ...(range ? { from: range.from, to: range.to, password } : {}) },
           });
+          setPassword("");
           setPreview(null);
           invalidateAll();
           return t("settings.scrobblesDeleted", { count: result.deleted });
@@ -124,7 +127,14 @@ function CleanupTool({ kind }: { kind: CleanupKind }) {
               ))}
             </ul>
           )}
-          <Button kind="btn danger small" type="button" loading={remove.busy} onClick={removePreview}>
+          {usesRange && <ConfirmField value={password} onChange={setPassword} />}
+          <Button
+            kind="btn danger small"
+            type="button"
+            loading={remove.busy}
+            disabled={usesRange && (!hasPassword || !password)}
+            onClick={removePreview}
+          >
             {t("settings.cleanupRemove", { count: preview.count })}
           </Button>
         </div>
@@ -136,14 +146,14 @@ function CleanupTool({ kind }: { kind: CleanupKind }) {
   );
 }
 
-export function CleanupSettings() {
+export function CleanupSettings({ hasPassword }: { hasPassword: boolean }) {
   return (
     <Section title={t("settings.cleanup")}>
       <p>{t("settings.cleanupHint")}</p>
       <div className="mt-[16px]">
-        <CleanupTool kind="duplicates" />
-        <CleanupTool kind="short" />
-        <CleanupTool kind="range" />
+        <CleanupTool kind="duplicates" hasPassword={hasPassword} />
+        <CleanupTool kind="short" hasPassword={hasPassword} />
+        <CleanupTool kind="range" hasPassword={hasPassword} />
       </div>
     </Section>
   );

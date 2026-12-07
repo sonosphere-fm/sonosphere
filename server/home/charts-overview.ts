@@ -1,5 +1,5 @@
 import { withLoved } from "../listening/loved";
-import { siteTop } from "../listening/repo";
+import { SITE_MAX_DEPTH, siteTop } from "../listening/repo";
 import { now } from "../util";
 import type { ChartsOverview } from "../../shared/home";
 import * as repo from "./repo";
@@ -20,7 +20,10 @@ function loadOverview(
     siteTop("tracks", { from, to }, pg.limit, pg.offset),
     siteTop("artists", { from, to }, pg.limit, pg.offset),
     siteTop("albums", { from, to }, pg.limit, pg.offset),
-    repo.tagChart(firstPage ? Math.max(pg.limit, POPULAR_TAGS) : pg.limit, pg.offset),
+    repo.tagChart(
+      firstPage ? Math.max(pg.limit, POPULAR_TAGS) : Math.min(pg.limit, SITE_MAX_DEPTH - pg.offset),
+      pg.offset
+    ),
     repo.upcomingEvents(now(), undefined, 4),
     firstPage ? null : repo.popularTags(POPULAR_TAGS),
   ]).then(([tracks, artists, albums, chart, events, popular]) => ({

@@ -1,4 +1,4 @@
-import { need, owner } from "../guards";
+import { owner } from "../guards";
 import { bad, limit, Router } from "../http";
 import { clean } from "../util";
 import * as music from "./service";
@@ -7,7 +7,7 @@ import type { MusicAuth, MusicConnectBody, MusicSource, MusicStatus } from "../.
 
 export const router = new Router();
 
-router.get<MusicStatus>("/api/music", (c) => music.status(need(c).id));
+router.get<MusicStatus>("/api/music", (c) => music.status(owner(c).id));
 
 router.get<MusicAuth>("/api/music/auth", (c) => music.auth(owner(c).id));
 
@@ -30,7 +30,7 @@ router.delete<Ok>("/api/music", async (c) => {
 });
 
 router.get<MusicSource>("/api/music/source", (c) => {
-  const u = need(c);
+  const u = owner(c);
   const artist = clean(c.q.get("artist"), 300);
   const track = clean(c.q.get("track"), 300);
   if (!artist || !track) bad("musicServerNoMatch");
@@ -38,7 +38,7 @@ router.get<MusicSource>("/api/music/source", (c) => {
 });
 
 router.get("/api/music/stream", async (c) => {
-  const u = need(c);
+  const u = owner(c);
   const id = clean(c.q.get("id"), 200);
   if (!id) bad("musicServerNoMatch");
   return music.streamById(u.id, id, c.req.headers.get("range"));

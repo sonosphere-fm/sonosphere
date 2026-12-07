@@ -14,7 +14,7 @@ export async function requireVisibleUser(name: string | null, viewer: Viewer | n
 export const hiddenFrom = (u: Pick<User, "banned">, viewer: Viewer | null): boolean => u.banned && !isStaff(viewer);
 
 type Who = { id: number } | null;
-export const canSee = (target: User, viewer: Who): boolean =>
+export const canSee = (target: Pick<User, "id" | "hideRecent" | "privateListening">, viewer: Who): boolean =>
   (!target.hideRecent && !target.privateListening) || viewer?.id === target.id;
 export const canSeeCharts = (target: User, viewer: Who): boolean =>
   !target.privateListening || viewer?.id === target.id;

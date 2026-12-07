@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, gt, gte, inArray, lt, max, min, sql, type SQ
 import { db, type Conn } from "../db/client";
 import { albums, artists, listenImports, lovedTracks, recordingMbids, scrobbles, tracks, users } from "../db/schema";
 import { chartEligible } from "../listening/ranking";
+import { available, matchingRecordings, pause } from "../metadata/mbdb";
 import { like, norm } from "../util";
 
 export type Listen = {
@@ -85,15 +86,46 @@ export async function scrobbleAt(userId: number, trackId: number, playedAt: numb
   return r?.id ?? null;
 }
 
-export async function saveRecordingMbids(pairs: { mbid: string; trackId: number }[], conn: Conn = db): Promise<void> {
-  if (pairs.length) await conn.insert(recordingMbids).values(pairs).onConflictDoNothing();
+export async function saveVerifiedRecordingMbids(pairs: { mbid: string; trackId: number }[]): Promise<void> {
+  const unique = new Map(pairs.map((pair) => [pair.mbid, { ...pair, verified: true }]));
+  if (!unique.size) return;
+  await db
+    .insert(recordingMbids)
+    .values([...unique.values()])
+    .onConflictDoUpdate({
+      target: recordingMbids.mbid,
+      set: { trackId: sql`excluded.track_id`, verified: true },
+      setWhere: eq(recordingMbids.verified, false),
+    });
+}
+
+export async function verifyRecordingMbids(pairs: { mbid: string; trackId: number }[]): Promise<void> {
+  if (!pairs.length || !available()) return;
+  const known = await tracksOfRecordings(pairs.map((pair) => pair.mbid));
+  const unchecked = pairs.filter((pair) => !known.has(pair.mbid));
+  if (!unchecked.length) return;
+  const names = await db
+    .select({ id: tracks.id, title: tracks.title, artist: artists.name })
+    .from(tracks)
+    .innerJoin(artists, eq(artists.id, tracks.artistId))
+    .where(inArray(tracks.id, [...new Set(unchecked.map((pair) => pair.trackId))]));
+  const byTrack = new Map(names.map((track) => [track.id, track]));
+  const candidates = unchecked.flatMap((pair) => {
+    const track = byTrack.get(pair.trackId);
+    return track ? [{ ...pair, artist: track.artist, title: track.title }] : [];
+  });
+  const verified = await matchingRecordings(candidates).catch((error) => {
+    pause(error);
+    return [];
+  });
+  await saveVerifiedRecordingMbids(verified);
 }
 
 export async function trackOfRecording(mbid: string): Promise<number | null> {
   const [r] = await db
     .select({ trackId: recordingMbids.trackId })
     .from(recordingMbids)
-    .where(eq(recordingMbids.mbid, mbid));
+    .where(and(eq(recordingMbids.mbid, mbid), eq(recordingMbids.verified, true)));
   return r?.trackId ?? null;
 }
 
@@ -102,7 +134,7 @@ export async function recordingsOf(trackIds: number[]): Promise<Map<number, stri
   const rows = await db
     .select({ trackId: recordingMbids.trackId, mbid: recordingMbids.mbid })
     .from(recordingMbids)
-    .where(inArray(recordingMbids.trackId, trackIds));
+    .where(and(inArray(recordingMbids.trackId, trackIds), eq(recordingMbids.verified, true)));
   return new Map(rows.map((r) => [r.trackId, r.mbid]));
 }
 
@@ -111,7 +143,7 @@ export async function tracksOfRecordings(mbids: string[]): Promise<Map<string, n
   const rows = await db
     .select({ mbid: recordingMbids.mbid, trackId: recordingMbids.trackId })
     .from(recordingMbids)
-    .where(inArray(recordingMbids.mbid, [...new Set(mbids)]));
+    .where(and(inArray(recordingMbids.mbid, [...new Set(mbids)]), eq(recordingMbids.verified, true)));
   return new Map(rows.map((r) => [r.mbid, r.trackId]));
 }
 

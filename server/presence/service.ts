@@ -3,7 +3,7 @@
 import * as Sentry from "@sentry/bun";
 import { SITE_URL } from "../mail";
 import { logger } from "../../shared/log";
-import { onListeningChange } from "../realtime";
+import { onListeningChange, onListeningProfileChange } from "../realtime";
 import { exclusive, publish, setJson, subscribe, takeJson, tryGetJson, trySetJson } from "../kv";
 import { digest, now, rid } from "../util";
 import { seal, unseal } from "../seal";
@@ -88,8 +88,12 @@ subscribe("presence", (raw) => {
 onListeningChange((userId) => {
   if (active) schedule(userId);
 });
+onListeningProfileChange((userId) => {
+  if (active) schedule(userId);
+});
 
 function schedule(userId: number) {
+  syncingDuringSweep?.add(userId);
   const at = performance.now() + SYNC_DEBOUNCE;
   pendingSyncs.set(userId, { at, keepAlive: false });
   wakeAt(at);
@@ -261,18 +265,18 @@ async function activityOf(
 }
 
 async function dropSession(userId: number, link: repo.Link | null, session: Session) {
-  pendingSyncs.delete(userId);
   expiries.delete(userId);
-  await takeJson(sessionKey(userId));
   // without a working grant there is no way to delete; the session expires on its own
-  if (!link || link.broken) return;
   try {
-    const access = await accessToken(link);
-    await retry(() => api.deleteSession(access, session.token));
+    if (link && !link.broken) {
+      const access = await accessToken(link);
+      await retry(() => api.deleteSession(access, session.token));
+    }
   } catch (e) {
     if (e instanceof Cooldown) throw e;
     if (!(e instanceof api.Revoked)) log.warn("could not delete Discord presence session", { userId, error: e });
   }
+  await takeJson(sessionKey(userId));
 }
 
 /** Reconciles the headless session with what is playing now. `keepAlive` also refreshes an unchanged track. */

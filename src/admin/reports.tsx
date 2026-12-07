@@ -417,7 +417,7 @@ export function Reports() {
                               </Button>
                             </>
                           )}
-                          {can("content.manage") && canRemove && (
+                          {can("content.manage") && (!dm || can("messages.moderate")) && canRemove && (
                             <Button kind="btn ghost small" type="button" onClick={() => decide(r, "remove")}>
                               {dm ? t("admin.removeMessage") : t("admin.removeContent")}
                             </Button>

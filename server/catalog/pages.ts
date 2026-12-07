@@ -21,6 +21,7 @@ const COUNTS_TTL = 60_000;
 const TREND_TTL = 5 * 60_000;
 
 const wikiPending = new Map<number, ReturnType<typeof latestWiki>>();
+const countsPending = new Map<string, Promise<Counts>>();
 
 async function albumWiki(id: number) {
   const key = `catalog-album-wiki:${id}`;
@@ -66,9 +67,19 @@ async function cachedCounts(scope: Scope, knownBase?: { l: number; p: number }):
   const cached = await getJson<Counts>(key);
   if (cached) return cached;
 
-  const value = await counts(scope, knownBase);
-  await setJson(key, value, COUNTS_TTL);
-  return value;
+  const pending = countsPending.get(key);
+  if (pending) return pending;
+  const load = (async () => {
+    const value = await counts(scope, knownBase);
+    await setJson(key, value, COUNTS_TTL);
+    return value;
+  })();
+  countsPending.set(key, load);
+  try {
+    return await load;
+  } finally {
+    countsPending.delete(key);
+  }
 }
 
 export function artistOverview(a: repo.Artist, viewerId?: number) {
@@ -181,7 +192,7 @@ export async function similarWithTags(artistId: number): Promise<ArtistSimilar["
 
 export async function albumOverview(al: repo.AlbumWithArtist, viewerId = 0) {
   const [stats, rows] = await Promise.all([
-    counts({ albumId: al.id }, { l: al.baseListeners, p: al.basePlaycount }),
+    cachedCounts({ albumId: al.id }, { l: al.baseListeners, p: al.basePlaycount }),
     repo.trackList(al.id, viewerId),
   ]);
   return { stats, tracks: foldVersions(rows), listenedTrackCount: rows.filter((row) => row.listened).length };

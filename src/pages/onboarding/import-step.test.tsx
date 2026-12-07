@@ -39,7 +39,7 @@ function render(visible = true) {
   return load(
     renderToStaticMarkup(
       <MemoryRouter>
-        <ImportStep visible={visible} leaving={false} onStart={() => {}} onNext={() => {}} />
+        <ImportStep visible={visible} leaving={false} emailConfirmed onStart={() => {}} onNext={() => {}} />
       </MemoryRouter>
     )
   );

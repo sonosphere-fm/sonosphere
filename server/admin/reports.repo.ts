@@ -209,6 +209,8 @@ async function decideTx(
     const permission =
       action === "suspend" ? "users.suspend" : action === "mute" ? "messages.moderate" : "content.manage";
     if (!allows(me, permission)) return fail(403, "permissionDenied");
+    if (action === "remove" && (r.targetType === "dm" || r.targetType === "group") && !allows(me, "messages.moderate"))
+      return fail(403, "permissionDenied");
     if (action !== "remove" && !allows(me, "content.manage")) return fail(403, "permissionDenied");
   }
   // a competing decision on the same target waits here, then finds its report closed

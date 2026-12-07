@@ -1,6 +1,8 @@
-import { ApiError, call, compatMethods, type Params } from "./service";
+import { ApiError, call, compatMethods } from "./service";
 import { HttpError, ipOf, limit } from "../http";
 import { hits } from "../kv";
+import { ipNetwork } from "../ip-network";
+import { readCapped } from "../request-body";
 import * as Sentry from "@sentry/bun";
 import docs from "../../shared/i18n/en/openapi";
 import { integer, object, query, text, type ApiEndpoint } from "../openapi";
@@ -103,11 +105,6 @@ export const compatOpenApi: readonly ApiEndpoint[] = [
   },
 ];
 
-// A body that cannot be read is ignored.
-async function params(req: Request, url: URL): Promise<Params> {
-  return paramsOf(url, req.method === "POST" ? await req.text().catch(() => "") : "", req.headers.get("content-type"));
-}
-
 // About five calls a second, like Last.fm. Error 29 is what scrobbler apps back off on.
 export async function throttled(key: string, json: boolean): Promise<Response | null> {
   const waits = await Promise.all([hits(key, 300, 60), hits(key, 6000, 3600), hits(key, 50_000, 86_400)]);
@@ -122,15 +119,18 @@ const FORBIDDEN = [10, 9, 4, 13];
 
 async function handleCompat(req: Request): Promise<Response> {
   const url = new URL(req.url);
-  const p = await params(req, url);
-  const json = p.format === "json";
   const ip = ipOf(req);
-  const slow = await throttled(`compat:${ip}`, json);
+  const queryJson = url.searchParams.get("format") === "json";
+  const slow = await throttled(`compat:${ipNetwork(ip)}`, queryJson);
   if (slow) return slow;
+  const raw = req.method === "POST" ? await readCapped(req, 64 * 1024).catch(() => new Uint8Array()) : new Uint8Array();
+  if (!raw) return failed(queryJson, 6, "Request too large", 413);
+  const p = paramsOf(url, new TextDecoder().decode(raw), req.headers.get("content-type"));
+  const json = p.format === "json";
   // password sign-ins share the site log-in form's per-address limit
   if (String(p.method ?? "").toLowerCase() === "auth.getmobilesession") {
     try {
-      await limit(`login:${ip}`, 10, 300);
+      await limit(`login:${ipNetwork(ip)}`, 10, 300);
     } catch {
       return failed(json, 29, "Rate limit exceeded", 429);
     }

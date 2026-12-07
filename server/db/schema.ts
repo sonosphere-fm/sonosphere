@@ -619,11 +619,12 @@ export const tracks = pgTable(
   ]
 );
 
-// MusicBrainz recording ids that ListenBrainz clients sent with a play of the track
+// Global MusicBrainz recording mappings. Legacy client claims are not verified.
 export const recordingMbids = pgTable(
   "recording_mbids",
   {
     mbid: text().primaryKey(),
+    verified: boolean().default(false).notNull(),
     trackId: integer("track_id")
       .notNull()
       .references(() => tracks.id, { onDelete: "cascade" }),
@@ -1808,6 +1809,7 @@ export const importJobs = pgTable(
     total: integer().default(0).notNull(),
     done: integer().default(0).notNull(),
     accepted: integer().default(0).notNull(),
+    uploadBytes: integer("upload_bytes").default(0).notNull(),
     failures: integer().default(0).notNull(),
     error: text(),
     createdAt: integer("created_at").notNull(),
@@ -1851,6 +1853,20 @@ export const importFeedback = pgTable(
     lovedAt: integer("loved_at").notNull(),
   },
   (table) => [primaryKey({ columns: [table.jobId, table.mbid] })]
+);
+
+export const importRecordings = pgTable(
+  "import_recordings",
+  {
+    jobId: integer("job_id")
+      .notNull()
+      .references(() => importJobs.id, { onDelete: "cascade" }),
+    mbid: text().notNull(),
+    trackId: integer("track_id")
+      .notNull()
+      .references(() => tracks.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.jobId, table.mbid] }), index("import_recordings_track").on(table.trackId)]
 );
 
 // A row means the listener asked for plays to be logged from their Discord status.

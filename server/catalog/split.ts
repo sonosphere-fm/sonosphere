@@ -32,7 +32,7 @@ export async function plans(): Promise<Plan[]> {
               .select({ id: tracks.id })
               .from(tracks)
               .innerJoin(recordingMbids, eq(recordingMbids.trackId, tracks.id))
-              .where(eq(tracks.artistId, artists.id))
+              .where(and(eq(tracks.artistId, artists.id), eq(recordingMbids.verified, true)))
           )
         )
       )
@@ -50,7 +50,7 @@ export async function plans(): Promise<Plan[]> {
       .from(recordingMbids)
       .innerJoin(tracks, eq(tracks.id, recordingMbids.trackId))
       .innerJoin(artists, eq(artists.id, tracks.artistId))
-      .where(inArray(artists.id, candidates))
+      .where(and(inArray(artists.id, candidates), eq(recordingMbids.verified, true)))
       .orderBy(asc(artists.id), asc(tracks.id), asc(recordingMbids.mbid));
     if (!links.length) return found;
     found.push(...(await planPage(links)));

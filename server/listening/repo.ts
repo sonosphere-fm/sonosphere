@@ -563,7 +563,7 @@ type SiteEntry = { at: number; v: Promise<SiteList>; next?: Promise<unknown> };
 const siteCache = new Map<string, SiteEntry>();
 const SITE_TTL = 60_000;
 const SITE_DEPTH = 500;
-const SITE_MAX_DEPTH = 5_000;
+export const SITE_MAX_DEPTH = 5_000;
 
 export function siteTop(kind: "artists", s: Scope, limit?: number, offset?: number): Promise<TopList<TopArtist>>;
 export function siteTop(kind: "albums", s: Scope, limit?: number, offset?: number): Promise<TopList<TopAlbum>>;
@@ -582,19 +582,13 @@ export async function siteTop(
 ): Promise<TopList<TopArtist | TopAlbum | TopTrack>> {
   // windows like "the last 7 days" move every second; snap them to the minute so they share one entry
   const from = s.from ? s.from - (s.from % 60) : undefined;
-  const to = s.to && s.to < FOREVER ? s.to : undefined;
+  const to = s.to && s.to < FOREVER ? Math.floor(s.to / 60) * 60 : undefined;
   const scope = { from, to, global: true };
-  // Deeper pages share a cached window of the same chart, so a crawler does not re-run the aggregate per page.
-  // Past the cap the page is rare enough to read directly rather than materialize an unbounded list.
-  const end = offset + limit;
-  const depth = Math.ceil(end / SITE_DEPTH) * SITE_DEPTH;
-  const { items, total } =
-    depth > SITE_MAX_DEPTH
-      ? await top(kind, scope, limit, offset)
-      : await cachedSiteTop(kind, scope, Math.max(SITE_DEPTH, depth)).then((list) => ({
-          items: list.items.slice(offset, end),
-          total: list.total,
-        }));
+  const end = Math.min(offset + limit, SITE_MAX_DEPTH);
+  const depth = offset + limit <= SITE_DEPTH ? SITE_DEPTH : SITE_MAX_DEPTH;
+  const list = await cachedSiteTop(kind, scope, depth);
+  const items = list.items.slice(offset, end);
+  const total = Math.min(list.total, SITE_MAX_DEPTH);
   if (kind !== "tracks" || !s.viewerId || !items.length) return { items, total };
   return { items: await withLoved(items, s.viewerId, "id"), total };
 }
@@ -611,7 +605,7 @@ function rememberSite(key: string, entry: SiteEntry) {
 }
 
 async function cachedSiteTop(kind: Kind, scope: Scope, depth = SITE_DEPTH): Promise<SiteList> {
-  const key = `v2:${kind}:${depth}:${scope.from ?? ""}:${scope.to ?? ""}`;
+  const key = `v3:${kind}:${depth}:${scope.from ?? ""}:${scope.to ?? ""}`;
 
   const load = async (): Promise<{ at: number; list: SiteList }> => {
     const cacheKey = `site:${key}`;
@@ -631,7 +625,7 @@ async function cachedSiteTop(kind: Kind, scope: Scope, depth = SITE_DEPTH): Prom
       const again = await getJson<{ at: number; list: SiteList }>(cacheKey);
       if (again) return again;
     }
-    return { at: Date.now(), list: await top(kind, scope, depth) };
+    return fail(503, "siteChartsBusy");
   };
 
   let hit = siteCache.get(key);

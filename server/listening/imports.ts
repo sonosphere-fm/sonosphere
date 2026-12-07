@@ -1,9 +1,17 @@
 import { and, asc, count, desc, eq, inArray, isNull, lt, ne, notInArray, or, sql } from "drizzle-orm";
 import { db, importDb, importTransact, importTransactRetry, transact, type Conn, type Tx } from "../db/client";
-import { importChunks, importFeedback, importJobs, importReceipts, lovedTracks, recordingMbids } from "../db/schema";
-import { need } from "../guards";
-import { bad, fail, int, missing, Router, throttle } from "../http";
-import { attempt, type Lease, LeaseLost } from "../kv";
+import {
+  importChunks,
+  importFeedback,
+  importJobs,
+  importReceipts,
+  importRecordings,
+  lovedTracks,
+  recordingMbids,
+} from "../db/schema";
+import { confirmed, need } from "../guards";
+import { bad, fail, HttpError, int, missing, Router, throttle, type Ctx } from "../http";
+import { attempt, charge, type Lease, LeaseLost } from "../kv";
 import { type Fence, fencedExclusive } from "../leases";
 import { advanceLatestImport } from "../listenbrainz/repo";
 import { lastfmCall } from "../metadata/sources";
@@ -32,7 +40,9 @@ import { logger } from "../../shared/log";
 const log = logger("imports");
 
 const ACTIVE = ["uploading", "queued", "running"];
-const CHUNK_BODY_LIMIT = 8 * 1024 * 1024;
+const CHUNK_BODY_LIMIT = 2 * 1024 * 1024;
+const UPLOAD_BYTES = 512 * 1024 * 1024;
+const UPLOAD_IDLE = 2 * 3600;
 const ROUND_MS = 10_000;
 const SLICE_MS = 2_000;
 const FILE_CONCURRENCY = 2;
@@ -44,6 +54,13 @@ const LASTFM_BATCH_MS = 5000;
 
 type Row = ImportRow;
 type Job = typeof importJobs.$inferSelect;
+
+async function importUser(c: Ctx) {
+  const u = confirmed(need(c));
+  const { mayListen } = await import("../access/service");
+  if (!(await mayListen(u.id))) fail(403, "permissionDenied");
+  return u;
+}
 
 const statusColumns = {
   id: importJobs.id,
@@ -365,9 +382,12 @@ async function finishFile(j: StepJob) {
     if (j.kind !== "listenbrainz") return;
     const [result] = await tx.execute<{ added: number; matched: number; rejected: number }>(sql`
       WITH feedback AS (
-        SELECT ${recordingMbids.trackId} AS track_id, ${importFeedback.lovedAt} AS loved_at
+        SELECT COALESCE(${importRecordings.trackId}, ${recordingMbids.trackId}) AS track_id,
+          ${importFeedback.lovedAt} AS loved_at
         FROM ${importFeedback}
-        LEFT JOIN ${recordingMbids} ON ${recordingMbids.mbid} = ${importFeedback.mbid}
+        LEFT JOIN ${importRecordings} ON ${importRecordings.jobId} = ${importFeedback.jobId}
+          AND ${importRecordings.mbid} = ${importFeedback.mbid}
+        LEFT JOIN ${recordingMbids} ON ${recordingMbids.mbid} = ${importFeedback.mbid} AND ${recordingMbids.verified}
         WHERE ${importFeedback.jobId} = ${j.id}
       ), added AS (
         INSERT INTO ${lovedTracks} (user_id, track_id, created_at)
@@ -390,8 +410,15 @@ async function finishFile(j: StepJob) {
         ? await tx
             .select({ mbid: importFeedback.mbid })
             .from(importFeedback)
-            .leftJoin(recordingMbids, eq(recordingMbids.mbid, importFeedback.mbid))
-            .where(and(eq(importFeedback.jobId, j.id), isNull(recordingMbids.mbid)))
+            .leftJoin(
+              importRecordings,
+              and(eq(importRecordings.jobId, importFeedback.jobId), eq(importRecordings.mbid, importFeedback.mbid))
+            )
+            .leftJoin(
+              recordingMbids,
+              and(eq(recordingMbids.mbid, importFeedback.mbid), eq(recordingMbids.verified, true))
+            )
+            .where(and(eq(importFeedback.jobId, j.id), isNull(recordingMbids.mbid), isNull(importRecordings.mbid)))
             .orderBy(importFeedback.mbid)
             .limit(REJECTED_LIMIT)
         : [];
@@ -406,12 +433,14 @@ async function finishFile(j: StepJob) {
       );
     }
     await tx.delete(importFeedback).where(eq(importFeedback.jobId, j.id));
+    await tx.delete(importRecordings).where(eq(importRecordings.jobId, j.id));
   });
 }
 
 async function clearStagedImport(tx: Conn, jobId: number) {
   await tx.delete(importChunks).where(eq(importChunks.jobId, jobId));
   await tx.delete(importFeedback).where(eq(importFeedback.jobId, jobId));
+  await tx.delete(importRecordings).where(eq(importRecordings.jobId, jobId));
 }
 
 async function fileStep(j: StepJob, size: number) {
@@ -454,6 +483,11 @@ async function fileStep(j: StepJob, size: number) {
         accepted = result.accepted;
         latest = result.latest;
         outcomes = dated.map((row, i) => scrobbleOutcome(row, result.results[i]!));
+        const recordings = dated.flatMap(({ recordingMbid: mbid }, i) => {
+          const trackId = result.results[i]?.trackId;
+          return trackId && mbid ? [{ jobId: j.id, mbid, trackId }] : [];
+        });
+        if (recordings.length) await tx.insert(importRecordings).values(recordings).onConflictDoNothing();
       } else {
         const results = await scrobbleMany(j.userId, dated, "import", "en", undefined, (write) => write(tx), false);
         accepted = results.filter((r) => r.accepted).length;
@@ -543,7 +577,7 @@ async function step(j: StepJob, size: number, roundEnds: number) {
 }
 
 export async function runImportRound(lease?: Lease, fence: Fence = async () => {}) {
-  const abandoned = and(eq(importJobs.status, "uploading"), lt(importJobs.updatedAt, now() - 86_400));
+  const abandoned = and(eq(importJobs.status, "uploading"), lt(importJobs.updatedAt, now() - UPLOAD_IDLE));
   await importTransact(async (tx) => {
     const stale = await tx
       .update(importJobs)
@@ -650,7 +684,7 @@ router.get<ImportState>("/api/import", async (c) => {
 
 /** Starts a file import: the rows follow in chunks (POST /api/import/:id/chunk), then POST /api/import/:id/start. */
 router.post<ImportState>("/api/import", async (c) => {
-  const u = need(c);
+  const u = await importUser(c);
   const kind: ImportKind =
     c.body.kind === "loved" ? "loved" : c.body.kind === "listenbrainz" ? "listenbrainz" : "scrobbles";
   const lastfmUser = c.body.lastfmUser === undefined ? null : clean(c.body.lastfmUser, 40);
@@ -668,7 +702,9 @@ router.post<ImportState>("/api/import", async (c) => {
 router.post<{ ok: true }>(
   "/api/import/:id/chunk",
   async (c) => {
-    const j = await ownJob(need(c).id, c.params[0]);
+    const u = await importUser(c);
+    await throttle(`import-chunks:${u.id}`, 240, 60);
+    const j = await ownJob(u.id, c.params[0]);
     const n = int(c.body.n);
     const list: unknown[] = Array.isArray(c.body.rows) ? c.body.rows : [];
     if (j.status !== "uploading") bad("importIsntTakingUploads");
@@ -679,13 +715,15 @@ router.post<{ ok: true }>(
     if (list.length !== want) bad("chunkWrongSize", { n: String(n), want });
     // unreadable rows stay as gaps so the counts still line up; they are skipped when filed
     const rows = list.map((r) => readRow(r) ?? { artist: "", track: "", album: "" });
+    const serialized = JSON.stringify(rows);
+    const bytes = Buffer.byteLength(serialized);
     await transact(async (tx) => {
       // Lock the job before touching chunks, in the same order as cancellation.
       const [uploading] = await tx
         .update(importJobs)
         .set({ updatedAt: now() })
         .where(and(eq(importJobs.id, j.id), eq(importJobs.status, "uploading")))
-        .returning({ id: importJobs.id });
+        .returning({ uploadBytes: importJobs.uploadBytes });
       if (!uploading) bad("importIsntTakingUploads");
 
       const [inserted] = await tx
@@ -693,10 +731,28 @@ router.post<{ ok: true }>(
         .values({ jobId: j.id, n: n!, rows })
         .onConflictDoNothing()
         .returning({ n: importChunks.n });
-      if (inserted) return;
+      if (inserted) {
+        let used = uploading!.uploadBytes;
+        if (!used) {
+          // Include chunks staged before upload byte accounting was added.
+          const [legacy] = await tx
+            .select({ bytes: sql<number>`COALESCE(sum(octet_length(${importChunks.rows}::text)), 0)::float8` })
+            .from(importChunks)
+            .where(and(eq(importChunks.jobId, j.id), ne(importChunks.n, n!)));
+          used = legacy!.bytes;
+        }
+        if (used + bytes > UPLOAD_BYTES) fail(413, "importJobTooLarge");
+        const wait = await charge(`import-bytes:${u.id}`, bytes, UPLOAD_BYTES, 86_400);
+        if (wait) throw new HttpError(429, "importUploadQuota", wait);
+        await tx
+          .update(importJobs)
+          .set({ uploadBytes: used + bytes })
+          .where(eq(importJobs.id, j.id));
+        return;
+      }
 
       const [existing] = await tx
-        .select({ same: sql<boolean>`${importChunks.rows} = ${JSON.stringify(rows)}::jsonb` })
+        .select({ same: sql<boolean>`${importChunks.rows} = ${serialized}::jsonb` })
         .from(importChunks)
         .where(and(eq(importChunks.jobId, j.id), eq(importChunks.n, n!)));
       if (!existing?.same) fail(409, "importChunkConflict", { n: String(n) });
@@ -707,7 +763,7 @@ router.post<{ ok: true }>(
 );
 
 router.post<ImportState>("/api/import/:id/start", async (c) => {
-  const j = await ownJob(need(c).id, c.params[0]);
+  const j = await ownJob((await importUser(c)).id, c.params[0]);
   if (j.status !== "uploading") return { job: shown(j) };
   if (!(await uploadComplete(j))) bad("fileNotFullyUploaded");
   const [started] = await db

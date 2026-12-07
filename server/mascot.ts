@@ -1,6 +1,8 @@
 import { createCanvas, loadImage, type Canvas, type Image, type SKRSContext2D } from "@napi-rs/canvas";
 import { LIGHT_PALETTE, MASCOT_HEIGHT, MASCOT_WIDTH, paletteKey, type MascotPalette } from "../shared/mascot";
 import { notModified, weakEtag } from "./etag";
+import { ipNetwork, ipOf } from "./ip-network";
+import { hits } from "./kv";
 
 type Rgb = [number, number, number];
 type Ramp = [number, Rgb][];
@@ -312,6 +314,12 @@ async function mascot(req: Request): Promise<Response> {
   };
   const cached = notModified(req, etag, headers);
   if (cached) return cached;
+  const key = paletteKey(palette);
+  if (!images.has(key) && !pending.has(key)) {
+    const wait = await hits(`mascot:${ipNetwork(ipOf(req))}`, 8, 60);
+    if (wait)
+      return new Response(null, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": String(wait) } });
+  }
   let bytes: Uint8Array<ArrayBuffer>;
   try {
     bytes = await renderMascot(palette);

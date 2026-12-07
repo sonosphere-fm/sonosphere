@@ -45,7 +45,7 @@ function fakeStore() {
       calls.push({ source, userId });
       return [{ accepted: true, id: 1, artistId: 2, trackId: 3, albumId: null }];
     },
-    async saveRecordingMbids() {},
+    async verifyRecordingMbids() {},
   };
   return { calls, store };
 }

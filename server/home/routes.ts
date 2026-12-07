@@ -2,7 +2,7 @@ import { need } from "../guards";
 import { bad, bool, int, missing, oneOf, paging, Router, throttle } from "../http";
 import { range } from "../listening/period";
 import { chartsOverview } from "./charts-overview";
-import { counts, firstScrobble, friendPlays, siteTop, topAlbumsByArtist } from "../listening/repo";
+import { counts, firstScrobble, friendPlays, SITE_MAX_DEPTH, siteTop, topAlbumsByArtist } from "../listening/repo";
 import { requireItem } from "../catalog/service";
 import { isDislikeKind } from "../recommend/dislikes";
 import { dismissedRecommendations, setDislike } from "../recommend/repo";
@@ -50,12 +50,23 @@ function weekListeners(): Promise<number> {
   return counting;
 }
 
+function chartPaging(q: URLSearchParams, limit?: number) {
+  const pg = paging(q, limit);
+  if (pg.offset >= SITE_MAX_DEPTH) bad("invalidRange", { range: String(pg.page) });
+  return pg;
+}
+
+function chartRange(q: URLSearchParams) {
+  const [from, to] = range(new URLSearchParams({ period: q.get("period") ?? "overall" }));
+  return [Math.floor(from / 60) * 60, to] as const;
+}
+
 router.get<Charts>("/api/charts", async (c) => {
-  const pg = paging(c.q);
-  const [from, to] = range(c.q);
+  const pg = chartPaging(c.q);
+  const [from, to] = chartRange(c.q);
   if (c.q.get("kind") === "tags") {
-    const items = await repo.tagChart(pg.limit, pg.offset);
-    return { items, total: await repo.usedTagCount(), ...pg };
+    const items = await repo.tagChart(Math.min(pg.limit, SITE_MAX_DEPTH - pg.offset), pg.offset);
+    return { items, total: Math.min(await repo.usedTagCount(), SITE_MAX_DEPTH), ...pg };
   }
   const kind = oneOf(c.q.get("kind"), ["artists", "albums", "tracks"]) ?? bad("kindArtistsAlbumsTracksTags");
   const top = await siteTop(kind, { from, to, viewerId: c.user?.id }, pg.limit, pg.offset);
@@ -65,8 +76,8 @@ router.get<Charts>("/api/charts", async (c) => {
 router.get<ChartsOverview>(
   "/api/charts/overview",
   async (c) => {
-    const [from, to] = range(c.q);
-    return chartsOverview(from, to, paging(c.q, 10), c.user?.id);
+    const [from, to] = chartRange(c.q);
+    return chartsOverview(from, to, chartPaging(c.q, 10), c.user?.id);
   },
   { edgeMaxAge: 30 }
 );

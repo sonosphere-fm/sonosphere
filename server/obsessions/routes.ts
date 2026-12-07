@@ -1,7 +1,7 @@
 import { requireItem, requireTrack } from "../catalog/service";
 import { confirmed, need, poster } from "../guards";
-import { missing, paging, Router, throttle, type Body } from "../http";
-import { requireVisibleUser } from "../users/service";
+import { fail, missing, paging, Router, throttle, type Body } from "../http";
+import { canSeeCharts, requireVisibleUser } from "../users/service";
 import * as repo from "./repo";
 import type { ObsessionCreated, ObsessionRemoved, Obsessions } from "../../shared/obsessions";
 import { wantCovers } from "../metadata/wanted";
@@ -17,6 +17,7 @@ async function trackId(b: Body): Promise<number> {
 
 router.get<Obsessions>("/api/user/obsessions", async (c) => {
   const u = await requireVisibleUser(c.q.get("name"), c.user);
+  if (!canSeeCharts(u, c.user)) fail(403, "userKeepsTheirListeningPrivate");
   const pg = paging(c.q);
   const [rows, total] = await Promise.all([
     repo.obsessionsOf(u.id, c.user?.id, pg.limit, pg.offset),

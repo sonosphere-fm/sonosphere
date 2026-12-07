@@ -7,12 +7,17 @@ import { attempt, hits, hitWindows, rateWindows, type RateWindow } from "./kv";
 import { ifNoneMatch, weakEtag } from "./etag";
 import { isStaff } from "./site/roles";
 import { audit } from "./site/audit";
+import { ipNetwork, ipOf } from "./ip-network";
+import { readCapped } from "./request-body";
+
 import { requestLocale, tr, type ErrorKey } from "./i18n";
 import * as Sentry from "@sentry/bun";
 import type { Params } from "../shared/i18n/core";
 import { compilePath, RouteIndex } from "./route-index";
 import { contributionLimit, type Access } from "../shared/access";
 import { memberPermission } from "../shared/access-policy";
+
+export { ipOf, readCapped };
 
 /** The message is a key in the errors catalog, shown in the language of whoever made the request. */
 export class HttpError extends Error {
@@ -161,7 +166,7 @@ export class Router {
         if (ifNoneMatch(validator, etag)) return new Response(null, { status: 304, headers });
         return new Response(json, { headers });
       }
-      checkMissBudget(ipOf(req));
+      checkMissBudget(ipNetwork(ipOf(req)));
       return fail(404, "notFound");
     } catch (e) {
       // NaN or an out-of-range number reaches Postgres as a bad value: the input was wrong
@@ -188,8 +193,6 @@ function publicJsonHeaders(req: Request, headers: Headers, maxAge: number, etag:
   headers.set("Cache-Control", "private, no-cache");
   cacheAnonymousAtEdge(req, headers, maxAge);
 }
-
-export const ipOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 
 /** Sliding window, at most an hour long. */
 export async function limit(
@@ -269,7 +272,7 @@ async function budget(req: Request, user: Viewer | null, matchedPath: string): P
   if (user && isStaff(user)) return;
   const isRead = req.method === "GET";
   if (isRead && matchedPath.startsWith("/api/image/")) return;
-  const ip = ipOf(req);
+  const ip = ipNetwork(ipOf(req));
   const who = user ? `u${user.id}` : `ip${ip}`;
   let rules: readonly (readonly [number, number])[];
   if (isRead) rules = READS[user ? "member" : "visitor"];
@@ -320,27 +323,6 @@ export function crossSite(req: Request, url: URL) {
   } catch {
     return true;
   }
-}
-
-/** Stops reading once the body passes `max`, so an oversized or chunked body is never held in full. */
-export async function readCapped(req: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
-  const declared = Number(req.headers.get("content-length"));
-  if (declared > max) return null;
-  let out = new Uint8Array(Number.isSafeInteger(declared) && declared > 0 ? declared : 8192);
-  let n = 0;
-  for await (const chunk of req.body ?? []) {
-    if (n + chunk.length > max) return null;
-    if (n + chunk.length > out.length) {
-      let size = out.length * 2;
-      while (size < n + chunk.length) size *= 2;
-      const grown = new Uint8Array(Math.min(size, max));
-      grown.set(out.subarray(0, n));
-      out = grown;
-    }
-    out.set(chunk, n);
-    n += chunk.length;
-  }
-  return n === out.length ? out : new Uint8Array(out.buffer, 0, n);
 }
 
 async function readBody(req: Request, jsonOnly: boolean, limit: number): Promise<Body> {

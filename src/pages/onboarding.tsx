@@ -135,6 +135,7 @@ export function Onboarding() {
           <ImportStep
             visible={step === "import"}
             leaving={leaving}
+            emailConfirmed={!!me && (me.emailVerified || me.role !== "user")}
             onStart={startImport}
             onNext={() => go("connect")}
           />

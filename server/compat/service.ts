@@ -17,6 +17,7 @@ import { findById, findByName, followingCount, lovedCount, type User } from "../
 import { like, now, norm, rid } from "../util";
 import { canSeeCharts } from "../users/service";
 import { bump, exclusive, getJson, setJson } from "../kv";
+import { ipNetwork } from "../ip-network";
 import { loginKey, passwordMatches } from "../auth/service";
 import { loginBanned } from "../auth/ips";
 import { tr } from "../i18n";
@@ -423,7 +424,7 @@ const methods: Record<string, Method> = {
     signed(c);
     const name = text(c.p.username);
     const u = await findByName(name);
-    await limit(loginKey(c.ip, name, u), 30, 3600);
+    await limit(loginKey(ipNetwork(c.ip), name, u), 30, 3600);
     // no captcha here, so failures also cap per account
     const misses = `login-miss:${u?.id}`;
     if (u && (await bump(misses, 0, 3600_000)) >= 100) fail(29, "Rate limit exceeded");

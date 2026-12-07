@@ -32,6 +32,21 @@ import type {
 
 export const router = new Router({ jsonOnly: true });
 
+async function checkUsernameTarget(actor: User, target: User) {
+  if (target.id === actor.id) return;
+  if ((await configAdminIds()).includes(target.id)) bad("configuredAdmin", { username: target.username });
+  if (actor.access) {
+    const { accessFor } = await import("../access/service");
+    const access = await accessFor(target.id);
+    if (access.owner) bad("protectedAccess");
+    target = { ...target, access };
+  }
+  if (target.access?.administrator && !actor.access?.owner) fail(403, "permissionDenied");
+  if (isStaff(target) && (!isAdmin(actor) || isAdmin(target)) && !actor.access?.owner) {
+    fail(403, "onlyAdminsActStaffAccounts");
+  }
+}
+
 router.get<AdminUsernameStatus>("/api/admin/users/:name/username", async (c) => {
   adminOnly(c, "users.rename");
   const target = await requireUser(c.params[0]!);
@@ -41,9 +56,7 @@ router.get<AdminUsernameStatus>("/api/admin/users/:name/username", async (c) => 
 router.post<{ username: string }>("/api/admin/users/:name/username", async (c) => {
   const actor = adminOnly(c, "users.rename");
   const target = await requireUser(c.params[0]!);
-  if (target.id !== actor.id && (await configAdminIds()).includes(target.id)) {
-    bad("configuredAdmin", { username: target.username });
-  }
+  await checkUsernameTarget(actor, target);
   const updated = await changeUsername(target.id, actor, c.body.username, false, true, note(c));
   listeningProfileChanged(target.id);
   return { username: updated.username };
@@ -52,6 +65,7 @@ router.post<{ username: string }>("/api/admin/users/:name/username", async (c) =
 router.post<Ok>("/api/admin/users/:name/username/release", async (c) => {
   const actor = adminOnly(c, "users.rename");
   const target = await requireUser(c.params[0]!);
+  await checkUsernameTarget(actor, target);
   await manageUsernames(target.id, actor, "release", note(c));
   return { ok: true };
 });
@@ -59,6 +73,7 @@ router.post<Ok>("/api/admin/users/:name/username/release", async (c) => {
 router.post<Ok>("/api/admin/users/:name/username/cooldown", async (c) => {
   const actor = adminOnly(c, "users.rename");
   const target = await requireUser(c.params[0]!);
+  await checkUsernameTarget(actor, target);
   await manageUsernames(target.id, actor, "cooldown", note(c));
   return { ok: true };
 });
@@ -180,7 +195,7 @@ router.get<StaffUserPage>("/api/admin/users/:name", async (c) => {
         where: pages.get(`${s.targetType}:${s.targetId}`) ?? null,
       }));
     }),
-    repo.userHistory(id, 50),
+    !me.access || me.access.owner || me.access.permissions.includes("audit.read") ? repo.userHistory(id, 50) : [],
     repo.dmActivity(u, now()),
     standing(u),
     repo.notesOn(id),

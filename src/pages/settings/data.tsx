@@ -120,7 +120,7 @@ export function DataSettings() {
           </Button>
         </Section>
       )}
-      {me && !me.impersonating && <CleanupSettings />}
+      {me && !me.impersonating && <CleanupSettings hasPassword={me.hasPassword} />}
       <Section title={t("settings.clearHistory")}>
         <form className="form" onSubmit={submit}>
           <p>{me?.impersonating ? t("settings.clearHintAs", { name: me.username }) : t("settings.clearHint")}</p>

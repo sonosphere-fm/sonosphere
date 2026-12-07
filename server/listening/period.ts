@@ -9,7 +9,8 @@ export function range(q: URLSearchParams): [number, number] {
   const from = Number(q.get("from"));
   const to = Number(q.get("to"));
   if (from || to) return [from || 0, to || FOREVER];
-  const days = PERIODS[q.get("period") || "overall"];
+  const period = q.get("period") || "overall";
+  const days = Object.hasOwn(PERIODS, period) ? PERIODS[period] : undefined;
   return [days ? now() - days * 86400 : 0, FOREVER];
 }
 

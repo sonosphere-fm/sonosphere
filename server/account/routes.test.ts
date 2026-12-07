@@ -58,7 +58,7 @@ const state = {
   rateResults: [] as number[],
   calls: [] as string[],
   updates: [] as { user: Viewer; fields: Record<string, unknown> }[],
-  audits: [] as unknown[],
+  audits: [] as unknown[][],
   changes: [] as unknown[],
   emailChanges: [] as { user: Viewer; email: string }[],
   setPasswords: [] as unknown[],
@@ -552,6 +552,16 @@ test("cleanup ranges use inclusive dates and refuse missing or reversed ones", a
   expect((await request("/api/me/cleanup?kind=range&from=2024-02-01&to=2024-01-01")).status).toBe(400);
   expect((await request("/api/me/cleanup?kind=everything")).status).toBe(400);
   expect(state.cleanup).toHaveLength(1);
+});
+
+test("deleting by range rechecks the password and audits the request", async () => {
+  const range = { kind: "range", from: "2024-01-01", to: "2024-01-31" };
+  expect((await request("/api/me/cleanup", "POST", range)).status).toBe(400);
+  expect(state.cleanupDeletes).toEqual([]);
+  expect(state.audits).toEqual([]);
+  expect((await request("/api/me/cleanup", "POST", { ...range, password: "correct" })).status).toBe(200);
+  expect(state.cleanupDeletes).toEqual([{ userId: 7, kind: "range", range: { from: 1704067200, to: 1706745600 } }]);
+  expect(state.audits[0]?.[1]).toMatchObject({ action: "user.cleanup-range", subjectId: 7 });
 });
 
 test("cleanup asks for a real account owner", async () => {
