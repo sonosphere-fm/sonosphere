@@ -414,8 +414,17 @@ function NavAvatar({ me }: { me: Me }) {
       }
     />
   );
-  const decorated = me.cosmetics?.some(({ slot }) => slot === "frame" || slot === "accessory");
-  if (decorated)
+  const accessory = me.cosmetics?.some(({ slot }) => slot === "accessory");
+  if (accessory)
+    return (
+      // Tall accessories like ears would run past the top of the window at full size, more so in the shorter mobile header.
+      <span className="block translate-y-[2px] upto-900:translate-y-[4px] upto-900:[&_.cos-accessory]:scale-[0.85]">
+        <CosmeticAvatar name={me.username} size={26} appearance={me} nowPlaying={playing}>
+          {image}
+        </CosmeticAvatar>
+      </span>
+    );
+  if (me.cosmetics?.some(({ slot }) => slot === "frame"))
     return (
       <CosmeticAvatar name={me.username} size={30} appearance={me} nowPlaying={playing}>
         {image}
