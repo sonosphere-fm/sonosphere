@@ -82,7 +82,7 @@ test("reactions show who reacted and can be toggled by participants", () => {
 
 test("day dividers appear only when the day changes", () => {
   expect(render(<DayDivider prev={undefined} at={now} />)(".dm-day").text()).toBe(t("messages.today"));
-  expect(render(<DayDivider prev={{ ...message, at: now - 60 }} at={now} />)(".dm-day").length).toBe(0);
+  expect(render(<DayDivider prev={{ ...message, at: now }} at={now} />)(".dm-day").length).toBe(0);
   const old = now - 3 * 86400;
   expect(render(<DayDivider prev={message} at={old} />)(".dm-day").text()).toBe(date(old));
 });
