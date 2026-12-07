@@ -1,45 +1,27 @@
-import { useEffect, useRef, useState } from "react";
-import sonia from "../../brand/sonia.webp";
+import { useEffect, useRef } from "react";
+import { mascotUrl, MASCOT_HEIGHT, MASCOT_WIDTH } from "../../shared/mascot";
 import { logger } from "../../shared/log";
+import { readPalette } from "./sonia-palette";
 
 const log = logger("sonia");
 
 export function Mascot({ className = "mascot" }: { className?: string }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const image = imageRef.current;
+    if (!image) return;
     let cancelled = false;
-    let running = false;
-    let queued = false;
-    let lastKey = "";
-    const paint = async () => {
-      if (running) {
-        queued = true;
-        return;
-      }
-      running = true;
-      try {
-        const { paintMascot, readPalette } = await import("./sonia-render");
-        do {
-          queued = false;
-          const palette = readPalette(canvas.parentElement);
-          const key = `${palette.hair}|${palette.clothes}|${palette.highlight}|${palette.gold}`;
-          if (key === lastKey) continue;
-          await paintMascot(canvas, palette);
-          if (cancelled) return;
-          lastKey = key;
-          setReady(true);
-        } while (queued);
-      } catch (error) {
-        log.debug("could not recolor the mascot", { error });
-      } finally {
-        running = false;
-      }
-    };
+    let lastUrl = image.getAttribute("src") ?? "";
     const update = () => {
-      void paint();
+      if (cancelled) return;
+      try {
+        const url = mascotUrl(readPalette(image.parentElement));
+        if (url === lastUrl) return;
+        lastUrl = url;
+        image.src = url;
+      } catch (error) {
+        log.debug("could not update the mascot", { error });
+      }
     };
     update();
     const observer = typeof MutationObserver === "undefined" ? null : new MutationObserver(update);
@@ -47,6 +29,9 @@ export function Mascot({ className = "mascot" }: { className?: string }) {
       attributes: true,
       attributeFilter: ["data-scheme", "data-profile-shell", "style"],
     });
+    const profile = image.closest(".profile-theme");
+    if (profile && profile !== document.documentElement)
+      observer?.observe(profile, { attributes: true, attributeFilter: ["data-profile-accent", "style"] });
     const media = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
     media?.addEventListener("change", update);
     return () => {
@@ -56,22 +41,14 @@ export function Mascot({ className = "mascot" }: { className?: string }) {
     };
   }, []);
   return (
-    <>
-      <img
-        className={`${className} h-auto outline-none`}
-        src={sonia}
-        alt=""
-        width={400}
-        height={519}
-        loading="lazy"
-        style={ready ? { display: "none" } : undefined}
-      />
-      <canvas
-        ref={canvasRef}
-        className={`${className} h-auto outline-none`}
-        aria-hidden="true"
-        style={ready ? undefined : { display: "none" }}
-      />
-    </>
+    <img
+      ref={imageRef}
+      className={`${className} h-auto outline-none`}
+      src={mascotUrl()}
+      alt=""
+      width={MASCOT_WIDTH}
+      height={MASCOT_HEIGHT}
+      loading="lazy"
+    />
   );
 }

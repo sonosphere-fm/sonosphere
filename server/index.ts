@@ -49,6 +49,7 @@ import { logger } from "../shared/log";
 import { openApiHandler } from "./openapi";
 import { HTTPS } from "./auth/session";
 import { pwaRoutes } from "./pwa";
+import { mascotRoutes } from "./mascot";
 
 const production = process.env.NODE_ENV === "production";
 const log = logger("server");
@@ -96,7 +97,11 @@ if (!preflight) {
 
 const app = production
   ? await appRoutes()
-  : { ...(await import("./import-worker-dev")).importWorkerRoutes, "/*": (await import("../src/index.html")).default };
+  : {
+      ...(await import("./import-worker-dev")).importWorkerRoutes,
+      ...mascotRoutes,
+      "/*": (await import("../src/index.html")).default,
+    };
 
 // Nothing here is meant to be framed by another site: now-playing widgets fetch JSON rather than embedding a page.
 const SECURITY_HEADERS: Record<string, string> = {

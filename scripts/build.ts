@@ -1,4 +1,4 @@
-import { mkdtemp, rename } from "node:fs/promises";
+import { mkdir, mkdtemp, rename } from "node:fs/promises";
 import { rmSync } from "node:fs";
 import { relative as relativePath, resolve } from "node:path";
 import { execSync } from "node:child_process";
@@ -230,6 +230,10 @@ await Bun.write(
 await Bun.write(`${out}/manifest.webmanifest`, Bun.file("src/manifest.webmanifest"));
 await Bun.write(`${out}/${scalarAsset}`, scalarBundle());
 await Bun.write(`${out}/assets/social-card.png`, Bun.file("brand/social-card.png"));
+const mascotLayers = [...new Bun.Glob("brand/sonia/*.webp").scanSync()];
+if (mascotLayers.length !== 9) die("Build failed: the Sonia mascot layers are missing.");
+await mkdir(`${out}/mascot`, { recursive: true });
+for (const path of mascotLayers) await Bun.write(`${out}/mascot/${path.slice("brand/sonia/".length)}`, Bun.file(path));
 await Bun.write(`${out}/icons/logo-on-blue.svg`, offlineLogo);
 await Bun.write(`${out}/icons/icon.svg`, Bun.file("brand/icon.svg"));
 for (const [to, from] of Object.entries(ICONS)) await Bun.write(`${out}/icons${to}`, Bun.file(from));

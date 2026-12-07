@@ -5,7 +5,7 @@ export function notFoundTemplate() {
   return renderToStaticMarkup(
     <main>
       <NotFoundLayout
-        mascot={<img className="mascot" src="@@mascot@@" alt="" width={400} height={519} />}
+        mascot={<img className="mascot" src="@@mascot@@" alt="" width={439} height={567} />}
         title="@@pageNotFound@@"
         description="@@notFoundBody@@"
         search={

@@ -2,7 +2,9 @@ import { expect, test } from "bun:test";
 import { load } from "cheerio";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Mascot } from "./sonia";
-import { derivePalette, LIGHT_PALETTE } from "./sonia-render";
+import { derivePalette, LIGHT_PALETTE, mascotUrl } from "../../shared/mascot";
+import { readPalette } from "./sonia-palette";
+import { setupDom, teardownDom } from "./test-dom";
 
 test("keeps the original mascot palette for light mode", () => {
   expect(LIGHT_PALETTE).toEqual({
@@ -40,8 +42,55 @@ test("falls back to the site ink when the page palette is missing", () => {
   });
 });
 
-test("server markup keeps a still mascot until the canvas can follow the palette", () => {
+test("uses the cached server image for the default palette", () => {
+  expect(mascotUrl()).toBe("/mascot.webp");
+  expect(mascotUrl(LIGHT_PALETTE)).toBe("/mascot.webp");
+});
+
+test("encodes custom colors in the cached server image URL", () => {
+  expect(mascotUrl(derivePalette("#08090b", "#141518", "#ffcf33", "#ffcf33"))).toBe(
+    "/mascot.webp?colors=08090b-141518-ffcf33-ffcf33"
+  );
+});
+
+test("server markup renders the cached mascot image", () => {
   const $ = load(renderToStaticMarkup(<Mascot />));
-  expect($("img.mascot").attr("src")).toContain(".webp");
-  expect($("canvas.mascot").attr("style")).toContain("display:none");
+  expect($("img.mascot").attr("src")).toBe("/mascot.webp");
+  expect($("img.mascot").attr("width")).toBe("439");
+  expect($("img.mascot").attr("height")).toBe("567");
+  expect($("canvas.mascot")).toHaveLength(0);
+});
+
+test("reads the palette from a scoped profile theme", () => {
+  const { document } = setupDom();
+  try {
+    document.documentElement.dataset.profileShell = "default";
+    const profile = document.createElement("div");
+    profile.className = "profile-theme";
+    profile.dataset.profileAccent = "custom";
+    const scope = document.createElement("div");
+    profile.append(scope);
+    document.body.append(profile);
+    const colors: Record<string, string> = {
+      "--black": "#112233",
+      "--panel": "#445566",
+      "--sun": "#778899",
+    };
+    Object.defineProperty(globalThis, "getComputedStyle", {
+      configurable: true,
+      value: (element: Element) => {
+        const probe = element as HTMLElement;
+        const name = /^var\((--[^)]+)\)$/.exec(probe.style?.color ?? "")?.[1];
+        return { color: (name && colors[name]) || "rgb(0, 0, 0)", colorScheme: "light" };
+      },
+    });
+    expect(readPalette(scope)).toEqual({
+      hair: "#112233",
+      clothes: "#445566",
+      highlight: "#778899",
+      gold: "#778899",
+    });
+  } finally {
+    teardownDom();
+  }
 });

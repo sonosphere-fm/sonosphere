@@ -120,7 +120,6 @@ beforeAll(async () => {
   writeFileSync(join(dist, "not-found.html"), notFoundTemplate());
   writeFileSync(join(dist, "staff.json"), JSON.stringify({ scripts: ["assets/staff.js"] }));
   writeFileSync(join(dist, "assets", "app.js"), "console.log('app')");
-  writeFileSync(join(dist, "assets", "sonia-test.webp"), "mascot");
   writeFileSync(join(dist, "assets", "staff.js"), "console.log('staff')");
   writeFileSync(join(dist, "assets", "import-worker.js"), "self.onmessage = () => {};");
   writeFileSync(join(dist, "assets", "social-card.png"), "png");
@@ -181,6 +180,7 @@ test("merges crawler, icon, asset and shell routes", () => {
   const map = routes as unknown as Record<string, unknown>;
   expect(map["/favicon.ico"]).toBeFunction();
   expect(map["/apple-touch-icon.png"]).toBeFunction();
+  expect(map["/mascot.webp"]).toBeFunction();
   expect(routes["/assets/*"]).toBeFunction();
   expect(routes["/*"]).toBeFunction();
 });
@@ -394,7 +394,7 @@ test("honours SEO status codes", async () => {
   const html = await response.text();
   expect(html).toContain("<title>Not found</title>");
   expect(html).toContain('id="root" data-not-found');
-  expect(html).toContain('src="/assets/sonia-test.webp"');
+  expect(html).toContain('src="/mascot.webp"');
   expect(html).toContain('action="/search"');
   expect(html).toContain('name="q"');
   expect(html).toContain('href="/charts"');

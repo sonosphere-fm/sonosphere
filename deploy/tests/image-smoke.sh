@@ -48,9 +48,15 @@ docker exec "$app" bun --no-env-file -e '
     assert(response.ok, `${path} returned ${response.status}`);
     assert((await response.arrayBuffer()).byteLength, `${path} returned an empty response`);
   }
+  const mascot = await fetch("http://127.0.0.1:3000/mascot.webp?colors=08090b-141518-ffcf33-ffcf33", {
+    signal: AbortSignal.timeout(3000),
+  });
+  assert.equal(mascot.status, 200);
+  assert.equal(mascot.headers.get("content-type"), "image/webp");
+  assert((await mascot.arrayBuffer()).byteLength > 1000, "Mascot image is empty");
   const missing = await fetch("http://127.0.0.1:3000/__image_smoke_missing__", { signal: AbortSignal.timeout(3000) });
   assert.equal(missing.status, 404);
   const html = await missing.text();
-  assert.match(html, /class="mascot" src="\/assets\/sonia-[\w-]+\.webp"/);
+  assert.match(html, /class="mascot" src="\/mascot\.webp(?:\?[^"]*)?"/);
   assert.match(html, /action="\/search"/);
 '

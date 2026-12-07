@@ -18,6 +18,8 @@ import { IMPORT_WORKER_PATH } from "../shared/import-worker";
 import { logger } from "../shared/log";
 import { guidelinesShell } from "./guidelines";
 import { notFoundContent } from "./not-found";
+import { mascotRoutes } from "./mascot";
+import { mascotUrl } from "../shared/mascot";
 
 type Asset = { file: ReturnType<typeof Bun.file>; staff: boolean; etag?: Promise<string | null> };
 type Dist = { assets: Map<string, Asset>; html: string; guestHome: string };
@@ -102,8 +104,7 @@ function compileShell(html: string, lang: Locale) {
 
 export async function appRoutes() {
   const { assets, html, guestHome } = await load();
-  const mascot = [...assets.keys()].find((path) => /^\/assets\/sonia-[\w-]+\.webp$/.test(path));
-  if (!mascot) throw new Error("The Sonia mascot is missing from the build.");
+  const mascot = mascotUrl();
   const renderShell = compileShell(html, "en");
   const guidelines = await Bun.file(`${DIST}/guidelines.html`).text();
   const notFoundTemplate = await Bun.file(`${DIST}/not-found.html`).text();
@@ -241,6 +242,7 @@ export async function appRoutes() {
   return {
     ...crawlerRoutes,
     ...icons,
+    ...mascotRoutes,
     "/route-assets.json": () => new Response(routeAssets, { headers: { "Cache-Control": "no-cache" } }),
     "/assets/*": asset,
     "/*": shell,
