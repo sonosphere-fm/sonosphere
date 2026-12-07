@@ -38,7 +38,7 @@ function s3Store(env: NodeJS.ProcessEnv, prefix: string): Store {
     async get(key) {
       const f = client.file(checked(key));
       try {
-        return new Uint8Array(await f.arrayBuffer());
+        return new Uint8Array(await retryS3(() => f.arrayBuffer()));
       } catch (e) {
         if ((e as { code?: string }).code === "NoSuchKey") return null;
         throw e;
