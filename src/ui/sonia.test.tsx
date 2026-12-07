@@ -4,7 +4,7 @@ import { load } from "cheerio";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Mascot } from "./sonia";
-import { derivePalette, LIGHT_PALETTE, mascotUrl } from "../../shared/mascot";
+import { derivePalette, LIGHT_PALETTE, MASCOT_PLACEHOLDER, mascotUrl } from "../../shared/mascot";
 import { readPalette } from "./sonia-palette";
 import { setupDom, teardownDom } from "./test-dom";
 
@@ -55,9 +55,9 @@ test("encodes custom colors in the cached server image URL", () => {
   );
 });
 
-test("server markup waits for the palette before loading an image", () => {
+test("server markup uses a blank placeholder until the palette is ready", () => {
   const $ = load(renderToStaticMarkup(<Mascot />));
-  expect($("img.mascot").attr("src")).toBeUndefined();
+  expect($("img.mascot").attr("src")).toBe(MASCOT_PLACEHOLDER);
   expect($("img.mascot").attr("width")).toBe("439");
   expect($("img.mascot").attr("height")).toBe("567");
   expect($("canvas.mascot")).toHaveLength(0);

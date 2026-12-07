@@ -2,6 +2,7 @@ export type MascotPalette = { hair: string; clothes: string; highlight: string; 
 
 export const MASCOT_WIDTH = 439;
 export const MASCOT_HEIGHT = 567;
+export const MASCOT_PLACEHOLDER = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${MASCOT_WIDTH}' height='${MASCOT_HEIGHT}'/%3E`;
 
 export const LIGHT_PALETTE: MascotPalette = {
   hair: "#3060d0",

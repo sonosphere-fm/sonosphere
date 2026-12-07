@@ -394,7 +394,8 @@ test("honours SEO status codes", async () => {
   const html = await response.text();
   expect(html).toContain("<title>Not found</title>");
   expect(html).toContain('id="root" data-not-found');
-  expect(html).toContain('<img class="mascot" alt="" width="439" height="567"/>');
+  expect(html).toContain('class="mascot outline-none"');
+  expect(html).toContain('src="data:image/svg+xml,');
   expect(html).not.toContain('src="/mascot.webp"');
   expect(html).toContain('action="/search"');
   expect(html).toContain('name="q"');

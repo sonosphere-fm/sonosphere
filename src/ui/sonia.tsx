@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { mascotUrl, MASCOT_HEIGHT, MASCOT_WIDTH } from "../../shared/mascot";
+import { mascotUrl, MASCOT_HEIGHT, MASCOT_PLACEHOLDER, MASCOT_WIDTH } from "../../shared/mascot";
 import { logger } from "../../shared/log";
 import { readPalette } from "./sonia-palette";
 
@@ -44,6 +44,7 @@ export function Mascot({ className = "mascot" }: { className?: string }) {
     <img
       ref={imageRef}
       className={`${className} h-auto outline-none`}
+      src={MASCOT_PLACEHOLDER}
       alt=""
       width={MASCOT_WIDTH}
       height={MASCOT_HEIGHT}
