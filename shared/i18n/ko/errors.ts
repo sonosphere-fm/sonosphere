@@ -248,7 +248,6 @@ export default {
   artistTrackRequired: "아티스트와 트랙은 필수예요",
   pickLeastOneScrobble: "스크로블을 하나 이상 선택해 주세요",
   chooseWhatRemoveScrobbles: "어떤 항목의 스크로블을 삭제할지 선택해 주세요",
-  tooManyLovesPerRequest: "요청당 좋아요 트랙은 최대 5000개예요",
   alreadyTrackScrobbledSameTime: "같은 시각에 이미 그 트랙을 스크로블했어요",
   scrobbleNoAlbumEdit: "이 스크로블에는 수정할 앨범이 없어요",
   artistRequired: "아티스트는 필수예요",

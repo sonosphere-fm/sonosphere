@@ -247,7 +247,6 @@ export default {
   artistTrackRequired: "艺人和曲目为必填项",
   pickLeastOneScrobble: "请至少选择一条播放记录",
   chooseWhatRemoveScrobbles: "请选择要移除哪些内容的播放记录",
-  tooManyLovesPerRequest: "每个请求最多 5000 首喜爱的曲目",
   alreadyTrackScrobbledSameTime: "你在同一时间已有这首曲目的播放记录",
   scrobbleNoAlbumEdit: "这条播放记录没有可编辑的专辑",
   artistRequired: "艺人为必填项",

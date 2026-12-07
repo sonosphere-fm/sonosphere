@@ -248,7 +248,6 @@ export default {
   artistTrackRequired: "Artis dan lagu diperlukan",
   pickLeastOneScrobble: "Pilih setidaknya satu scrobble",
   chooseWhatRemoveScrobbles: "Pilih apa yang dihapus scrobblenya",
-  tooManyLovesPerRequest: "Paling banyak 5000 lagu disukai per permintaan",
   alreadyTrackScrobbledSameTime: "Kamu sudah memiliki lagu itu di-scrobble pada waktu yang sama",
   scrobbleNoAlbumEdit: "Scrobble ini tidak memiliki album untuk disunting",
   artistRequired: "Artis diperlukan",

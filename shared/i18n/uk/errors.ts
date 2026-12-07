@@ -248,7 +248,6 @@ export default {
   artistTrackRequired: "Потрібні виконавець і трек",
   pickLeastOneScrobble: "Вибери хоча б один скробл",
   chooseWhatRemoveScrobbles: "Вибери, чиї скробли видалити",
-  tooManyLovesPerRequest: "Не більше 5000 уподобаних треків за запит",
   alreadyTrackScrobbledSameTime: "У тебе вже є скробл цього треку на той самий час",
   scrobbleNoAlbumEdit: "У цьому скроблі немає альбому для редагування",
   artistRequired: "Потрібен виконавець",

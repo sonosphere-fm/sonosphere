@@ -250,7 +250,6 @@ export default {
   artistTrackRequired: "Artist och låt krävs",
   pickLeastOneScrobble: "Välj minst en scrobbling",
   chooseWhatRemoveScrobbles: "Välj vad du vill ta bort scrobblingar för",
-  tooManyLovesPerRequest: "Högst 5000 gillade låtar per förfrågan",
   alreadyTrackScrobbledSameTime: "Du har redan den låten scrobblad vid samma tidpunkt",
   scrobbleNoAlbumEdit: "Den här scrobblingen har inget album att redigera",
   artistRequired: "Artist krävs",

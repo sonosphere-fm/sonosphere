@@ -249,7 +249,6 @@ export default {
   artistTrackRequired: "Sanatçı ve parça gerekli",
   pickLeastOneScrobble: "En az bir scrobble seç",
   chooseWhatRemoveScrobbles: "Neyin scrobble'larını kaldıracağını seç",
-  tooManyLovesPerRequest: "İstek başına en fazla 5000 sevilen parça",
   alreadyTrackScrobbledSameTime: "Bu parça için aynı zamanda zaten bir scrobble'ın var",
   scrobbleNoAlbumEdit: "Bu scrobble'ın düzenlenecek bir albümü yok",
   artistRequired: "Sanatçı gerekli",

@@ -249,7 +249,6 @@ export default {
   artistTrackRequired: "Artistul și piesa sunt obligatorii",
   pickLeastOneScrobble: "Alege cel puțin un scrobble",
   chooseWhatRemoveScrobbles: "Alege pentru ce vrei să elimini scrobble-urile",
-  tooManyLovesPerRequest: "Cel mult 5000 de piese preferate per cerere",
   alreadyTrackScrobbledSameTime: "Ai deja un scrobble pentru această piesă la aceeași oră",
   scrobbleNoAlbumEdit: "Acest scrobble nu are niciun album de editat",
   artistRequired: "Artistul este obligatoriu",

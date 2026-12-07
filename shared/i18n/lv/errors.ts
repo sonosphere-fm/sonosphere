@@ -248,7 +248,6 @@ export default {
   artistTrackRequired: "Izpildītājs un dziesma ir obligāti",
   pickLeastOneScrobble: "Izvēlies vismaz vienu skrobli",
   chooseWhatRemoveScrobbles: "Izvēlies, kam noņemt skrobļus",
-  tooManyLovesPerRequest: "Vienā pieprasījumā ne vairāk kā 5000 iemīļotu dziesmu",
   alreadyTrackScrobbledSameTime: "Šī dziesma tev jau ir noskroblēta tajā pašā laikā",
   scrobbleNoAlbumEdit: "Šim skroblim nav albuma, ko labot",
   artistRequired: "Izpildītājs ir obligāts",

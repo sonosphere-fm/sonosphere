@@ -250,7 +250,6 @@ export default {
   artistTrackRequired: "Artista e brano sono obbligatori",
   pickLeastOneScrobble: "Scegli almeno uno scrobble",
   chooseWhatRemoveScrobbles: "Scegli di cosa rimuovere gli scrobble",
-  tooManyLovesPerRequest: "Al massimo 5000 brani preferiti per richiesta",
   alreadyTrackScrobbledSameTime: "Hai già uno scrobble di quel brano alla stessa ora",
   scrobbleNoAlbumEdit: "Questo scrobble non ha un album da modificare",
   artistRequired: "L’artista è obbligatorio",

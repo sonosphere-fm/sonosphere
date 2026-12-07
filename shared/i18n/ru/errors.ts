@@ -248,7 +248,6 @@ export default {
   artistTrackRequired: "Нужно указать исполнителя и трек",
   pickLeastOneScrobble: "Выбери хотя бы один скроббл",
   chooseWhatRemoveScrobbles: "Выбери, чьи скробблы удалить",
-  tooManyLovesPerRequest: "Не больше 5000 любимых треков за запрос",
   alreadyTrackScrobbledSameTime: "У тебя уже есть скроббл этого трека на то же время",
   scrobbleNoAlbumEdit: "У этого скроббла нет альбома для правки",
   artistRequired: "Нужно указать исполнителя",

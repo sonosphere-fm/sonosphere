@@ -248,7 +248,6 @@ export default {
   artistTrackRequired: "חובה למלא אמן ושיר",
   pickLeastOneScrobble: "יש לבחור לפחות סקרובל אחד",
   chooseWhatRemoveScrobbles: "יש לבחור של מה להסיר סקרובלים",
-  tooManyLovesPerRequest: "עד 5000 שירים אהובים לבקשה",
   alreadyTrackScrobbledSameTime: "כבר יש לך סקרובל של השיר הזה באותו זמן",
   scrobbleNoAlbumEdit: "לסקרובל הזה אין אלבום לעריכה",
   artistRequired: "חובה למלא אמן",

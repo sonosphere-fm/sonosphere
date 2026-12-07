@@ -248,7 +248,6 @@ export default {
   artistTrackRequired: "الفنان والمقطوعة مطلوبان",
   pickLeastOneScrobble: "اختر سكروبل واحدًا على الأقل",
   chooseWhatRemoveScrobbles: "اختر ما تريد إزالة سكروبلاته",
-  tooManyLovesPerRequest: "5000 مقطوعة مفضلة على الأكثر في كل طلب",
   alreadyTrackScrobbledSameTime: "لديك سكروبل لهذه المقطوعة في الوقت نفسه بالفعل",
   scrobbleNoAlbumEdit: "لا يحتوي هذا السكروبل على ألبوم لتعديله",
   artistRequired: "الفنان مطلوب",

@@ -251,7 +251,6 @@ export default {
   artistTrackRequired: "アーティストとトラックは必須です",
   pickLeastOneScrobble: "スクロブルを1件以上選んでください",
   chooseWhatRemoveScrobbles: "スクロブルを削除する対象を選んでください",
-  tooManyLovesPerRequest: "1回のリクエストでお気に入りにできるトラックは5000件までです",
   alreadyTrackScrobbledSameTime: "そのトラックは同じ時刻にすでにスクロブルされています",
   scrobbleNoAlbumEdit: "このスクロブルには編集するアルバムがありません",
   artistRequired: "アーティストは必須です",
