@@ -44,7 +44,6 @@ export function Mascot({ className = "mascot" }: { className?: string }) {
     <img
       ref={imageRef}
       className={`${className} h-auto outline-none`}
-      src={mascotUrl()}
       alt=""
       width={MASCOT_WIDTH}
       height={MASCOT_HEIGHT}

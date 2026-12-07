@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
+import { act } from "react";
 import { load } from "cheerio";
+import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Mascot } from "./sonia";
 import { derivePalette, LIGHT_PALETTE, mascotUrl } from "../../shared/mascot";
@@ -53,12 +55,41 @@ test("encodes custom colors in the cached server image URL", () => {
   );
 });
 
-test("server markup renders the cached mascot image", () => {
+test("server markup waits for the palette before loading an image", () => {
   const $ = load(renderToStaticMarkup(<Mascot />));
-  expect($("img.mascot").attr("src")).toBe("/mascot.webp");
+  expect($("img.mascot").attr("src")).toBeUndefined();
   expect($("img.mascot").attr("width")).toBe("439");
   expect($("img.mascot").attr("height")).toBe("567");
   expect($("canvas.mascot")).toHaveLength(0);
+});
+
+test("loads the image after reading the palette", async () => {
+  const { document } = setupDom();
+  let root: Root | null = null;
+  try {
+    document.documentElement.dataset.profileShell = "custom";
+    const colors: Record<string, string> = {
+      "--black": "#112233",
+      "--panel": "#445566",
+      "--sun": "#778899",
+    };
+    Object.defineProperty(globalThis, "getComputedStyle", {
+      configurable: true,
+      value: (element: Element) => {
+        const probe = element as HTMLElement;
+        const name = /^var\((--[^)]+)\)$/.exec(probe.style?.color ?? "")?.[1];
+        return { color: (name && colors[name]) || "rgb(0, 0, 0)", colorScheme: "light" };
+      },
+    });
+    root = createRoot(document.getElementById("root")!);
+    await act(async () => root!.render(<Mascot />));
+    expect(document.querySelector("img.mascot")?.getAttribute("src")).toBe(
+      "/mascot.webp?colors=112233-445566-778899-778899"
+    );
+  } finally {
+    await act(async () => root?.unmount());
+    teardownDom();
+  }
 });
 
 test("reads the palette from a scoped profile theme", () => {

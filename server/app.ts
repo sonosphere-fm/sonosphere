@@ -19,7 +19,6 @@ import { logger } from "../shared/log";
 import { guidelinesShell } from "./guidelines";
 import { notFoundContent } from "./not-found";
 import { mascotRoutes } from "./mascot";
-import { mascotUrl } from "../shared/mascot";
 
 type Asset = { file: ReturnType<typeof Bun.file>; staff: boolean; etag?: Promise<string | null> };
 type Dist = { assets: Map<string, Asset>; html: string; guestHome: string };
@@ -104,7 +103,6 @@ function compileShell(html: string, lang: Locale) {
 
 export async function appRoutes() {
   const { assets, html, guestHome } = await load();
-  const mascot = mascotUrl();
   const renderShell = compileShell(html, "en");
   const guidelines = await Bun.file(`${DIST}/guidelines.html`).text();
   const notFoundTemplate = await Bun.file(`${DIST}/not-found.html`).text();
@@ -178,7 +176,7 @@ export async function appRoutes() {
     const status = seo.status ?? 200;
     const notFound = status === 404;
     const locale = isLocale(viewer?.locale) ? viewer.locale : requestLocale(req);
-    const content = notFound ? await notFoundContent(notFoundTemplate, mascot, locale) : seoContent(seo);
+    const content = notFound ? await notFoundContent(notFoundTemplate, locale) : seoContent(seo);
     const page = publicHome
       ? guestPage(requestLocale(req), found).replaceAll(GUEST_NONCE, nonce)
       : (notFound && locale !== "en" ? compileShell(html, locale) : renderShell)(

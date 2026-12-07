@@ -57,6 +57,7 @@ docker exec "$app" bun --no-env-file -e '
   const missing = await fetch("http://127.0.0.1:3000/__image_smoke_missing__", { signal: AbortSignal.timeout(3000) });
   assert.equal(missing.status, 404);
   const html = await missing.text();
-  assert.match(html, /class="mascot" src="\/mascot\.webp(?:\?[^"]*)?"/);
+  assert.match(html, /class="mascot"/);
+  assert.doesNotMatch(html, /src="\/mascot\.webp/);
   assert.match(html, /action="\/search"/);
 '
