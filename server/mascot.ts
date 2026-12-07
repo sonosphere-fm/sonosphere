@@ -1,5 +1,6 @@
 import { createCanvas, loadImage, type Canvas, type Image, type SKRSContext2D } from "@napi-rs/canvas";
 import { LIGHT_PALETTE, MASCOT_HEIGHT, MASCOT_WIDTH, paletteKey, type MascotPalette } from "../shared/mascot";
+import { notModified, weakEtag } from "./etag";
 
 type Rgb = [number, number, number];
 type Ramp = [number, Rgb][];
@@ -27,6 +28,9 @@ const MAX_RENDERING = 2;
 const MAX_WAITING = 8;
 const ASSETS = new URL(process.env.NODE_ENV === "production" ? "../dist/mascot/" : "../brand/sonia/", import.meta.url);
 const COLORS = /^[0-9a-f]{6}(?:-[0-9a-f]{6}){3}$/i;
+const IMMUTABLE = "public, max-age=31536000, immutable";
+const EDGE_IMMUTABLE = "public, max-age=31536000";
+const VERSION = process.env.SENTRY_RELEASE ?? "";
 
 export class MascotBusy extends Error {}
 
@@ -297,6 +301,17 @@ async function mascot(req: Request): Promise<Response> {
   const colors = new URL(req.url).searchParams.get("colors");
   const palette = colors === null ? LIGHT_PALETTE : parseMascotColors(colors);
   if (!palette) return new Response("Invalid colors", { status: 400, headers: { "Cache-Control": "no-store" } });
+  const etag = weakEtag(`${paletteKey(palette)}|${VERSION}`);
+  const headers = {
+    "Content-Type": "image/webp",
+    "Cache-Control": IMMUTABLE,
+    "Cloudflare-CDN-Cache-Control": EDGE_IMMUTABLE,
+    "CDN-Cache-Control": EDGE_IMMUTABLE,
+    ETag: etag,
+    "X-Content-Type-Options": "nosniff",
+  };
+  const cached = notModified(req, etag, headers);
+  if (cached) return cached;
   let bytes: Uint8Array<ArrayBuffer>;
   try {
     bytes = await renderMascot(palette);
@@ -308,12 +323,7 @@ async function mascot(req: Request): Promise<Response> {
     });
   }
   return new Response(bytes, {
-    headers: {
-      "Content-Type": "image/webp",
-      "Content-Length": String(bytes.byteLength),
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
-    },
+    headers: { ...headers, "Content-Length": String(bytes.byteLength) },
   });
 }
 

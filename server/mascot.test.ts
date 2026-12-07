@@ -52,8 +52,25 @@ test("serves an immutable webp for the default palette", async () => {
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("image/webp");
   expect(response.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+  expect(response.headers.get("cloudflare-cdn-cache-control")).toBe("public, max-age=31536000");
+  expect(response.headers.get("cdn-cache-control")).toBe("public, max-age=31536000");
+  expect(response.headers.get("etag")).toStartWith('W/"');
   const bytes = new Uint8Array(await response.arrayBuffer());
   expect([...bytes.subarray(8, 12)]).toEqual([87, 69, 66, 80]);
+});
+
+test("answers a matching validator without rendering again", async () => {
+  const first = await mascotRoutes["/mascot.webp"](request("?colors=08090b-141518-ffcf33-ffcf33"));
+  const etag = first.headers.get("etag");
+  expect(etag).toBeTruthy();
+  const second = await mascotRoutes["/mascot.webp"](
+    new Request("https://sonosphere.test/mascot.webp?colors=08090b-141518-ffcf33-ffcf33", {
+      headers: { "If-None-Match": etag! },
+    })
+  );
+  expect(second.status).toBe(304);
+  expect(second.headers.get("etag")).toBe(etag);
+  expect(await second.text()).toBe("");
 });
 
 test("serves custom colors from the query", async () => {
