@@ -142,6 +142,7 @@ router.post<Ok>("/api/admin/dm/threads/:id/open", async (c) => {
 
 router.post<DmMessageDeleted>("/api/admin/dm/messages/:id/delete", async (c) => {
   const me = adminOnly(c, "messages.transcripts");
+  staff(c, "messages.moderate");
   const m = (await repo.findMessage(Number(c.params[0]))) ?? missing("messageNotFound");
   if (m.deletedAt) bad("messageAlreadyDeleted");
   const label = await pairLabel(m);
@@ -154,7 +155,7 @@ router.post<DmMessageDeleted>("/api/admin/dm/messages/:id/delete", async (c) => 
     label,
     subjectId: m.senderId,
     note: why,
-    data: { thread: m.threadId, closedReports: n },
+    data: { thread: m.threadId, closedReports: n, permission: "messages.moderate" },
   }));
   return { ok: true, closedReports: closed };
 });

@@ -241,8 +241,8 @@ router.post<SuspendResult>("/api/admin/users/:name/suspend", async (c) => {
   const me = staff(c, "users.suspend");
   const t = await requireUser(c.params[0]!);
   const suspended = c.body.suspended !== false;
-  if (suspended) await canAct(me, t, "suspend");
-  else if (t.id === me.id) bad("cantChangeOwnSuspension");
+  if (!suspended && t.id === me.id) bad("cantChangeOwnSuspension");
+  await canAct(me, t, "suspend");
   await repo.setSuspended(t.id, suspended);
   await audit(me, userAction(suspended ? "user.suspend" : "user.unsuspend", t, note(c)));
   return { suspended };
@@ -252,8 +252,8 @@ router.post<BanResult>("/api/admin/users/:name/ban", async (c) => {
   const me = adminOnly(c, "users.ban");
   const t = await requireUser(c.params[0]!);
   const banned = c.body.banned !== false;
-  if (banned) await canAct(me, t, "ban");
-  else if (t.id === me.id) bad("cantChangeOwnBan");
+  if (!banned && t.id === me.id) bad("cantChangeOwnBan");
+  await canAct(me, { ...t, banned: false }, "ban");
   await repo.setBanned(me, t.id, banned, note(c), userAction(banned ? "user.ban" : "user.unban", t, note(c)));
   listeningProfileChanged(t.id);
   // live sockets close now, not at the next session sweep
@@ -263,8 +263,12 @@ router.post<BanResult>("/api/admin/users/:name/ban", async (c) => {
 
 router.post<ProbationResult>("/api/admin/users/:name/probation", async (c) => {
   const me = staff(c, "users.probation");
-  const t = await requireUser(c.params[0]!);
+  let t = await requireUser(c.params[0]!);
   const probation = c.body.probation !== false;
+  if (me.access) {
+    const { accessFor } = await import("../access/service");
+    t = { ...t, access: await accessFor(t.id) };
+  }
   if (isStaff(t)) bad("staffNeverProbation");
   await setProbation(t, probation, me);
   await audit(me, userAction(probation ? "user.probation" : "user.release", t, note(c)));

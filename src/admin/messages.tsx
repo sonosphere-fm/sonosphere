@@ -249,6 +249,7 @@ function Threads() {
 // Fetched by hand rather than through the shared cache, so a transcript never reappears from memory once the server
 // has locked it again.
 export function Transcript() {
+  const canDelete = usePermission()("messages.moderate");
   const id = useParams().id!;
   const [sp] = useSearchParams();
   const { me } = useAuth();
@@ -507,7 +508,7 @@ export function Transcript() {
                           </span>
                           {m.reports > 0 && <Badge tone="warn">{t("admin.openReports", { count: m.reports })}</Badge>}
                           {m.deletedAt && <Badge>{t("admin.deleted")}</Badge>}
-                          {!m.deletedAt && (
+                          {!m.deletedAt && canDelete && (
                             <Button kind="link small" type="button" onClick={() => deleteMessage(m)}>
                               {t("admin.delete")}
                             </Button>

@@ -366,7 +366,7 @@ test("deleting a message closes its reports and keeps the text out of the audit 
     label: "Conversation between alice and bob",
     subjectId: 9,
     note: "abuse",
-    data: { thread: 4, closedReports: 2 },
+    data: { thread: 4, closedReports: 2, permission: "messages.moderate" },
   });
 });
 

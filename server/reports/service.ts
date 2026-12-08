@@ -51,7 +51,7 @@ export async function suspend(
     const access = await accessFor(target.id);
     if (access.owner || access.permissions.includes("staff.access")) bad("moderatorsCantSuspended");
   }
-  if (!moderator.access && suspended && target.isAdmin) bad("moderatorsCantSuspended");
+  if (!moderator.access && target.isAdmin) bad("moderatorsCantSuspended");
   await repo.setSuspended(target.id, suspended);
   await audit(moderator, {
     action: suspended ? "user.suspend" : "user.unsuspend",
