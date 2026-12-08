@@ -1,5 +1,7 @@
 import { expect, navigation, test } from "./fixtures";
 
+const eventsChunk = /\/assets\/events-[^/]+\.js$/;
+
 test("guest startup loads real scripts, styles and fonts and supports client navigation", async ({ page }) => {
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
@@ -58,7 +60,6 @@ test("search shows loading and a usable error, then recovers on a new query", as
 });
 
 test("a stale lazy chunk reloads once and renders the original destination", async ({ page }) => {
-  const eventsChunk = /\/assets\/events-[^/]+\.js$/;
   let navigations = 0;
   page.on("request", (request) => {
     if (request.isNavigationRequest() && new URL(request.url()).pathname === "/events") navigations++;
@@ -70,13 +71,13 @@ test("a stale lazy chunk reloads once and renders the original destination", asy
 });
 
 test("a persistently missing lazy chunk stops at the error boundary after one reload", async ({ page }) => {
-  let failures = 0;
-  await page.route(/\/assets\/events-[^/]+\.js$/, (route) => {
-    failures++;
-    return route.fulfill({ status: 404 });
+  let navigations = 0;
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && new URL(request.url()).pathname === "/events") navigations++;
   });
+  await page.route(eventsChunk, (route) => route.fulfill({ status: 404 }));
   await page.goto("/events", { waitUntil: "commit" });
-  await expect.poll(() => failures).toBe(2);
   await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
+  expect(navigations).toBe(2);
   await expect(page).toHaveURL("/events");
 });

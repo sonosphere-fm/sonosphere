@@ -187,33 +187,39 @@ function SearchSidebarResults({ path }: { path: string }) {
 }
 
 function SearchResultsSkeleton({ type }: { type: string }) {
+  const loading = t("common.loading");
   return (
     <>
-      {(type === "all" || type === "artists") && (
-        <Section title={t("music.artists")}>
-          <GridSkeleton flush count={8} />
-        </Section>
-      )}
-      {(type === "all" || type === "albums") && (
-        <Section title={t("music.albums")}>
-          <GridSkeleton flush count={8} />
-        </Section>
-      )}
-      {(type === "all" || type === "tracks") && (
-        <Section title={t("music.tracks")}>
-          <ChartRowsSkeleton rows={8} ranked={false} duration counts={false} />
-        </Section>
-      )}
-      {type === "tags" && (
-        <Section title={t("music.tags")}>
-          <TagChipsSkeleton count={12} />
-        </Section>
-      )}
-      {type === "users" && (
-        <Section title={t("music.listeners")}>
-          <UserListSkeleton count={8} />
-        </Section>
-      )}
+      <div role="status" aria-label={loading} className="sr-only">
+        {loading}
+      </div>
+      <div aria-hidden="true">
+        {(type === "all" || type === "artists") && (
+          <Section title={t("music.artists")}>
+            <GridSkeleton flush count={8} />
+          </Section>
+        )}
+        {(type === "all" || type === "albums") && (
+          <Section title={t("music.albums")}>
+            <GridSkeleton flush count={8} />
+          </Section>
+        )}
+        {(type === "all" || type === "tracks") && (
+          <Section title={t("music.tracks")}>
+            <ChartRowsSkeleton rows={8} ranked={false} duration counts={false} />
+          </Section>
+        )}
+        {type === "tags" && (
+          <Section title={t("music.tags")}>
+            <TagChipsSkeleton count={12} />
+          </Section>
+        )}
+        {type === "users" && (
+          <Section title={t("music.listeners")}>
+            <UserListSkeleton count={8} />
+          </Section>
+        )}
+      </div>
     </>
   );
 }
