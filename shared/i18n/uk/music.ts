@@ -210,7 +210,6 @@ export default {
   trackByArtist: "{track} від {artist}",
   scrobblingNow: "Скроблиться зараз",
   lovedByFriends: "Вподобане друзями",
-  loadingCharts: "Завантажуємо музичні чарти",
   trendingArtists: "Популярні зараз виконавці",
   topArtists: "Топ виконавців",
   topTracksThisWeek: "Топ треків цього тижня",

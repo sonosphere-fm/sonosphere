@@ -195,7 +195,6 @@ export default {
   trackByArtist: "{track} de {artist}",
   scrobblingNow: "Ascultă acum",
   lovedByFriends: "Preferate de prieteni",
-  loadingCharts: "Se încarcă topurile muzicale",
   trendingArtists: "Artiști în tendințe",
   topArtists: "Artiști de top",
   topTracksThisWeek: "Piesele de top ale săptămânii",

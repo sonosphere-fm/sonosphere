@@ -215,7 +215,6 @@ export default {
   trackByArtist: "{track} - {artist}",
   scrobblingNow: "Скробблится сейчас",
   lovedByFriends: "Нравится друзьям",
-  loadingCharts: "Загружаем музыкальные чарты",
   trendingArtists: "Исполнители в тренде",
   topArtists: "Топ исполнителей",
   topTracksThisWeek: "Топ треков недели",

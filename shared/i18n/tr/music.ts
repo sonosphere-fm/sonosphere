@@ -177,7 +177,6 @@ export default {
   trackByArtist: "{artist} - {track}",
   scrobblingNow: "Şu an scrobble ediliyor",
   lovedByFriends: "Arkadaşların sevdi",
-  loadingCharts: "Müzik listeleri yükleniyor",
   trendingArtists: "Yükselen sanatçılar",
   topArtists: "Popüler sanatçılar",
   topTracksThisWeek: "Bu haftanın popüler parçaları",

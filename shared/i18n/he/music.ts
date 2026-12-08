@@ -183,7 +183,6 @@ export default {
   trackByArtist: "{track} של {artist}",
   scrobblingNow: "מסקרבל עכשיו",
   lovedByFriends: "אהובים על חברים",
-  loadingCharts: "טוענים מצעדי מוזיקה",
   trendingArtists: "אמנים חמים",
   topArtists: "אמנים מובילים",
   topTracksThisWeek: "השירים המובילים השבוע",

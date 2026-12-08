@@ -177,7 +177,6 @@ export default {
   trackByArtist: "{track} oleh {artist}",
   scrobblingNow: "Sedang scrobbling",
   lovedByFriends: "Disukai teman",
-  loadingCharts: "Memuat tangga musik",
   trendingArtists: "Artis yang sedang tren",
   topArtists: "Artis teratas",
   topTracksThisWeek: "Lagu teratas minggu ini",

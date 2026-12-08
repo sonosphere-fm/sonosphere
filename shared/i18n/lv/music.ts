@@ -193,7 +193,6 @@ export default {
   trackByArtist: "{track}, {artist}",
   scrobblingNow: "Skroblē tagad",
   lovedByFriends: "Draugu mīļākās",
-  loadingCharts: "Ielādē mūzikas topus",
   trendingArtists: "Populāri izpildītāji",
   topArtists: "Top izpildītāji",
   topTracksThisWeek: "Šīs nedēļas top dziesmas",

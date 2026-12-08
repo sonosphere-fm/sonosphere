@@ -240,7 +240,6 @@ export default {
   trackByArtist: "{track} لـ {artist}",
   scrobblingNow: "يُسجَّل الآن",
   lovedByFriends: "أحبها الأصدقاء",
-  loadingCharts: "جارٍ تحميل قوائم الموسيقى",
   trendingArtists: "فنانون رائجون",
   topArtists: "أفضل الفنانين",
   topTracksThisWeek: "أفضل المقاطع هذا الأسبوع",

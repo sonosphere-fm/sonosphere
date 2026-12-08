@@ -183,7 +183,6 @@ export default {
   trackByArtist: "{track} de {artist}",
   scrobblingNow: "En cours de scrobble",
   lovedByFriends: "Aimés par tes amis",
-  loadingCharts: "Chargement des classements",
   trendingArtists: "Artistes tendance",
   topArtists: "Top artistes",
   topTracksThisWeek: "Top titres de la semaine",

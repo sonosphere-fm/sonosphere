@@ -171,7 +171,6 @@ export default {
   trackByArtist: "{artist} 的《{track}》",
   scrobblingNow: "正在记录",
   lovedByFriends: "好友喜爱",
-  loadingCharts: "正在加载音乐排行榜",
   trendingArtists: "趋势艺人",
   topArtists: "热门艺人",
   topTracksThisWeek: "本周热门曲目",

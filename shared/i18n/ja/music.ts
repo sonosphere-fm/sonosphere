@@ -171,7 +171,6 @@ export default {
   trackByArtist: "{artist}の「{track}」",
   scrobblingNow: "スクロブル中",
   lovedByFriends: "友達のお気に入り",
-  loadingCharts: "音楽チャートを読み込み中",
   trendingArtists: "急上昇のアーティスト",
   topArtists: "トップアーティスト",
   topTracksThisWeek: "今週のトップトラック",

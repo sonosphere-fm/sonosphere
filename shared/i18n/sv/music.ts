@@ -179,7 +179,6 @@ export default {
   trackByArtist: "{track} av {artist}",
   scrobblingNow: "Scrobblar nu",
   lovedByFriends: "Älskade av vänner",
-  loadingCharts: "Laddar musiktopplistor",
   trendingArtists: "Trendande artister",
   topArtists: "Toppartister",
   topTracksThisWeek: "Veckans topplåtar",

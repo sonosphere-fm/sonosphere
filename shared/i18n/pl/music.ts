@@ -210,7 +210,6 @@ export default {
   trackByArtist: "{artist} - {track}",
   scrobblingNow: "Teraz gra",
   lovedByFriends: "Ulubione znajomych",
-  loadingCharts: "Ładowanie list przebojów",
   trendingArtists: "Zyskujący wykonawcy",
   topArtists: "Top wykonawców",
   topTracksThisWeek: "Top utworów tygodnia",

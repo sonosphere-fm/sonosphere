@@ -231,7 +231,6 @@ export default {
   trackByArtist: "{track} by {artist}",
   scrobblingNow: "Scrobbling now",
   lovedByFriends: "Loved by friends",
-  loadingCharts: "Loading music charts",
   trendingArtists: "Trending artists",
   topArtists: "Top artists",
   topTracksThisWeek: "Top tracks this week",

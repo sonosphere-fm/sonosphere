@@ -180,7 +180,6 @@ export default {
   trackByArtist: "{track} de {artist}",
   scrobblingNow: "Scrobbleando ahora",
   lovedByFriends: "Favoritas de tus amigos",
-  loadingCharts: "Cargando listas de música",
   trendingArtists: "Artistas en tendencia",
   topArtists: "Artistas top",
   topTracksThisWeek: "Canciones top de la semana",

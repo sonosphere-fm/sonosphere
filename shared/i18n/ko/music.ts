@@ -171,7 +171,6 @@ export default {
   trackByArtist: "{artist}의 {track}",
   scrobblingNow: "지금 스크로블 중",
   lovedByFriends: "친구들이 좋아하는 곡",
-  loadingCharts: "음악 차트 불러오는 중",
   trendingArtists: "급상승 아티스트",
   topArtists: "인기 아티스트",
   topTracksThisWeek: "이번 주 인기 트랙",
