@@ -209,12 +209,26 @@ function recolorLayer(layer: RecolorLayer, luts: [Float32Array, Float32Array, Fl
   return canvas;
 }
 
-function drawFixed(context: SKRSContext2D, image: Image, mode: "overlay" | "source-over" | "soft-light") {
+function drawFixed(context: SKRSContext2D, image: Image, mode: "overlay" | "source-over") {
   context.globalCompositeOperation = mode;
   context.globalAlpha = 1;
   context.drawImage(image, 0, 0);
   context.globalCompositeOperation = "source-over";
   context.globalAlpha = 1;
+}
+
+// Clip the white highlight layer to the character so transparent edges do not glow.
+function drawSoftLight(context: SKRSContext2D, canvas: Canvas, image: Image) {
+  const mask = createCanvas(MASCOT_WIDTH, MASCOT_HEIGHT);
+  mask.getContext("2d").drawImage(canvas, 0, 0);
+  const highlight = createCanvas(MASCOT_WIDTH, MASCOT_HEIGHT);
+  const highlightContext = highlight.getContext("2d");
+  highlightContext.drawImage(image, 0, 0);
+  highlightContext.globalCompositeOperation = "destination-in";
+  highlightContext.drawImage(mask, 0, 0);
+  context.globalCompositeOperation = "soft-light";
+  context.drawImage(highlight, 0, 0);
+  context.globalCompositeOperation = "source-over";
 }
 
 async function imageFile(name: string): Promise<Image> {
@@ -264,8 +278,8 @@ async function paint(palette: MascotPalette): Promise<Uint8Array<ArrayBuffer>> {
   context.drawImage(recolorLayer(source.l5, luts.fx), 0, 0);
   drawFixed(context, source.l6, "overlay");
   drawFixed(context, source.l7, "source-over");
-  drawFixed(context, source.l8, "soft-light");
-  const encoded = await canvas.encode("webp", 90);
+  drawSoftLight(context, canvas, source.l8);
+  const encoded = await canvas.encode("webp", 95);
   const bytes = new Uint8Array(encoded.byteLength);
   bytes.set(encoded);
   return bytes;
