@@ -8,7 +8,6 @@ import { t, tx } from "../../i18n";
 import {
   Art,
   Async,
-  DateRange,
   Empty,
   Section,
   Stat,
@@ -18,7 +17,7 @@ import {
   useAction,
   useRange,
 } from "../../ui/base";
-import { subTabsClass } from "../../ui/tab-classes";
+import { LibraryNavigation } from "./tab-loading";
 import { BarChart, weekTrend } from "../../ui/charts";
 import {
   chartArtCellClass,
@@ -102,13 +101,6 @@ export function rangeIds(ids: number[], anchor: number | null, target: number): 
   if (a < 0 || b < 0) return [];
   return ids.slice(Math.min(a, b), Math.max(a, b) + 1);
 }
-
-const libraryTabs = () => [
-  ["", t("user.statScrobbles")],
-  ["/artists", t("user.statArtists")],
-  ["/albums", t("user.statAlbums")],
-  ["/tracks", t("user.statTracks")],
-];
 
 function kindCount(kind: string, count: number) {
   if (kind === "artists") return t("user.artistCount", { count });
@@ -410,24 +402,7 @@ export function Library({ name, mine }: { name: string; mine: boolean }) {
 
   return (
     <>
-      <div className={toolbarClass}>
-        <nav className={subTabsClass}>
-          {libraryTabs().map(([p, l]) => {
-            const current = (p.slice(1) || "scrobbles") === kind;
-            return (
-              <Link
-                key={p}
-                className={current ? "active" : ""}
-                aria-current={current ? "page" : undefined}
-                to={base + p + search}
-              >
-                {l}
-              </Link>
-            );
-          })}
-        </nav>
-        {!linkedScrobble && <DateRange />}
-      </div>
+      <LibraryNavigation base={base} kind={kind} search={search} linked={!!linkedScrobble} />
       {!linkedScrobble && !(q.data && "hidden" in q.data) && <LibraryFilters />}
       <Async q={q}>
         {(d) => {

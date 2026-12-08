@@ -1,4 +1,5 @@
-import { Arrow, RightIcon, Spinner } from "../../icons";
+import { Arrow, MoreIcon, PlusIcon, RightIcon, ScrobbleIcon } from "../../icons";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { sidebarColumns } from "../../ui/column-classes";
 import { FeedLinks } from "../../ui/feed-links";
 import { lazy, Suspense, useMemo, useState } from "react";
@@ -39,13 +40,15 @@ import {
   useRange,
 } from "../../ui/base";
 import { CountryLabel } from "../../ui/country-label";
-import { EventList } from "../../ui/events";
-import { FollowButton, Grid, TrackList } from "../../ui/lists";
+import { EventList, EventListSkeleton } from "../../ui/events";
+import { ChartRowsSkeleton, FollowButton, Grid, GridSkeleton, TrackList, UserListSkeleton } from "../../ui/lists";
+import { Loading } from "../../ui/loading";
 import { MoreMenu } from "../../ui/more-menu";
 import { ScrobbleMenu } from "../../ui/scrobble-menu";
 import { shortUserUrl } from "../../../shared/paths";
-import { ReportButton, Shoutbox } from "../../ui/shoutbox";
-import { Hero } from "../music/shared";
+import { ReportButton, Shoutbox, ShoutboxSkeleton } from "../../ui/shoutbox";
+import { TagChipsSkeleton } from "../../ui/tags";
+import { Hero, HeroActionSkeleton } from "../music/shared";
 import { ProfileLinkIcon } from "../../ui/profile-link-icon";
 import { t, tx } from "../../i18n";
 import { UserLabels } from "../../ui/user-labels";
@@ -53,6 +56,15 @@ import { Username } from "../../ui/username";
 import { CosmeticAvatar } from "../../ui/cosmetics";
 import { ProfileCosmetics } from "../../ui/profile-cosmetics";
 import { ProfileShellTheme, profileAccentStyle } from "../../ui/profile-accent";
+import {
+  EarwormsSkeleton,
+  JournalSkeleton,
+  LibraryArtistSkeleton,
+  LibrarySkeleton,
+  ProfilePlaylistsSkeleton,
+  ReportBodySkeleton,
+  ReportNavigation,
+} from "./tab-loading";
 import type { BlockResult } from "../../../shared/blocks";
 import type { UserEvents as UserEventList } from "../../../shared/events";
 import { reportType, type RecentTrack, type TopAlbum, type TopArtist, type TopTrack } from "../../../shared/listening";
@@ -104,17 +116,21 @@ function pageTitle(name: string, tab: Tab) {
   return userTitle(name, TITLE_TABS[tab] ?? tab);
 }
 
+function selectedReport(type?: string) {
+  return type === "stats" || type === "blasts" || type === "compare" ? type : reportType(type);
+}
+
 const LISTENING_TABS: Tab[] = ["library", "library-artist", "report", "loved", "neighbours", "obsessions"];
 
 const setBlock = (username: string, block: boolean) => api<BlockResult>("/block", { body: { username, block } });
 
-function profileTabs(u: Profile, base: string, locked: boolean) {
+function profileTabs(u: Profile | undefined, base: string, locked: boolean) {
   const tabs: [string, string, boolean?][] = [
     [base, t("user.tabOverview"), true],
     [`${base}/listening-report`, t("user.tabReports")],
     [`${base}/library`, t("user.tabLibrary")],
-    [`${base}/following`, t("user.tabFollowing", { count: u.following })],
-    [`${base}/followers`, t("user.tabFollowers", { count: u.followers })],
+    [`${base}/following`, t("user.tabFollowing", { count: u?.following ?? "…" })],
+    [`${base}/followers`, t("user.tabFollowers", { count: u?.followers ?? "…" })],
     [`${base}/loved`, t("user.tabLoved")],
     [`${base}/journal`, t("user.tabJournal")],
     [`${base}/earworms`, t("user.tabEarworms")],
@@ -122,7 +138,7 @@ function profileTabs(u: Profile, base: string, locked: boolean) {
     [`${base}/events`, t("user.tabEvents")],
     [`${base}/soundalikes`, t("user.tabSoundalikes")],
     [`${base}/tags`, t("user.tabTags")],
-    [`${base}/wall`, t("user.tabWall", { count: u.shoutCount })],
+    [`${base}/wall`, t("user.tabWall", { count: u?.shoutCount ?? "…" })],
   ];
   if (!locked) return tabs;
   // A private listener's profile has no listening tabs, numbers or station for anyone else.
@@ -205,6 +221,178 @@ function ProfileActions({ u, mine, onChange }: { u: Profile; mine: boolean; onCh
 export function UserPage({ tab }: { tab: Tab }) {
   const p = useParams();
   const name = p.name!;
+  return (
+    <Suspense fallback={<ProfileSkeleton name={name} tab={tab} />}>
+      <ProfileContent tab={tab} name={name} />
+    </Suspense>
+  );
+}
+
+function ProfileSkeleton({ name, tab }: { name: string; tab: Tab }) {
+  const { me } = useAuth();
+  const base = userUrl(name);
+  return (
+    <>
+      <Hero
+        art={
+          <div className="aspect-square overflow-hidden rounded-[50%]">
+            <Skeleton radius="none" />
+          </div>
+        }
+        kicker={t("user.listener")}
+        title={name}
+        sub={
+          <div className="h-[25px] content-center upto-600:h-[44px]">
+            <Skeleton width="min(60%, 16rem)" height={14} radius="none" />
+          </div>
+        }
+        stats={[t("user.statScrobbles"), t("user.statArtists"), t("user.statLovedTracks"), t("user.statFollowers")].map(
+          (label) => (
+            <Stat
+              key={label}
+              label={label}
+              value={
+                <div className="h-[29px] content-center upto-600:h-[23px]">
+                  <Skeleton width={45} height={18} radius="none" />
+                </div>
+              }
+            />
+          )
+        )}
+        actions={
+          <>
+            {me?.username === name ? (
+              <>
+                <HeroActionSkeleton>{t("user.editProfile")}</HeroActionSkeleton>
+                <HeroActionSkeleton>{t("user.cosmetics")}</HeroActionSkeleton>
+                <HeroActionSkeleton>{t("user.scrobbleManually")}</HeroActionSkeleton>
+              </>
+            ) : (
+              <>
+                <HeroActionSkeleton kind="btn">
+                  <PlusIcon /> {t("user.follow")}
+                </HeroActionSkeleton>
+                <HeroActionSkeleton>
+                  <ScrobbleIcon /> {t("user.playLibrary")}
+                </HeroActionSkeleton>
+                {me && <HeroActionSkeleton>{t("user.message")}</HeroActionSkeleton>}
+              </>
+            )}
+            <HeroActionSkeleton kind="btn ghost sq">
+              <MoreIcon />
+            </HeroActionSkeleton>
+          </>
+        }
+        tabs={<Tabs items={profileTabs(undefined, base, false)} />}
+      />
+      <div className="wrap page">
+        <ProfileBodySkeleton tab={tab} base={base} name={name} mine={me?.username === name} />
+      </div>
+    </>
+  );
+}
+
+function ProfileBodySkeleton({ tab, base, name, mine }: { tab: Tab; base: string; name: string; mine: boolean }) {
+  const { type } = useParams();
+  const [params] = useSearchParams();
+  if (tab === "cosmetics") return null;
+  if (tab === "library") return <LibrarySkeleton base={base} mine={mine} />;
+  if (tab === "library-artist") return <LibraryArtistSkeleton base={base} />;
+  if (tab === "report") {
+    const report = selectedReport(type);
+    return (
+      <>
+        <ReportNavigation base={base} type={report} />
+        <ReportBodySkeleton name={name} type={report} />
+      </>
+    );
+  }
+  if (tab === "following" || tab === "followers") return <UserListSkeleton count={12} />;
+  if (tab === "neighbours")
+    return (
+      <>
+        <p className="muted">{tx("user.soundalikesIntro", { name: <Username name={name} /> })}</p>
+        <UserListSkeleton count={12} />
+      </>
+    );
+  if (tab === "loved")
+    return (
+      <>
+        <Loading className="mb-4 grid h-6 items-center">
+          <Skeleton width={160} height={16} radius="none" />
+        </Loading>
+        <ChartRowsSkeleton rows={15} time />
+      </>
+    );
+  if (tab === "events") return <EventListSkeleton count={5} />;
+  if (tab === "playlists") return <ProfilePlaylistsSkeleton mine={mine} />;
+  if (tab === "obsessions") return <EarwormsSkeleton />;
+  if (tab === "shoutbox") return <ShoutboxSkeleton />;
+  if (tab === "journal" || tab === "journal-post" || tab === "journal-edit" || tab === "journal-new") {
+    return <JournalSkeleton view={tab} mine={mine} base={base} name={name} />;
+  }
+  if (tab === "tags") {
+    const tag = params.get("tag");
+    if (!tag) return <TagChipsSkeleton count={30} />;
+    return (
+      <>
+        <div className={toolbarClass}>
+          <h2>{tx("user.taggedBy", { tag, name: <Username name={name} /> })}</h2>
+        </div>
+        <Loading>
+          <ul className="plain" aria-hidden="true">
+            {Array.from({ length: 10 }, (_, row) => (
+              <li key={row} className="flex items-center gap-2">
+                <Skeleton width={54} height={17} radius="none" />
+                <Skeleton width={`${35 + (row % 4) * 7}%`} height={16} radius="none" />
+              </li>
+            ))}
+          </ul>
+        </Loading>
+      </>
+    );
+  }
+  return (
+    <div className={sidebarColumns}>
+      <div className="main">
+        <Section title={t("user.recentTracks")} more={`${base}/library`} moreLabel={t("user.moreTracks")}>
+          <ChartRowsSkeleton rows={10} time />
+        </Section>
+        <div className={toolbarClass}>
+          <h2>{t("user.topMusic")}</h2>
+          <DateRange def="7day" />
+        </div>
+        <Section sub title={t("music.artists")} more={`${base}/library/artists`}>
+          <GridSkeleton count={8} />
+        </Section>
+        <Section sub title={t("music.albums")} more={`${base}/library/albums`}>
+          <GridSkeleton count={8} />
+        </Section>
+        <Section sub title={t("music.tracks")} more={`${base}/library/tracks`}>
+          <ChartRowsSkeleton rows={10} />
+        </Section>
+      </div>
+      <aside className={sidebarClass}>
+        <Section title={t("user.about")}>
+          <div className="grid gap-2">
+            <Skeleton width="96%" height={14} radius="none" />
+            <Skeleton width="70%" height={14} radius="none" />
+          </div>
+        </Section>
+        <Section title={t("user.library")}>
+          <div className="grid gap-2">
+            <Skeleton width="60%" height={17} radius="none" />
+            <Skeleton width="68%" height={17} radius="none" />
+            <Skeleton width="55%" height={17} radius="none" />
+          </div>
+        </Section>
+      </aside>
+    </div>
+  );
+}
+
+function ProfileContent({ tab, name }: { tab: Tab; name: string }) {
+  const p = useParams();
   const base = userUrl(name);
   const q = useApi<Profile>(`/user${qs({ name, core: 1 })}`);
   const { me } = useAuth();
@@ -283,7 +471,7 @@ export function UserPage({ tab }: { tab: Tab }) {
                   {mine ? t("user.suspendedSelf") : tx("user.suspendedOther", { name: <Username user={u} /> })}
                 </p>
               )}
-              <Pane>
+              <Pane fallback={<ProfileBodySkeleton tab={tab} base={base} name={u.username} mine={mine} />}>
                 {tab === "journal" && <Journal name={u.username} mine={mine} />}
                 {tab === "journal-post" && <JournalPost name={u.username} id={Number(p.post)} mine={mine} />}
                 {tab === "journal-new" &&
@@ -304,14 +492,7 @@ export function UserPage({ tab }: { tab: Tab }) {
                 )}
                 {tab === "library" && !locked && <Library name={u.username} mine={mine} />}
                 {tab === "library-artist" && !locked && <LibraryArtist name={u.username} artist={dec(p.artist)} />}
-                {tab === "report" && !locked && (
-                  <Report
-                    name={u.username}
-                    type={
-                      p.type === "stats" || p.type === "blasts" || p.type === "compare" ? p.type : reportType(p.type)
-                    }
-                  />
-                )}
+                {tab === "report" && !locked && <Report name={u.username} type={selectedReport(p.type)} />}
                 {tab === "following" && (
                   <People
                     list="following"
@@ -586,7 +767,7 @@ function OpenOverview({ u, mine }: { u: Profile; mine: boolean }) {
     <div className={sidebarColumns}>
       <div className="main">
         <Section title={t("user.recentTracks")} more={`${base}/library`} moreLabel={t("user.moreTracks")}>
-          <Suspense fallback={<Spinner />}>
+          <Suspense fallback={<ChartRowsSkeleton rows={10} time />}>
             <OverviewRecent u={u} mine={mine} />
           </Suspense>
         </Section>
@@ -597,24 +778,22 @@ function OpenOverview({ u, mine }: { u: Profile; mine: boolean }) {
           <DateRange def="7day" />
         </div>
         <Section sub title={t("music.artists")} more={library("artists")}>
-          <Suspense fallback={<Spinner />}>
+          <Suspense fallback={<GridSkeleton count={8} />}>
             <OverviewTopGrid path={top("artists")} kind="artist" />
           </Suspense>
         </Section>
         <Section sub title={t("music.albums")} more={library("albums")}>
-          <Suspense fallback={<Spinner />}>
+          <Suspense fallback={<GridSkeleton count={8} />}>
             <OverviewTopGrid path={top("albums")} kind="album" />
           </Suspense>
         </Section>
         <Section sub title={t("music.tracks")} more={library("tracks")}>
-          <Suspense fallback={<Spinner />}>
+          <Suspense fallback={<ChartRowsSkeleton rows={10} />}>
             <OverviewTopTracks path={top("tracks")} />
           </Suspense>
         </Section>
         <Section title={t("user.wall")} more={`${base}/wall`} moreLabel={t("user.wholeWall")}>
-          <Suspense fallback={<Spinner />}>
-            <Shoutbox type="user" id={u.id} limit={5} />
-          </Suspense>
+          <Shoutbox type="user" id={u.id} limit={5} />
         </Section>
       </div>
       <aside className={sidebarClass}>

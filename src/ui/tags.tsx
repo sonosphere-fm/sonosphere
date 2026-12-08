@@ -1,18 +1,21 @@
 import { PlusIcon, CloseIcon } from "../icons";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { t } from "../i18n";
 import { Button } from "../kit";
 import { Link } from "react-router-dom";
 import { api, num, qs, tagUrl, useAuth } from "../lib";
 import { errorText } from "./base";
+import { Loading } from "./loading";
 import type { ItemType } from "../../shared/catalog";
 import type { ItemTags, TagCount, TagSuggestions } from "../../shared/tags";
 
 export const tagChipClass = "chip rounded-none [border:0] px-[10px] py-[3px] font-site text-[13px] tracking-normal";
+const chipsClass = "chips inline-flex flex-wrap gap-[6px]";
 
 export function TagChips({ tags }: { tags: { name: string; count?: number }[] }) {
   return (
-    <span className="chips inline-flex flex-wrap gap-[6px]">
+    <span className={chipsClass}>
       {tags.map((tag) => (
         <Link
           key={tag.name}
@@ -30,6 +33,19 @@ export function TagChips({ tags }: { tags: { name: string; count?: number }[] })
     </span>
   );
 }
+
+export function TagChipsSkeleton({ count }: { count: number }) {
+  return (
+    <Loading className={chipsClass}>
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="h-[25.5px] pointer-coarse:h-8">
+          <Skeleton width={48 + (index % 4) * 10} radius="none" />
+        </div>
+      ))}
+    </Loading>
+  );
+}
+
 type TaggerProps = { type: ItemType; id: number; tags: TagCount[]; myTags: string[] };
 
 // keyed so nothing typed or in flight for one item reaches the next

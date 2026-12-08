@@ -1,11 +1,21 @@
+import { Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
+import { PlayIcon, ScrobbleIcon } from "../icons";
 import { t } from "../i18n";
 import { TITLES, useApi, useTitle } from "../lib";
 import { Async, Empty, Section, pageTitleClass } from "../ui/base";
-import { EventList } from "../ui/events";
-import { Dismiss, RecCard, TrackList, recommendationReasonText, type TrackRow } from "../ui/lists";
+import { EventList, EventListSkeleton } from "../ui/events";
+import {
+  ChartRowsSkeleton,
+  Dismiss,
+  RecCard,
+  RecCardsSkeleton,
+  TrackList,
+  recommendationReasonText,
+  type TrackRow,
+} from "../ui/lists";
 import { PlayButton, StationButton } from "../player";
-import { HomeTabs, ImportPrompt, type HomeTab } from "./music/shared";
+import { HeroActionSkeleton, HomeTabs, ImportPrompt, type HomeTab } from "./music/shared";
 import { DismissedRecommendations } from "./dismissed-recommendations";
 import { NewReleases } from "./new-releases";
 import type { Recommended as RecommendedData } from "../../shared/home";
@@ -76,17 +86,47 @@ function RecommendedBody({ d, at }: { d: RecommendedData; at: HomeTab }) {
 }
 
 function RecommendedPicks({ at }: { at: RecTab }) {
-  const q = useApi<RecommendedData>("/recommended");
   useTitle(TITLES.recommended);
   return (
     <>
       <HomeTabs at={at} />
       <div className="wrap page home-page pt-0 pb-[48px] upto-600:pt-[18px]">
         <h1 className={`${pageTitleClass} mt-[28px] mb-[18px]`}>{RECOMMENDED_TITLES[at]()}</h1>
-        <Async q={q}>{(d) => <RecommendedBody d={d} at={at} />}</Async>
+        <Suspense fallback={<RecommendedSkeleton at={at} />}>
+          <RecommendedResults at={at} />
+        </Suspense>
       </div>
     </>
   );
+}
+
+function RecommendedResults({ at }: { at: RecTab }) {
+  const q = useApi<RecommendedData>("/recommended");
+  return <Async q={q}>{(d) => <RecommendedBody d={d} at={at} />}</Async>;
+}
+
+function RecommendedSkeleton({ at }: { at: RecTab }) {
+  if (at === "events") return <EventListSkeleton count={6} />;
+  if (at === "tracks") {
+    return (
+      <Section
+        title={t("music.tracksToTry")}
+        aside={
+          <span className="row">
+            <HeroActionSkeleton kind="btn">
+              <PlayIcon /> {t("music.playAll")}
+            </HeroActionSkeleton>
+            <HeroActionSkeleton>
+              <ScrobbleIcon /> {t("music.recommendationsRadio")}
+            </HeroActionSkeleton>
+          </span>
+        }
+      >
+        <ChartRowsSkeleton rows={12} ranked={false} />
+      </Section>
+    );
+  }
+  return <RecCardsSkeleton count={8} className={recommendationGrid} />;
 }
 
 export function Recommended() {

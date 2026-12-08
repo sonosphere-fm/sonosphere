@@ -1,4 +1,5 @@
 import { RightIcon } from "../icons";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { sidebarColumns } from "./column-classes";
 import { useState, type FormEvent } from "react";
 import { t, tx } from "../i18n";
@@ -12,6 +13,7 @@ import type { ItemType } from "../../shared/catalog";
 import type { WikiHistory, WikiRevision, WikiSaved, WikiVersion } from "../../shared/wiki";
 import { allows } from "../../shared/access";
 import { WikiDiff } from "./wiki-diff";
+import { Loading } from "./loading";
 
 export function WikiSummary({
   wiki,
@@ -42,6 +44,46 @@ export function WikiSummary({
     </p>
   );
 }
+export function WikiPageSkeleton() {
+  const { me } = useAuth();
+  return (
+    <div className={sidebarColumns}>
+      <div className="main">
+        <Loading className="prose max-w-[72ch]">
+          {[0, 1, 2].map((paragraph) => (
+            <div key={paragraph} className="mb-[18px]">
+              {["96%", "100%", "93%", paragraph === 1 ? "76%" : "52%"].map((width) => (
+                <div key={width} className="grid h-[25.6px] items-center">
+                  <Skeleton width={width} height={15} radius="none" />
+                </div>
+              ))}
+            </div>
+          ))}
+          <div className="mt-4">
+            <Skeleton width="min(85%, 18rem)" height={14} radius="none" />
+          </div>
+          {me && (
+            <div className="mt-5">
+              <Skeleton width={102} height={40} radius="none" />
+            </div>
+          )}
+        </Loading>
+      </div>
+      <aside className={sidebarClass}>
+        <h3>{t("music.history")}</h3>
+        <ul className="plain" aria-hidden="true">
+          {[0, 1, 2, 3].map((version) => (
+            <li key={version} className="flex items-center gap-2">
+              <Skeleton width={64} height={16} radius="none" />
+              <Skeleton width={115} height={12} radius="none" />
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  );
+}
+
 export function WikiPage({ type, id, title }: { type: ItemType; id: number; title: string }) {
   const { me } = useAuth();
   const q = useApi<WikiHistory>(`/wiki${qs({ type, id })}`);

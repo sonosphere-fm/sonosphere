@@ -1,10 +1,12 @@
 import { useEffect } from "react";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { createPortal, preload } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { t } from "../../i18n";
 import { api, date, imageUrl, invalidate, invalidateMatching, qs, useApi, useAuth, userUrl } from "../../lib";
 import { Async, Empty, Section, sectionHeadClass, sectionHeadingClass, useAction } from "../../ui/base";
 import { ImageWithFallback } from "../../ui/image";
+import { Loading } from "../../ui/loading";
 import { ReportButton, Shoutbox } from "../../ui/shoutbox";
 import { useConfirm } from "../../kit";
 import { StarIcon } from "../../icons";
@@ -23,6 +25,58 @@ const voteButton = `gallery-vote ${galleryButton} [&:hover:not(:disabled):not([a
 const mainLabel = "bg-[var(--sun)] text-site-on-sun text-[12px] [font-weight:700] uppercase [letter-spacing:0.06em]";
 const photoNav =
   "photo-nav absolute top-[50%] [translate:0_-50%] z-1 grid place-items-center size-[40px] [border:0] bg-[rgb(0_0_0/0.45)] text-[#fff] text-[20px] [transition:background-color_0.15s] [&:hover]:bg-[rgb(0_0_0/0.65)] [&:hover]:text-[#fff]";
+const galleryGrid =
+  "image-gallery grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-[20px] list-none m-[0] p-[0] upto-560:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] upto-560:gap-[14px]";
+const photoViewport = "h-[min(70vh,640px)] upto-560:h-[min(60vh,480px)]";
+const galleryVotes =
+  "gallery-votes flex items-center gap-[2px] p-[2px_4px_2px_2px] [border-width:0_1px_1px] [border-style:solid] [border-color:var(--line)] bg-[var(--card)]";
+
+export function ImageGallerySkeleton() {
+  const { image } = useParams();
+  const { me } = useAuth();
+  return (
+    <Section title={t("music.images")} aside={me ? <Skeleton width={112} height={36} radius="none" /> : undefined}>
+      <Loading>
+        {image ? (
+          <>
+            <div className={photoViewport}>
+              <Skeleton radius="none" />
+            </div>
+            <div className="flex items-center justify-between border-b border-site-line py-2.5">
+              <Skeleton width="min(48%, 18rem)" height={15} radius="none" />
+              <Skeleton width={110} height={30} radius="none" />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {Array.from({ length: 5 }, (_, i) => (
+                <Skeleton key={i} width={64} height={64} radius="none" />
+              ))}
+            </div>
+          </>
+        ) : (
+          <ul className={galleryGrid} aria-hidden="true">
+            {Array.from({ length: 10 }, (_, i) => (
+              <li key={i} className="gallery-item min-w-0">
+                <div className="aspect-square border border-site-line">
+                  <Skeleton radius="none" />
+                </div>
+                <div className={galleryVotes}>
+                  <Skeleton width={28} height={17} radius="none" />
+                  <div className="grid h-[30px] flex-1 place-items-center pointer-coarse:h-10">
+                    <Skeleton width={22} height={13} radius="none" />
+                  </div>
+                  <Skeleton width={28} height={17} radius="none" />
+                </div>
+                <div className="mt-[6px] grid h-5 items-center">
+                  <Skeleton width="65%" height={12} radius="none" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Loading>
+    </Section>
+  );
+}
 
 export function ImageGallery({ type, id, name, base }: Props) {
   const q = useApi<GalleryList>(`/gallery${qs({ type, id })}`);
@@ -73,7 +127,7 @@ export function ImageGallery({ type, id, name, base }: Props) {
               {me && <UploadImage type={type} id={id} onDone={refresh} />}
             </header>
             {g.items.length ? (
-              <ul className="image-gallery grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-[20px] list-none m-[0] p-[0] upto-560:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] upto-560:gap-[14px]">
+              <ul className={galleryGrid}>
                 {g.items.map((item, i) => (
                   <GalleryItem
                     key={item.id}
@@ -265,7 +319,7 @@ function GalleryItem({
             </span>
           )}
         </Link>
-        <div className="gallery-votes flex items-center gap-[2px] p-[2px_4px_2px_2px] [border-width:0_1px_1px] [border-style:solid] [border-color:var(--line)] bg-[var(--card)]">
+        <div className={galleryVotes}>
           <VoteButtons item={item} busy={act.busy} canVote={!!me} onVote={vote} />
           {me && <FavoriteButton item={item} busy={act.busy} onClick={favorite} />}
           {canRemove && (
@@ -379,7 +433,7 @@ function GalleryPhoto({
           </Link>
         )}
         <ImageWithFallback
-          className="photo-full relative block w-full h-[min(70vh,640px)] upto-560:h-[min(60vh,480px)] [&>img]:object-contain"
+          className={`photo-full relative block w-full ${photoViewport} [&>img]:object-contain`}
           {...photoSource(item)}
           width={item.width ?? undefined}
           height={item.height ?? undefined}

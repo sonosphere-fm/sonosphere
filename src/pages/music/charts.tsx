@@ -1,8 +1,9 @@
 import { RightIcon } from "../../icons";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { t } from "../../i18n";
 import { Button } from "../../kit";
 import { Link, useSearchParams } from "react-router-dom";
-import { useEffect, type MouseEvent } from "react";
+import { Suspense, useEffect, type MouseEvent } from "react";
 import { albumUrl, artistUrl, num, qs, tagUrl, TITLES, trackUrl, useApi, useParam, useTitle } from "../../lib";
 import {
   Art,
@@ -20,17 +21,18 @@ import {
 } from "../../ui/base";
 import { tabsClass } from "../../ui/tab-classes";
 import { evenColumns, sidebarColumns } from "../../ui/column-classes";
-import { EventList } from "../../ui/events";
+import { EventList, EventListSkeleton } from "../../ui/events";
 import {
   chartBarCellClass,
   chartBarClass,
   chartNameCellClass,
   chartRankCellClass,
   chartTableClass,
+  ChartRowsSkeleton,
   RankList,
   TrackList,
 } from "../../ui/lists";
-import { TagChips } from "../../ui/tags";
+import { TagChips, TagChipsSkeleton } from "../../ui/tags";
 import type { ChartTag, Charts as ChartsData, ChartsOverview as ChartsOverviewData } from "../../../shared/home";
 import type { TopAlbum, TopArtist, TopTrack } from "../../../shared/listening";
 
@@ -57,10 +59,10 @@ const LIST_KINDS = ["tracks", "artists", "albums", "tags"];
 
 type ChartItem = TopTrack | TopArtist | TopAlbum | ChartTag;
 type ChartColProps = { title: string; more: string; moreLabel: string } & (
-  | { kind: "track"; items: TopTrack[] }
-  | { kind: "artist"; items: TopArtist[] }
-  | { kind: "album"; items: TopAlbum[] }
-  | { kind: "tag"; items: ChartTag[] }
+  | { kind: "track"; items?: TopTrack[] }
+  | { kind: "artist"; items?: TopArtist[] }
+  | { kind: "album"; items?: TopAlbum[] }
+  | { kind: "tag"; items?: ChartTag[] }
 );
 
 const itemName = (r: ChartItem) => ("name" in r ? r.name : r.title);
@@ -86,20 +88,39 @@ function ChartCol(props: ChartColProps) {
       itemId={kind !== "track" && "id" in r ? r.id : undefined}
     />
   );
-  const [top, ...rest] = items;
+  const [top, ...rest] = items ?? [];
   const lead = kind !== "tag" && top;
   return (
     <section
       className="min-w-0 mb-10 scroll-mt-[70px] focus:outline-none max-[600px]:mb-7"
-      id={`top-${kind}s`}
-      tabIndex={-1}
+      id={items ? `top-${kind}s` : undefined}
+      tabIndex={items ? -1 : undefined}
     >
       <h2 className="text-[30px] mb-3.5 max-[600px]:text-[24px]">
         <Link className="hover:text-site-ink hover:underline" to={more}>
           {title}
         </Link>
       </h2>
-      {!items.length ? (
+      {!items ? (
+        <>
+          {kind !== "tag" && (
+            <div className={`relative ${COVER}`} aria-hidden="true">
+              <div className="art">
+                <Skeleton radius="none" />
+              </div>
+              <div className={STRIP}>
+                <Skeleton width={22} height={14} radius="none" />
+                <Skeleton width={44} height={44} radius="none" />
+                <Skeleton width="45%" height={20} radius="none" />
+              </div>
+            </div>
+          )}
+          <ChartRowsSkeleton kind={kind} rows={kind === "tag" ? 10 : 9} compact />
+          <Link className={sectionMoreClass} to={more}>
+            {moreLabel} <RightIcon />
+          </Link>
+        </>
+      ) : !items.length ? (
         <Empty>{t("music.nothingCharted")}</Empty>
       ) : (
         <>
@@ -120,17 +141,12 @@ function ChartCol(props: ChartColProps) {
               </span>
             </Link>
           )}
-          {props.kind === "track" ? (
-            <TrackList
-              compact
-              items={lead ? props.items.slice(1) : props.items}
-              rank={lead ? 2 : 1}
-              count="listeners"
-            />
+          {kind === "track" ? (
+            <TrackList compact items={lead ? items.slice(1) : items} rank={lead ? 2 : 1} count="listeners" />
           ) : (
             <RankList
               compact
-              kind={props.kind}
+              kind={kind}
               items={lead ? rest : items}
               rank={lead ? 2 : 1}
               count={kind === "tag" ? "count" : "listeners"}
@@ -145,7 +161,7 @@ function ChartCol(props: ChartColProps) {
   );
 }
 
-function OverviewCols({ data, p }: { data: ChartsOverviewData; p: string }) {
+function OverviewCols({ data, p }: { data?: ChartsOverviewData; p: string }) {
   return (
     <div className={sidebarColumns}>
       <div className="main">
@@ -154,14 +170,14 @@ function OverviewCols({ data, p }: { data: ChartsOverviewData; p: string }) {
             title={t("music.topTracksTitle")}
             moreLabel={t("music.moreTopTracks")}
             kind="track"
-            items={data.tracks}
+            items={data?.tracks}
             more={`/charts?kind=tracks${p}`}
           />
           <ChartCol
             title={t("music.topArtistsTitle")}
             moreLabel={t("music.moreTopArtists")}
             kind="artist"
-            items={data.artists}
+            items={data?.artists}
             more={`/charts?kind=artists${p}`}
           />
         </div>
@@ -170,24 +186,24 @@ function OverviewCols({ data, p }: { data: ChartsOverviewData; p: string }) {
             title={t("music.topAlbumsTitle")}
             moreLabel={t("music.moreTopAlbums")}
             kind="album"
-            items={data.albums}
+            items={data?.albums}
             more={`/charts?kind=albums${p}`}
           />
           <ChartCol
             title={t("music.topTagsTitle")}
             moreLabel={t("music.moreTopTags")}
             kind="tag"
-            items={data.tags}
+            items={data?.tags}
             more="/charts?kind=tags"
           />
         </div>
       </div>
       <aside className={sidebarClass}>
         <Section title={t("music.comingUp")} more="/events">
-          <EventList items={data.events} />
+          {data ? <EventList items={data.events} /> : <EventListSkeleton count={4} />}
         </Section>
         <Section title={t("music.popularTags")} more="/charts?kind=tags">
-          <TagChips tags={data.popularTags} />
+          {data ? <TagChips tags={data.popularTags} /> : <TagChipsSkeleton count={18} />}
         </Section>
       </aside>
     </div>
@@ -196,12 +212,7 @@ function OverviewCols({ data, p }: { data: ChartsOverviewData; p: string }) {
 
 function ChartsOverview() {
   const [period, setPeriod] = useParam("period", "overall");
-  const q = useApi<ChartsOverviewData>(`/charts/overview${qs({ period })}`);
   const p = period === "overall" ? "" : `&period=${period}`;
-  const loaded = !!q.data;
-  useEffect(() => {
-    if (loaded) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
-  }, [loaded]);
   const jump = (e: MouseEvent, id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
@@ -233,9 +244,24 @@ function ChartsOverview() {
           </a>
         ))}
       </p>
+      <Suspense fallback={<OverviewCols p={p} />}>
+        <ChartsOverviewResults period={period} p={p} />
+      </Suspense>
+    </div>
+  );
+}
+
+function ChartsOverviewResults({ period, p }: { period: string; p: string }) {
+  const q = useApi<ChartsOverviewData>(`/charts/overview${qs({ period })}`);
+  const loaded = !!q.data;
+  useEffect(() => {
+    if (loaded) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [loaded]);
+  return (
+    <>
       {q.error && <ErrorBox error={q.error} onRetry={q.reload} />}
       {q.data && <OverviewCols data={q.data} p={p} />}
-    </div>
+    </>
   );
 }
 
@@ -269,8 +295,8 @@ function ChartList() {
   const [sp] = useSearchParams();
   const range = useRange();
   const page = Number(sp.get("page")) || 1;
-  const from = (page - 1) * 50 + 1;
-  const q = useApi<ChartsData>(`/charts${qs({ kind, ...(kind === "tags" ? {} : range), page, limit: 50 })}`);
+  const path = `/charts${qs({ kind, ...(kind === "tags" ? {} : range), page, limit: 50 })}`;
+  const rowKind = kind === "artists" ? "artist" : kind === "albums" ? "album" : kind === "tags" ? "tag" : "track";
   return (
     <div className="wrap page">
       <h1 className={`${pageTitleClass} mb-[18px]`}>{t("music.charts")}</h1>
@@ -284,21 +310,30 @@ function ChartList() {
         </nav>
         {kind !== "tags" && <DateRange />}
       </div>
-      {/* Every item is of the `kind` asked for; the filters only tell TypeScript which one. */}
-      <Async q={q}>
-        {(d) => (
-          <>
-            {kind === "artists" && <RankList kind="artist" items={d.items} rank={from} count="listeners" />}
-            {kind === "albums" && <RankList kind="album" items={d.items} rank={from} count="listeners" />}
-            {kind === "tracks" && (
-              <TrackList items={d.items.filter((item) => "duration" in item)} rank={from} count="listeners" />
-            )}
-            {kind === "tags" && <TagTable tags={d.items.filter((item) => "taggers" in item)} from={from} />}
-            <Pager total={d.total} limit={50} />
-          </>
-        )}
-      </Async>
+      <Suspense fallback={<ChartRowsSkeleton kind={rowKind} rows={50} />}>
+        <ChartListResults key={kind} path={path} kind={kind} page={page} />
+      </Suspense>
     </div>
+  );
+}
+
+function ChartListResults({ path, kind, page }: { path: string; kind: string; page: number }) {
+  const from = (page - 1) * 50 + 1;
+  const q = useApi<ChartsData>(path);
+  return (
+    <Async q={q}>
+      {(d) => (
+        <>
+          {kind === "artists" && <RankList kind="artist" items={d.items} rank={from} count="listeners" />}
+          {kind === "albums" && <RankList kind="album" items={d.items} rank={from} count="listeners" />}
+          {kind === "tracks" && (
+            <TrackList items={d.items.filter((item) => "duration" in item)} rank={from} count="listeners" />
+          )}
+          {kind === "tags" && <TagTable tags={d.items.filter((item) => "taggers" in item)} from={from} />}
+          <Pager total={d.total} limit={50} />
+        </>
+      )}
+    </Async>
   );
 }
 

@@ -1,12 +1,12 @@
 import { ChevronIcon, LeftIcon, RightIcon } from "../../icons";
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { t } from "../../i18n";
 import { Button, pagerClass, SearchField } from "../../kit";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { qs, searchTitle, useApi, useParam, useTitle } from "../../lib";
 import { Async, Empty, Section, sectionMoreFooterClass, pageTitleClass } from "../../ui/base";
-import { Grid, TrackList, UserList } from "../../ui/lists";
-import { TagChips } from "../../ui/tags";
+import { ChartRowsSkeleton, Grid, GridSkeleton, TrackList, UserList, UserListSkeleton } from "../../ui/lists";
+import { TagChips, TagChipsSkeleton } from "../../ui/tags";
 import type { SearchResults } from "../../../shared/search";
 import { TopTabs, homeSearchColumnsClass, homeSearchMainClass, homeSearchSideClass } from "./shared";
 
@@ -51,7 +51,6 @@ export function SearchPage() {
   const term = sp.get("q") || "";
   const [type, setType] = useParam("type", "all");
   const page = type === "all" ? 1 : Number(sp.get("page")) || 1;
-  const q = useApi<SearchResults>(term ? `/search${qs({ q: term, type, page })}` : null);
   useTitle(searchTitle(term));
 
   if (!term) {
@@ -122,6 +121,7 @@ export function SearchPage() {
       </>
     );
   };
+  const path = `/search${qs({ q: term, type, page })}`;
 
   return (
     <>
@@ -139,18 +139,15 @@ export function SearchPage() {
         <div className={homeSearchColumnsClass}>
           <div className={homeSearchMainClass}>
             <SearchForm term={term} className="mb-7" />
-            <Async q={q}>{results}</Async>
+            <Suspense fallback={<SearchResultsSkeleton type={type} />}>
+              <SearchResultsData path={path}>{results}</SearchResultsData>
+            </Suspense>
           </div>
           <aside className={homeSearchSideClass}>
-            {type === "all" && q.data && !noMusic(q.data) && q.data.tags.length > 0 && (
-              <Section title={t("music.tags")}>
-                <TagChips tags={q.data.tags} />
-              </Section>
-            )}
-            {type === "all" && q.data && !noMusic(q.data) && q.data.users.length > 0 && (
-              <Section title={t("music.listeners")}>
-                <UserList items={q.data.users.slice(0, 5)} avatar={40} />
-              </Section>
+            {type === "all" && (
+              <Suspense fallback={null}>
+                <SearchSidebarResults path={path} />
+              </Suspense>
             )}
             <Section title={t("music.cantFindIt")}>
               <p className="muted">{t("music.catalogueGrowsTracks")}</p>
@@ -161,6 +158,62 @@ export function SearchPage() {
           </aside>
         </div>
       </div>
+    </>
+  );
+}
+
+function SearchResultsData({ path, children }: { path: string; children: (data: SearchResults) => ReactNode }) {
+  const q = useApi<SearchResults>(path);
+  return <Async q={q}>{children}</Async>;
+}
+
+function SearchSidebarResults({ path }: { path: string }) {
+  const { data } = useApi<SearchResults>(path);
+  if (!data || noMusic(data)) return null;
+  return (
+    <>
+      {data.tags.length > 0 && (
+        <Section title={t("music.tags")}>
+          <TagChips tags={data.tags} />
+        </Section>
+      )}
+      {data.users.length > 0 && (
+        <Section title={t("music.listeners")}>
+          <UserList items={data.users.slice(0, 5)} avatar={40} />
+        </Section>
+      )}
+    </>
+  );
+}
+
+function SearchResultsSkeleton({ type }: { type: string }) {
+  return (
+    <>
+      {(type === "all" || type === "artists") && (
+        <Section title={t("music.artists")}>
+          <GridSkeleton flush count={8} />
+        </Section>
+      )}
+      {(type === "all" || type === "albums") && (
+        <Section title={t("music.albums")}>
+          <GridSkeleton flush count={8} />
+        </Section>
+      )}
+      {(type === "all" || type === "tracks") && (
+        <Section title={t("music.tracks")}>
+          <ChartRowsSkeleton rows={8} ranked={false} duration counts={false} />
+        </Section>
+      )}
+      {type === "tags" && (
+        <Section title={t("music.tags")}>
+          <TagChipsSkeleton count={12} />
+        </Section>
+      )}
+      {type === "users" && (
+        <Section title={t("music.listeners")}>
+          <UserListSkeleton count={8} />
+        </Section>
+      )}
     </>
   );
 }

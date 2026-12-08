@@ -5,7 +5,8 @@ import { Credits, GuestCredits } from "../../ui/credits";
 import { useEffect, useState, type FormEvent, Suspense } from "react";
 import { t } from "../../i18n";
 import { Button, Input, Modal, Pages } from "../../kit";
-import { Spinner } from "../../icons";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Loading } from "../../ui/loading";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   albumUrl,
@@ -40,6 +41,8 @@ import type { ObsessionCreated } from "../../../shared/obsessions";
 import type { PlaylistCreated, PlaylistOk, UserPlaylists } from "../../../shared/playlists";
 import {
   MusicHero,
+  MusicBodySkeleton,
+  MusicPageSkeleton,
   HeroStat,
   FeatureCard,
   YourScrobbles,
@@ -97,7 +100,7 @@ function AddToPlaylist({ track, onClose, username }: ModalProps & { username: st
         aria-label={t("music.searchPlaylists")}
         maxLength={100}
       />
-      <Suspense fallback={<Spinner />}>
+      <Suspense fallback={<PlaylistChoicesSkeleton />}>
         <PlaylistChoices
           path={path}
           filter={filter}
@@ -123,6 +126,24 @@ function AddToPlaylist({ track, onClose, username }: ModalProps & { username: st
   );
 }
 
+function PlaylistChoicesSkeleton() {
+  return (
+    <Loading>
+      <ul className="plain" aria-hidden="true">
+        {[0, 1, 2].map((row) => (
+          <li key={row} className="row between">
+            <div className="flex items-center gap-2">
+              <Skeleton width={100 + row * 12} height={16} radius="none" />
+              <Skeleton width={50} height={12} radius="none" />
+            </div>
+            <Skeleton width={55} height={32} radius="none" />
+          </li>
+        ))}
+      </ul>
+    </Loading>
+  );
+}
+
 function PlaylistChoices({
   path,
   filter,
@@ -137,7 +158,7 @@ function PlaylistChoices({
   onPage: (page: number) => void;
 }) {
   const q = useApi<UserPlaylists>(path);
-  if (q.loading) return <Spinner />;
+  if (q.loading) return <PlaylistChoicesSkeleton />;
   return (
     <Async q={q}>
       {({ items, total, limit }) => (
@@ -195,10 +216,41 @@ function SetObsession({ track, onClose }: ModalProps) {
   );
 }
 
-export function TrackPage({ tab }: { tab: "overview" | "wiki" }) {
+type TrackTab = "overview" | "wiki";
+
+function TrackTabs({ base }: { base: string }) {
+  return (
+    <Tabs
+      items={[
+        [base, t("music.overview"), true],
+        [`${base}/+wiki`, t("music.wiki")],
+      ]}
+    />
+  );
+}
+
+export function TrackPage({ tab }: { tab: TrackTab }) {
   const p = useParams();
   const artist = dec(p.artist);
   const track = dec(p.track);
+  return (
+    <Suspense
+      fallback={
+        <MusicPageSkeleton
+          title={track}
+          artist={artist}
+          kind="track"
+          tab={tab}
+          tabs={<TrackTabs base={trackUrl(artist, track)} />}
+        />
+      }
+    >
+      <TrackContent artist={artist} track={track} tab={tab} />
+    </Suspense>
+  );
+}
+
+function TrackContent({ artist, track, tab }: { artist: string; track: string; tab: TrackTab }) {
   const base = trackUrl(artist, track);
   const q = useApi<TrackData>(`/track${qs({ artist, track })}`);
   const { me } = useAuth();
@@ -235,14 +287,7 @@ export function TrackPage({ tab }: { tab: "overview" | "wiki" }) {
                 <GuestCredits guests={item.guests} />
               </>
             }
-            tabs={
-              <Tabs
-                items={[
-                  [base, t("music.overview"), true],
-                  [`${base}/+wiki`, t("music.wiki")],
-                ]}
-              />
-            }
+            tabs={<TrackTabs base={base} />}
             stats={
               <>
                 <HeroStat label={t("music.listeners")} value={item.listeners} />
@@ -297,7 +342,7 @@ export function TrackPage({ tab }: { tab: "overview" | "wiki" }) {
           )}
           {modal === "obsession" && <SetObsession track={item} onClose={() => setModal(null)} />}
           <div className={musicPageClass}>
-            <Pane>
+            <Pane fallback={<MusicBodySkeleton kind="track" tab={tab} />}>
               {tab === "wiki" ? (
                 <WikiPage key={item.id} type="track" id={item.id} title={item.title} />
               ) : (

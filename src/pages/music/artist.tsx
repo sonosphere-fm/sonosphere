@@ -1,6 +1,6 @@
-import { PlusIcon, Spinner } from "../../icons";
+import { PlusIcon } from "../../icons";
 import { Credits } from "../../ui/credits";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { t } from "../../i18n";
 import { Select } from "../../kit";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -36,7 +36,7 @@ import {
   useRange,
 } from "../../ui/base";
 import { EventList } from "../../ui/events";
-import { Grid, TrackList, UserList } from "../../ui/lists";
+import { ChartRowsSkeleton, Grid, TrackList, UserList } from "../../ui/lists";
 import { MoreMenu } from "../../ui/more-menu";
 import { shortMusicUrl } from "../../../shared/paths";
 import { Shoutbox } from "../../ui/shoutbox";
@@ -57,6 +57,11 @@ import type {
 import type { TopTrack } from "../../../shared/listening";
 import {
   MusicHero,
+  MusicBodySkeleton,
+  MusicPageSkeleton,
+  similarArtistArt,
+  similarArtistMatch,
+  similarArtistRow,
   HeroStat,
   FeatureCard,
   YourScrobbles,
@@ -199,6 +204,33 @@ function Overview({ a, base }: { a: ArtistData; base: string }) {
 
 export function ArtistPage({ tab }: { tab: ArtistTab }) {
   const name = dec(useParams().artist);
+  return (
+    <Suspense
+      fallback={<MusicPageSkeleton title={name} kind="artist" tab={tab} tabs={<ArtistTabs base={artistUrl(name)} />} />}
+    >
+      <ArtistContent tab={tab} name={name} />
+    </Suspense>
+  );
+}
+
+function ArtistTabs({ base, shoutCount }: { base: string; shoutCount?: number }) {
+  return (
+    <Tabs
+      items={[
+        [base, t("music.overview"), true],
+        [`${base}/+tracks`, t("music.tracks")],
+        [`${base}/+albums`, t("music.albums")],
+        [`${base}/+similar`, t("music.similarArtists")],
+        [`${base}/+images`, t("music.images")],
+        [`${base}/+wiki`, t("music.wiki")],
+        [`${base}/+listeners`, t("music.listeners")],
+        [`${base}/+wall`, shoutCount === undefined ? t("music.wall") : t("music.wallCount", { count: shoutCount })],
+      ]}
+    />
+  );
+}
+
+function ArtistContent({ tab, name }: { tab: ArtistTab; name: string }) {
   const base = artistUrl(name);
   const [sp] = useSearchParams();
   const range = useRange();
@@ -217,16 +249,6 @@ export function ArtistPage({ tab }: { tab: ArtistTab }) {
     <Async q={q}>
       {(a) => {
         const top = a.weekTrack || a.topTracks[0];
-        const tabs: [string, string, boolean?][] = [
-          [base, t("music.overview"), true],
-          [`${base}/+tracks`, t("music.tracks")],
-          [`${base}/+albums`, t("music.albums")],
-          [`${base}/+similar`, t("music.similarArtists")],
-          [`${base}/+images`, t("music.images")],
-          [`${base}/+wiki`, t("music.wiki")],
-          [`${base}/+listeners`, t("music.listeners")],
-          [`${base}/+wall`, t("music.wallCount", { count: a.shoutCount })],
-        ];
         return (
           <>
             <MusicHero
@@ -235,7 +257,7 @@ export function ArtistPage({ tab }: { tab: ArtistTab }) {
               imageHref={a.image && a.imageCount ? `${base}/+images/${a.image}` : undefined}
               imageCount={a.imageCount}
               title={a.name}
-              tabs={<Tabs items={tabs} />}
+              tabs={<ArtistTabs base={base} shoutCount={a.shoutCount} />}
               actions={
                 <>
                   <PlayButton queue={a.topTracks} label={t("music.playArtist")} />
@@ -265,7 +287,7 @@ export function ArtistPage({ tab }: { tab: ArtistTab }) {
               />
             )}
             <div className={musicPageClass}>
-              <Pane>
+              <Pane fallback={<MusicBodySkeleton kind="artist" tab={tab} />}>
                 {tab === "overview" && <Overview a={a} base={base} />}
                 {tab === "tracks" && <ArtistTracks name={a.name} />}
                 {tab === "albums" && <ArtistAlbums name={a.name} />}
@@ -301,7 +323,7 @@ function ArtistTopTracks({ name, base, initial }: { name: string; base: string; 
 
   let body;
   if (!overall && q.error) body = <ErrorBox error={q.error} onRetry={q.reload} />;
-  else if (!overall && q.loading) body = <Spinner page />;
+  else if (!overall && q.loading) body = <ChartRowsSkeleton rows={10} showArtist={false} />;
   else if (items.length) body = <TrackList items={items} rank={1} count="listeners" showArtist={false} />;
   else body = <Empty>{t("music.noArtistScrobbles", { name })}</Empty>;
 
@@ -400,8 +422,8 @@ function ArtistSimilar({ name }: { name: string }) {
         d.items.length ? (
           <ul className="similar m-0 list-none p-0">
             {d.items.map((s) => (
-              <li key={s.id} className="flex items-center gap-3 border-b border-site-line py-2.5">
-                <Link to={artistUrl(s.name)} className="w-[72px] flex-none max-[600px]:w-14">
+              <li key={s.id} className={similarArtistRow}>
+                <Link to={artistUrl(s.name)} className={similarArtistArt}>
                   <Art image={s.image} kind="artist" itemId={s.id} />
                 </Link>
                 <div className="grow [&>*]:block [&>*]:overflow-hidden [&>*]:text-ellipsis">
@@ -411,10 +433,7 @@ function ArtistSimilar({ name }: { name: string }) {
                   <span className="muted small">{t("music.listenerCount", { count: s.listeners })}</span>
                   <TagChips tags={s.tags.map((n) => ({ name: n }))} />
                 </div>
-                <div
-                  className="match block h-2 w-[160px] flex-none bg-site-line upto-900:w-[70px]"
-                  title={t("music.match", { percent: Math.round(s.match * 100) })}
-                >
+                <div className={similarArtistMatch} title={t("music.match", { percent: Math.round(s.match * 100) })}>
                   <span className="block h-full bg-site-accent" style={{ width: `${Math.min(100, s.match * 100)}%` }} />
                 </div>
               </li>

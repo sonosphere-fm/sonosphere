@@ -1,4 +1,5 @@
 import { HeartIcon, StarIcon, DiscIcon, MusicIcon, ThumbsDownIcon, CheckIcon, PlusIcon } from "../icons";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "../kit";
 import { Link, useNavigate } from "react-router-dom";
@@ -19,6 +20,7 @@ import {
 } from "../lib";
 import { PlayButton, type PTrack } from "../player";
 import { Art, Empty, Avatar } from "./base";
+import { Loading } from "./loading";
 import { CountryLabel } from "./country-label";
 import { UserLabels } from "./user-labels";
 import { Username } from "./username";
@@ -67,11 +69,90 @@ export const chartBarClass =
   "upto-600:[&>b]:font-medium";
 
 const compactChartTableClass = `${chartTableClass} slim mb-[14px]`;
+const chartPlayCellClass = "c-play w-[38px] ps-[2px]! pe-[2px]! text-center [.three_&]:hidden";
+const chartLoveCellClass = "c-love w-[30px] ps-[2px]! pe-[2px]! text-center [.three_&]:hidden";
 
 export const chartTimeCellClass =
   `c-time ${chartNumberClass} whitespace-nowrap text-end text-site-muted [@media(width>900px)]:w-[150px] ` +
   "upto-900:table-cell upto-600:w-[76px] upto-600:min-w-[76px] " +
   "upto-600:whitespace-normal upto-600:leading-[1.25]";
+
+export function ChartRowsSkeleton({
+  rows,
+  kind = "track",
+  compact,
+  time,
+  ranked = !time,
+  showArtist = kind === "track" || kind === "album",
+  duration,
+  counts = !time,
+}: {
+  rows: number;
+  kind?: "track" | "artist" | "album" | "tag";
+  compact?: boolean;
+  time?: boolean;
+  ranked?: boolean;
+  showArtist?: boolean;
+  duration?: boolean;
+  counts?: boolean;
+}) {
+  return (
+    <Loading>
+      <table className={compact ? compactChartTableClass : chartTableClass} aria-hidden="true">
+        <tbody>
+          {Array.from({ length: rows }, (_, index) => (
+            <tr key={index}>
+              {ranked && (
+                <td className={chartRankCellClass}>
+                  <Skeleton width={14} height={12} radius="none" className="ms-auto" />
+                </td>
+              )}
+              {kind === "track" && (
+                <td className={chartPlayCellClass}>
+                  <div className="mx-auto size-[30px] overflow-hidden rounded-[50%]">
+                    <Skeleton radius="none" />
+                  </div>
+                </td>
+              )}
+              {kind !== "tag" && (
+                <td className={chartArtCellClass}>
+                  <Skeleton width={38} height={38} radius="none" />
+                </td>
+              )}
+              {kind === "track" && !compact && (
+                <td className={chartLoveCellClass}>
+                  <Skeleton width={28} height={18} radius="none" className="mx-auto" />
+                </td>
+              )}
+              <td className={chartNameCellClass}>
+                <div className={`grid content-center gap-1 ${showArtist ? "min-h-12" : "min-h-6"}`}>
+                  <Skeleton width="min(85%, 12rem)" height={14} radius="none" />
+                  {showArtist && <Skeleton width="min(65%, 8rem)" height={12} radius="none" />}
+                </div>
+              </td>
+              {duration && (
+                <td>
+                  <Skeleton width={33} height={12} radius="none" />
+                </td>
+              )}
+              {(time || counts) && (
+                <td className={time ? chartTimeCellClass : chartBarCellClass}>
+                  {time || compact ? (
+                    <Skeleton width={56} height={12} radius="none" className="ms-auto" />
+                  ) : (
+                    <div className={`${chartBarClass} min-w-6`}>
+                      <Skeleton width={`${85 - (index % 5) * 12}%`} radius="none" />
+                    </div>
+                  )}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Loading>
+  );
+}
 
 export function LoveButton({
   track,
@@ -344,7 +425,7 @@ export function TrackListRow<R extends Row>({
       {(rank !== undefined || numbered) && (
         <td className={chartRankCellClass}>{numbered ? r.position : rank! + i - (nowPlaying ? 1 : 0)}</td>
       )}
-      <td className="c-play w-[38px] ps-[2px]! pe-[2px]! text-center [.three_&]:hidden">
+      <td className={chartPlayCellClass}>
         <PlayButton queue={queue} index={i} />
       </td>
       <td className={chartArtCellClass}>
@@ -357,7 +438,9 @@ export function TrackListRow<R extends Row>({
         </Link>
       </td>
       {!compact && (
-        <td className="c-love w-[30px] ps-[2px]! pe-[2px]! text-center [.three_&]:hidden pointer-coarse:[&_.astryx-button]:relative pointer-coarse:[&_.astryx-button]:after:absolute pointer-coarse:[&_.astryx-button]:after:inset-[-6px]">
+        <td
+          className={`${chartLoveCellClass} pointer-coarse:[&_.astryx-button]:relative pointer-coarse:[&_.astryx-button]:after:absolute pointer-coarse:[&_.astryx-button]:after:inset-[-6px]`}
+        >
           <LoveButton track={r} loved={!!r.loved} />
         </td>
       )}
@@ -674,15 +757,29 @@ export function Grid<T extends CardItem>({
   below?: boolean;
 }) {
   if (!items.length) return <Empty>{t("user.nothingYet")}</Empty>;
-  if (flush) {
-    return (
-      <div className={tiles}>
-        {items.map((it) => (
-          <MediaCard key={it.id ?? cardName(it)} kind={kind} item={it} sub={sub?.(it)} />
-        ))}
-      </div>
-    );
-  }
+  return (
+    <GridLayout cols={cols} lead={lead} flush={flush} below={below}>
+      {items.map((it) => (
+        <MediaCard key={it.id ?? cardName(it)} kind={kind} item={it} sub={sub?.(it)} below={!flush && below} />
+      ))}
+    </GridLayout>
+  );
+}
+
+function GridLayout({
+  children,
+  cols,
+  lead,
+  flush,
+  below,
+}: {
+  children: ReactNode;
+  cols: number;
+  lead?: boolean;
+  flush?: boolean;
+  below?: boolean;
+}) {
+  if (flush) return <div className={tiles}>{children}</div>;
   const style: CSSProperties & { "--cols": number } = { "--cols": cols };
   let className = `${cardGridClass} [gap:18px_14px]`;
   if (lead) {
@@ -697,10 +794,40 @@ export function Grid<T extends CardItem>({
   if (lead || !below) className += " upto-600:[gap:14px_10px]";
   return (
     <div className={className} data-cols={cols} style={style}>
-      {items.map((it) => (
-        <MediaCard key={it.id ?? cardName(it)} kind={kind} item={it} sub={sub?.(it)} below={below} />
-      ))}
+      {children}
     </div>
+  );
+}
+
+export function GridSkeleton({
+  cols = 4,
+  count = cols,
+  below,
+  flush,
+}: {
+  cols?: number;
+  count?: number;
+  below?: boolean;
+  flush?: boolean;
+}) {
+  return (
+    <Loading>
+      <GridLayout cols={cols} below={below} flush={flush}>
+        {Array.from({ length: count }, (_, index) => (
+          <div key={index} aria-hidden="true">
+            <div className="art aspect-square">
+              <Skeleton radius="none" />
+            </div>
+            {below && (
+              <div className="grid h-[45px] content-center gap-1.5">
+                <Skeleton width="83%" height={14} radius="none" />
+                <Skeleton width="64%" height={11} radius="none" />
+              </div>
+            )}
+          </div>
+        ))}
+      </GridLayout>
+    </Loading>
   );
 }
 
@@ -744,6 +871,39 @@ const trackDismissClass = "size-7 bg-transparent text-site-muted [&:is(:hover,.o
 const dismissVisibilityClass =
   "[@media(hover:hover)]:[&:not(.on)]:opacity-0 " +
   "[@media(hover:hover)]:[:is(.rec,tr):is(:hover,:focus-within)_&:not(.on)]:opacity-100";
+
+export function RecCardsSkeleton({ className, count, mixed }: { className: string; count: number; mixed?: boolean }) {
+  return (
+    <Loading className={className}>
+      {Array.from({ length: count }, (_, index) => (
+        <article className={rec} key={index} aria-hidden="true">
+          <div className={recImageClass}>
+            <div className="aspect-square bg-site-panel">
+              <Skeleton radius="none" />
+            </div>
+            <div className={`${recCaptionClass} gap-1`}>
+              <Skeleton width="82%" height={17} radius="none" />
+              <Skeleton width="58%" height={12} radius="none" />
+            </div>
+            <div className={`${recBadge} -bottom-3.5 overflow-hidden bg-site-card max-[600px]:-bottom-3`}>
+              <Skeleton radius="none" />
+            </div>
+            {mixed && index % 3 === 2 && (
+              <div className="absolute start-2.5 top-2.5 size-9 overflow-hidden rounded-[50%] bg-site-card upto-600:start-1.5 upto-600:top-1.5 upto-600:size-[30px]">
+                <Skeleton radius="none" />
+              </div>
+            )}
+          </div>
+          <div className={`${recWhy} grid gap-1.5`}>
+            <Skeleton width="94%" height={13} radius="none" />
+            <Skeleton width="68%" height={12} radius="none" />
+          </div>
+        </article>
+      ))}
+    </Loading>
+  );
+}
+
 function artistReasonText(reason: ArtistRecommendationReason) {
   if (reason.kind === "neighbours") return t("user.popularWithListeners");
   if (reason.kind === "taste") return t("music.recListeningModel");
@@ -856,6 +1016,30 @@ export function RecCard({
     </article>
   );
 }
+const userListClass = "userlist m-0 list-none p-0";
+const userListRow = "flex items-center gap-3 border-b border-site-line py-2.5";
+
+export function UserListSkeleton({ count, avatar = 56, tail }: { count: number; avatar?: number; tail?: boolean }) {
+  return (
+    <Loading>
+      <ul className={userListClass} aria-hidden="true">
+        {Array.from({ length: count }, (_, index) => (
+          <li key={index} className={userListRow}>
+            <div className="flex-none overflow-hidden rounded-[50%]" style={{ width: avatar, height: avatar }}>
+              <Skeleton radius="none" />
+            </div>
+            <div className="grid grow gap-1.5">
+              <Skeleton width="min(75%, 10rem)" height={16} radius="none" />
+              <Skeleton width="min(65%, 8rem)" height={13} radius="none" />
+            </div>
+            {tail && <Skeleton width={56} height={13} radius="none" />}
+          </li>
+        ))}
+      </ul>
+    </Loading>
+  );
+}
+
 export function UserList<U extends PublicUser & { playcount?: number }>({
   items,
   extra,
@@ -867,9 +1051,9 @@ export function UserList<U extends PublicUser & { playcount?: number }>({
 }) {
   if (!items.length) return <Empty>{t("user.noOneHere")}</Empty>;
   return (
-    <ul className="userlist m-0 list-none p-0">
+    <ul className={userListClass}>
       {items.map((u) => (
-        <li key={u.username} className="flex items-center gap-3 border-b border-site-line py-2.5">
+        <li key={u.username} className={userListRow}>
           <Avatar user={u} size={avatar} />
           <div className="grow [&>:not(.userlist-name)]:block [&>:not(.userlist-name)]:overflow-hidden [&>:not(.userlist-name)]:text-ellipsis">
             <span className="userlist-name flex items-center overflow-visible text-ellipsis">

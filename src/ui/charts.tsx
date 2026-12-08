@@ -1,6 +1,8 @@
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useMemo, useState } from "react";
 import { t, tx } from "../i18n";
 import { date, dateMonth, num } from "../lib";
+import { Loading } from "./loading";
 import type { TrendPoint } from "../../shared/catalog";
 
 const col = "flex-1 min-w-0 flex items-end relative outline-offset-0";
@@ -87,6 +89,39 @@ export function BarChart({
       </div>
       <div className="flex gap-0.5 text-[11px] text-site-muted pt-[3px]">{labels}</div>
     </figure>
+  );
+}
+export function BarChartSkeleton({
+  height = 160,
+  count,
+  every = 1,
+}: {
+  height?: number;
+  count: number;
+  every?: number;
+}) {
+  return (
+    <Loading>
+      <figure dir="ltr" className="relative m-0 mb-2" aria-hidden="true">
+        <div className="flex h-[17.5px] items-center justify-end [border-bottom:1px_dashed_var(--line)]">
+          <Skeleton width={24} height={9} radius="none" />
+        </div>
+        <div className="flex items-end gap-0.5 border-b border-b-(--edge)" style={{ height }}>
+          {Array.from({ length: count }, (_, index) => (
+            <div className="min-w-0 flex-1" key={index} style={{ height: `${25 + ((index * 17) % 70)}%` }}>
+              <Skeleton radius="none" />
+            </div>
+          ))}
+        </div>
+        <div className="flex h-[20px] gap-0.5 pt-[3px]">
+          {Array.from({ length: count }, (_, index) => (
+            <div key={index} className="min-w-0 flex-1">
+              {index % every === 0 && <Skeleton width="min(80%, 24px)" height={9} radius="none" className="mx-auto" />}
+            </div>
+          ))}
+        </div>
+      </figure>
+    </Loading>
   );
 }
 export const weekTrend = (trend: TrendPoint[]) =>

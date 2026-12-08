@@ -50,7 +50,7 @@ export function HomeHero({ stats, chart = <HomeHeroChart /> }: { stats?: ReactNo
 
 function GuestChart() {
   const { data } = useApi<HomeData>("/home");
-  return <HomeHeroChart tracks={data?.trendingTracks} />;
+  return <HomeHeroChart tracks={data?.trendingTracks ?? []} />;
 }
 
 function HomeHeroChart({ tracks }: { tracks?: TopTrack[] }) {
@@ -59,18 +59,32 @@ function HomeHeroChart({ tracks }: { tracks?: TopTrack[] }) {
       <h2 className="banner-chart-head" id="home-chart-title">
         {t("music.heroChartTitle")}
       </h2>
-      {!!tracks?.length && (
-        <ol>
-          {tracks.slice(0, 5).map((track, i) => (
-            <li key={track.id}>
-              <b aria-hidden="true">{i + 1}</b>
-              <Link to={trackUrl(track.artist, track.title)}>
-                <strong>{track.title}</strong>
-                <span>{track.artist}</span>
-              </Link>
+      {tracks === undefined ? (
+        <ol className="banner-chart-placeholder" aria-hidden="true">
+          {Array.from({ length: 5 }, (_, index) => (
+            <li key={index}>
+              <b />
+              <div>
+                <strong />
+                <span />
+              </div>
             </li>
           ))}
         </ol>
+      ) : (
+        !!tracks.length && (
+          <ol>
+            {tracks.slice(0, 5).map((track, i) => (
+              <li key={track.id}>
+                <b aria-hidden="true">{i + 1}</b>
+                <Link to={trackUrl(track.artist, track.title)}>
+                  <strong>{track.title}</strong>
+                  <span>{track.artist}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        )
       )}
       <Link className="banner-chart-more" to="/charts?kind=tracks">
         {t("music.exploreTrackCharts")}

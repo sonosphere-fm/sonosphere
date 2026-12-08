@@ -1,6 +1,6 @@
-import { CloseIcon, HeartIcon, Spinner } from "../../icons";
+import { CloseIcon, HeartIcon } from "../../icons";
 import { sidebarColumns } from "../../ui/column-classes";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { SiteBanner } from "../../banner";
 import { t, tx } from "../../i18n";
 import { Button } from "../../kit";
@@ -22,9 +22,19 @@ import {
 } from "../../lib";
 import { Async, Avatar, Empty, Pane, Section, sidebarClass } from "../../ui/base";
 import { UserLabels } from "../../ui/user-labels";
-import { RecCard, Grid, NowPlayingLabel, RankList, TrackList } from "../../ui/lists";
-import { EventList } from "../../ui/events";
-import { TagChips } from "../../ui/tags";
+import {
+  ChartRowsSkeleton,
+  RecCard,
+  RecCardsSkeleton,
+  Grid,
+  GridSkeleton,
+  NowPlayingLabel,
+  RankList,
+  TrackList,
+  UserListSkeleton,
+} from "../../ui/lists";
+import { EventList, EventListSkeleton } from "../../ui/events";
+import { TagChips, TagChipsSkeleton } from "../../ui/tags";
 import { StationRow } from "../../player";
 import {
   HomeTabs,
@@ -37,8 +47,8 @@ import {
 import type { FriendLove, Friends, Home as HomeData, Recommended } from "../../../shared/home";
 import type { Blasts } from "../../../shared/listening";
 import type { UserRecent } from "../../../shared/users";
+import GuestHero from "./home-hero";
 
-const GuestHero = lazy(() => import("./home-hero"));
 const Leaderboard = lazy(() => import("./leaderboard").then((m) => ({ default: m.Leaderboard })));
 
 function HomeLeaderboard() {
@@ -82,6 +92,8 @@ function welcomeHidden() {
 
 const RECOMMENDED = "/recommended";
 const recentOf = (name: string) => `/user/recent${qs({ name, limit: 5 })}`;
+const recColumns =
+  "recs mb-[36px] columns-2 gap-x-[20px] upto-600:gap-x-[10px] [@media(min-width:601px)_and_(max-width:900px)]:columns-3 [@media(min-width:601px)_and_(max-width:900px)]:gap-x-[16px] [@media(width>1000px)]:columns-3";
 
 function Recs() {
   const q = useApi<Recommended>(RECOMMENDED);
@@ -92,7 +104,7 @@ function Recs() {
         const recs = mixRecs(d);
         if (!recs.length) return <Empty>{t("music.noRecommendationsYet")}</Empty>;
         return (
-          <div className="recs mb-[36px] columns-2 gap-x-[20px] upto-600:gap-x-[10px] [@media(min-width:601px)_and_(max-width:900px)]:columns-3 [@media(min-width:601px)_and_(max-width:900px)]:gap-x-[16px] [@media(width>1000px)]:columns-3">
+          <div className={recColumns}>
             {recs.map((r) => (
               <RecCard key={r.kind + r.item.id} {...r} />
             ))}
@@ -140,7 +152,7 @@ function HomeFeed({ name }: { name: string }) {
           <p className="m-0 text-site-ink-2 max-w-[62ch]">{t("music.welcomeBody")}</p>
         </div>
       )}
-      <Pane>
+      <Pane fallback={<RecCardsSkeleton className={recColumns} count={6} mixed />}>
         <Recs />
       </Pane>
     </>
@@ -171,7 +183,7 @@ function FriendsListening({ me }: { me: string }) {
   const friends = data?.items ?? [];
   const status = error ? "failed" : loading ? "loading" : "ready";
   return (
-    <Section title={t("music.friendsListening")} more={`${userUrl(me)}/following`} moreLabel={t("music.following")}>
+    <FriendsSection name={me}>
       <div role="status">
         {status === "loading" && <p className="muted">{t("common.loading")}</p>}
         {status === "failed" && <p>{t("music.friendsListeningFailed")}</p>}
@@ -212,6 +224,14 @@ function FriendsListening({ me }: { me: string }) {
           ))}
         </ul>
       )}
+    </FriendsSection>
+  );
+}
+
+function FriendsSection({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <Section title={t("music.friendsListening")} more={`${userUrl(name)}/following`} moreLabel={t("music.following")}>
+      {children}
     </Section>
   );
 }
@@ -266,73 +286,118 @@ export function Home() {
   useTitle(me ? TITLES.home : TITLES?.guestHome);
   return (
     <>
-      {me ? (
-        <HomeTabs at="home" />
-      ) : (
-        <Suspense fallback={null}>
-          <GuestHero />
-        </Suspense>
-      )}
+      {me ? <HomeTabs at="home" /> : <GuestHero />}
       {!me && <SiteBanner />}
-      <Suspense fallback={me ? <Spinner page /> : <div role="status" aria-label={t("music.loadingCharts")} />}>
-        <HomeContent name={username} />
-      </Suspense>
+      <HomeContent name={username} />
     </>
   );
 }
 
 function HomeContent({ name }: { name?: string }) {
-  const q = useApi<HomeData>("/home");
   return (
     <div className={name ? "wrap page home-page pt-0 pb-0 [&:not(:has(>.cols))]:pb-12" : "wrap page"}>
-      <Async q={q}>
-        {(d) => {
-          const week = d.trendingPeriod === "week";
-          return (
-            <div className={name ? homeSearchColumnsClass : sidebarColumns}>
-              <div className={name ? homeSearchMainClass : "main"}>
-                {name && (
-                  <>
-                    <HomeFeed name={name} />
-                    <Suspense fallback={null}>
-                      <HomeRecent name={name} />
-                    </Suspense>
-                    <Suspense fallback={null}>
-                      <FriendsListening key={name} me={name} />
-                    </Suspense>
-                  </>
-                )}
-                <Section title={week ? t("music.trendingArtists") : t("music.topArtists")} more="/charts">
-                  <Grid kind="artist" cols={4} items={d.trendingArtists.slice(0, 8)} />
-                </Section>
-                <Section title={week ? t("music.topTracksThisWeek") : t("music.topTracks")} more="/charts?kind=tracks">
-                  <TrackList items={d.trendingTracks} rank={1} count="listeners" />
-                </Section>
-                <Section title={week ? t("music.albumsOnTheRise") : t("music.topAlbums")} more="/charts?kind=albums">
-                  <Grid kind="album" items={d.trendingAlbums} />
-                </Section>
-                <HomeLeaderboard />
-              </div>
-              <aside className={name ? homeSearchSideClass : sidebarClass}>
-                {name && <PlayRows />}
-                {name && (
-                  <Suspense fallback={null}>
-                    <ThisWeekBack name={name} />
-                  </Suspense>
-                )}
-                {name && d.friendLoves && d.friendLoves.length > 0 && <FriendLoves items={d.friendLoves} />}
-                <Section title={t("music.popularTags")} more="/charts?kind=tags">
-                  <TagChips tags={d.tags} />
-                </Section>
-                <Section title={t("music.upcomingEvents")} more="/events">
-                  <EventList items={d.events} />
-                </Section>
-              </aside>
-            </div>
-          );
-        }}
-      </Async>
+      <div className={name ? homeSearchColumnsClass : sidebarColumns}>
+        <div className={name ? homeSearchMainClass : "main"}>
+          {name && (
+            <>
+              <HomeFeed name={name} />
+              <Suspense
+                fallback={
+                  <HomeRecentSection name={name}>
+                    <ChartRowsSkeleton rows={5} time />
+                  </HomeRecentSection>
+                }
+              >
+                <HomeRecent name={name} />
+              </Suspense>
+              <Suspense
+                fallback={
+                  <FriendsSection name={name}>
+                    <UserListSkeleton avatar={40} count={8} tail />
+                  </FriendsSection>
+                }
+              >
+                <FriendsListening key={name} me={name} />
+              </Suspense>
+            </>
+          )}
+          <Suspense fallback={<HomeCharts />}>
+            <HomeDataSection />
+          </Suspense>
+        </div>
+        <aside className={name ? homeSearchSideClass : sidebarClass}>
+          {name && (
+            <>
+              <PlayRows />
+              <Suspense fallback={null}>
+                <ThisWeekBack name={name} />
+              </Suspense>
+            </>
+          )}
+          <Suspense fallback={<HomeSidebar name={name} />}>
+            <HomeSidebarData name={name} />
+          </Suspense>
+        </aside>
+      </div>
     </div>
+  );
+}
+
+function HomeDataSection() {
+  const q = useApi<HomeData>("/home");
+  return (
+    <Async q={q}>
+      {(data) => (
+        <>
+          <HomeCharts data={data} />
+          <HomeLeaderboard />
+        </>
+      )}
+    </Async>
+  );
+}
+
+function HomeCharts({ data }: { data?: HomeData }) {
+  const week = data?.trendingPeriod === "week";
+  return (
+    <>
+      <Section title={week ? t("music.trendingArtists") : t("music.topArtists")} more="/charts">
+        {data ? <Grid kind="artist" cols={4} items={data.trendingArtists.slice(0, 8)} /> : <GridSkeleton count={8} />}
+      </Section>
+      <Section title={week ? t("music.topTracksThisWeek") : t("music.topTracks")} more="/charts?kind=tracks">
+        {data ? <TrackList items={data.trendingTracks} rank={1} count="listeners" /> : <ChartRowsSkeleton rows={10} />}
+      </Section>
+      <Section title={week ? t("music.albumsOnTheRise") : t("music.topAlbums")} more="/charts?kind=albums">
+        {data ? <Grid kind="album" items={data.trendingAlbums} /> : <GridSkeleton cols={6} />}
+      </Section>
+    </>
+  );
+}
+
+function HomeSidebarData({ name }: { name?: string }) {
+  const q = useApi<HomeData>("/home");
+  return q.data ? <HomeSidebar name={name} data={q.data} /> : null;
+}
+
+function HomeSidebar({ name, data }: { name?: string; data?: HomeData }) {
+  return (
+    <>
+      {name && !!data?.friendLoves?.length && <FriendLoves items={data.friendLoves} />}
+      <Section title={t("music.popularTags")} more="/charts?kind=tags">
+        {data ? <TagChips tags={data.tags} /> : <TagChipsSkeleton count={18} />}
+      </Section>
+      <Section title={t("music.upcomingEvents")} more="/events">
+        {data ? <EventList items={data.events} /> : <EventListSkeleton count={4} />}
+      </Section>
+    </>
+  );
+}
+
+function HomeRecentSection({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <Section title={t("music.yourRecentTracks")} more={`${userUrl(name)}/library`} moreLabel={t("music.library")}>
+      {children}
+    </Section>
   );
 }
 
@@ -341,9 +406,9 @@ function HomeRecent({ name }: { name: string }) {
   if (!q.data?.items.length) return null;
   const nowPlaying = "nowPlaying" in q.data ? q.data.nowPlaying : null;
   return (
-    <Section title={t("music.yourRecentTracks")} more={`${userUrl(name)}/library`} moreLabel={t("music.library")}>
+    <HomeRecentSection name={name}>
       <TrackList items={q.data.items} nowPlaying={nowPlaying} time />
-    </Section>
+    </HomeRecentSection>
   );
 }
 import { Username } from "../../ui/username";

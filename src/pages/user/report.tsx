@@ -1,11 +1,9 @@
-import { useMemo } from "react";
-import { UpIcon, DownIcon, LeftIcon, RightIcon } from "../../icons";
+import { Suspense, useMemo } from "react";
+import { UpIcon, DownIcon } from "../../icons";
 import { Username } from "../../ui/username";
-import { Button } from "../../kit";
 import { Link } from "react-router-dom";
 import { clock, date, num, qs, tagUrl, useApi, useParam, userUrl } from "../../lib";
-import { Async, Empty, Section, Stat, boxedStatsClass, toolbarClass } from "../../ui/base";
-import { subTabsClass } from "../../ui/tab-classes";
+import { Async, Empty, Section, Stat, boxedStatsClass } from "../../ui/base";
 import { evenColumns } from "../../ui/column-classes";
 import { locale, t, tx } from "../../i18n";
 import { BarChart } from "../../ui/charts";
@@ -20,6 +18,7 @@ import {
 import { BlastsBody } from "./blasts";
 import { CompareReports } from "./report-comparison";
 import { StatsBody } from "./stats";
+import { ReportBodySkeleton, ReportNavigation } from "./tab-loading";
 
 const REPORT_TITLE =
   "report-title mb-[16px] text-[26px] [.profile-theme[data-profile-accent=custom]_&]:text-(color:--profile-text)";
@@ -266,73 +265,12 @@ export function Report({ name, type }: { name: string; type: ReportTab }) {
   const start = type === "stats" || type === "blasts" || type === "compare" ? 0 : reportStart(type);
   const [offsetStr, setOffset] = useParam("offset", String(start));
   const offset = type === "all" ? 0 : Number(offsetStr);
-  const base = `${userUrl(name)}/listening-report`;
   return (
     <>
-      <div className={toolbarClass}>
-        <nav className={subTabsClass}>
-          <Link
-            aria-current={type === "week" ? "page" : undefined}
-            className={type === "week" ? "active" : ""}
-            to={`${base}/week`}
-          >
-            {t("user.weekly")}
-          </Link>
-          <Link
-            aria-current={type === "month" ? "page" : undefined}
-            className={type === "month" ? "active" : ""}
-            to={`${base}/month`}
-          >
-            {t("user.monthly")}
-          </Link>
-          <Link
-            aria-current={type === "year" ? "page" : undefined}
-            className={type === "year" ? "active" : ""}
-            to={`${base}/year`}
-          >
-            {t("user.yearly")}
-          </Link>
-          <Link
-            aria-current={type === "all" ? "page" : undefined}
-            className={type === "all" ? "active" : ""}
-            to={`${base}/all`}
-          >
-            {t("common.allTime")}
-          </Link>
-          <Link
-            aria-current={type === "compare" ? "page" : undefined}
-            className={type === "compare" ? "active" : ""}
-            to={`${base}/compare`}
-          >
-            {t("user.compareReports")}
-          </Link>
-          <Link
-            aria-current={type === "stats" ? "page" : undefined}
-            className={type === "stats" ? "active" : ""}
-            to={`${base}/stats`}
-          >
-            {t("user.stats")}
-          </Link>
-          <Link
-            aria-current={type === "blasts" ? "page" : undefined}
-            className={type === "blasts" ? "active" : ""}
-            to={`${base}/blasts`}
-          >
-            {t("user.blastsFromThePast")}
-          </Link>
-        </nav>
-        {type !== "all" && type !== "compare" && (
-          <span className="row">
-            <Button kind="btn ghost small" onClick={() => setOffset(String(offset + 1))}>
-              <LeftIcon /> {t("user.earlier")}
-            </Button>
-            <Button kind="btn ghost small" disabled={offset === 0} onClick={() => setOffset(String(offset - 1))}>
-              {t("user.later")} <RightIcon />
-            </Button>
-          </span>
-        )}
-      </div>
-      <Body name={name} type={type} offset={offset} />
+      <ReportNavigation base={userUrl(name)} type={type} offset={offset} onOffset={(next) => setOffset(String(next))} />
+      <Suspense fallback={<ReportBodySkeleton name={name} type={type} />}>
+        <Body name={name} type={type} offset={offset} />
+      </Suspense>
     </>
   );
 }

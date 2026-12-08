@@ -388,6 +388,6 @@ export const Logo = () => (
     <Mark className="brand-mark logo-small" />
   </span>
 );
-export const Pane = ({ children }: { children: ReactNode }) => (
-  <Suspense fallback={<Spinner page />}>{children}</Suspense>
+export const Pane = ({ children, fallback = <Spinner page /> }: { children: ReactNode; fallback?: ReactNode }) => (
+  <Suspense fallback={fallback}>{children}</Suspense>
 );

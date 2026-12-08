@@ -1,18 +1,106 @@
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Suspense } from "react";
 import { useParams } from "react-router-dom";
 import { sidebarColumns } from "../../ui/column-classes";
 import { t } from "../../i18n";
 import { dec, num, qs, tagTitle, tagUrl, TITLES, useApi, useTitle } from "../../lib";
 import { Async, Section, Stat, Tabs, Pane, sidebarClass } from "../../ui/base";
-import { Grid, TrackList } from "../../ui/lists";
+import { ChartRowsSkeleton, Grid, GridSkeleton, TrackList } from "../../ui/lists";
+import { Loading } from "../../ui/loading";
 import { Shoutbox } from "../../ui/shoutbox";
-import { TagChips } from "../../ui/tags";
-import { WikiPage, WikiSummary } from "../../ui/wiki";
+import { TagChips, TagChipsSkeleton } from "../../ui/tags";
+import { WikiPage, WikiPageSkeleton, WikiSummary } from "../../ui/wiki";
+import { PlayIcon, ScrobbleIcon } from "../../icons";
 import { PlayButton, StationButton } from "../../player";
-import { Hero } from "./shared";
+import { Hero, HeroActionSkeleton } from "./shared";
 import type { TagPage as TagData } from "../../../shared/tags";
 
-export function TagPage({ tab }: { tab: "overview" | "wiki" }) {
+type TagTab = "overview" | "wiki";
+
+function TagTabs({ base }: { base: string }) {
+  return (
+    <Tabs
+      items={[
+        [base, t("music.overview"), true],
+        [`${base}/+wiki`, t("music.wiki")],
+      ]}
+    />
+  );
+}
+
+function TagBodySkeleton({ tab }: { tab: TagTab }) {
+  if (tab === "wiki") return <WikiPageSkeleton />;
+  return (
+    <div className={sidebarColumns}>
+      <div className="main">
+        <Loading className="mb-[26px] grid max-w-[72ch] gap-2">
+          <Skeleton width="97%" height={16} radius="none" />
+          <Skeleton width="93%" height={16} radius="none" />
+          <Skeleton width="58%" height={16} radius="none" />
+        </Loading>
+        <Section title={t("music.topArtists")}>
+          <GridSkeleton cols={6} count={12} />
+        </Section>
+        <Section title={t("music.topTracks")}>
+          <ChartRowsSkeleton rows={15} />
+        </Section>
+        <Section title={t("music.topAlbums")}>
+          <GridSkeleton cols={6} count={12} />
+        </Section>
+      </div>
+      <aside className={sidebarClass}>
+        <Section title={t("music.relatedTags")}>
+          <TagChipsSkeleton count={14} />
+        </Section>
+      </aside>
+    </div>
+  );
+}
+
+export function TagPage({ tab }: { tab: TagTab }) {
   const name = dec(useParams().tag);
+  return (
+    <Suspense
+      fallback={
+        <>
+          <Hero
+            title={name}
+            kicker={t("music.tag")}
+            tabs={<TagTabs base={tagUrl(name)} />}
+            stats={[t("music.timesUsed"), t("music.taggers"), t("music.artists")].map((label) => (
+              <Stat
+                key={label}
+                label={label}
+                value={
+                  <div className="grid h-[29px] items-center">
+                    <Skeleton width={45} height={18} radius="none" />
+                  </div>
+                }
+              />
+            ))}
+            actions={
+              <>
+                <HeroActionSkeleton kind="btn">
+                  <PlayIcon /> {t("music.playName", { name })}
+                </HeroActionSkeleton>
+                <HeroActionSkeleton>
+                  <ScrobbleIcon /> {t("music.tagRadio")}
+                </HeroActionSkeleton>
+              </>
+            }
+          />
+          <div className="wrap page">
+            <TagBodySkeleton tab={tab} />
+          </div>
+        </>
+      }
+    >
+      <TagPageContent name={name} tab={tab} />
+    </Suspense>
+  );
+}
+
+function TagPageContent({ name, tab }: { name: string; tab: TagTab }) {
   const base = tagUrl(name);
   const q = useApi<TagData>(`/tag${qs({ name })}`);
   useTitle(q.error?.status === 404 ? TITLES.notFound : tagTitle(q.data?.name ?? name, tab === "wiki"));
@@ -21,14 +109,7 @@ export function TagPage({ tab }: { tab: "overview" | "wiki" }) {
       {(tag) => (
         <>
           <Hero
-            tabs={
-              <Tabs
-                items={[
-                  [base, t("music.overview"), true],
-                  [`${base}/+wiki`, t("music.wiki")],
-                ]}
-              />
-            }
+            tabs={<TagTabs base={base} />}
             kicker={t("music.tag")}
             title={tag.name}
             stats={
@@ -46,7 +127,7 @@ export function TagPage({ tab }: { tab: "overview" | "wiki" }) {
             }
           />
           <div className="wrap page">
-            <Pane>
+            <Pane fallback={<TagBodySkeleton tab={tab} />}>
               {tab === "wiki" ? (
                 <WikiPage key={tag.id} type="tag" id={tag.id} title={tag.name} />
               ) : (

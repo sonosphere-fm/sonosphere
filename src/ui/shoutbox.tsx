@@ -1,12 +1,14 @@
 import { LeftIcon, RightIcon } from "../icons";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { clearSentDraft } from "../composer";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button, Modal, Select, Textarea } from "../kit";
 import { Link, useLocation } from "react-router-dom";
 import { t, tx } from "../i18n";
 import { ago, api, dateTime, qs, useApi, useAuth, userUrl } from "../lib";
 import { Empty, Async, useAction, Avatar } from "./base";
 import { UserLabels } from "./user-labels";
+import { Loading } from "./loading";
 import type { ReportOk } from "../../shared/reports";
 import {
   SHOUT_REPLY_LIMIT,
@@ -114,11 +116,71 @@ function Report({ type, id, label = t("messages.report"), kind = "link small", o
 }
 type ShoutboxProps = { type: ShoutTarget; id: number; limit?: number; word?: "post" | "comment" };
 
+function ShoutLogin({ word }: { word: "post" | "comment" }) {
+  return (
+    <p className="muted">
+      {tx(word === "post" ? "messages.loginToWrite" : "messages.loginToComment", {
+        login: <Link to="/login">{t("messages.logIn")}</Link>,
+      })}
+    </p>
+  );
+}
+
+const shoutList = "shouts m-0 list-none p-0";
+const shoutRow = "shout-thread block scroll-mt-20 border-b border-site-line py-2.5";
+
+export function ShoutboxSkeleton({ word = "post", count = 5 }: { word?: "post" | "comment"; count?: number }) {
+  const { me } = useAuth();
+  return (
+    <div className="shoutbox">
+      {me ? (
+        <div className="mb-2 flex items-start gap-2.5" aria-hidden="true">
+          <div className="size-10 flex-none overflow-hidden rounded-[50%]">
+            <Skeleton radius="none" />
+          </div>
+          <div className="h-[66px] grow">
+            <Skeleton radius="none" />
+          </div>
+          <Skeleton width={word === "post" ? 65 : 90} height={40} radius="none" />
+        </div>
+      ) : (
+        <ShoutLogin word={word} />
+      )}
+      <Loading>
+        <ul className={shoutList} aria-hidden="true">
+          {Array.from({ length: count }, (_, index) => (
+            <li key={index} className={shoutRow}>
+              <div className="flex items-start gap-3">
+                <div className="size-10 flex-none overflow-hidden rounded-[50%]">
+                  <Skeleton radius="none" />
+                </div>
+                <div className="grid grow gap-2">
+                  <div className="flex items-center gap-2">
+                    <Skeleton width={88} height={15} radius="none" />
+                    <Skeleton width={52} height={12} radius="none" />
+                  </div>
+                  <Skeleton width={index % 2 ? "70%" : "94%"} height={15} radius="none" />
+                  {index % 2 === 0 && <Skeleton width="52%" height={15} radius="none" />}
+                  {me && <Skeleton width={50} height={12} radius="none" />}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Loading>
+    </div>
+  );
+}
+
 // keyed so a draft written for one wall can't be posted to the next
 export function Shoutbox(props: ShoutboxProps) {
   const { hash, key } = useLocation();
   const shoutId = /^#shout-([1-9]\d*)$/.exec(hash)?.[1];
-  return <Wall key={`${props.type}:${props.id}:${shoutId ? key : ""}`} {...props} shoutId={shoutId} />;
+  return (
+    <Suspense fallback={<ShoutboxSkeleton word={props.word} count={props.limit} />}>
+      <Wall key={`${props.type}:${props.id}:${shoutId ? key : ""}`} {...props} shoutId={shoutId} />
+    </Suspense>
+  );
 }
 
 function Wall({ type, id, limit = 20, word = "post", shoutId }: ShoutboxProps & { shoutId?: string }) {
@@ -162,13 +224,7 @@ function Wall({ type, id, limit = 20, word = "post", shoutId }: ShoutboxProps & 
       </form>
     );
   } else {
-    compose = (
-      <p className="muted">
-        {tx(wall ? "messages.loginToWrite" : "messages.loginToComment", {
-          login: <Link to="/login">{t("messages.logIn")}</Link>,
-        })}
-      </p>
-    );
+    compose = <ShoutLogin word={word} />;
   }
   return (
     <div className="shoutbox">
@@ -178,7 +234,7 @@ function Wall({ type, id, limit = 20, word = "post", shoutId }: ShoutboxProps & 
         {(d) => (
           <>
             {d.items.length === 0 && <Empty>{wall ? t("messages.noPostsYet") : t("messages.noCommentsYet")}</Empty>}
-            <ul className="shouts m-0 list-none p-0">
+            <ul className={shoutList}>
               {d.items.map((s) => (
                 <ShoutThread
                   key={s.id}
@@ -276,12 +332,7 @@ function ShoutThread({
     });
   };
   return (
-    <li
-      id={`shout-${s.id}`}
-      ref={row}
-      tabIndex={focused ? -1 : undefined}
-      className="shout-thread block scroll-mt-20 border-b border-site-line py-2.5"
-    >
+    <li id={`shout-${s.id}`} ref={row} tabIndex={focused ? -1 : undefined} className={shoutRow}>
       <div className="flex gap-3 items-start min-w-0">
         {!s.deleted && <Avatar user={s.author} />}
         <div className="grow min-w-0">
@@ -404,7 +455,7 @@ function ShoutThread({
           <Async q={replies}>
             {(d) => (
               <>
-                <ul className="shouts m-0 list-none p-0">
+                <ul className={shoutList}>
                   {d.items.map((reply) => (
                     <ShoutThread
                       key={reply.id}

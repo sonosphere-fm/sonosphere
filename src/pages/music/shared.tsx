@@ -83,6 +83,19 @@ export const heroActionsClass =
   "[&>.astryx-button.sq]:p-0 [&>.astryx-button.sq_.ico]:text-[20px] " +
   "upto-600:gap-[8px] upto-600:[&>.astryx-button]:flex-auto";
 export const heroTabsClass = "wrap hero-tabs relative z-2 pb-6 [&_.tabs]:mb-0 [&_.tabs:not(.wrap)]:ms-0";
+export function HeroActionSkeleton({ kind = "btn ghost", children }: { kind?: string; children?: ReactNode }) {
+  return (
+    <Button
+      kind={`${kind} bg-site-line! text-transparent! forced-color-adjust-none forced-colors:bg-[GrayText]!`}
+      type="button"
+      disabled
+      aria-hidden="true"
+    >
+      {children}
+    </Button>
+  );
+}
+
 export const heroHeadingClass =
   "wrap-anywhere tracking-[-0.03em] text-site-ink [.profile-theme[data-profile-accent=custom]_&]:text-[var(--profile-text)]";
 

@@ -1,4 +1,4 @@
-import { lazy, useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { EventList as Events } from "../../shared/events";
 import { PlusIcon } from "../icons";
@@ -10,7 +10,7 @@ import { Async, Pager, inlineFormClass, toolbarClass, pageTitleClass } from "../
 import { subTabsClass } from "../ui/tab-classes";
 import { CountryLabel } from "../ui/country-label";
 import { EventCalendar } from "../ui/event-calendar";
-import { EventList } from "../ui/events";
+import { EventList, EventListSkeleton } from "../ui/events";
 
 const CountryInput = lazy(() => import("../ui/country").then((m) => ({ default: m.CountryInput })));
 const PlaceInput = lazy(() => import("../ui/country").then((m) => ({ default: m.PlaceInput })));
@@ -138,9 +138,7 @@ export function EventsPage() {
   // a place in the link wins, then one picked before on this device, then the connection's
   const picked = sp.get("country") ? { country: sp.get("country")!, city: sp.get("city") || "" } : saved;
   const at = when === "near" ? picked : null;
-  const q = useApi<Events>(
-    `/events${qs({ when: when === "upcoming" ? undefined : when, mine, q: term, page: sp.get("page"), country: at?.country, city: at?.city || undefined })}`
-  );
+  const path = `/events${qs({ when: when === "upcoming" ? undefined : when, mine, q: term, page: sp.get("page"), country: at?.country, city: at?.city || undefined })}`;
   const pickPlace = (p: NearPlace | null) => {
     try {
       if (p) localStorage.setItem(NEAR_KEY, JSON.stringify(p));
@@ -204,15 +202,34 @@ export function EventsPage() {
         </form>
       </div>
       {me && !me.impersonating && <EventCalendar key={me.id} />}
-      <Async q={q}>
-        {(d) => (
-          <>
-            {when === "near" && <NearNote near={d.near} picked={picked} onPick={pickPlace} />}
-            <EventList items={d.items} />
-            <Pager total={d.total} limit={d.limit} />
-          </>
-        )}
-      </Async>
+      <Suspense fallback={<EventListSkeleton count={8} />}>
+        <EventResults path={path} near={when === "near"} picked={picked} onPick={pickPlace} />
+      </Suspense>
     </div>
+  );
+}
+
+function EventResults({
+  path,
+  near,
+  picked,
+  onPick,
+}: {
+  path: string;
+  near: boolean;
+  picked: NearPlace | null;
+  onPick: (place: NearPlace | null) => void;
+}) {
+  const q = useApi<Events>(path);
+  return (
+    <Async q={q}>
+      {(d) => (
+        <>
+          {near && <NearNote near={d.near} picked={picked} onPick={onPick} />}
+          <EventList items={d.items} />
+          <Pager total={d.total} limit={d.limit} />
+        </>
+      )}
+    </Async>
   );
 }

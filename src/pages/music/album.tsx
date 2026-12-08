@@ -31,6 +31,8 @@ import type { AdminEdit } from "../../admin/page-tools";
 import type { AlbumPage as AlbumData } from "../../../shared/catalog";
 import {
   MusicHero,
+  MusicBodySkeleton,
+  MusicPageSkeleton,
   HeroStat,
   YourScrobbles,
   About,
@@ -61,10 +63,42 @@ function albumFacts(a: AlbumData) {
   return facts;
 }
 
-export function AlbumPage({ tab }: { tab: "overview" | "wiki" | "images" }) {
+type AlbumTab = "overview" | "wiki" | "images";
+
+function AlbumTabs({ base }: { base: string }) {
+  return (
+    <Tabs
+      items={[
+        [base, t("music.overview"), true],
+        [`${base}/+images`, t("music.images")],
+        [`${base}/+wiki`, t("music.wiki")],
+      ]}
+    />
+  );
+}
+
+export function AlbumPage({ tab }: { tab: AlbumTab }) {
   const p = useParams();
   const artist = dec(p.artist);
   const album = dec(p.album);
+  return (
+    <Suspense
+      fallback={
+        <MusicPageSkeleton
+          title={album}
+          artist={artist}
+          kind="album"
+          tab={tab}
+          tabs={<AlbumTabs base={albumUrl(artist, album)} />}
+        />
+      }
+    >
+      <AlbumContent artist={artist} album={album} tab={tab} />
+    </Suspense>
+  );
+}
+
+function AlbumContent({ artist, album, tab }: { artist: string; album: string; tab: AlbumTab }) {
   const base = albumUrl(artist, album);
   const q = useApi<AlbumData>(`/album${qs({ artist, album })}`);
   const { me } = useAuth();
@@ -86,15 +120,7 @@ export function AlbumPage({ tab }: { tab: "overview" | "wiki" | "images" }) {
             imageCount={a.imageCount}
             title={a.title}
             over={<Link to={artistUrl(a.artist)}>{a.artist}</Link>}
-            tabs={
-              <Tabs
-                items={[
-                  [base, t("music.overview"), true],
-                  [`${base}/+images`, t("music.images")],
-                  [`${base}/+wiki`, t("music.wiki")],
-                ]}
-              />
-            }
+            tabs={<AlbumTabs base={base} />}
             actions={
               <>
                 <PlayButton queue={a.tracks} label={t("music.playAlbum")} />
@@ -122,7 +148,7 @@ export function AlbumPage({ tab }: { tab: "overview" | "wiki" | "images" }) {
             />
           )}
           <div className={musicPageClass}>
-            <Pane>
+            <Pane fallback={<MusicBodySkeleton kind="album" tab={tab} />}>
               {tab === "wiki" ? (
                 <WikiPage key={a.id} type="album" id={a.id} title={a.title} />
               ) : tab === "images" ? (

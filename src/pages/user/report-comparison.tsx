@@ -1,12 +1,13 @@
 import { Suspense, useState } from "react";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Link } from "react-router-dom";
 import type { ComparisonPeriod, ReportComparison } from "../../../shared/listening";
 import { t } from "../../i18n";
-import { Spinner } from "../../icons";
 import { Button, Input } from "../../kit";
 import { artistUrl, clock, date, num, qs, useApi } from "../../lib";
 import { Async, Section, Stat, boxedStatsClass } from "../../ui/base";
-import { chartTableClass, Grid } from "../../ui/lists";
+import { chartTableClass, Grid, GridSkeleton } from "../../ui/lists";
+import { Loading } from "../../ui/loading";
 import { evenColumns } from "../../ui/column-classes";
 
 const calendarDate = (value: string) => date(Date.parse(value) / 1000, { timeZone: "UTC" });
@@ -99,6 +100,68 @@ function ComparisonResults({ path }: { path: string }) {
   );
 }
 
+function ComparisonResultsSkeleton() {
+  return (
+    <>
+      <Section title={t("user.comparisonVolume")}>
+        <div className={evenColumns}>
+          {[t("user.comparisonBaseline"), t("user.comparisonCompared")].map((label) => (
+            <div key={label}>
+              <h4>{label}</h4>
+              <div className="my-4 grid h-6 items-center">
+                <Skeleton width={165} height={15} radius="none" />
+              </div>
+              <div className={boxedStatsClass}>
+                {[t("user.statScrobbles"), t("user.listeningTime")].map((stat) => (
+                  <Stat
+                    key={stat}
+                    label={stat}
+                    value={
+                      <div className="grid h-[29px] items-center">
+                        <Skeleton width={62} height={19} radius="none" />
+                      </div>
+                    }
+                  />
+                ))}
+              </div>
+              <h4>{t("user.newDiscoveries", { count: "…" })}</h4>
+              <GridSkeleton cols={3} />
+            </div>
+          ))}
+        </div>
+      </Section>
+      <Section title={t("user.comparisonMovers")}>
+        <Loading>
+          <table className={chartTableClass} aria-hidden="true">
+            <thead>
+              <tr>
+                <th scope="col">{t("music.artist")}</th>
+                <th scope="col">{t("user.comparisonBaselineRank")}</th>
+                <th scope="col">{t("user.comparisonComparedRank")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[0, 1, 2, 3, 4].map((index) => (
+                <tr key={index}>
+                  <td>
+                    <Skeleton width="min(88%, 10rem)" height={16} radius="none" />
+                  </td>
+                  <td>
+                    <Skeleton width={28} height={13} radius="none" />
+                  </td>
+                  <td>
+                    <Skeleton width={28} height={13} radius="none" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Loading>
+      </Section>
+    </>
+  );
+}
+
 export function CompareReports({ name }: { name: string }) {
   const [path, setPath] = useState<string | null>(null);
   const now = new Date();
@@ -122,7 +185,7 @@ export function CompareReports({ name }: { name: string }) {
           {t("user.compareReports")}
         </Button>
       </form>
-      <Suspense key={path} fallback={<Spinner />}>
+      <Suspense key={path} fallback={<ComparisonResultsSkeleton />}>
         {path && <ComparisonResults path={path} />}
       </Suspense>
     </>

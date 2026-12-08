@@ -1,23 +1,28 @@
-import { ChevronIcon, RightIcon } from "../../icons";
+import { ChevronIcon, MoreIcon, PlayIcon, RightIcon, ScrobbleIcon } from "../../icons";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { t } from "../../i18n";
 import { artistUrl, imageUrl, num, short, trackUrl, useApi, useAuth } from "../../lib";
-import { Art, Avatar, Section, sidebarLayoutClass } from "../../ui/base";
+import { Art, Avatar, DateRange, Section, sidebarLayoutClass, toolbarClass } from "../../ui/base";
 import { ImageWithFallback } from "../../ui/image";
 import { useFavoriteArtwork } from "../../ui/favorite-artwork";
 import type { GalleryKind } from "../../../shared/images";
 import { BarChart, weekTrend } from "../../ui/charts";
-import { UserList } from "../../ui/lists";
-import { WikiSummary } from "../../ui/wiki";
+import { ChartRowsSkeleton, GridSkeleton, UserList, UserListSkeleton } from "../../ui/lists";
+import { Loading } from "../../ui/loading";
+import { ShoutboxSkeleton } from "../../ui/shoutbox";
+import { WikiPageSkeleton, WikiSummary } from "../../ui/wiki";
+import { ImageGallerySkeleton } from "./gallery";
 import type { Listener, TrendPoint } from "../../../shared/catalog";
 import type { Charts } from "../../../shared/home";
 import type { WikiVersion } from "../../../shared/wiki";
-import { heroActionsClass, heroClass, heroHeadingClass, heroTabsClass } from "./shared";
+import { HeroActionSkeleton, heroActionsClass, heroClass, heroHeadingClass, heroTabsClass } from "./shared";
 
 type MusicHeroProps = {
   artwork?: { kind: GalleryKind; id: number };
   image?: string | null;
+  imagePlaceholder?: boolean;
   cover?: boolean;
   imageHref?: string;
   imageCount?: number;
@@ -108,6 +113,7 @@ export const musicSideClass =
 
 export function MusicHero({
   image: originalImage,
+  imagePlaceholder,
   artwork,
   cover,
   imageHref,
@@ -129,6 +135,11 @@ export function MusicHero({
       : undefined;
   return (
     <div className={MHERO} style={style}>
+      {imagePlaceholder && (
+        <div className={MHERO_IMAGE}>
+          <Skeleton radius="none" />
+        </div>
+      )}
       {image ? (
         <ImageWithFallback
           className={cover ? `${MHERO_IMAGE} cover` : MHERO_IMAGE}
@@ -198,10 +209,245 @@ export function FeatureCard({ label, to, image, title, sub }: FeatureCardProps) 
   );
 }
 
+type MusicTab = "overview" | "albums" | "tracks" | "images" | "wiki" | "listeners" | "shoutbox" | "similar";
+
+export function MusicPageSkeleton({
+  title,
+  artist,
+  kind,
+  tab,
+  tabs,
+}: {
+  title: string;
+  artist?: string;
+  kind: "artist" | "album" | "track";
+  tab: MusicTab;
+  tabs: ReactNode;
+}) {
+  const playLabel =
+    kind === "artist" ? t("music.playArtist") : kind === "album" ? t("music.playAlbum") : t("music.playTrack");
+  const cards = tab === "overview" ? (kind === "artist" ? 2 : kind === "track" ? 1 : 0) : 0;
+  return (
+    <>
+      <MusicHero
+        imagePlaceholder
+        title={title}
+        over={artist ? <Link to={artistUrl(artist)}>{artist}</Link> : undefined}
+        tabs={tabs}
+        actions={
+          <>
+            <HeroActionSkeleton kind="btn">
+              <PlayIcon /> {playLabel}
+            </HeroActionSkeleton>
+            {kind === "artist" && (
+              <HeroActionSkeleton>
+                <ScrobbleIcon /> {t("music.artistRadio")}
+              </HeroActionSkeleton>
+            )}
+            {kind === "track" && (
+              <>
+                <HeroActionSkeleton kind="btn ghost sq">
+                  <MoreIcon />
+                </HeroActionSkeleton>
+                <HeroActionSkeleton kind="btn ghost sq">
+                  <MoreIcon />
+                </HeroActionSkeleton>
+              </>
+            )}
+            <HeroActionSkeleton kind="btn ghost sq">
+              <MoreIcon />
+            </HeroActionSkeleton>
+          </>
+        }
+        stats={[t("music.listeners"), t("music.scrobbles")].map((label) => (
+          <div key={label} aria-hidden="true" className="flex flex-col leading-[1.15]">
+            <span className="text-[13px] text-site-muted">{label}</span>
+            <div className="flex h-[25px] items-center">
+              <Skeleton width={48} height={18} radius="none" />
+            </div>
+          </div>
+        ))}
+        cards={
+          cards
+            ? Array.from({ length: cards }, (_, index) => (
+                <div key={index} className={MFEAT} aria-hidden="true">
+                  <div className="art aspect-square">
+                    <Skeleton radius="none" />
+                  </div>
+                  <div className="min-h-[54px] grow justify-center gap-1">
+                    <Skeleton width="55%" height={11} radius="none" />
+                    <Skeleton width="85%" height={15} radius="none" />
+                    <Skeleton width="60%" height={11} radius="none" />
+                  </div>
+                </div>
+              ))
+            : undefined
+        }
+      />
+      <div className={musicPageClass}>
+        <MusicBodySkeleton kind={kind} tab={tab} />
+      </div>
+    </>
+  );
+}
+
+export function MusicBodySkeleton({ kind, tab }: { kind: "artist" | "album" | "track"; tab: MusicTab }) {
+  const { me } = useAuth();
+  const [params] = useSearchParams();
+  if (tab === "images") return <ImageGallerySkeleton />;
+  if (tab === "albums") {
+    const type = params.get("type");
+    return (
+      <>
+        <div className={toolbarClass}>
+          <h2>
+            {t(type === "singles" ? "music.singles" : type === "appearances" ? "music.appearsOn" : "music.albums")}
+          </h2>
+          <Skeleton width={145} height={40} radius="none" />
+        </div>
+        <GridSkeleton count={8} />
+      </>
+    );
+  }
+  if (tab === "tracks") {
+    return (
+      <>
+        <div className={toolbarClass}>
+          <h2>{t("music.topTracks")}</h2>
+          <DateRange />
+        </div>
+        <ChartRowsSkeleton rows={15} showArtist={false} />
+      </>
+    );
+  }
+  if (tab === "wiki") return <WikiPageSkeleton />;
+  if (tab === "listeners") return <UserListSkeleton count={10} tail />;
+  if (tab === "shoutbox") return <ShoutboxSkeleton />;
+  if (tab === "similar") return <SimilarArtistsSkeleton />;
+  const tracksTitle =
+    kind === "artist" ? "music.topTracks" : kind === "album" ? "music.tracklist" : "music.similarTracks";
+  return (
+    <div className={musicColumnsClass}>
+      <div className={musicMainClass}>
+        {me && (
+          <div className="yours mb-5 flex items-center gap-2.5" aria-hidden="true">
+            <div className="size-[34px] overflow-hidden rounded-[50%]">
+              <Skeleton radius="none" />
+            </div>
+            <div className="grid gap-1">
+              <Skeleton width={90} height={11} radius="none" />
+              <Skeleton width={45} height={18} radius="none" />
+            </div>
+          </div>
+        )}
+        <section className={ABOUT}>
+          <WikiTextSkeleton summary />
+          <div className="self-start text-[14px]" aria-hidden="true">
+            {Array.from({ length: kind === "artist" ? 3 : 2 }, (_, index) => (
+              <div key={index} className={aboutFactClass}>
+                <div className="w-24 flex-none content-center">
+                  <Skeleton width="84%" height={14} radius="none" />
+                </div>
+                <div className="h-[21px] grow content-center">
+                  <Skeleton width="50%" height={14} radius="none" />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="col-span-full grid h-6 items-center" aria-hidden="true">
+            <Skeleton width={95} height={17} radius="none" />
+          </div>
+        </section>
+        <Section
+          title={t(tracksTitle)}
+          aside={<Skeleton width={kind === "artist" ? 130 : 30} height={30} radius="none" />}
+        >
+          <ChartRowsSkeleton
+            rows={10}
+            ranked={kind !== "track"}
+            showArtist={kind === "track"}
+            duration={kind === "album"}
+          />
+        </Section>
+        {kind === "artist" && (
+          <Section title={t("music.albums")}>
+            <GridSkeleton below />
+          </Section>
+        )}
+      </div>
+      <aside className={musicSideClass}>
+        {kind !== "artist" && (
+          <Section title={t("music.artist")}>
+            <Loading className={BY_ARTIST}>
+              <div className="art aspect-square">
+                <Skeleton radius="none" />
+              </div>
+              <div className="grow gap-2">
+                <Skeleton width="76%" height={17} radius="none" />
+                <Skeleton width="58%" height={13} radius="none" />
+              </div>
+            </Loading>
+          </Section>
+        )}
+        <Section title={t("music.scrobbleStats")}>
+          <div className="h-[110px]">
+            <Skeleton radius="none" />
+          </div>
+        </Section>
+      </aside>
+    </div>
+  );
+}
+
+export const similarArtistRow = "flex items-center gap-3 border-b border-site-line py-2.5";
+export const similarArtistArt = "w-[72px] flex-none max-[600px]:w-14";
+export const similarArtistMatch = "match block h-2 w-[160px] flex-none bg-site-line upto-900:w-[70px]";
+
+function SimilarArtistsSkeleton() {
+  return (
+    <Loading>
+      <ul className="similar m-0 list-none p-0" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, index) => (
+          <li key={index} className={similarArtistRow}>
+            <div className={`${similarArtistArt} aspect-square`}>
+              <Skeleton radius="none" />
+            </div>
+            <div className="grid grow gap-1.5">
+              <Skeleton width="min(80%, 12rem)" height={16} radius="none" />
+              <Skeleton width="min(64%, 8rem)" height={13} radius="none" />
+              <div className="flex gap-1">
+                <Skeleton width={48} height={23} radius="none" />
+                <Skeleton width={65} height={23} radius="none" />
+              </div>
+            </div>
+            <div className={similarArtistMatch}>
+              <Skeleton width={`${94 - index * 6}%`} radius="none" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Loading>
+  );
+}
+
+function WikiTextSkeleton({ summary }: { summary?: boolean }) {
+  const widths = summary ? ["98%", "93%", "96%", "87%", "92%", "64%"] : ["98%", "92%", "96%", "70%"];
+  return (
+    <Loading className="max-w-[72ch]">
+      {widths.map((width, index) => (
+        <div key={index} className={`h-[25.6px] content-center${summary && index === 5 ? " min-[701px]:hidden" : ""}`}>
+          <Skeleton width={width} height={16} radius="none" />
+        </div>
+      ))}
+    </Loading>
+  );
+}
+
 export const SIDE_LINKS =
   "flex gap-3.5 mt-3 mb-0 text-[14px] [&>a+a]:ps-3.5 [&>a+a]:border-s [&>a+a]:border-s-site-line";
 
 const ABOUT = "section grid grid-cols-[minmax(0,1fr)_220px] gap-x-8 gap-y-4 max-[700px]:grid-cols-[minmax(0,1fr)]";
+const aboutFactClass = "flex gap-3 py-1.5 first:pt-0 border-b border-b-site-line";
 
 export function YourScrobbles({ count, to }: { count: number; to?: string }) {
   const { me } = useAuth();
@@ -236,7 +482,7 @@ export function About({ wiki, to, facts, children }: AboutProps) {
       </div>
       <dl className="m-0 text-[14px]">
         {facts.map(([k, v]) => (
-          <div key={k} className="flex gap-3 py-1.5 first:pt-0 border-b border-b-site-line">
+          <div key={k} className={aboutFactClass}>
             <dt className="w-24 flex-none font-bold">{k}</dt>
             <dd className="m-0 text-site-ink-2">{v}</dd>
           </div>

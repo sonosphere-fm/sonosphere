@@ -93,7 +93,7 @@
   box-sizing: border-box;
   width: 360px;
   flex: none;
-  min-block-size: calc(2px + 36px + 5 * 62px);
+  min-block-size: calc(2px + 36px + 5 * 62px + 43px);
 }
 .banner-chart ol {
   list-style: none;
@@ -144,6 +144,30 @@
 .banner-chart span {
   display: block;
   overflow-wrap: anywhere;
+}
+.banner-chart-placeholder li > div {
+  flex: 1;
+}
+.banner-chart-placeholder :is(b, strong, span) {
+  background: light-dark(#e2dfd7, #34395e);
+  forced-color-adjust: none;
+}
+.banner-chart-placeholder b {
+  block-size: 22px;
+}
+.banner-chart-placeholder strong {
+  inline-size: 70%;
+  block-size: 15px;
+}
+.banner-chart-placeholder span {
+  inline-size: 43%;
+  block-size: 12px;
+  margin-block-start: 4px;
+}
+@media (forced-colors: active) {
+  .banner-chart-placeholder :is(b, strong, span) {
+    background: GrayText;
+  }
 }
 .banner-chart span {
   color: var(--muted, light-dark(#6b665c, #9da2c6));
