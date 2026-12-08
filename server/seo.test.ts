@@ -137,7 +137,7 @@ test("seoHead renders escaped title, description, canonical, robots and social m
   expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/charts" data-seo>`);
   expect(meta(html, "og:title")).toBe("Charts &amp; &lt;New&gt; &quot;Releases&quot; | Sonosphere");
   expect(meta(html, "og:url")).toBe(`${SITE_URL}/charts`);
-  expect(meta(html, "og:image")).toBe(`${SITE_URL}/assets/social-card.png`);
+  expect(meta(html, "og:image")).toBe(`${SITE_URL}/assets/social-card.png?v=2`);
   expect(meta(html, "og:image:alt")).toBe("Sonosphere - Track what you love");
   expect(meta(html, "og:image:width")).toBe("1200");
   expect(meta(html, "twitter:card")).toBe("summary_large_image");

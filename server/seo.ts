@@ -576,7 +576,7 @@ export function seoHead(page: Page, nonce: string): string {
   const description = summary(page.description);
   const url = page.path ? absolute(page.path) : undefined;
   const customImage = page.image && /^[a-f0-9]{32}$/.test(page.image);
-  const image = absolute(customImage ? `/api/image/${page.image}` : "/assets/social-card.png");
+  const image = absolute(customImage ? `/api/image/${page.image}` : "/assets/social-card.png?v=2");
   const alt = customImage ? page.artwork || page.title : "Sonosphere - Track what you love";
   const og = {
     title,
