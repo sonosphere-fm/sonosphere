@@ -41,8 +41,8 @@ async function seed() {
     // Bulk fixture inserts run the real scrobble triggers; keep their deadline separate from request queries.
     await tx`SET LOCAL statement_timeout = '120s'`;
     await tx`
-      INSERT INTO users (id, username, username_norm, email, password_hash, registered_at, private_listening)
-      SELECT i, 'perf' || i, 'perf' || i, i || '@example.invalid', 'unused', ${at - 30 * 86400}, i = ${followees + 2}
+      INSERT INTO users (id, username, username_norm, email, password_hash, registered_at, email_verified_at, private_listening)
+      SELECT i, 'perf' || i, 'perf' || i, i || '@example.invalid', 'unused', ${at - 30 * 86400}, ${at - 30 * 86400}, i = ${followees + 2}
       FROM generate_series(1, ${listeners + 1}) AS i`;
     await tx`
       INSERT INTO artists (id, name, name_norm, created_at)
