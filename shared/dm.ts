@@ -125,6 +125,7 @@ export type ReportedMessage = {
   participants: number[];
   threadId: number;
   text: string;
+  conversation: string;
   where: string;
   link: string | null;
 };

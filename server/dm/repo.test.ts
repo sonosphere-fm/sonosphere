@@ -554,7 +554,8 @@ test("reportedMessageTx builds the report with context and marks the reported li
     author: "hi-name",
     participants: [7, 8],
     threadId: 3,
-    text: "the reported line\n\n--- conversation around it ---\nlo-name: before\n>> hi-name: the reported line\nlo-name: after",
+    text: "the reported line",
+    conversation: "lo-name: before\n>> hi-name: the reported line\nlo-name: after",
     where: "Direct message between lo-name and hi-name",
     link: "/admin/messages/3",
   });
@@ -582,8 +583,8 @@ test("reportedMessagesTx reads several reports and their authors in two queries"
 
   const found = await repo.reportedMessagesTx(db as never, [105, 106]);
   expect([...found.keys()]).toEqual([105, 106]);
-  expect(found.get(105)?.text).toContain("Sam: before\n>> Jo: reported");
-  expect(found.get(106)?.text).toContain(">> Jo: another");
+  expect(found.get(105)?.conversation).toContain("Sam: before\n>> Jo: reported");
+  expect(found.get(106)?.conversation).toContain(">> Jo: another");
   expect(state.queries).toHaveLength(2);
   expect(state.queries[0]!.params).toEqual([11, 105, 106]);
 });

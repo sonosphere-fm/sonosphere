@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { eq, inArray, sql } from "drizzle-orm";
 import {
   artists,
+  catalogueImages,
   catalogueMoves,
   images,
   nowPlaying,
@@ -113,6 +114,31 @@ suite("catalog, image and search integration", () => {
     const exactId = await metadata.addArtist(exact);
     expect((await findArtist(exact.toUpperCase(), corrected))?.id).toBe(exactId);
   });
+
+  test.each(["artist", "album"] as const)(
+    "orphan cleanup preserves %s entries with only gallery artwork",
+    async (kind) => {
+      const catalogue = await import("../admin/catalogue.repo");
+      const userId = await addUser();
+      const id = await metadata.addArtist(`Artwork ${rid()}`);
+      const itemId = kind === "artist" ? id : await metadata.addAlbum(id, "Artwork", null);
+      const imageId = rid();
+      const { db } = client;
+      await db.insert(images).values({ id: imageId, mime: "image/png", createdAt: now() });
+      const [entry] = await db
+        .insert(catalogueImages)
+        .values({ itemType: kind, itemId, imageId, uploaderId: userId, createdAt: now() })
+        .returning({ id: catalogueImages.id });
+
+      expect((await catalogue.orphansPage(kind, false, 100)).items.map((item) => item.id)).not.toContain(itemId);
+      expect(
+        await catalogue.deleteOrphans(kind, [itemId], { id: userId, username: "staff" }, () => ({
+          action: "catalogue.orphans",
+        }))
+      ).toBe(0);
+      expect(await db.select().from(catalogueImages).where(eq(catalogueImages.id, entry!.id))).toHaveLength(1);
+    }
+  );
 
   test("playback resolves a busy track without waiting to fill its duration", async () => {
     const catalog = await import("./repo");

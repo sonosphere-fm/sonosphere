@@ -88,6 +88,16 @@ const tsParam = (q: URLSearchParams, name: string) => {
   return Number.isInteger(n) && n >= 0 ? n : bad("tsNotPositiveInteger", { name });
 };
 
+function listenCursor(value: string | null): repo.ListenCursor | undefined {
+  if (value === null) return;
+  const match = /^(\d{1,10}):([1-9]\d{0,9})$/.exec(value);
+  if (!match) return bad("invalidCursor");
+  const playedAt = Number(match[1]);
+  const id = Number(match[2]);
+  if (playedAt > 2147483647 || id > 2147483647) return bad("invalidCursor");
+  return { playedAt, id };
+}
+
 async function body(req: Request): Promise<Json> {
   let v: unknown;
   try {
@@ -178,16 +188,18 @@ on(endpoints.listens, async (c) => {
   const u = await named(c.params[0]!);
   const min = tsParam(c.q, "min_ts");
   const max = tsParam(c.q, "max_ts");
+  const cursor = listenCursor(c.q.get("cursor"));
   const { count } = paging(c.q, pagingLimits.listens);
   const hidden = !canSee(u, await c.viewer());
-  const rows = hidden ? [] : await repo.listens(u.id, min, max, count);
+  const { items, next } = hidden ? { items: [], next: null } : await repo.listens(u.id, min, max, count, cursor);
   const span = hidden ? { oldest: 0, latest: 0 } : await repo.listenSpan(u.id);
   return {
     payload: {
-      count: rows.length,
+      count: items.length,
       latest_listen_ts: span.latest,
       oldest_listen_ts: span.oldest,
-      listens: rows.map((l) => listen(l, u.username)),
+      listens: items.map((l) => listen(l, u.username)),
+      ...(next && { next_cursor: `${next.playedAt}:${next.id}` }),
       user_id: u.username,
     },
   };

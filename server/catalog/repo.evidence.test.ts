@@ -93,6 +93,19 @@ test("withArtistEvidence retries with the comment and creates the disambiguated 
   expect(insert.params[4]).toBe("mbid-new");
 });
 
+test("a verified scrobble hint disambiguates without replacing an existing MusicBrainz id", async () => {
+  state.rows = [[[3, "mbid-old"]], [], [[3, "mbid-old"]], [], [], [[9]]];
+
+  const id = await repo.withArtistEvidence((evidence) =>
+    repo.getOrCreateArtistTx(conn as unknown as Tx, "ACE", "mbid-new", evidence, true)
+  );
+
+  expect(id).toBe(9);
+  expect(state.creditAsks).toBeEmpty();
+  expect(state.queries.some(({ sql }) => sql.startsWith('update "artists"'))).toBe(false);
+  expect(state.queries.at(-1)?.params[0]).toBe("ACE (Japanese heavy metal band)");
+});
+
 test("a taken comment reads the used disambiguations and takes the next number", async () => {
   state.rows = [[[3, "mbid-old"]], [], [["ace (japanese heavy metal band)"], ["ace (2)"]], [[9]]];
   const evidence = {

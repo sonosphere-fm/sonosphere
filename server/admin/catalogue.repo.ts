@@ -1089,6 +1089,7 @@ function orphan(kind: Kind, imported: boolean) {
     db.select({ id: taggings.itemId }).from(taggings).where(eq(taggings.itemType, kind)),
     db.select({ id: wikis.itemId }).from(wikis).where(eq(wikis.itemType, kind)),
     db.select({ id: shouts.targetId }).from(shouts).where(eq(shouts.targetType, kind)),
+    db.select({ id: catalogueImages.itemId }).from(catalogueImages).where(eq(catalogueImages.itemType, kind)),
     ...orphanReferences[kind].map((id) => db.select({ id: sql<number>`${id}`.as("id") }).from(id.table))
   ).as("catalogue_refs");
 

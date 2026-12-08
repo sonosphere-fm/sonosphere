@@ -8,7 +8,7 @@ import { tr, type ErrorKey } from "../i18n";
 import { charge, getJson, setJson } from "../kv";
 import { readNames, namesVersion, writeNames } from "./names-cache";
 import type { Locale } from "../../shared/i18n/core";
-import { clean, norm, now } from "../util";
+import { clean, norm, now, UUID } from "../util";
 import * as Sentry from "@sentry/bun";
 import * as mbdb from "../metadata/mbdb";
 import { coverNowPlaying } from "../metadata/service";
@@ -40,7 +40,7 @@ export type ScrobbleInput = {
   timestamp?: unknown;
   duration?: unknown;
   /** MusicBrainz's id for the artist, which tells apart artists of one name. */
-  artistMbid?: string | null;
+  artistMbid?: unknown;
 };
 
 export const OLDEST = OLDEST_SCROBBLE;
@@ -82,15 +82,22 @@ type PreparedNames = {
   key: string;
   input: ScrobbleInput;
   artist: string;
+  artistMbid: string | null;
   track: string;
   album: string;
 };
+
+function submittedMbid(value: unknown): string | null {
+  const mbid = typeof value === "string" ? value.trim().toLowerCase() : "";
+  return UUID.test(mbid) ? mbid : null;
+}
 
 function prepareNames(input: ScrobbleInput): PreparedNames | null {
   const artist = clean(input.artist);
   const track = clean(input.track);
   if (!artist || !track) return null;
   const album = clean(input.album);
+  const artistMbid = submittedMbid(input.artistMbid);
   return {
     key: JSON.stringify([
       artist,
@@ -99,13 +106,25 @@ function prepareNames(input: ScrobbleInput): PreparedNames | null {
       clean(input.albumArtist),
       clean(input.releaseMbid),
       Number(input.duration) || 0,
-      input.artistMbid ?? null,
+      artistMbid,
     ]),
     input,
     artist,
+    artistMbid,
     track,
     album,
   };
+}
+
+async function verifiedArtistMbid(mbid: string | null, artist: string, title: string): Promise<string | null> {
+  if (!mbid || !mbdb.available()) return null;
+  try {
+    return (await mbdb.recordingCreditsArtist(mbid, artist, title)) ? mbid : null;
+  } catch (e) {
+    if (mbdb.isConnectionError(e)) mbdb.pause(e);
+    else Sentry.captureException(e);
+    return null;
+  }
 }
 
 async function calculateNames(prepared: PreparedNames): Promise<TrackNames> {
@@ -115,21 +134,21 @@ async function calculateNames(prepared: PreparedNames): Promise<TrackNames> {
   if (moved) ({ artist, track } = moved);
   const fixed = correct(artist, track, prepared.album);
   const billed = await billing(fixed.artist, fixed.track);
+  const title = withoutTitleFeature(fixed.track);
   // the id was for the name as sent
-  const artistMbid = norm(billed.artist) === norm(sent) ? prepared.input.artistMbid : null;
+  const artistMbid =
+    norm(billed.artist) === norm(sent) ? await verifiedArtistMbid(prepared.artistMbid, billed.artist, title) : null;
   const sentDuration = Number(prepared.input.duration);
   const duration =
     Number.isFinite(sentDuration) && sentDuration > 0 && sentDuration <= 86_400 ? Math.round(sentDuration) : 0;
-  const rawRelease = clean(prepared.input.releaseMbid).toLowerCase();
-  const releaseMbid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(rawRelease)
-    ? rawRelease
-    : undefined;
+  const releaseMbid = submittedMbid(prepared.input.releaseMbid) ?? undefined;
   return {
     ...fixed,
     ...billed,
-    track: withoutTitleFeature(fixed.track),
+    track: title,
     duration,
     artistMbid,
+    ...(artistMbid && { preserveArtistMbid: true }),
     releaseMbid,
     albumArtist: clean(prepared.input.albumArtist) || undefined,
   };

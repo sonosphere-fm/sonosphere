@@ -1119,7 +1119,8 @@ export async function firstPlayedAt(userId: number): Promise<number | null> {
 
 const RESOLVE_BATCH = 1000;
 const pairKey = (first: number, second: string) => `${first}:${second}`;
-const artistKey = (play: NewScrobble) => `${norm(play.artist)}\n${play.artistMbid ?? ""}`;
+const artistKey = (play: NewScrobble) =>
+  `${norm(play.artist)}\n${play.artistMbid ?? ""}${play.preserveArtistMbid ? "\n" : ""}`;
 const trackKey = (artistId: number, title: string) => pairKey(artistId, norm(title));
 const albumKey = (artistId: number, title: string) => pairKey(artistId, norm(title));
 
@@ -1141,10 +1142,11 @@ async function resolvePlayArtists(
 ): Promise<Map<string, number>> {
   const byKey = new Map<string, number>();
   const plain = new Map<string, string>();
-  const mbids = new Map<string, { name: string; mbid: string }>();
+  const mbids = new Map<string, { name: string; mbid: string; preserveMbid?: boolean }>();
   for (const play of plays) {
     const key = artistKey(play);
-    if (play.artistMbid) mbids.set(key, { name: play.artist, mbid: play.artistMbid });
+    if (play.artistMbid)
+      mbids.set(key, { name: play.artist, mbid: play.artistMbid, preserveMbid: play.preserveArtistMbid });
     else plain.set(norm(play.artist), play.artist);
   }
   for (const part of batches([...plain])) {
@@ -1165,8 +1167,8 @@ async function resolvePlayArtists(
         .where(inArray(artists.mbid, part));
       for (const row of rows) if (row.mbid && !known.has(row.mbid)) known.set(row.mbid, row.id);
     }
-    for (const [key, { name, mbid }] of mbids) {
-      byKey.set(key, known.get(mbid) ?? (await getOrCreateArtistTx(tx, name, mbid, evidence)));
+    for (const [key, { name, mbid, preserveMbid }] of mbids) {
+      byKey.set(key, known.get(mbid) ?? (await getOrCreateArtistTx(tx, name, mbid, evidence, preserveMbid)));
     }
   }
   return byKey;

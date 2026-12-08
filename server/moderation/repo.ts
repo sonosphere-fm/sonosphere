@@ -37,6 +37,7 @@ const text = (v: unknown): string | undefined => (typeof v === "string" ? v : un
 // reports filed before snapshots kept the whole text hold only its first 2,000 characters
 type Snapshot = {
   text?: string;
+  conversation?: string;
   whole: boolean;
   where?: string;
   author?: string;
@@ -48,6 +49,7 @@ export function snapshotOf(json: string | null): Snapshot {
   const s = parseObject(json);
   return {
     text: text(s.text),
+    conversation: text(s.conversation),
     whole: s.whole === true,
     where: text(s.where),
     author: text(s.author),
@@ -206,6 +208,7 @@ type ReportTarget = {
   authorId: number | null;
   author: string | null;
   text: string;
+  conversation?: string;
   where: string;
   link: string | null;
   participants?: number[];

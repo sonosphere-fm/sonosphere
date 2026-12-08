@@ -25,6 +25,7 @@ export async function fileReport(reporter: Viewer, r: NewReport): Promise<void> 
   const snapshot = JSON.stringify({
     author: t.author,
     text: t.text,
+    conversation: t.conversation,
     whole: true,
     where: t.where,
     link: t.link,

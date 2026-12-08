@@ -587,7 +587,8 @@ test("reportedMessageTx builds a group report with event lines and members", asy
     author: "other",
     participants: [7, 8],
     threadId: 3,
-    text: "reported\n\n--- conversation around it ---\nmember: first\n(started the group)\n>> other: reported\nmember: next",
+    text: "reported",
+    conversation: "member: first\n(started the group)\n>> other: reported\nmember: next",
     where: 'Message in "Band" with member, other',
     link: null,
   });
@@ -618,8 +619,8 @@ test("reportedMessagesTx keeps group transcripts separate and includes isolated 
   ];
 
   const found = await repo.reportedMessagesTx(db as never, [9, 20]);
-  expect(found.get(9)?.text).toContain("(started the group)\n>> Jo: reported\nSam: next");
-  expect(found.get(20)?.text).toContain(">> Sam: alone");
+  expect(found.get(9)?.conversation).toContain("(started the group)\n>> Jo: reported\nSam: next");
+  expect(found.get(20)?.conversation).toContain(">> Sam: alone");
   expect(found.get(20)?.participants).toEqual([7]);
   expect(state.queries).toHaveLength(2);
   expect(state.queries[0]!.params).toEqual([5, 5, 9, 20]);

@@ -37,59 +37,50 @@ test("listenSpan defaults a listener without plays to zero", async () => {
 });
 
 test("listens reads each page once and fetches its mbids in one batch", async () => {
-  state.rows = [
-    [
-      {
-        id: 1,
-        playedAt: 100,
-        trackId: 11,
-        title: "Song",
-        duration: 200,
-        artist: "Artist",
-        artistMbid: null,
-        album: null,
-        albumMbid: null,
-      },
-    ],
-    [[11, "recording-mbid"]],
-  ];
+  const song = {
+    id: 2,
+    playedAt: 100,
+    trackId: 11,
+    title: "Song",
+    duration: 200,
+    artist: "Artist",
+    artistMbid: null,
+    album: null,
+    albumMbid: null,
+  };
+  state.rows = [[song, { ...song, id: 1, trackId: 12 }], [[11, "recording-mbid"]]];
 
-  expect(await listens(7, 0, 0, 25)).toEqual([
-    {
-      playedAt: 100,
-      trackId: 11,
-      title: "Song",
-      duration: 200,
-      artist: "Artist",
-      artistMbid: null,
-      album: null,
-      albumMbid: null,
-      recordingMbid: "recording-mbid",
-    },
-  ]);
+  const { id, ...listen } = song;
+  expect(await listens(7, 0, 0, 1)).toEqual({
+    items: [{ ...listen, recordingMbid: "recording-mbid" }],
+    next: { playedAt: 100, id },
+  });
 
   expect(state.queries).toHaveLength(2);
   const [query, mbids] = state.queries;
-  expect(query!.sql.toLowerCase()).toContain("fetch first");
-  expect(query!.sql.toLowerCase()).toContain("with ties");
+  expect(query!.sql).toContain('"scrobbles"."played_at" DESC, "scrobbles"."id" DESC');
+  expect(query!.sql).toContain("LIMIT $2");
+  expect(query!.sql.toLowerCase()).not.toContain("with ties");
   expect(query!.sql.toLowerCase()).not.toContain("offset");
   expect(query!.sql.toLowerCase()).not.toContain("recording_mbids");
-  expect(query!.params).toContain(25);
+  expect(query!.params).toEqual([7, 2]);
   expect(mbids!.sql).toContain('from "recording_mbids"');
+  expect(mbids!.params).toEqual([11, true]);
 });
 
 test("listens pages forward and backward from the timestamp bound", async () => {
   state.rows = [[]];
-  await listens(7, 100, 0, 5);
+  await listens(7, 100, 0, 5, { playedAt: 101, id: 2 });
 
   const [forward] = state.queries;
   expect(forward!.sql).toContain('"played_at" > $2');
-  expect(forward!.sql).toContain("ASC");
+  expect(forward!.sql).toContain('("scrobbles"."played_at", "scrobbles"."id") > ($3, $4)');
+  expect(forward!.sql).toContain('"scrobbles"."played_at" ASC, "scrobbles"."id" ASC');
 
   state.queries = [];
   state.rows = [[]];
-  await listens(7, 0, 0, 5);
-  expect(state.queries[0]!.sql).toContain("DESC");
+  await listens(7, 0, 0, 5, { playedAt: 101, id: 2 });
+  expect(state.queries[0]!.sql).toContain('("scrobbles"."played_at", "scrobbles"."id") < ($2, $3)');
 });
 
 test("lovesOf takes the total along with its page", async () => {

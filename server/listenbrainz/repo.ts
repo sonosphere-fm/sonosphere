@@ -28,15 +28,25 @@ const listenCols = {
 };
 
 /** Newest first. Only `min` given pages forward from it, as ListenBrainz does. */
-export async function listens(userId: number, min_: number, max_: number, limit: number): Promise<Listen[]> {
-  if (limit === 0) return [];
+export async function listens(
+  userId: number,
+  min_: number,
+  max_: number,
+  limit: number,
+  cursor?: ListenCursor
+): Promise<{ items: Listen[]; next: ListenCursor | null }> {
+  if (limit === 0) return { items: [], next: null };
   const c = [eq(scrobbles.userId, userId)];
   if (min_) c.push(gt(scrobbles.playedAt, min_));
   if (max_) c.push(lt(scrobbles.playedAt, max_));
   const forward = !!min_ && !max_;
+  const direction = forward ? sql`ASC` : sql`DESC`;
+  if (cursor) {
+    const op = forward ? sql`>` : sql`<`;
+    c.push(sql`(${scrobbles.playedAt}, ${scrobbles.id}) ${op} (${cursor.playedAt}, ${cursor.id})`);
+  }
 
-  // Timestamp-only cursors would skip any omitted listens at the page boundary, so ties come along in the same scan.
-  const rows = await db.execute<Omit<Listen, "recordingMbid"> & { id: number }>(sql`
+  const rows = await db.execute<Omit<Listen, "recordingMbid"> & ListenCursor>(sql`
     SELECT ${scrobbles.id} AS id, ${scrobbles.playedAt} AS "playedAt", ${tracks.id} AS "trackId",
       ${tracks.title} AS title, ${tracks.duration} AS duration, ${artists.name} AS artist,
       ${artists.mbid} AS "artistMbid", ${albums.title} AS album, ${albums.mbid} AS "albumMbid"
@@ -45,13 +55,19 @@ export async function listens(userId: number, min_: number, max_: number, limit:
     JOIN ${artists} ON ${artists.id} = ${tracks.artistId}
     LEFT JOIN ${albums} ON ${albums.id} = ${scrobbles.albumId}
     WHERE ${and(...c)}
-    ORDER BY ${scrobbles.playedAt} ${forward ? sql`ASC` : sql`DESC`}
-    FETCH FIRST (${limit}) ROWS WITH TIES
+    ORDER BY ${scrobbles.playedAt} ${direction}, ${scrobbles.id} ${direction}
+    LIMIT ${limit + 1}
   `);
-  rows.sort((a, b) => (forward ? a.playedAt - b.playedAt || a.id - b.id : b.playedAt - a.playedAt || b.id - a.id));
-  const known = await recordingsOf([...new Set(rows.map((row) => row.trackId))]);
-  return rows.map(({ id: _, ...listen }) => ({ ...listen, recordingMbid: known.get(listen.trackId) ?? null }));
+  const page = rows.slice(0, limit);
+  const last = rows.length > limit ? page.at(-1) : undefined;
+  const known = await recordingsOf([...new Set(page.map((row) => row.trackId))]);
+  return {
+    items: page.map(({ id: _, ...listen }) => ({ ...listen, recordingMbid: known.get(listen.trackId) ?? null })),
+    next: last ? { playedAt: last.playedAt, id: last.id } : null,
+  };
 }
+
+export type ListenCursor = { playedAt: number; id: number };
 
 export async function listenSpan(userId: number): Promise<{ oldest: number; latest: number }> {
   const [r] = await db

@@ -330,6 +330,19 @@ const recordingMatches = (credits: number[], title: string) => db()`
 
 export type Recording = { mbid: string; title: string; artist: string; artistMbid: string };
 
+export async function recordingCreditsArtist(mbid: string, artist: string, title: string): Promise<boolean> {
+  const [row] = await db()<{ matches: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM artist a
+      JOIN artist_credit_name acn ON acn.artist = a.id AND acn.position = 0
+      JOIN recording r ON r.artist_credit = acn.artist_credit AND r.key = mbkey(${title})
+      WHERE a.gid = ${mbid}::uuid AND mbkey(${artist}) <> '' AND mbkey(${title}) <> ''
+        AND (a.key = mbkey(${artist}) OR mbkey(acn.name) = mbkey(${artist})
+          OR EXISTS (SELECT 1 FROM artist_alias aa WHERE aa.artist = a.id AND aa.key = mbkey(${artist})))
+    ) AS matches`;
+  return row!.matches;
+}
+
 export async function matchingRecordings(
   candidates: { mbid: string; trackId: number; artist: string; title: string }[]
 ): Promise<{ mbid: string; trackId: number }[]> {

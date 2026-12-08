@@ -16,6 +16,7 @@ export default {
   lbCountLimit: "The server caps this value at {max}.",
   lbDelete: "Delete a previously submitted listen",
   lbListens: "Get a user's recent listens",
+  lbListensCursor: "Pass the previous page's next_cursor with the same min_ts and max_ts filters.",
   lbCount: "Get a user's listen count",
   lbPlaying: "Get a user's currently playing track",
   lbGetImport: "Get a user's latest import timestamp for a service",

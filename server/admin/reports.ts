@@ -53,19 +53,23 @@ router.get<StaffReportList>("/api/admin/reports", async (c) => {
   ]);
   const { targetRoles } = await import("../access/service");
   const roles = await targetRoles([...authors.keys()]);
+  const canReadTranscripts = me.access
+    ? me.access.owner || me.access.permissions.includes("messages.transcripts")
+    : isAdmin(me);
   const items = rows.map((r): StaffReport => {
     const live = liveTargets.get(reportTargetKey(r));
     const snap = snapshotOf(r.snapshot);
     const author = live?.authorId ? (authors.get(live.authorId) ?? null) : null;
     const isDm = r.targetType === "dm" || r.targetType === "group";
-    // transcript links are for admins only (the server checks too)
-    let link = live?.link ?? null;
-    if (isDm) {
-      const canRead = me.access
-        ? me.access.owner || me.access.permissions.includes("messages.transcripts")
-        : isAdmin(me);
-      link = live && canRead ? live.link : null;
-    }
+    const separator = "\n\n--- conversation around it ---\n";
+    // Older message snapshots stored the body and its context in one field.
+    const legacy = isDm && snap.conversation === undefined ? (snap.text?.indexOf(separator) ?? -1) : -1;
+    const capturedBody = legacy < 0 ? snap.text : snap.text?.slice(0, legacy);
+    const body = capturedBody ?? live?.text ?? "";
+    let conversation = snap.text === undefined ? live?.conversation : snap.conversation;
+    if (legacy >= 0) conversation = snap.text?.slice(legacy + separator.length);
+    const text = isDm && canReadTranscripts && conversation ? body + separator + conversation : body;
+    const link = isDm && !canReadTranscripts ? null : (live?.link ?? null);
     const others = otherCounts.get(`${r.targetType}:${r.targetId}`) ?? 0;
     const dmExtra = isDm
       ? {
@@ -98,9 +102,9 @@ router.get<StaffReportList>("/api/admin/reports", async (c) => {
       authorBanned: !!author?.banned,
       authorStaff: !!author && (roles.get(author.id) ?? "user") !== "user",
       // what was reported, not what the author may have changed it to since
-      text: snap.text ?? live?.text ?? "",
+      text,
       editedSince:
-        !!live && snap.text !== undefined && (snap.whole ? live.text : live.text.slice(0, 2000)) !== snap.text,
+        !!live && capturedBody !== undefined && (snap.whole ? live.text : live.text.slice(0, 2000)) !== capturedBody,
       where: live?.where ?? snap.where ?? "",
       link,
       others: r.status === "open" ? Math.max(0, others - 1) : others,

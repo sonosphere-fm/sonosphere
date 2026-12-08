@@ -242,7 +242,8 @@ class ArtistEvidenceNeeded extends Error {
   constructor(
     readonly artistId: number,
     readonly currentMbid: string,
-    readonly incomingMbid: string
+    readonly incomingMbid: string,
+    readonly preserveMbid = false
   ) {
     super("MusicBrainz evidence needed for artist name collision");
   }
@@ -259,10 +260,10 @@ export async function withArtistEvidence<T>(run: (evidence: ArtistEvidence) => P
     } catch (error) {
       if (!(error instanceof ArtistEvidenceNeeded)) throw error;
       // The caller's write transaction has rolled back before either MusicBrainz query runs.
-      const { artistId, currentMbid, incomingMbid } = error;
+      const { artistId, currentMbid, incomingMbid, preserveMbid } = error;
       const key = creditKey(artistId, currentMbid);
-      if (!evidence.credits.has(key)) evidence.credits.set(key, await heard(artistId, currentMbid));
-      if (evidence.credits.get(key) && !evidence.comments.has(incomingMbid)) {
+      if (!preserveMbid && !evidence.credits.has(key)) evidence.credits.set(key, await heard(artistId, currentMbid));
+      if ((preserveMbid || evidence.credits.get(key)) && !evidence.comments.has(incomingMbid)) {
         evidence.comments.set(incomingMbid, await artistComment(incomingMbid).catch(() => ""));
       }
     }
@@ -289,7 +290,8 @@ export async function getOrCreateArtistTx(
   tx: Tx,
   name: string,
   mbid?: string | null,
-  evidence?: ArtistEvidence
+  evidence?: ArtistEvidence,
+  preserveMbid = false
 ): Promise<number> {
   const n = norm(name);
   const [main] = await tx.select({ id: artists.id, mbid: artists.mbid }).from(artists).where(eq(artists.nameNorm, n));
@@ -299,7 +301,11 @@ export async function getOrCreateArtistTx(
     if (known !== undefined) return known;
   }
   let disambig = "";
-  if (main && mbid) {
+  if (main?.mbid && mbid && preserveMbid) {
+    const comment = evidence?.comments.get(mbid);
+    if (comment === undefined) throw new ArtistEvidenceNeeded(main.id, main.mbid, mbid, true);
+    disambig = comment;
+  } else if (main && mbid) {
     if (main.mbid && !mbdbOn) return main.id;
     const confirmed = main.mbid ? evidence?.credits.get(creditKey(main.id, main.mbid)) : false;
     if (main.mbid && confirmed === undefined) {
@@ -753,6 +759,7 @@ export type TrackNames = {
   noAlbum?: boolean;
   duration?: number;
   artistMbid?: string | null;
+  preserveArtistMbid?: boolean;
   /** The other artists credited, after the first. */
   guests?: string[];
 };
@@ -804,9 +811,10 @@ export async function resolveTrackTx(
     existingAlbumId,
   }: { newAlbums?: boolean; skipBusyDuration?: boolean; existingAlbumId?: number } = {}
 ): Promise<TrackRef> {
-  const artistKey = `${norm(names.artist)}\n${names.artistMbid ?? ""}`;
+  const artistKey = `${norm(names.artist)}\n${names.artistMbid ?? ""}${names.preserveArtistMbid ? "\n" : ""}`;
   const artistId =
-    cache?.artists.get(artistKey) ?? (await getOrCreateArtistTx(tx, names.artist, names.artistMbid, evidence));
+    cache?.artists.get(artistKey) ??
+    (await getOrCreateArtistTx(tx, names.artist, names.artistMbid, evidence, names.preserveArtistMbid));
   cache?.artists.set(artistKey, artistId);
   let albumId = existingAlbumId ?? (await releaseAlbumTx(tx, names.releaseMbid));
   if (albumId === null && names.album && !names.albumArtist) {
@@ -824,7 +832,7 @@ export async function resolveTrackTx(
     albumId = known?.id ?? null;
   }
   if (albumId === null && names.album) {
-    const ownerKey = `${norm(names.albumArtist || names.artist)}\n${names.albumArtist ? "" : (names.artistMbid ?? "")}`;
+    const ownerKey = names.albumArtist ? `${norm(names.albumArtist)}\n` : artistKey;
     const albumArtistId =
       !names.albumArtist || norm(names.albumArtist) === norm(names.artist)
         ? artistId

@@ -253,6 +253,30 @@ test("an admin sees the transcript link and a group report asks the group repo",
   expect(state.calls).toContainEqual(["groupRemoved", [12]]);
 });
 
+test.each(["dm", "group"])("surrounding %s messages require transcript permission", async (targetType) => {
+  const separator = "\n\n--- conversation around it ---\n";
+  state.rows = [{ ...report(), targetType }];
+  const reviewer = { ...moderator, access: { owner: false, roles: [], permissions: ["reports.read"] } } as Viewer;
+  for (const snapshot of [
+    { text: `reported${separator}private reply`, whole: true },
+    { text: "reported", conversation: "private reply", whole: true },
+    {},
+  ]) {
+    state.live = { text: "reported", conversation: "private reply" };
+    state.snapshot = snapshot;
+    state.user = state.actor = reviewer;
+    const reportOnly = await (await request("/api/admin/reports")).json();
+    expect(reportOnly.items[0]).toMatchObject({ text: "reported", editedSince: false });
+
+    state.user = state.actor = {
+      ...reviewer,
+      access: { owner: false, roles: [], permissions: ["reports.read", "messages.transcripts"] },
+    };
+    const withTranscript = await (await request("/api/admin/reports")).json();
+    expect(withTranscript.items[0].text).toBe(`reported${separator}private reply`);
+  }
+});
+
 test("a report whose content is gone falls back to the snapshot and null link", async () => {
   state.rows = [report()];
 

@@ -203,16 +203,25 @@ export const listenBrainzEndpoints = {
     "/user/:name/listens",
     docs.lbListens,
     payload(
-      object({
-        count: integer,
-        latest_listen_ts: integer,
-        oldest_listen_ts: integer,
-        listens: array(listen),
-        user_id: text,
-      })
+      object(
+        {
+          count: integer,
+          latest_listen_ts: integer,
+          oldest_listen_ts: integer,
+          listens: array(listen),
+          user_id: text,
+          next_cursor: text,
+        },
+        ["count", "latest_listen_ts", "oldest_listen_ts", "listens", "user_id"]
+      )
     ),
     {
-      parameters: [count(pagingLimits.listens), query("min_ts", timestamp), query("max_ts", timestamp)],
+      parameters: [
+        count(pagingLimits.listens),
+        query("min_ts", timestamp),
+        query("max_ts", timestamp),
+        query("cursor", { ...text, description: docs.lbListensCursor }),
+      ],
       security: optionalAuth,
     }
   ),

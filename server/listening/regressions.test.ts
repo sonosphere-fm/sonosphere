@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { IMPORT_CHUNK, type ImportHistory, type ImportRejection, type ImportState } from "../../shared/imports";
@@ -17,6 +17,7 @@ import {
   scrobbles,
   albumReleases,
   albums,
+  artists,
   sessions,
   suspicionQueue,
   tracks,
@@ -179,6 +180,45 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     expect((await service.scrobbleMany(user.id, [{ ...song, timestamp: AT }], "lb:fixture"))[0]?.accepted).toBe(false);
     expect(await service.setNowPlaying(user.id, song)).toBeNull();
     expect(await tallies(user.id)).toEqual({ artist: [], album: [], track: [] });
+  });
+
+  test("scrobbling and now playing only use verified submitted artist MBIDs", async () => {
+    const user = await listener("artist-mbid");
+    const mbdb = await import("../metadata/mbdb");
+    const available = spyOn(mbdb, "available").mockReturnValue(true);
+    const verify = spyOn(mbdb, "recordingCreditsArtist").mockResolvedValue(false);
+    const comment = spyOn(mbdb, "artistComment").mockResolvedValue("Second artist");
+    const artist = `MBID regression ${runId}`;
+    const oldMbid = crypto.randomUUID();
+    const newMbid = crypto.randomUUID();
+    const [existing] = await db
+      .insert(artists)
+      .values({ name: artist, nameNorm: artist.toLowerCase(), mbid: oldMbid, createdAt: AT })
+      .returning({ id: artists.id });
+    const play = { artist, track: "One", timestamp: AT };
+    try {
+      expect(await service.setNowPlaying(user.id, { ...play, artistMbid: "invalid" })).toMatchObject({
+        artistId: existing!.id,
+      });
+      expect(verify).not.toHaveBeenCalled();
+      expect(await service.setNowPlaying(user.id, { ...play, artistMbid: newMbid })).toMatchObject({
+        artistId: existing!.id,
+      });
+      expect(verify).toHaveBeenCalledWith(newMbid, artist, "One");
+
+      verify.mockResolvedValue(true);
+      const [result] = await service.scrobbleMany(user.id, [{ ...play, track: "Two", artistMbid: newMbid }]);
+      expect(result?.accepted).toBe(true);
+      const [original] = await db.select({ mbid: artists.mbid }).from(artists).where(eq(artists.id, existing!.id));
+      const [second] = await db.select({ id: artists.id }).from(artists).where(eq(artists.mbid, newMbid));
+      expect(original?.mbid).toBe(oldMbid);
+      expect(second).toBeDefined();
+      expect(result).toMatchObject({ artistId: second!.id });
+    } finally {
+      available.mockRestore();
+      verify.mockRestore();
+      comment.mockRestore();
+    }
   });
 
   test("staged import bytes are charged once and an over-quota chunk is not stored", async () => {
@@ -582,7 +622,7 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
   });
 
   test("keeps all listens at a cursor's boundary second in either direction", async () => {
-    const { listens } = await import("../listenbrainz/repo");
+    const { handleListenBrainz } = await import("../listenbrainz/routes");
     const user = await listener("listen-pages");
     const middle = [song.track, "Second track", "Third track"];
     const rows = [
@@ -592,13 +632,39 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     ];
     expect((await service.scrobbleMany(user.id, rows, "import")).every((r) => r.accepted)).toBe(true);
 
-    const newerFirst = await listens(user.id, 0, 0, 2);
-    expect(newerFirst.map((r) => r.title)).toEqual(["Newest", ...middle.toReversed()]);
-    expect((await listens(user.id, 0, newerFirst.at(-1)!.playedAt, 2)).map((r) => r.title)).toEqual(["Oldest"]);
-
-    const olderFirst = await listens(user.id, AT - 2, 0, 2);
-    expect(olderFirst.map((r) => r.title)).toEqual(["Oldest", ...middle]);
-    expect((await listens(user.id, olderFirst.at(-1)!.playedAt, 0, 2)).map((r) => r.title)).toEqual(["Newest"]);
+    const request = (min: number, cursor?: string) => {
+      const url = new URL(`http://localhost/1/user/test-listen-pages-${runId}/listens`);
+      url.searchParams.set("count", "2");
+      if (min) url.searchParams.set("min_ts", String(min));
+      if (cursor) url.searchParams.set("cursor", cursor);
+      return handleListenBrainz(new Request(url.href));
+    };
+    const page = async (min: number, cursor?: string) => {
+      const { payload } = await json<{
+        payload: { count: number; listens: { track_metadata: { track_name: string } }[]; next_cursor?: string };
+      }>(await request(min, cursor));
+      return {
+        count: payload.count,
+        tracks: payload.listens.map((row) => row.track_metadata.track_name),
+        next: payload.next_cursor,
+      };
+    };
+    for (const [min, expected] of [
+      [0, ["Newest", ...middle.toReversed(), "Oldest"]],
+      [AT - 2, ["Oldest", ...middle, "Newest"]],
+    ] as const) {
+      const first = await page(min);
+      expect(first.tracks).toEqual(expected.slice(0, 2));
+      expect(first.count).toBe(2);
+      expect(first.next).toMatch(/^\d+:\d+$/);
+      const second = await page(min, first.next);
+      expect(second.tracks).toEqual(expected.slice(2, 4));
+      expect(second.count).toBe(2);
+      expect(second.next).toMatch(/^\d+:\d+$/);
+      const last = await page(min, second.next);
+      expect(last).toEqual({ count: 1, tracks: expected.slice(4), next: undefined });
+    }
+    expect((await request(0, "invalid")).status).toBe(400);
   });
 
   test("resumes a large upload across chunks and safely replays already committed plays", async () => {
