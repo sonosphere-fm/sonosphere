@@ -52,12 +52,12 @@
 @custom-variant upto-400 (@media (max-width: 400px));
 
 @layer reset {
-  :root[data-cos-hidden],
-  :root[data-cos-hidden] *,
-  :root[data-cos-hidden]::before,
-  :root[data-cos-hidden]::after,
-  :root[data-cos-hidden] *::before,
-  :root[data-cos-hidden] *::after {
+  :root[data-cos-hidden]:not(.orbit-on),
+  :root[data-cos-hidden]:not(.orbit-on) *,
+  :root[data-cos-hidden]:not(.orbit-on)::before,
+  :root[data-cos-hidden]:not(.orbit-on)::after,
+  :root[data-cos-hidden]:not(.orbit-on) *::before,
+  :root[data-cos-hidden]:not(.orbit-on) *::after {
     animation-play-state: paused !important;
     transition: none !important;
   }
