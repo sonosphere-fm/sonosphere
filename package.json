@@ -36,7 +36,8 @@
   "overrides": {
     "@esbuild-kit/core-utils": {
       "esbuild": "^0.25.4"
-    }
+    },
+    "css-what": "^8.1.0"
   },
   "devDependencies": {
     "@astryxdesign/cli": "^0.7.16",
