@@ -927,6 +927,15 @@ test("lastfmCall rests an invalid key for an hour and tries the next", async () 
   expect(state.fetches).toHaveLength(2);
 });
 
+test("lastfmCall rests a key whose owner lacks Pro and tries the next", async () => {
+  state.responses = [json({ error: 33 }, 403), json({ ok: true })];
+
+  expect(await src.lastfmCall({ method: "user.getrecenttracks" })).toEqual({ status: 200, body: { ok: true } });
+
+  expect(state.sets).toContainEqual({ key: "lastfm-key-rest:0", value: 1, ttl: 3_600_000 });
+  expect(state.sets).not.toContainEqual(expect.objectContaining({ key: "lastfm-key-good", value: 0 }));
+});
+
 test("lastfmCall rests a rate-limited key for a minute", async () => {
   state.responses = [json({ error: 29 }), json({ ok: true })];
 
@@ -936,9 +945,9 @@ test("lastfmCall rests a rate-limited key for a minute", async () => {
 });
 
 test("lastfmCall rests a key whose answer could not be read", async () => {
-  state.responses = [new Response("not json", { status: 200 })];
+  state.responses = [1, 2, 3].map(() => new Response("not json", { status: 200 }));
 
-  expect(await src.lastfmCall({ method: "artist.getinfo" }, 1)).toBeNull();
+  expect(await src.lastfmCall({ method: "artist.getinfo" })).toBeNull();
   expect(state.sets[0]).toEqual({ key: "lastfm-key-rest:0", value: 1, ttl: 15_000 });
 });
 
