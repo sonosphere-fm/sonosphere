@@ -41,6 +41,7 @@ mock.module("./db/client", () => {
         return state.executeRows;
       },
     },
+    housekeepingDb: {},
     pg: {},
     databaseUrl: "postgres://unused",
     preflight: false,

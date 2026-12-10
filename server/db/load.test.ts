@@ -23,6 +23,7 @@ type Plan = {
 };
 const statements: Query[] = [];
 let pg: typeof import("./client").pg;
+let housekeepingPg: typeof import("./client").housekeepingPg;
 let home: typeof import("../home/routes").router;
 let users: typeof import("../users/routes").router;
 let mirrors: typeof import("../listenbrainz/mirrors");
@@ -123,13 +124,15 @@ describe.skipIf(!database && !valkey)("database load", () => {
     process.env.DB_POOL = "8";
     process.env.MIGRATIONS = "";
     process.env.PREFLIGHT = "";
-    ({ pg } = await import("./client"));
+    ({ pg, housekeepingPg } = await import("./client"));
     ({ router: home } = await import("../home/routes"));
     ({ router: users } = await import("../users/routes"));
     mirrors = await import("../listenbrainz/mirrors");
     at = Math.floor(Date.now() / 1000);
     await seed();
-    pg.options.debug = (_connection, text, params) => statements.push({ text, params: [...params] });
+    for (const pool of [pg, housekeepingPg]) {
+      pool.options.debug = (_connection, text, params) => statements.push({ text, params: [...params] });
+    }
     await Promise.all(Array.from({ length: 8 }, () => pg`SELECT 1`));
   }, 240_000);
 

@@ -4,6 +4,7 @@ import enDev from "../shared/i18n/en/dev";
 
 mock.module("./db/client", () => ({
   db: {},
+  housekeepingDb: {},
   pg: {},
   databaseUrl: "postgres://unused",
   preflight: false,
