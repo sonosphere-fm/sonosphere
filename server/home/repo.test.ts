@@ -27,9 +27,10 @@ const state = {
   failures: [] as string[],
   captured: [] as unknown[],
   lock: true,
+  housekeeping: [] as string[],
 };
 
-const proxy = drizzle(async (query, params) => {
+const respond = async (query: string, params: unknown[]) => {
   state.queries.push({ sql: query, params });
   const text = query.replace(/\s+/g, " ");
   if (text.includes("pg_class") && state.failures.includes("raw")) throw new Error("statistics unavailable");
@@ -60,12 +61,18 @@ const proxy = drizzle(async (query, params) => {
     throw new Error(`Unexpected query: ${text}`);
   };
   return { rows: rows() };
+};
+const proxy = drizzle(respond);
+const housekeeping = drizzle(async (query, params) => {
+  state.housekeeping.push(query);
+  return respond(query, params);
 });
 
 const tx = proxy as unknown as Tx;
 
 mock.module("../db/client", () => ({
   db: proxy,
+  housekeepingDb: housekeeping,
   retrySql: async <T>(fn: () => Promise<T>) => fn(),
   transact: async <T>(fn: (tx: Tx) => Promise<T>) => fn(tx),
 }));
@@ -153,6 +160,7 @@ beforeEach(() => {
   state.friendLoveRows = [];
   state.lovedRows = [];
   state.listenerRows = [];
+  state.housekeeping = [];
   state.windowDevotedRows = [];
   state.devotedRows = [];
   state.devotionRows = [];
@@ -320,6 +328,7 @@ test("a cold leaderboard build ranks listeners, fans and loves and caches them",
   expect(board.devoted[0]).toMatchObject({ id: 1, artist: "Artist 1", value: 500, share: 0.1 });
   expect(board.loves[0]).toMatchObject({ id: 1, value: 50 });
   expect(state.writes.at(-1)).toMatchObject({ key: "leaderboards:v3:overall", ttl: 3_600_000 });
+  expect(state.housekeeping.some((query) => query.includes("listener_stats"))).toBe(true);
 
   const totals = state.queries.find((query) => query.sql.includes('"track_plays"'))!;
   expect(totals.sql).toContain('"artist_plays"');

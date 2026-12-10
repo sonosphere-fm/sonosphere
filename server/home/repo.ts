@@ -3,7 +3,7 @@ import { withLoved } from "../listening/loved";
 import { chartEligible } from "../listening/ranking";
 import { and, count, countDistinct, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { trackImage } from "../catalog/art";
-import { db } from "../db/client";
+import { db, housekeepingDb } from "../db/client";
 import { exclusive, getJson, setJson } from "../kv";
 import { HttpError } from "../http";
 import {
@@ -230,7 +230,8 @@ async function listenerStandings(from: number) {
     })
     .from(stats)
     .as("totals");
-  const rows = await db
+  // A year of plays outgrows the web statement timeout; standings are built in the background and cached.
+  const rows = await housekeepingDb
     .with(stats)
     .select({
       totals: { seconds: totals.seconds, plays: totals.plays, listeners: totals.listeners },
