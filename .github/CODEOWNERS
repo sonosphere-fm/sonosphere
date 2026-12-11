@@ -8,6 +8,10 @@
 /AGENTS.md @bl791
 /DESIGN.md @bl791
 /CONTRIBUTING.md @bl791
+/CLA.md @fucksophie
+/scripts/cla.ts @fucksophie
+/.github/workflows/cla.yml @fucksophie
+/.github/workflows/cla-tracker.yml @fucksophie
 /SECURITY.md @bl791
 
 # Sophie -- Tooling

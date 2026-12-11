@@ -1,0 +1,36 @@
+name: CLA tracker
+
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "open creates the tracking issue, remind pings everyone who has not signed, refresh only updates the lists"
+        type: choice
+        options: [refresh, open, remind]
+        default: refresh
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: cla-tracker
+
+jobs:
+  tracker:
+    # Comments on pull requests belong to cla.yml.
+    if: github.event_name != 'issue_comment' || !github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ inputs.action || 'refresh' }}
+        run: bun scripts/cla.ts "$MODE"
