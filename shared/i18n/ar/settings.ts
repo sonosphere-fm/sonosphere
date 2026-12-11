@@ -459,6 +459,4 @@ export default {
   exportArtist: "اسم الفنان الدقيق",
   exportInvalidDate: "أدخل تاريخًا صالحًا بتنسيق YYYY-MM-DD.",
   exportInvalidDateRange: "يجب أن يكون تاريخ البدء في تاريخ الانتهاء أو قبله.",
-  exportAccountArchive: "تصدير أرشيف حسابك",
-  exportAccountArchiveHint: "قم بتنزيل المجلات وقوائم التشغيل والعلامات وإعدادات الملف الشخصي بتنسيق JSON.",
 } satisfies Translation<typeof en>;

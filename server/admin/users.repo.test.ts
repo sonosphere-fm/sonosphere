@@ -129,6 +129,7 @@ mock.module("../site/audit", () => ({
     state.audits.push(args);
   },
 }));
+mock.module("../account/repo", () => ({ forgetTracesTx: async () => {} }));
 mock.module("../dm/groups.repo", () => ({
   handOffGroupsTx: async (...args: unknown[]) => {
     state.handOffs.push(args);

@@ -4,12 +4,21 @@ import { storedProfileLinks } from "../../shared/profile-links";
 import { missing } from "../http";
 import { db } from "../db/client";
 import { albums, artists, journals, playlists, playlistTracks, taggings, tags, tracks, users } from "../db/schema";
+import { personalRecords } from "./personal-data";
 
 export function accountArchive(userId: number) {
   return db.transaction(
     async (tx) => {
       const [profile] = await tx
         .select({
+          id: users.id,
+          email: users.email,
+          registeredAt: users.registeredAt,
+          emailVerifiedAt: users.emailVerifiedAt,
+          role: users.role,
+          seenCountry: users.seenCountry,
+          seenRegion: users.seenRegion,
+          seenAt: users.seenAt,
           username: users.username,
           realname: users.realname,
           pronouns: users.pronouns,
@@ -102,9 +111,11 @@ export function accountArchive(userId: number) {
         playlistRows.map(({ id }) => [id, [] as Omit<(typeof entries)[number], "playlistId">[]])
       );
       for (const { playlistId, ...track } of entries) tracksByPlaylist.get(playlistId)?.push(track);
-      const { profileLinks, emailMuted, playbackOrder, ...settings } = profile;
+      const { id, email, registeredAt, emailVerifiedAt, role, seenCountry, seenRegion, seenAt, ...visible } = profile;
+      const { profileLinks, emailMuted, playbackOrder, ...settings } = visible;
       return {
-        version: 1,
+        version: 2,
+        account: { id, email, registeredAt, emailVerifiedAt, role, seenCountry, seenRegion, seenAt },
         profile: {
           ...settings,
           links: storedProfileLinks(profileLinks),
@@ -114,6 +125,7 @@ export function accountArchive(userId: number) {
         journals: journalRows,
         playlists: playlistRows.map((playlist) => ({ ...playlist, tracks: tracksByPlaylist.get(playlist.id) ?? [] })),
         tags: tagRows,
+        records: await personalRecords(tx, userId, email),
       };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" }

@@ -443,6 +443,4 @@ export default {
   exportArtist: "Exakt artistnamn",
   exportInvalidDate: "Ange ett giltigt datum i formatet ÅÅÅÅ-MM-DD.",
   exportInvalidDateRange: "Startdatumet måste vara på eller före slutdatumet.",
-  exportAccountArchive: "Exportera ditt kontoarkiv",
-  exportAccountArchiveHint: "Ladda ner dina journaler, spellistor, taggar och profilinställningar som JSON.",
 } satisfies Translation<typeof en>;

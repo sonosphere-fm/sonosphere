@@ -463,6 +463,4 @@ export default {
   exportArtist: "Точное имя исполнителя",
   exportInvalidDate: "Введите действительную дату в формате ГГГГ-ММ-ДД.",
   exportInvalidDateRange: "Дата начала должна совпадать с датой окончания или предшествовать ей.",
-  exportAccountArchive: "Экспортируйте архив своего аккаунта",
-  exportAccountArchiveHint: "Загрузите свои журналы, плейлисты, теги и настройки профиля в формате JSON.",
 } satisfies Translation<typeof en>;

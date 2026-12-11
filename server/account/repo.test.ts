@@ -74,6 +74,8 @@ const tx = drizzle(async (sql, params) => {
     return { rows: state.updated ? [userRow(state.updated)] : [] };
   if (sql.startsWith('update "users"')) return { rows: [] };
   if (sql.startsWith('select "id" from "users"')) return { rows: state.deletable ? [[7]] : [] };
+  if (sql.startsWith('select "email" from "users"')) return { rows: [["member@example.test"]] };
+  if (sql.startsWith('insert into "erased_accounts"')) return { rows: [] };
   if (sql.startsWith("delete ")) {
     state.deletes.push(sql);
     return { rows: [] };
@@ -186,6 +188,9 @@ test("deleting an account removes its shouts, notes and the account after handin
   );
   expect(state.deletes.some((sql) => sql.startsWith('delete from "mod_notes"'))).toBe(true);
   expect(state.deletes.some((sql) => sql.startsWith('delete from "users"'))).toBe(true);
+  expect(state.deletes.some((sql) => sql.startsWith('delete from "mail_log"'))).toBe(true);
+  expect(state.deletes.some((sql) => sql.startsWith('delete from "outbox"'))).toBe(true);
+  expect(state.queries.some((q) => q.sql.startsWith('insert into "erased_accounts"'))).toBe(true);
 });
 
 test("deleting a missing account leaves everything alone", async () => {
@@ -198,8 +203,9 @@ test("deleting a missing account leaves everything alone", async () => {
 test("deleting locked accounts batches each cleanup before deleting users", async () => {
   await repo.deleteLockedAccountsTx(tx as never, [7, 8]);
 
-  const [journalShouts, profileShouts, notes, users, firstNotify, secondNotify] = state.queries;
-  expect(state.queries).toHaveLength(6);
+  const [journalShouts, profileShouts, notes, emails, mailLog, outbox, erased, users, firstNotify, secondNotify] =
+    state.queries;
+  expect(state.queries).toHaveLength(10);
   expect(journalShouts!.sql).toContain('from "journals"');
   expect(journalShouts!.params).toEqual(["journal", 7, 8]);
   expect(profileShouts!.sql).toStartWith('delete from "shouts"');
@@ -207,6 +213,11 @@ test("deleting locked accounts batches each cleanup before deleting users", asyn
   expect(notes!.sql).toStartWith('delete from "mod_notes"');
   expect(notes!.params).toEqual([7, 8]);
   expect(state.handedOff).toEqual([[7, 8]]);
+  expect(emails!.params).toEqual([7, 8]);
+  expect(mailLog!.sql).toStartWith('delete from "mail_log"');
+  expect(mailLog!.params).toEqual(["member@example.test"]);
+  expect(outbox!.sql).toStartWith('delete from "outbox"');
+  expect(erased!.sql).toStartWith('insert into "erased_accounts"');
   expect(users!.sql).toStartWith('delete from "users"');
   expect(users!.params).toEqual([7, 8]);
   expect(firstNotify!.sql).toContain("pg_notify");

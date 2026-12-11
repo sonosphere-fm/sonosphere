@@ -445,6 +445,4 @@ export default {
   exportArtist: "Nama artis yang sebenarnya",
   exportInvalidDate: "Masukkan tanggal yang valid dalam format YYYY-MM-DD.",
   exportInvalidDateRange: "Tanggal mulai harus pada atau sebelum tanggal akhir.",
-  exportAccountArchive: "Ekspor arsip akun Anda",
-  exportAccountArchiveHint: "Unduh jurnal, daftar putar, tag, dan pengaturan profil Anda sebagai JSON.",
 } satisfies Translation<typeof en>;

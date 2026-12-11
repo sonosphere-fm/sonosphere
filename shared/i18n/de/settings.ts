@@ -453,7 +453,4 @@ export default {
   exportArtist: "Genauer Künstlername",
   exportInvalidDate: "Geben Sie ein gültiges Datum im Format JJJJ-MM-TT ein.",
   exportInvalidDateRange: "Das Startdatum muss am oder vor dem Enddatum liegen.",
-  exportAccountArchive: "Exportieren Sie Ihr Kontoarchiv",
-  exportAccountArchiveHint:
-    "Lade deine Tagebücher, Wiedergabelisten, Tags und Profileinstellungen als JSON-Datei herunter.",
 } satisfies Translation<typeof en>;

@@ -461,6 +461,4 @@ export default {
   exportArtist: "Dokładne nazwisko artysty",
   exportInvalidDate: "Wprowadź prawidłową datę w formacie RRRR-MM-DD.",
   exportInvalidDateRange: "Data początkowa musi przypadać na datę końcową lub wcześniejszą.",
-  exportAccountArchive: "Eksportuj archiwum swojego konta",
-  exportAccountArchiveHint: "Pobierz swoje dzienniki, playlisty, tagi i ustawienia profilu w formacie JSON.",
 } satisfies Translation<typeof en>;

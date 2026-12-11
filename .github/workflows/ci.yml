@@ -294,6 +294,7 @@ jobs:
           docker exec -i "$POSTGRES_CONTAINER" psql -v ON_ERROR_STOP=1 -U sonosphere_test -d sonosphere_test <<'SQL'
           CREATE DATABASE sonosphere_background_test;
           CREATE DATABASE sonosphere_social_test;
+          CREATE DATABASE sonosphere_gdpr_test;
           CREATE DATABASE son283_test;
           SQL
 
@@ -339,6 +340,20 @@ jobs:
           suite: social-regressions
           path: social-regressions.xml
           outcome: ${{ steps.social-tests.outcome }}
+
+      - name: Personal data
+        id: gdpr-tests
+        if: ${{ !cancelled() && steps.fixtures.outcome == 'success' }}
+        run: bun --no-env-file test --reporter=junit --reporter-outfile=personal-data.xml server/account/gdpr.integration.test.ts
+        timeout-minutes: 4
+        env:
+          SONOSPHERE_GDPR_TEST_URL: postgres://sonosphere_test:sonosphere_test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/sonosphere_gdpr_test
+      - uses: ./.github/actions/test-report
+        if: ${{ !cancelled() }}
+        with:
+          suite: personal-data-regressions
+          path: personal-data.xml
+          outcome: ${{ steps.gdpr-tests.outcome }}
 
       - name: Catalog regressions
         id: catalog-tests

@@ -434,6 +434,4 @@ export default {
   exportArtist: "שם אמן מדויק",
   exportInvalidDate: "הזן תאריך חוקי בפורמט YYYY-MM-DD.",
   exportInvalidDateRange: "תאריך ההתחלה חייב להיות בתאריך הסיום או לפניו.",
-  exportAccountArchive: "ייצא את ארכיון החשבון שלך",
-  exportAccountArchiveHint: "הורד את היומנים, הפלייליסטים, התגים והגדרות הפרופיל שלך בתור JSON.",
 } satisfies Translation<typeof en>;

@@ -31,7 +31,7 @@ test("offers history import and every export format", () => {
     t("settings.importHistory"),
     t("settings.exportScrobbles"),
     t("settings.exportLoved"),
-    t("settings.exportAccountArchive"),
+    t("settings.exportAccountData"),
     t("settings.cleanup"),
     t("settings.clearHistory"),
   ]);

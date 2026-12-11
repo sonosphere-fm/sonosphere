@@ -441,6 +441,4 @@ export default {
   exportArtist: "정확한 아티스트 이름",
   exportInvalidDate: "유효한 날짜를 YYYY-MM-DD 형식으로 입력하세요.",
   exportInvalidDateRange: "시작 날짜는 종료 날짜 또는 그 이전이어야 합니다.",
-  exportAccountArchive: "계정 아카이브 내보내기",
-  exportAccountArchiveHint: "저널, 재생 목록, 태그 및 프로필 설정을 JSON으로 다운로드하세요.",
 } satisfies Translation<typeof en>;

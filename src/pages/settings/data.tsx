@@ -113,8 +113,8 @@ export function DataSettings() {
         </div>
       </Section>
       {me && !me.impersonating && (
-        <Section title={t("settings.exportAccountArchive")}>
-          <p>{t("settings.exportAccountArchiveHint")}</p>
+        <Section title={t("settings.exportAccountData")}>
+          <p>{t("settings.exportAccountDataHint")}</p>
           <Button kind="btn" href="/api/me/archive" download>
             {t("settings.downloadJson")}
           </Button>

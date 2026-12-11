@@ -462,6 +462,4 @@ export default {
   exportArtist: "Точне ім'я виконавця",
   exportInvalidDate: "Введіть дійсну дату у форматі РРРР-ММ-ДД.",
   exportInvalidDateRange: "Дата початку має відповідати даті завершення або передувати їй.",
-  exportAccountArchive: "Експортуйте архів свого облікового запису",
-  exportAccountArchiveHint: "Завантажте свої журнали, списки відтворення, теги та налаштування профілю як JSON.",
 } satisfies Translation<typeof en>;

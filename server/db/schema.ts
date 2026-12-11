@@ -362,6 +362,12 @@ export const userIps = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.ip] }), index("user_ips_ip").on(t.ip), index("user_ips_last").on(t.lastAt)]
 );
 
+// Ids only, no personal data. After restoring a backup, delete these accounts again so erasures survive it.
+export const erasedAccounts = pgTable("erased_accounts", {
+  userId: integer("user_id").primaryKey(),
+  erasedAt: integer("erased_at").notNull(),
+});
+
 // No foreign key, so a ban still holds after the account is deleted.
 export const banMarks = pgTable(
   "ban_marks",

@@ -459,7 +459,4 @@ export default {
   exportArtist: "Numele exact al artistului",
   exportInvalidDate: "Introduceți o dată validă în formatul AAAA-LL-ZZ.",
   exportInvalidDateRange: "Data de începere trebuie să fie la sau înainte de data de încheiere.",
-  exportAccountArchive: "Exportați arhiva contului dumneavoastră",
-  exportAccountArchiveHint:
-    "Descărcați jurnalele, listele de redare, etichetele și setările profilului în format JSON.",
 } satisfies Translation<typeof en>;

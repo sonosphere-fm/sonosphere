@@ -427,6 +427,4 @@ export default {
   exportArtist: "确切的艺术家姓名",
   exportInvalidDate: "输入 YYYY-MM-DD 格式的有效日期。",
   exportInvalidDateRange: "开始日期必须在结束日期或之前。",
-  exportAccountArchive: "导出您的帐户档案",
-  exportAccountArchiveHint: "以 JSON 格式下载您的日志、播放列表、标签和个人资料设置。",
 } satisfies Translation<typeof en>;

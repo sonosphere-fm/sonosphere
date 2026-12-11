@@ -56,6 +56,8 @@ import { snapshotOf } from "../moderation/repo";
 import { auditRows } from "../site/repo";
 import { auditTx } from "../site/audit";
 import { handOffGroupsTx } from "../dm/groups.repo";
+import { forgetTracesTx } from "../account/repo";
+import { logger } from "../../shared/log";
 import { probationSql } from "../trust/repo";
 import { administratorSql, staffSql } from "../access/sql";
 import type { AuditRow, ModNote, ReportBrief, StaffUserLink, StaffUserPage } from "../../shared/admin";
@@ -535,6 +537,8 @@ export async function revokeSessions(id: number): Promise<number> {
   });
 }
 
+const log = logger("account");
+
 export async function deleteAccount(actor: Actor, t: User, entry: AuditEntry): Promise<void> {
   await transact(async (tx) => {
     await tx
@@ -547,9 +551,12 @@ export async function deleteAccount(actor: Actor, t: User, entry: AuditEntry): P
     await tx.delete(shouts).where(and(eq(shouts.targetType, "user"), eq(shouts.targetId, t.id)));
     await tx.delete(modNotes).where(eq(modNotes.userId, t.id));
     await handOffGroupsTx(tx, t.id);
+    await forgetTracesTx(tx, [t.id]);
     // everything else cascades; the profile picture goes with the next images sweep
     await tx.delete(users).where(eq(users.id, t.id));
     await notifyWatched(tx, t.id);
     await auditTx(tx, actor, entry);
   });
+  // Logged after the commit, like a self-service deletion, so it can be repeated after a restore.
+  log.info("Account erased", { userId: t.id });
 }

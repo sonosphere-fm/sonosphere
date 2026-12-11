@@ -443,6 +443,4 @@ export default {
   exportArtist: "正確なアーティスト名",
   exportInvalidDate: "YYYY-MM-DD の形式で有効な日付を入力してください。",
   exportInvalidDateRange: "開始日は、終了日以前でなければなりません。",
-  exportAccountArchive: "アカウントのアーカイブをエクスポートする",
-  exportAccountArchiveHint: "日記、プレイリスト、タグ、プロフィール設定をJSON形式でダウンロードしてください。",
 } satisfies Translation<typeof en>;

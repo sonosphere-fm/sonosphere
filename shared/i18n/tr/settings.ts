@@ -447,7 +447,4 @@ export default {
   exportArtist: "Tam sanatçı adı",
   exportInvalidDate: "YYYY-AA-GG formatında geçerli bir tarih girin.",
   exportInvalidDateRange: "Başlangıç ​​tarihi, bitiş tarihinde veya öncesinde olmalıdır.",
-  exportAccountArchive: "Hesap arşivinizi dışa aktarın",
-  exportAccountArchiveHint:
-    "Günlüklerinizi, çalma listelerinizi, etiketlerinizi ve profil ayarlarınızı JSON olarak indirin.",
 } satisfies Translation<typeof en>;

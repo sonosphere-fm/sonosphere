@@ -502,8 +502,9 @@ export default {
   exportInvalidDateRange: "The start date must be on or before the end date.",
   exportLoved: "Export your loved tracks",
   exportLovedHint: "Download the tracks you’ve loved, with the date you loved each one.",
-  exportAccountArchive: "Export your account archive",
-  exportAccountArchiveHint: "Download your journals, playlists, tags, and profile settings as JSON.",
+  exportAccountData: "Download all your data",
+  exportAccountDataHint:
+    "Download everything tied to your account as JSON: profile and settings, email, sessions, IP addresses, follows, blocks, posts, messages you sent, playlists, tags, notifications, connected services and more. Passwords and access tokens are left out. Your scrobbles are in the separate downloads above.",
   downloadCsv: "Download CSV",
   downloadJson: "Download JSON",
   clearHistory: "Clear listening history",

@@ -232,7 +232,9 @@ export default function Privacy() {
           and performance. When you load a page, Cloudflare may record the page visited, referring URL, browser,
           operating system, device type, approximate country derived from your IP address, and page load timing.
           Cloudflare Web Analytics does not use cookies or local storage to identify you, does not fingerprint your
-          device, and does not track you across websites; we receive only aggregated reports; and
+          device, and does not track you across websites; we receive only aggregated reports. We also run our own
+          instance of Plausible Analytics Community Edition, which counts page views without cookies, stores its data on
+          our own servers and does not share it with a third party; and
         </li>
         <li>
           <b>Embedded content:</b> when you play content through the web player, embedded players provided by YouTube
@@ -410,17 +412,28 @@ export default function Privacy() {
         8.2(f); and (e) information may be retained as required or permitted by applicable law.
       </p>
 
+      <p>
+        8.4 <i>Specific periods.</i> Unless a longer period is required by law or Section 8.2(f) applies: IP addresses
+        associated with your Account are kept for up to 365 days after they were last used; sessions end when you sign
+        out or they expire; email delivery logs are kept for 180 days; queued email that could not be delivered is kept
+        for up to 30 days; audit logs of administrative actions are kept for up to 730 days; and resolved reports are
+        kept for up to 365 days. Backups are rotated over roughly eight weeks. We keep a record of the numeric
+        identifiers of deleted accounts, which contains no other Personal Information, so that an account deleted after
+        a backup was taken is deleted again if that backup is ever restored.
+      </p>
+
       <h2 id="your-choices">9. Your Choices</h2>
       <p>
         Subject to applicable law and the limitations described in this Policy, you may: (a) review and update your
         profile information and settings at any time through your Account settings; (b) restrict the visibility of your
         listening activity through your <Link to="/settings/privacy">privacy settings</Link>; (c) export your Listening
-        Data and loved tracks in machine-readable formats from <Link to="/settings/data">Your data</Link>; (d) delete
-        individual scrobbles, User Content or your entire Account through your Account settings; (e) disconnect Spotify
-        and revoke the access of Applications through your Account settings; (f) block other users; and (g) opt out of
-        optional email communications through your notification settings or the instructions in such emails, provided
-        that we may continue to send transactional, security, legal and administrative communications, which you may not
-        opt out of while you maintain an Account.
+        Data and loved tracks, and a complete copy of the other data tied to your Account excluding passwords and access
+        tokens, in machine-readable formats from <Link to="/settings/data">Your data</Link>; (d) delete individual
+        scrobbles, User Content or your entire Account through your Account settings; (e) disconnect Spotify and revoke
+        the access of Applications through your Account settings; (f) block other users; and (g) opt out of optional
+        email communications through your notification settings or the instructions in such emails, provided that we may
+        continue to send transactional, security, legal and administrative communications, which you may not opt out of
+        while you maintain an Account.
       </p>
 
       <h2 id="privacy-rights">10. Privacy Rights</h2>
@@ -589,7 +602,9 @@ export default function Privacy() {
         information you provide to them or that they collect from you directly. Your use of Third-Party Services and
         Applications is governed by their respective privacy policies and terms, which we encourage you to review. Our
         inclusion of a link or integration does not imply our endorsement of the Third-Party Service or Application or
-        of its practices.
+        of its practices. Where a feature sends your information to a Third-Party Service that you have not otherwise
+        chosen to use, such as the poster maker in Full Orbit, we ask for your agreement first and send nothing if you
+        decline.
       </p>
 
       <h2 id="changes-to-this-policy">16. Changes to this Policy</h2>

@@ -12,6 +12,7 @@ import { dropExpiredEmailTokens, purgeUnverified, warnUnverified } from "./auth/
 import { sendDigests } from "./notifications/email";
 import { reviewProbation } from "./trust/service";
 import { dropOldIps } from "./auth/ips";
+import { dropOldRecords } from "./account/retention";
 import { deliver } from "./mail";
 import { drainServer, startBackgroundJobs, stopBackgroundJobs, type HousekeepingJob } from "./background-jobs";
 import { dropOldMailLog } from "./mail/routes";
@@ -209,6 +210,7 @@ const housekeeping = [
   { name: "unverified-purge", every: 24 * 60 * 60_000, budget: 5 * 60_000, run: purgeUnverified },
   { name: "probation", every: 24 * 60 * 60_000, budget: 10 * 60_000, run: reviewProbation },
   { name: "old-ips", every: 24 * 60 * 60_000, budget: 5 * 60_000, run: () => dropOldIps(housekeepingDb) },
+  { name: "old-records", every: 24 * 60 * 60_000, budget: 5 * 60_000, run: () => dropOldRecords(housekeepingDb) },
   { name: "mail-log", every: 24 * 60 * 60_000, budget: 2 * 60_000, run: () => dropOldMailLog(housekeepingDb) },
   { name: "discord-roles", every: 24 * 60 * 60_000, budget: 15 * 60_000, run: syncRoles },
   { name: "invite-cosmetics", every: 6 * 60 * 60_000, budget: 5 * 60_000, run: syncInviteCosmetics },

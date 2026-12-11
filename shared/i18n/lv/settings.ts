@@ -458,7 +458,4 @@ export default {
   exportArtist: "Precīzs izpildītāja vārds",
   exportInvalidDate: "Ievadiet derīgu datumu formātā YYYY-MM-DD.",
   exportInvalidDateRange: "Sākuma datumam jābūt ne vēlāk kā beigu datumā.",
-  exportAccountArchive: "Eksportējiet sava konta arhīvu",
-  exportAccountArchiveHint:
-    "Lejupielādējiet savus žurnālus, atskaņošanas sarakstus, atslēgvārdus un profila iestatījumus JSON formātā.",
 } satisfies Translation<typeof en>;

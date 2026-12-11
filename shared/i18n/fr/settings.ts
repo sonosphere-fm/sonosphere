@@ -455,7 +455,4 @@ export default {
   exportArtist: "Nom exact de l'artiste",
   exportInvalidDate: "Saisissez une date valide au format AAAA-MM-JJ.",
   exportInvalidDateRange: "La date de début doit être antérieure ou égale à la date de fin.",
-  exportAccountArchive: "Exporter l'historique de votre compte",
-  exportAccountArchiveHint:
-    "Téléchargez vos journaux, vos listes de lecture, vos balises et les paramètres de votre profil au format JSON.",
 } satisfies Translation<typeof en>;
