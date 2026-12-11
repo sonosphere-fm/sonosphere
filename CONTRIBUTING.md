@@ -8,10 +8,6 @@ We do ask that you follow a few ground rules before contributing:
 - **Use LLMs freely, but do not abuse them.** We are not against the use of AI or coding assistants, our team uses them extensively. We believe that when used correctly, they can be an incredibly powerful tool for developers. However, we do not tolerate the _abuse_ of LLMs to generate low-effort, unreviewed pull requests. If you're using an LLM to generate a PR, please be sure to review the changes yourself and make sure they're correct and complete. We will hold you responsible for the pull requests you open.
 - **Be kind and respectful.** We are a community-driven project, and we want to keep it that way. Please be kind and respectful to other contributors, and to the project maintainers. Keep in mind that we are all volunteers, and we do not owe you anything. We will try to support you as best we can, but please try to be understanding and patient.
 
-## Contributor License Agreement
-
-Before we can merge your first pull request, you need to sign the [Contributor License Agreement](CLA.md). The CLA bot comments on your pull request with the exact sentence to reply with, and the check passes once you have. You keep the copyright in your work. If you have already contributed, you can sign without a new pull request by commenting on the CLA tracking issue.
-
 ## Getting started
 
 You need [Bun](https://bun.sh) and a local Postgres instance:
