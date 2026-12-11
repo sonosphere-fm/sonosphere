@@ -8,6 +8,7 @@ class Busy extends Error {}
 
 const state = {
   releases: [] as { args: unknown[]; rows: unknown[] }[],
+  releaseArgs: [] as unknown[][],
   due: [] as { id: number; mbid: string }[],
   dueArgs: [] as unknown[],
   marked: [] as number[],
@@ -20,7 +21,10 @@ const state = {
 };
 
 mock.module("./repo", () => ({
-  releasesFor: async (...args: unknown[]) => state.releases.shift()?.rows ?? [],
+  releasesFor: async (...args: unknown[]) => {
+    state.releaseArgs.push(args);
+    return state.releases.shift()?.rows ?? [];
+  },
   dueArtists: async (...args: unknown[]) => {
     state.dueArgs = args;
     return state.due;
@@ -70,6 +74,7 @@ const release = (id: number, artistId: number) => ({
 beforeEach(() => {
   setSystemTime(new Date(NOW * 1000));
   state.releases = [];
+  state.releaseArgs = [];
   state.due = [];
   state.dueArgs = [];
   state.marked = [];
@@ -97,6 +102,14 @@ test("newReleases leaves out dismissed artists and albums and drops the artist i
     { id: 1, title: "Album 1", artist: "Artist 10", image: null, releaseDate: "2033-05-01", releaseType: "album" },
   ]);
   expect(out.upcoming).toEqual([]);
+});
+
+test("newReleases only covers artists played in the last six months", async () => {
+  await newReleases(7, feedback());
+  expect(state.releaseArgs).toEqual([
+    [7, NOW - 180 * 86400, "2033-03-19", "2033-05-18", "desc", 48],
+    [7, NOW - 180 * 86400, "2033-05-19", "2033-11-14", "asc", 48],
+  ]);
 });
 
 test("refreshDiscographies stores each discography and marks the artist", async () => {
@@ -142,6 +155,6 @@ test("refreshDiscographies skips an artist that fails for good and goes on", asy
 test("announceReleases covers the last two weeks and delivers each notice", async () => {
   state.stored = [{ id: 1 }, { id: 2 }];
   expect(await announceReleases()).toBe(2);
-  expect(state.announceArgs).toEqual(["2033-05-04", "2033-05-18", NOW, 500]);
+  expect(state.announceArgs).toEqual(["2033-05-04", "2033-05-18", NOW - 180 * 86400, NOW, 500]);
   expect(state.published).toEqual([{ id: 1 }, { id: 2 }]);
 });

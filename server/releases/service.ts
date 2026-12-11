@@ -12,6 +12,8 @@ const RECENT_DAYS = 60;
 const UPCOMING_DAYS = 180;
 // a release is announced this long after it came out at most, since its discography refresh can lag
 const ANNOUNCE_DAYS = 14;
+// fans who haven't played the artist in this long have moved on
+const LAPSED_DAYS = 180;
 const SHOWN = 48;
 const STALE = 7 * DAY;
 const ACTIVE = 30 * DAY;
@@ -29,9 +31,10 @@ export async function newReleases(
 ): Promise<{ recent: NewRelease[]; upcoming: NewRelease[] }> {
   const at = now();
   const today = isoDay(at);
+  const heardSince = at - LAPSED_DAYS * DAY;
   const [recent, upcoming] = await Promise.all([
-    repo.releasesFor(userId, isoDay(at - RECENT_DAYS * DAY), today, "desc", SHOWN),
-    repo.releasesFor(userId, isoDay(at + DAY), isoDay(at + UPCOMING_DAYS * DAY), "asc", SHOWN),
+    repo.releasesFor(userId, heardSince, isoDay(at - RECENT_DAYS * DAY), today, "desc", SHOWN),
+    repo.releasesFor(userId, heardSince, isoDay(at + DAY), isoDay(at + UPCOMING_DAYS * DAY), "asc", SHOWN),
   ]);
   const shown = (rows: (NewRelease & { artistId: number })[]) =>
     rows.filter((r) => !fb.gone.has(r.artistId) && !fb.albums.has(r.id)).map(({ artistId, ...r }) => r);
@@ -60,7 +63,13 @@ export async function refreshDiscographies(): Promise<number> {
 
 export async function announceReleases(): Promise<number> {
   const at = now();
-  const stored = await repo.announce(isoDay(at - ANNOUNCE_DAYS * DAY), isoDay(at), at, ANNOUNCED);
+  const stored = await repo.announce(
+    isoDay(at - ANNOUNCE_DAYS * DAY),
+    isoDay(at),
+    at - LAPSED_DAYS * DAY,
+    at,
+    ANNOUNCED
+  );
   stored.forEach(publishNotice);
   return stored.length;
 }

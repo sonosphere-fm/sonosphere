@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, isNotNull, lte, sql } from "drizzle-orm";
 import { db } from "../db/client";
-import { albums, artists, notifications, recDislikes, userArtists, users } from "../db/schema";
+import { albums, artists, notifications, recDislikes, scrobbles, userArtists, users } from "../db/schema";
 import { NEW_RELEASE } from "../../shared/releases";
 
 // enough plays that the artist is one they listen to, not one track that came up once
@@ -11,8 +11,15 @@ export const FAN_PLAYS = 25;
 const fullDate = sql`length(${albums.releaseDate}) = 10`;
 const notSingle = sql`coalesce(${albums.releaseType}, '') <> 'single'`;
 
-/** Albums and EPs of artists the user listens to, released between the two "YYYY-MM-DD" days. */
-export function releasesFor(userId: number, from: string, to: string, order: "asc" | "desc", limit: number) {
+/** Albums and EPs of artists the user listens to and played since `heardSince`, released between the two "YYYY-MM-DD" days. */
+export function releasesFor(
+  userId: number,
+  heardSince: number,
+  from: string,
+  to: string,
+  order: "asc" | "desc",
+  limit: number
+) {
   return db
     .select({
       id: albums.id,
@@ -30,6 +37,7 @@ export function releasesFor(userId: number, from: string, to: string, order: "as
       and(
         eq(userArtists.userId, userId),
         gte(userArtists.plays, LISTENER_PLAYS),
+        sql`exists (select 1 from ${scrobbles} s where s.user_id = ${userId} and s.artist_id = ${userArtists.artistId} and s.played_at >= ${heardSince})`,
         isNotNull(albums.releaseDate),
         fullDate,
         gte(albums.releaseDate, from),
@@ -64,9 +72,9 @@ export async function markDiscography(artistId: number, at: number): Promise<voi
 
 /**
  * Marks albums and EPs released between the two days as announced, and notifies each artist's fans
- * who haven't waved the artist away. Returns the stored notifications.
+ * who played them since `heardSince` and haven't waved the artist away. Returns the stored notifications.
  */
-export async function announce(from: string, today: string, at: number, limit: number) {
+export async function announce(from: string, today: string, heardSince: number, at: number, limit: number) {
   return db.execute<typeof notifications.$inferSelect>(sql`
     WITH due AS (
       UPDATE ${albums} SET announced_at = ${at}
@@ -86,7 +94,9 @@ export async function announce(from: string, today: string, at: number, limit: n
     JOIN ${artists} ar ON ar.id = due.artist_id
     JOIN ${userArtists} ua ON ua.artist_id = due.artist_id AND ua.plays >= ${FAN_PLAYS}
     JOIN ${users} u ON u.id = ua.user_id AND NOT u.banned
-    WHERE NOT EXISTS (
+    WHERE EXISTS (
+      SELECT 1 FROM ${scrobbles} s WHERE s.user_id = ua.user_id AND s.artist_id = due.artist_id AND s.played_at >= ${heardSince})
+    AND NOT EXISTS (
       SELECT 1 FROM ${recDislikes} d WHERE d.user_id = ua.user_id AND d.kind = 'artist' AND d.artist_id = due.artist_id)
     RETURNING id, user_id AS "userId", type, actor_id AS "actorId", owner_id AS "ownerId", data, read,
       created_at AS "createdAt"`);
