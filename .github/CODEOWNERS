@@ -12,6 +12,7 @@
 /scripts/cla.ts @fucksophie
 /.github/workflows/cla.yml @fucksophie
 /.github/workflows/cla-tracker.yml @fucksophie
+/.github/workflows/cla-push.yml @fucksophie
 /SECURITY.md @bl791
 
 # Sophie -- Tooling

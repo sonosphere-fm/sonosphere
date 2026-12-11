@@ -3,6 +3,9 @@ name: CLA tracker
 on:
   issue_comment:
     types: [created]
+  # a reply to the bot's comment on a commit pushed straight to main
+  commit_comment:
+    types: [created]
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:

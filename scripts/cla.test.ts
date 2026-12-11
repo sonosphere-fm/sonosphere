@@ -1,5 +1,17 @@
 import { expect, test } from "bun:test";
-import { addSignature, isBot, isSignComment, issueBody, MARKER, parseSignatures, SIGN_PHRASE, split } from "./cla";
+import {
+  addSignature,
+  commitComment,
+  isBot,
+  isSignComment,
+  issueBody,
+  MARKER,
+  parseSignatures,
+  PUSH_MARKER,
+  SIGN_PHRASE,
+  split,
+  unsignedCommits,
+} from "./cla";
 
 const people = [
   { login: "ada", id: 1 },
@@ -63,4 +75,36 @@ test("the issue lists both groups, pings the unsigned and says how to sign", () 
 test("an empty list reads sensibly", () => {
   expect(issueBody([], [], "o/r")).toContain("Everyone has signed.");
   expect(issueBody(people, [], "o/r")).toContain("No one yet.");
+});
+
+const commit = (sha: string, author: { login: string; id: number; type?: string } | null) => ({
+  sha,
+  author,
+  commit: { author: { name: "Nobody", email: "nobody@example.test" } },
+});
+
+test("pushed commits are flagged unless the author signed or is a bot", () => {
+  const file = parseSignatures(null);
+  addSignature(file, people[0]!, 1, "t", 1, 1);
+  const flagged = unsignedCommits(
+    [
+      commit("a", people[0]!),
+      commit("b", people[1]!),
+      commit("c", { login: "dependabot[bot]", id: 9, type: "Bot" }),
+      commit("d", null),
+    ],
+    file.signedContributors
+  );
+  expect(flagged.map((c) => c.sha)).toEqual(["b", "d"]);
+});
+
+test("the commit comment pings the author, or explains an unlinked email", () => {
+  const named = commitComment(commit("b", people[1]!), "sonosphere-fm/sonosphere");
+  expect(named.startsWith(PUSH_MARKER)).toBe(true);
+  expect(named).toContain("@grace");
+  expect(named).toContain(SIGN_PHRASE);
+  expect(named).toContain("replying to this comment");
+  const unknown = commitComment(commit("d", null), "sonosphere-fm/sonosphere");
+  expect(unknown).not.toMatch(/(^|\s)@\w/);
+  expect(unknown).toContain("nobody@example.test");
 });

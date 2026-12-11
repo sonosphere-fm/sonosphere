@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 
 export const SIGN_PHRASE = "I have read the CLA Document and I hereby sign the CLA";
 export const MARKER = "<!-- cla-tracker -->";
+export const PUSH_MARKER = "<!-- cla-push -->";
 export const SIGNATURES_BRANCH = "cla-signatures";
 export const SIGNATURES_PATH = "signatures/version1/cla.json";
 export const ALLOWLIST = ["sonosphere-bot"];
@@ -65,6 +66,30 @@ export function issueBody(people: Person[], signed: Signature[], repo: string) {
     "",
     `Contributors are the accounts GitHub lists for this repository, without bots. This list updates when someone signs and once a week.`,
   ].join("\n");
+}
+
+export type PushedCommit = {
+  sha: string;
+  author: { login: string; id: number; type?: string } | null;
+  commit: { author: { name: string; email: string } };
+};
+
+// Commits on main whose author has not signed and is not exempt. An author GitHub cannot match to an account
+// is reported too, because nothing can show they signed.
+export function unsignedCommits(commits: PushedCommit[], signed: Signature[]) {
+  const signedIds = new Set(signed.map((s) => s.id));
+  return commits.filter((c) => {
+    if (!c.author) return true;
+    return !isBot(c.author.login, c.author.type) && !signedIds.has(c.author.id);
+  });
+}
+
+export function commitComment(c: PushedCommit, repo: string) {
+  const how = `Sign by replying to this comment with \`${SIGN_PHRASE}\`. You can also comment it on the [CLA tracking issue](https://github.com/${repo}/issues?q=is%3Aissue+${encodeURIComponent("Contributor License Agreement")}) or on your next pull request. The agreement is in [CLA.md](https://github.com/${repo}/blob/main/CLA.md).`;
+  if (!c.author) {
+    return `${PUSH_MARKER}\nThis commit was pushed to main by ${c.commit.author.name} <${c.commit.author.email}>, which is not linked to a GitHub account, so it cannot be matched to a signed Contributor License Agreement. ${how}`;
+  }
+  return `${PUSH_MARKER}\n@${c.author.login} this commit was pushed straight to main, but you have not signed the Contributor License Agreement yet. ${how}`;
 }
 
 export function addSignature(
@@ -164,8 +189,33 @@ async function findTracker() {
   return data.find((i) => !i.pull_request && i.body?.startsWith(MARKER));
 }
 
+async function checkPush() {
+  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH ?? "", "utf8")) as {
+    before: string;
+    after: string;
+  };
+  const fresh = /^0+$/.test(event.before);
+  const commits = fresh
+    ? [(await api<PushedCommit>(`/commits/${event.after}`)).data]
+    : (await api<{ commits: PushedCommit[] }>(`/compare/${event.before}...${event.after}`)).data.commits;
+  await ensureBranch();
+  const { file } = await readSignatures();
+  const unsigned = unsignedCommits(commits, file.signedContributors);
+  for (const c of unsigned) {
+    const existing = await api<{ body: string }[]>(`/commits/${c.sha}/comments?per_page=100`);
+    if (existing.data.some((comment) => comment.body.startsWith(PUSH_MARKER))) continue;
+    await api(`/commits/${c.sha}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ body: commitComment(c, repo()) }),
+    });
+    console.log(`Commented on ${c.sha} by ${c.author?.login ?? c.commit.author.email}`);
+  }
+  console.log(`${commits.length} commits checked, ${unsigned.length} without a signed agreement.`);
+}
+
 async function main() {
   const mode = process.argv[2] ?? "refresh";
+  if (mode === "push") return checkPush();
   const event = process.env.GITHUB_EVENT_PATH ? JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")) : {};
   await ensureBranch();
   const people = await contributors();
@@ -192,6 +242,23 @@ async function main() {
           body: `@${commenter.login} thanks, but you have not contributed code yet, so there is nothing to sign. When you open your first pull request, the bot will ask you to sign there.`,
         }),
       });
+    }
+  }
+
+  if (event.comment?.commit_id && !event.issue && isSignComment(event.comment.body)) {
+    const commenter = event.comment.user as { login: string; id: number; type: string };
+    const { data: pushed } = await api<PushedCommit>(`/commits/${event.comment.commit_id}`);
+    const eligible =
+      !isBot(commenter.login, commenter.type) &&
+      (pushed.author?.id === commenter.id || people.some((p) => p.id === commenter.id));
+    if (eligible && addSignature(file, commenter, event.comment.id, event.comment.created_at, event.repository.id, 0)) {
+      await writeSignatures(
+        file,
+        sha,
+        `@${commenter.login} has signed the CLA on commit ${String(event.comment.commit_id).slice(0, 8)} in ${repo()}`
+      );
+      ({ file, sha } = await readSignatures());
+      await api(`/comments/${event.comment.id}/reactions`, { method: "POST", body: JSON.stringify({ content: "+1" }) });
     }
   }
 
