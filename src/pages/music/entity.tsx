@@ -146,7 +146,12 @@ export function MusicHero({
           src={imageUrl(image)}
           alt=""
           loading="eager"
-          onLoad={(img) => setTint({ image, ...tintAndShade(img) })}
+          onLoad={(img) => {
+            // Chrome can fire load with dimensions for a file it then fails to decode; the tint is optional.
+            try {
+              setTint({ image, ...tintAndShade(img) });
+            } catch {}
+          }}
         />
       ) : null}
       {loadedImageHref ? (
