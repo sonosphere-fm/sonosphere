@@ -355,6 +355,11 @@ export default {
   orbitShare: "Share",
   orbitSave: "Save image",
   orbitMakeWrapped: "More on Make a Wrapped",
+  orbitConsentTitle: "Draw a poster with Make a Wrapped?",
+  orbitConsentBody:
+    "Posters are drawn by Make a Wrapped, a separate service at wrapped.devmatei.com. If you allow it, your username ({name}) and this year's date range are sent there, it reads your public Sonosphere stats, and it can see your IP address and browser details. Sonosphere doesn't control what it does with them. Skip this and nothing is sent.",
+  orbitConsentAllow: "Allow",
+  orbitConsentSkip: "Skip",
   orbitOutro: "That's one full orbit.",
   orbitReplay: "Watch again",
   orbitProfile: "Back to profile",

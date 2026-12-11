@@ -21,7 +21,7 @@ export const orbitReveal = [
 
 const posterImage = "absolute inset-0 size-full object-contain";
 
-export function PosterPanel({ name, year }: { name: string; year: number }) {
+function PosterBody({ name, year }: { name: string; year: number }) {
   const [templates, setTemplates] = useState<Template[] | null>(null);
   const [failed, setFailed] = useState<Record<string, true>>({});
   const [done, setDone] = useState<Record<string, Rendered>>({});
@@ -152,6 +152,47 @@ export function PosterPanel({ name, year }: { name: string; year: number }) {
         >
           {t("user.orbitMakeWrapped")}
         </a>
+      </div>
+    </div>
+  );
+}
+
+export type Consent = "yes" | "no" | null;
+
+export function PosterPanel({
+  name,
+  year,
+  consent,
+  onChoose,
+}: {
+  name: string;
+  year: number;
+  consent: Consent;
+  onChoose: (choice: "yes" | "no") => void;
+}) {
+  if (consent === "yes") return <PosterBody name={name} year={year} />;
+  return (
+    <div
+      className={`o-consent relative z-1 flex h-full flex-col items-start justify-center gap-[3vh] px-[calc(var(--pad-x)+56px)] [@media(max-aspect-ratio:1/1)]:px-(--pad-x) ${orbitReveal}`}
+      role="dialog"
+      aria-labelledby="orbit-consent-title"
+    >
+      <h2
+        id="orbit-consent-title"
+        className="o-big max-w-[18ch] tracking-[-0.025em] [overflow-wrap:break-word] [font:700_min(var(--big),8svh)/0.98_var(--display)]"
+      >
+        {t("user.orbitConsentTitle")}
+      </h2>
+      <p className="o-sub max-w-[52ch] [font:500_var(--sub)/1.35_var(--font)]">
+        {t("user.orbitConsentBody", { name })}
+      </p>
+      <div className="flex flex-wrap gap-[12px]">
+        <button type="button" className={`${orbitButton} ${orbitPrimaryButton}`} onClick={() => onChoose("yes")}>
+          {t("user.orbitConsentAllow")}
+        </button>
+        <button type="button" className={`${orbitButton} bg-transparent`} onClick={() => onChoose("no")}>
+          {t("user.orbitConsentSkip")}
+        </button>
       </div>
     </div>
   );

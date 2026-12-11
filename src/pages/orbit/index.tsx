@@ -10,7 +10,7 @@ import { clock, num, qs, useApi } from "../../lib";
 import { ErrorBox } from "../../ui/base";
 import { Mark } from "../../ui/brand";
 import { NotFound } from "../notfound";
-import { orbitButton, orbitPrimaryButton, orbitReveal, PosterPanel } from "./poster";
+import { type Consent, orbitButton, orbitPrimaryButton, orbitReveal, PosterPanel } from "./poster";
 import {
   Backdrop,
   Binary,
@@ -188,7 +188,14 @@ function Scene({
   );
 }
 
-function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[] {
+function slidesFor(
+  name: string,
+  year: number,
+  o: Orbit,
+  x: OrbitExtras,
+  consent: Consent,
+  onChoose: (choice: "yes" | "no") => void
+): Slide[] {
   const top = o.topArtists[0];
   const list: Slide[] = [
     {
@@ -470,7 +477,12 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
         </Scene>
       ),
     },
-    { id: "poster", theme: "ink", hold: true, body: <PosterPanel name={name} year={year} /> },
+    {
+      id: "poster",
+      theme: "ink",
+      hold: true,
+      body: <PosterPanel name={name} year={year} consent={consent} onChoose={onChoose} />,
+    },
     {
       id: "outro",
       theme: "sun",
@@ -485,7 +497,18 @@ function slidesFor(name: string, year: number, o: Orbit, x: OrbitExtras): Slide[
       ),
     }
   );
-  return list;
+  return consent === "no" ? list.filter((s) => s.id !== "poster") : list;
+}
+
+const CONSENT_KEY = "orbit.wrapped.consent";
+
+function savedConsent(): Consent {
+  try {
+    const v = sessionStorage.getItem(CONSENT_KEY);
+    return v === "yes" || v === "no" ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 function Story({ name, year, o, x }: { name: string; year: number; o: Orbit; x: OrbitExtras }) {
@@ -495,7 +518,14 @@ function Story({ name, year, o, x }: { name: string; year: number; o: Orbit; x: 
   const [held, setHeld] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const press = useRef<{ at: number; timer: number } | null>(null);
-  const slides = useMemo(() => slidesFor(name, year, o, x), [name, year, o, x]);
+  const [consent, setConsent] = useState<Consent>(savedConsent);
+  const choose = useCallback((choice: "yes" | "no") => {
+    try {
+      sessionStorage.setItem(CONSENT_KEY, choice);
+    } catch {}
+    setConsent(choice);
+  }, []);
+  const slides = useMemo(() => slidesFor(name, year, o, x, consent, choose), [name, year, o, x, consent, choose]);
   const last = slides.length - 1;
   const slide = slides[Math.min(index, last)]!;
   const stopped = paused || held || !!slide.hold;
