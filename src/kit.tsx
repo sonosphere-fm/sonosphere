@@ -374,7 +374,7 @@ export function Modal({
           "[&_.astryx-dialog-header-end-content]:me-[-8px]"
         }
       />
-      {children}
+      <div className="min-h-0 overflow-y-auto overscroll-contain -m-1 p-1">{children}</div>
     </Dialog>
   );
 }
