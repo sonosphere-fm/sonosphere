@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { RightIcon } from "../icons";
 import { Button, Input, Select } from "../kit";
@@ -93,10 +93,14 @@ function decisionCopy(r: StaffReport, action: Decision) {
   }
 }
 
-const PILL = "text-[12px] font-semibold text-site-accent-dark";
+const PILL = "text-[12px] font-semibold text-[var(--link)]";
 const REPORT_QUOTE =
-  "mx-0 my-[10px] max-h-[220px] overflow-auto border-s-[3px] border-solid border-[var(--line)] " +
-  "bg-[light-dark(#f6f3ee,#121636)] px-[14px] py-[10px] wrap-anywhere";
+  "m-0 max-h-[220px] overflow-auto border-s-[3px] border-solid border-[var(--line)] " +
+  "py-[2px] ps-[14px] text-[16px] wrap-anywhere";
+const ITEM = "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b border-solid border-[var(--line)] px-3 py-[18px]";
+const BODY = "flex min-w-0 flex-col gap-[10px] [&_p]:m-0";
+const ACTIONS = "flex flex-wrap items-center gap-2";
+const CATALOGUE = new Set(["artist", "album"]);
 const AUTHOR_LINE: Record<string, AdminKey> = {
   user: "admin.authorAccount",
   image: "admin.authorUploaded",
@@ -115,12 +119,9 @@ function Timeline({ id }: { id: number }) {
   return (
     <Async q={q}>
       {({ events }) => (
-        <ol className="small m-0 mt-[6px] list-decimal ps-[24px] wrap-anywhere">
+        <ol className="small m-0 list-none border-s-[3px] border-solid border-[var(--line)] p-0 ps-[14px] wrap-anywhere">
           {events.map((event) => (
-            <li
-              key={event.kind === "audit" ? event.id : event.kind}
-              className="border-t border-solid border-[var(--line)] py-[6px]"
-            >
+            <li key={event.kind === "audit" ? event.id : event.kind} className="py-[4px]">
               <b>{timelineLabel(event)}</b>
               {" · "}
               <time dateTime={new Date(event.at * 1000).toISOString()}>{dateTime(event.at)}</time>
@@ -134,13 +135,16 @@ function Timeline({ id }: { id: number }) {
   );
 }
 
-function ReportTimelineView({ id }: { id: number }) {
+function ReportFooter({ id, children }: { id: number; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <section>
-      <Button kind="btn ghost small" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {t("admin.reportTimeline")}
-      </Button>
+    <>
+      <div className={ACTIONS}>
+        {children}
+        <Button kind="small ms-auto" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {t("admin.reportTimeline")}
+        </Button>
+      </div>
       {open && (
         <Suspense
           fallback={
@@ -152,7 +156,7 @@ function ReportTimelineView({ id }: { id: number }) {
           <Timeline id={id} />
         </Suspense>
       )}
-    </section>
+    </>
   );
 }
 
@@ -265,7 +269,7 @@ export function Reports() {
           return (
             <>
               {can("reports.manage") && open.length > 0 && (
-                <div className="bulk-bar mb-[8px] flex min-h-[36px] flex-wrap items-center gap-[12px] [&_:is(.form-error,.form-ok)]:m-0">
+                <div className="bulk-bar flex min-h-[44px] flex-wrap border-b border-solid border-[var(--line)] px-3 py-[6px] items-center gap-[12px] [&_:is(.form-error,.form-ok)]:m-0">
                   <label className={CHECK}>
                     <Input
                       type="checkbox"
@@ -285,25 +289,24 @@ export function Reports() {
               {d.items.length === 0 && (
                 <Empty>{status === "open" ? t("admin.nothingWaiting") : t("admin.noReportsMatch")}</Empty>
               )}
-              <ul className="m-0 list-none p-0 [&_.row]:mt-[10px] [&_p]:mx-0 [&_p]:my-[6px]">
+              <ul className="m-0 list-none p-0">
                 {d.items.map((r) => {
                   const dm = r.type === "dm" || r.type === "group";
                   const automatic = r.reason === "listening";
-                  const artist = r.type === "artist";
-                  const canRemove = r.exists && r.type !== "user" && !artist && !r.removed;
+                  const catalogue = CATALOGUE.has(r.type);
+                  const canRemove = r.exists && r.type !== "user" && !catalogue && !r.removed;
+                  const when = <span title={dateTime(r.createdAt)}>{ago(r.createdAt)}</span>;
                   const dup = r.exists && r.duplicate?.link && can("catalogue.manage") ? r.duplicate : null;
                   const canMute = r.exists && dm && r.author && !r.authorStaff && !r.authorMuted && !r.authorBanned;
-                  const canSuspend = r.exists && r.author && !r.authorStaff && !r.authorSuspended && !r.authorBanned;
+                  const canSuspend =
+                    r.exists && !catalogue && r.author && !r.authorStaff && !r.authorSuspended && !r.authorBanned;
                   let authorState = null;
                   if (r.authorBanned) authorState = <span className="muted"> {t("admin.bannedParen")}</span>;
                   else if (r.authorSuspended) authorState = <span className="muted"> {t("admin.suspendedParen")}</span>;
                   return (
-                    <li
-                      key={r.id}
-                      className={`border-b border-solid border-[var(--line)] px-3 py-[14px] ${picked.has(r.id) ? PICKED_BG : ""}`}
-                    >
-                      <div className="row gap-2">
-                        {r.status === "open" && (
+                    <li key={r.id} className={`${ITEM} ${picked.has(r.id) ? PICKED_BG : ""}`}>
+                      <div className="pt-[2px]">
+                        {r.status === "open" && can("reports.manage") && (
                           <Input
                             type="checkbox"
                             aria-label={t("admin.selectReport", { id: r.id })}
@@ -311,130 +314,96 @@ export function Reports() {
                             onChange={(e) => togglePick(r.id, e.target.checked)}
                           />
                         )}
-                        <span className={badgeClass}>{reasonLabel(r.reason)}</span>
-                        <span className={TYPE_LABEL}>{typeLabel(r.type)}</span>
-                        <b>{r.where}</b>
-                        {!r.exists && <span className="muted">· {t("admin.noLongerExists")}</span>}
-                        {r.editedSince && <span className="muted">· {t("admin.editedSinceReported")}</span>}
-                        {r.removed && <span className="muted">· {t("admin.removedFromConversation")}</span>}
-                        {r.others > 0 && r.status === "open" && (
-                          <span className={PILL}>{t("admin.moreReports", { count: r.others })}</span>
-                        )}
                       </div>
-                      {r.type === "image" && (
-                        <img
-                          className="mx-0 my-[8px] block max-h-[240px] max-w-[min(240px,100%)] rounded-[6px] object-contain"
-                          src={imageUrl(r.text, "small")}
-                          alt=""
-                          loading="lazy"
-                        />
-                      )}
-                      {r.duplicate && (
-                        <p>
-                          {tx("admin.duplicateOf", {
-                            artist: r.duplicate.link ? (
-                              <Link to={r.duplicate.link}>{r.duplicate.name}</Link>
-                            ) : (
-                              <b>{r.duplicate.name}</b>
-                            ),
-                          })}
-                          {!r.duplicate.link && <span className="muted"> · {t("admin.noLongerExists")}</span>}
-                        </p>
-                      )}
-                      {r.type !== "image" && !artist && (
-                        <blockquote className={`${REPORT_QUOTE} ${dm ? "whitespace-pre-wrap" : "whitespace-pre-line"}`}>
-                          {(automatic ? r.detail : r.text) || <span className="muted">{t("admin.emptyParen")}</span>}
-                        </blockquote>
-                      )}
-                      <p className="small">
-                        {!artist && (
-                          <>
-                            {tx(AUTHOR_LINE[r.type] ?? "admin.authorWritten", {
-                              author: r.author ? (
-                                <Link to={adminUrl(r.author)}>
-                                  <Username name={r.author} />
-                                </Link>
-                              ) : (
-                                t("admin.aDeletedUser")
-                              ),
-                            })}
-                            {authorState}
-                            {r.authorMuted && <span className="muted"> {t("admin.messagingOffParen")}</span>}
-                            {r.authorStaff && <span className="muted"> {t("admin.staffParen")}</span>}
-                            {" · "}
-                          </>
-                        )}
-                        {automatic
-                          ? tx("admin.flaggedAutomatically", {
-                              ago: <span title={dateTime(r.createdAt)}>{ago(r.createdAt)}</span>,
-                            })
-                          : tx("admin.reportedBy", {
-                              reporter: r.reporter ? (
-                                <Link to={adminUrl(r.reporter)}>
-                                  <Username name={r.reporter} />
-                                </Link>
-                              ) : (
-                                t("admin.aDeletedUser")
-                              ),
-                              ago: <span title={dateTime(r.createdAt)}>{ago(r.createdAt)}</span>,
-                            })}
-                        {r.link && (
-                          <>
-                            {" "}
-                            ·{" "}
-                            <Link to={dm ? `${r.link}?report=${r.id}` : r.link}>
-                              {dm ? t("admin.openTranscript") : t("admin.viewInContext")} <RightIcon />
-                            </Link>
-                          </>
-                        )}
-                      </p>
-                      {r.detail && !automatic && (
-                        <p className="small">
-                          {tx("admin.reportersNote", { label: <b>{t("admin.reportersNoteLabel")}</b>, note: r.detail })}
-                        </p>
-                      )}
-                      {automatic && <ListeningInvestigationView id={r.id} />}
-                      {r.status === "open" && can("reports.manage") ? (
-                        <div className="row">
-                          <Button kind="btn ghost small" type="button" onClick={() => decide(r, "dismiss")}>
-                            {t("admin.dismiss")}
-                          </Button>
-                          {dup && (
-                            <>
-                              <Button
-                                kind="btn ghost small"
-                                type="button"
-                                onClick={() => merge(r, dup.name, "duplicate")}
-                              >
-                                {t("admin.mergeInto", { name: dup.name })}
-                              </Button>
-                              <Button
-                                kind="btn ghost small"
-                                type="button"
-                                onClick={() => merge(r, dup.name, "reported")}
-                              >
-                                {t("admin.mergeInto", { name: r.where })}
-                              </Button>
-                            </>
-                          )}
-                          {can("content.manage") && (!dm || can("messages.moderate")) && canRemove && (
-                            <Button kind="btn ghost small" type="button" onClick={() => decide(r, "remove")}>
-                              {dm ? t("admin.removeMessage") : t("admin.removeContent")}
-                            </Button>
-                          )}
-                          {can("messages.moderate") && can("content.manage") && canMute && (
-                            <Button kind="btn ghost small" type="button" onClick={() => decide(r, "mute")}>
-                              {t("admin.removeAndMuteTitle")}
-                            </Button>
-                          )}
-                          {can("users.suspend") && can("content.manage") && canSuspend && (
-                            <Button kind="btn danger small" type="button" onClick={() => decide(r, "suspend")}>
-                              {r.type === "user" ? t("admin.suspendAccount") : t("admin.removeAndSuspendAuthor")}
-                            </Button>
+                      <div className={BODY}>
+                        <div className="flex flex-wrap items-baseline gap-x-[10px] gap-y-1">
+                          <span className={badgeClass}>{reasonLabel(r.reason)}</span>
+                          <span className={TYPE_LABEL}>{typeLabel(r.type)}</span>
+                          <b className="font-site-display text-[18px] wrap-anywhere">{r.where}</b>
+                          {!r.exists && <span className="muted small">{t("admin.noLongerExists")}</span>}
+                          {r.editedSince && <span className="muted small">{t("admin.editedSinceReported")}</span>}
+                          {r.removed && <span className="muted small">{t("admin.removedFromConversation")}</span>}
+                          {r.others > 0 && r.status === "open" && (
+                            <span className={PILL}>{t("admin.moreReports", { count: r.others })}</span>
                           )}
                         </div>
-                      ) : (
-                        r.status === "closed" && (
+                        {r.detail && !automatic && (
+                          <p className="text-[16px] wrap-anywhere">
+                            {tx("admin.reportersNote", {
+                              label: <b>{t("admin.reportersNoteLabel")}</b>,
+                              note: r.detail,
+                            })}
+                          </p>
+                        )}
+                        {r.type === "image" && (
+                          <img
+                            className="block max-h-[240px] max-w-[min(240px,100%)] object-contain"
+                            src={imageUrl(r.text, "small")}
+                            alt=""
+                            loading="lazy"
+                          />
+                        )}
+                        {r.duplicate && (
+                          <p>
+                            {tx("admin.duplicateOf", {
+                              artist: r.duplicate.link ? (
+                                <Link to={r.duplicate.link}>{r.duplicate.name}</Link>
+                              ) : (
+                                <b>{r.duplicate.name}</b>
+                              ),
+                            })}
+                            {!r.duplicate.link && <span className="muted"> · {t("admin.noLongerExists")}</span>}
+                          </p>
+                        )}
+                        {r.type === "album" && r.text && <p className="muted">{r.text}</p>}
+                        {r.type !== "image" && !catalogue && (
+                          <blockquote
+                            className={`${REPORT_QUOTE} ${dm ? "whitespace-pre-wrap" : "whitespace-pre-line"}`}
+                          >
+                            {(automatic ? r.detail : r.text) || <span className="muted">{t("admin.emptyParen")}</span>}
+                          </blockquote>
+                        )}
+                        <p className="muted small">
+                          {!catalogue && (
+                            <>
+                              {tx(AUTHOR_LINE[r.type] ?? "admin.authorWritten", {
+                                author: r.author ? (
+                                  <Link to={adminUrl(r.author)}>
+                                    <Username name={r.author} />
+                                  </Link>
+                                ) : (
+                                  t("admin.aDeletedUser")
+                                ),
+                              })}
+                              {authorState}
+                              {r.authorMuted && <span> {t("admin.messagingOffParen")}</span>}
+                              {r.authorStaff && <span> {t("admin.staffParen")}</span>}
+                              {" · "}
+                            </>
+                          )}
+                          {automatic
+                            ? tx("admin.flaggedAutomatically", { ago: when })
+                            : tx("admin.reportedBy", {
+                                reporter: r.reporter ? (
+                                  <Link to={adminUrl(r.reporter)}>
+                                    <Username name={r.reporter} />
+                                  </Link>
+                                ) : (
+                                  t("admin.aDeletedUser")
+                                ),
+                                ago: when,
+                              })}
+                          {r.link && (
+                            <>
+                              {" · "}
+                              <Link className="whitespace-nowrap" to={dm ? `${r.link}?report=${r.id}` : r.link}>
+                                {dm ? t("admin.openTranscript") : t("admin.viewInContext")} <RightIcon />
+                              </Link>
+                            </>
+                          )}
+                        </p>
+                        {automatic && <ListeningInvestigationView id={r.id} />}
+                        {r.status === "closed" && (
                           <p className="muted small">
                             {t("admin.resolvedByOutcome", {
                               ago: ago(r.resolvedAt ?? 0),
@@ -443,9 +412,50 @@ export function Reports() {
                             })}
                             {r.note && <span className={NOTE}>“{r.note}”</span>}
                           </p>
-                        )
-                      )}
-                      <ReportTimelineView id={r.id} />
+                        )}
+                        <ReportFooter id={r.id}>
+                          {r.status === "open" && can("reports.manage") && (
+                            <>
+                              <Button kind="btn ghost small" type="button" onClick={() => decide(r, "dismiss")}>
+                                {t("admin.dismiss")}
+                              </Button>
+                              {dup && (
+                                <>
+                                  <Button
+                                    kind="btn ghost small"
+                                    type="button"
+                                    onClick={() => merge(r, dup.name, "duplicate")}
+                                  >
+                                    {t("admin.mergeInto", { name: dup.name })}
+                                  </Button>
+                                  <Button
+                                    kind="btn ghost small"
+                                    type="button"
+                                    onClick={() => merge(r, dup.name, "reported")}
+                                  >
+                                    {t("admin.mergeInto", { name: r.where })}
+                                  </Button>
+                                </>
+                              )}
+                              {can("content.manage") && (!dm || can("messages.moderate")) && canRemove && (
+                                <Button kind="btn ghost small" type="button" onClick={() => decide(r, "remove")}>
+                                  {dm ? t("admin.removeMessage") : t("admin.removeContent")}
+                                </Button>
+                              )}
+                              {can("messages.moderate") && can("content.manage") && canMute && (
+                                <Button kind="btn ghost small" type="button" onClick={() => decide(r, "mute")}>
+                                  {t("admin.removeAndMuteTitle")}
+                                </Button>
+                              )}
+                              {can("users.suspend") && can("content.manage") && canSuspend && (
+                                <Button kind="btn danger small" type="button" onClick={() => decide(r, "suspend")}>
+                                  {r.type === "user" ? t("admin.suspendAccount") : t("admin.removeAndSuspendAuthor")}
+                                </Button>
+                              )}
+                            </>
+                          )}
+                        </ReportFooter>
+                      </div>
                     </li>
                   );
                 })}

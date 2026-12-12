@@ -169,6 +169,7 @@ export default {
   typeDm: "Direct message",
   typeGroup: "Group message",
   typeArtist: "Artist",
+  typeAlbum: "Album",
   roleUser: "User",
   roleModerator: "Moderator",
   roleAdmin: "Admin",

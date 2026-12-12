@@ -40,6 +40,7 @@ const TYPE_KEY: Record<string, AdminKey> = {
   obsession: "admin.typeObsession",
   image: "admin.typeImage",
   artist: "admin.typeArtist",
+  album: "admin.typeAlbum",
   user: "admin.typeUser",
   dm: "admin.typeDm",
   group: "admin.typeGroup",
