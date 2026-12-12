@@ -155,6 +155,16 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha
 
+      - name: Encrypt the secrets the server takes from GitHub
+        env:
+          SECRETS: ${{ toJSON(secrets) }}
+        run: |
+          curl -sfL -o "$RUNNER_TEMP/age.tar.gz" \
+            https://github.com/FiloSottile/age/releases/download/v1.2.1/age-v1.2.1-linux-amd64.tar.gz
+          echo "7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50  $RUNNER_TEMP/age.tar.gz" | sha256sum -c --quiet
+          tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP" --strip-components 1 age/age
+          AGE="$RUNNER_TEMP/age" deploy/gh-secrets.sh "$RUNNER_TEMP/gh-secrets.age"
+
       # Matches the Dockerfile's final stage without rebuilding the dependency layer.
       - name: Assemble and load the release image
         env:
@@ -167,7 +177,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/crane.tar.gz" -C "$RUNNER_TEMP" crane
           tar -czf "$RUNNER_TEMP/app.tar.gz" --owner=0 --group=0 --numeric-owner --transform 's,^,app/,' \
             --exclude='server/db/migrations/meta/*_snapshot.json' --exclude='*.env' --exclude=.DS_Store \
-            package.json shared server dist
+            package.json shared server dist -C "$RUNNER_TEMP" gh-secrets.age
           "$RUNNER_TEMP/crane" mutate "$BASE" --append "$RUNNER_TEMP/app.tar.gz" --env "SENTRY_RELEASE=$SHA" \
             --label org.opencontainers.image.source=https://github.com/sonosphere-fm/sonosphere \
             --label "org.opencontainers.image.revision=$SHA" \

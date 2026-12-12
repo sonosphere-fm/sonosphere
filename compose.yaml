@@ -46,7 +46,11 @@ services:
     image: sonosphere:live
     restart: unless-stopped
     network_mode: host
-    env_file: /opt/spin/spin.env
+    # The deployer decrypts the release's GitHub secrets (deploy/gh-secrets); spin.env comes last, so it wins.
+    env_file:
+      - path: /opt/spin/state/gh-secrets.env
+        required: false
+      - /opt/spin/spin.env
     environment:
       READINESS_SOCKET: /tmp/sonosphere-ready.sock
       DB_POOL: "4"

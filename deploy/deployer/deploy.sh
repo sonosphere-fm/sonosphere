@@ -1,7 +1,8 @@
 #!/bin/sh
 # Polls GitHub's main every 10 seconds (every second while waiting for an image) and deploys a new commit once CI has published
 # its image to GHCR. The checkout only supplies compose.yaml and deploy/. Fetches with /opt/spin/github.token
-# (read-only). Posts progress to the Discord webhook in /opt/spin/discord.webhook if there is one. Purges Cloudflare
+# (read-only). Secrets listed in deploy/gh-secrets come encrypted in the image (see gh_secrets). Posts progress to the
+# Discord webhook in /opt/spin/discord.webhook if there is one. Purges Cloudflare
 # after a release when /opt/spin/cloudflare.zone and /opt/spin/cloudflare.token are present.
 # Also deploys the Discord bot when its main changes, once its settings are in /opt/spin/bot.env.
 # Upgrade this deployer before the first app release that requires restored-database preflight.
@@ -145,6 +146,15 @@ purge_cloudflare() {
     --data '{"purge_everything":true}' | jq -e '.success == true' > /dev/null
 }
 
+# Decrypts the secrets the release carries from GitHub with the key in /opt/spin/gh-secrets.key. Images from before
+# deploy/gh-secrets carry none and leave the last ones in place.
+gh_secrets() {
+  [ -s $A/gh-secrets.key ] || return 0
+  docker run --rm --network none --entrypoint cat "sonosphere:$1" /app/gh-secrets.age > /tmp/gh-secrets.age 2>/dev/null || return 0
+  (umask 077 && age -d -i $A/gh-secrets.key -o $STATE/gh-secrets.env.new /tmp/gh-secrets.age) &&
+    mv $STATE/gh-secrets.env.new $STATE/gh-secrets.env
+}
+
 # Without a provable migration-free diff from the live commit, take the backup and run preflight.
 migrates() {
   live=$(cat $A/deployed 2>/dev/null)
@@ -204,6 +214,7 @@ ship() {
     cat /tmp/infra.log
     return 1
   fi
+  timed "GitHub secrets" gh_secrets "$1" || return 1
   previous=$(docker image inspect -f '{{.Id}}' sonosphere:live 2>/dev/null || true)
   docker tag "sonosphere:$1" sonosphere:live || return $?
   if { [ -n "$migrating" ] && ! timed "Migrations" apply_migrations; } ||

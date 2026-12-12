@@ -1,5 +1,5 @@
 FROM docker:26-cli
-RUN apk add --no-cache git curl jq
+RUN apk add --no-cache git curl jq age
 COPY deploy.sh release-paths.sh /
 ARG DEPLOYER_REVISION
 ENV DEPLOYER_REVISION=$DEPLOYER_REVISION
