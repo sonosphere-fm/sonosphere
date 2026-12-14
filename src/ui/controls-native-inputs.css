@@ -8,7 +8,7 @@
   input[type="checkbox"] {
     @apply accent-site-accent;
   }
-  input[type="checkbox"]:not(:has(~ span .astryx-checkbox-indicator)) {
+  input[type="checkbox"]:not(.astryx-checkbox-input *):not(:has(~ span .astryx-checkbox-indicator)) {
     @apply w-[16px];
     @apply h-[16px];
   }

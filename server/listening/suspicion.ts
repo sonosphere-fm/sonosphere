@@ -34,14 +34,15 @@ function targetOf(plays: Play[]): Target | null {
   return null;
 }
 
-async function describe({ kind, id }: Target): Promise<string> {
+// Runs on the scoring transaction: a second pool connection per scorer deadlocks the pool under load.
+async function describe(tx: Tx, { kind, id }: Target): Promise<string> {
   if (kind === "artist") {
-    const a = await first(db.select({ name: artists.name }).from(artists).where(eq(artists.id, id)));
+    const a = await first(tx.select({ name: artists.name }).from(artists).where(eq(artists.id, id)));
     return `the artist ${a?.name ?? id}`;
   }
   const table = kind === "track" ? tracks : albums;
   const row = await first(
-    db
+    tx
       .select({ title: table.title, artist: artists.name })
       .from(table)
       .innerJoin(artists, eq(artists.id, table.artistId))
@@ -92,13 +93,14 @@ async function weigh(tx: Tx, userId: number, added: { id: number; playedAt: numb
     Math.min(...at),
     Math.max(...at),
     added.map((a) => a.id),
-    addedPlayRanges(added)
+    addedPlayRanges(added),
+    tx
   );
   const plays = pairs.map((p) => p.current);
   if (!plays.length) return;
   const found = targetOf(plays);
   const points = plays.length * (found ? TARGETED[found.kind] : 1);
-  const description = found ? await describe(found) : null;
+  const description = found ? await describe(tx, found) : null;
   const forUser = eq(listeningSuspicion.userId, userId);
   await tx.insert(listeningSuspicion).values({ userId, updatedAt: now() }).onConflictDoNothing();
   const row = tx.select().from(listeningSuspicion).where(forUser);

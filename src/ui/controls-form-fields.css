@@ -15,11 +15,11 @@
   .form > label.check {
     @apply gap-[12px];
   }
-  .check input:not(:has(~ span .astryx-checkbox-indicator)) {
+  .check input:not(.astryx-checkbox-input *):not(:has(~ span .astryx-checkbox-indicator)) {
     @apply w-[16px]!;
     @apply mt-[3px] flex-none;
   }
-  .check input[type="checkbox"]:not(:has(~ span .astryx-checkbox-indicator)) {
+  .check input[type="checkbox"]:not(.astryx-checkbox-input *):not(:has(~ span .astryx-checkbox-indicator)) {
     @apply h-[16px]! min-h-[0]! p-[0]!;
   }
   /* Focused inputs make stacking layers; lift the field above later siblings. */

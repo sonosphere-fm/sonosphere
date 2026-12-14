@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { db } from "../db/client";
+import { db, type Tx } from "../db/client";
 import { albums, artists, scrobbles, tracks } from "../db/schema";
 import type { ListeningPair } from "../../shared/listening-evidence";
 
@@ -22,14 +22,15 @@ export async function listeningPairs(
   from: number,
   to: number,
   ids?: number[],
-  ranges: [number, number][] = [[from - NEIGHBOUR_MARGIN, to + NEIGHBOUR_MARGIN]]
+  ranges: [number, number][] = [[from - NEIGHBOUR_MARGIN, to + NEIGHBOUR_MARGIN]],
+  run: Tx | typeof db = db
 ): Promise<ListeningPair[]> {
   if (!ranges.length) return [];
   const windows = sql.join(
     ranges.map(([start, end]) => sql`(${start}::bigint, ${end}::bigint)`),
     sql`, `
   );
-  return db.execute<ListeningPair>(sql`
+  return run.execute<ListeningPair>(sql`
     WITH plays AS (
       SELECT windows.start_at AS window_start, ${scrobbles.id} AS id, ${scrobbles.playedAt} AS at,
         ${scrobbles.trackId} AS track, ${scrobbles.source} AS source, ${tracks.duration} AS duration,
