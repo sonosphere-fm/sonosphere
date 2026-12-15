@@ -146,6 +146,13 @@ export default {
   imageOf: "Image {position} of {total}",
   currentImageOf: "Image {position} of {total}, current image",
   uploadedBy: "Uploaded by {name}",
+  imageCredit: "Credit: {credit}",
+  addImageCredit: "Add credit",
+  editImageCredit: "Edit credit",
+  imageCreditTitle: "Image credit",
+  imageCreditHint:
+    "Name who made this picture and its license, as the source asks. For example: By Jane Doe, own work, CC BY-SA 4.0. Leave it empty to remove the credit.",
+  imageCreditLabel: "Credit",
   removeImage: "Remove image",
   removeImageTitle: "Remove this image?",
   removeImageBody: "Remove this image from {name}? This cannot be undone.",

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { createPortal, preload } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -8,11 +8,17 @@ import { Async, Empty, Section, sectionHeadClass, sectionHeadingClass, useAction
 import { ImageWithFallback } from "../../ui/image";
 import { Loading } from "../../ui/loading";
 import { ReportButton, Shoutbox } from "../../ui/shoutbox";
-import { useConfirm } from "../../kit";
+import { Button, Modal, Textarea, useConfirm } from "../../kit";
 import { StarIcon } from "../../icons";
 import { ThumbsUpIcon, ThumbsDownIcon, DeleteIcon, ChevLeftIcon, ChevronIcon } from "../../icons";
 import { UploadImage } from "./shared";
-import { IMAGE_EDGES, type GalleryImage, type GalleryList, type GalleryVote } from "../../../shared/images";
+import {
+  IMAGE_CREDIT_MAX,
+  IMAGE_EDGES,
+  type GalleryImage,
+  type GalleryList,
+  type GalleryVote,
+} from "../../../shared/images";
 
 type Kind = "artist" | "album";
 type Props = { type: Kind; id: number; name: string; base: string };
@@ -397,6 +403,7 @@ function GalleryPhoto({
   const { me, act, canRemove, vote, favorite, remove, dialog } = useGalleryActions(item, name, onApply, () =>
     navigate(`${base}/+images`)
   );
+  const [crediting, setCrediting] = useState(false);
   const at = items.findIndex((it) => it.id === item.id);
   const prev = at > 0 ? items[at - 1] : null;
   const next = at >= 0 && at < items.length - 1 ? items[at + 1] : null;
@@ -475,6 +482,20 @@ function GalleryPhoto({
           )}
         </div>
       </div>
+      {(item.credit || canRemove) && (
+        <p className="photo-credit flex items-baseline gap-[4px_12px] flex-wrap m-[10px_0_0] text-site-muted text-[14px] [overflow-wrap:anywhere]">
+          {item.credit && <span>{t("music.imageCredit", { credit: item.credit })}</span>}
+          {canRemove && (
+            <button
+              type="button"
+              className="photo-credit-edit [border:0] [background:none] p-[0] text-site-link [&:hover]:underline"
+              onClick={() => setCrediting(true)}
+            >
+              {item.credit ? t("music.editImageCredit") : t("music.addImageCredit")}
+            </button>
+          )}
+        </p>
+      )}
       {me && <PersonalVote value={item.mine} />}
       {act.note}
       {items.length > 1 && (
@@ -497,6 +518,49 @@ function GalleryPhoto({
         <Shoutbox key={item.id} type="image" id={item.id} limit={10} word="comment" />
       </Section>
       {createPortal(dialog, document.body)}
+      {crediting &&
+        createPortal(<CreditDialog item={item} onApply={onApply} close={() => setCrediting(false)} />, document.body)}
     </section>
+  );
+}
+
+function CreditDialog({
+  item,
+  onApply,
+  close,
+}: {
+  item: GalleryImage;
+  onApply: (list: GalleryList) => void;
+  close: () => void;
+}) {
+  const [credit, setCredit] = useState(item.credit ?? "");
+  const act = useAction();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    act.run(async () => {
+      onApply(await api<GalleryList>(`/gallery/${item.id}`, { method: "PATCH", body: { credit } }));
+      close();
+    });
+  };
+  return (
+    <Modal title={t("music.imageCreditTitle")} onClose={close}>
+      <form className="form" onSubmit={submit}>
+        <p>{t("music.imageCreditHint")}</p>
+        <label>
+          {t("music.imageCreditLabel")}
+          <Textarea
+            autoFocus
+            maxLength={IMAGE_CREDIT_MAX}
+            rows={3}
+            value={credit}
+            onChange={(event) => setCredit(event.target.value)}
+          />
+        </label>
+        {act.note}
+        <Button kind="btn" loading={act.busy}>
+          {t("music.save")}
+        </Button>
+      </form>
+    </Modal>
   );
 }

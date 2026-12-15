@@ -61,6 +61,7 @@ const data: GalleryList = {
       uploader: "edi",
       uploaderId: 7,
       createdAt: 1700000000,
+      credit: "By Jane Doe, CC BY-SA 4.0",
     },
     {
       id: 2,
@@ -76,6 +77,7 @@ const data: GalleryList = {
       uploader: null,
       uploaderId: null,
       createdAt: 1700000000,
+      credit: null,
     },
   ],
 };
@@ -166,6 +168,20 @@ test("the photo view numbers the image and links to its neighbours", () => {
   expect($(".photo-thumbs a[aria-current='page']").attr("href")).toBe(`/music/Slowdive/Souvlaki/+images/${second}`);
   expect($(".section h2").last().text()).toBe("Wall");
   expect($(".photo-votes .gallery-vote").length).toBe(2);
+});
+
+test("the photo view shows the credit and lets only its uploader or staff edit it", () => {
+  const guest = render(`/music/Slowdive/Souvlaki/+images/${first}`);
+  expect(guest(".photo-credit").text()).toBe("Credit: By Jane Doe, CC BY-SA 4.0");
+  expect(guest(".photo-credit-edit").length).toBe(0);
+  expect(render(`/music/Slowdive/Souvlaki/+images/${second}`)(".photo-credit").length).toBe(0);
+
+  me = { id: 7, username: "edi", role: "user" } as Me;
+  expect(render(`/music/Slowdive/Souvlaki/+images/${first}`)(".photo-credit-edit").text()).toBe("Edit credit");
+  expect(render(`/music/Slowdive/Souvlaki/+images/${second}`)(".photo-credit-edit").length).toBe(0);
+
+  me = { id: 9, username: "mod", role: "moderator" } as Me;
+  expect(render(`/music/Slowdive/Souvlaki/+images/${second}`)(".photo-credit-edit").text()).toBe("Add credit");
 });
 
 test("a photo that is no longer in the gallery falls back to the list", () => {

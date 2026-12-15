@@ -109,6 +109,7 @@ export async function list(
       score: catalogueImages.score,
       up: catalogueImages.up,
       down: catalogueImages.down,
+      credit: catalogueImages.credit,
     })
     .from(catalogueImages)
     .innerJoin(images, eq(images.id, catalogueImages.imageId))
@@ -345,6 +346,43 @@ export async function remove(
       });
     }
     return { kind, itemId: entry.itemId, main };
+  });
+}
+
+/** Who made the picture and under what terms, as its uploader states it. */
+export async function credit(
+  viewer: Viewer,
+  actor: Viewer,
+  entryId: number,
+  text: string | null
+): Promise<{ kind: GalleryKind; itemId: number; main: string | null }> {
+  return transact(async (tx) => {
+    const [entry] = await tx
+      .select({
+        itemType: catalogueImages.itemType,
+        itemId: catalogueImages.itemId,
+        uploaderId: catalogueImages.uploaderId,
+        credit: catalogueImages.credit,
+      })
+      .from(catalogueImages)
+      .where(eq(catalogueImages.id, entryId))
+      .limit(1);
+    if (!entry || (entry.itemType !== "artist" && entry.itemType !== "album")) missing("imageNotFound");
+    const own = entry.uploaderId === viewer.id;
+    if (!own && !allows(viewer, "content.manage")) fail(403, "notYourImageCredit");
+    const kind: GalleryKind = entry.itemType === "artist" ? "artist" : "album";
+    const locked = (await lockItem(tx, kind, entry.itemId)) ?? missing("itemNotFound");
+    await tx.update(catalogueImages).set({ credit: text }).where(eq(catalogueImages.id, entryId));
+    if (!own) {
+      await auditTx(tx, actor, {
+        action: "image.credit",
+        targetType: kind,
+        targetId: entry.itemId,
+        label: `Image for ${locked.name}`,
+        data: { entryId, uploaderId: entry.uploaderId, from: entry.credit, to: text },
+      });
+    }
+    return { kind, itemId: entry.itemId, main: locked.imageId };
   });
 }
 

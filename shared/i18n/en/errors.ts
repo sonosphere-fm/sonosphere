@@ -232,6 +232,8 @@ export default {
   galleryFull: "This artist or album already has the most pictures it can keep.",
   invalidVote: "Invalid vote",
   notYourImage: "You can only remove pictures you uploaded",
+  notYourImageCredit: "You can only credit pictures you uploaded",
+  invalidImageCredit: "Give the credit as text",
   tooManyVotes: "Too many votes. Wait a while and try again.",
   typeMustUserBanner: "type must be user or banner",
   givePostTitle: "Give the post a title",

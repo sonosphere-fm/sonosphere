@@ -1,0 +1,1 @@
+ALTER TABLE "catalogue_images" ADD COLUMN "credit" text;

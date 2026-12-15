@@ -3,6 +3,7 @@ import { contentEtag, notModified, revalidate } from "../etag";
 import { adminOnly, confirmed, need, poster } from "../guards";
 import { bad, fail, ipOf, limit, limitWindows, missing, readCapped, Router, type Ctx } from "../http";
 import { requestLocale } from "../i18n";
+import { clean } from "../util";
 
 import { exclusive, getJson, hits, publish, setJson } from "../kv";
 import { store } from "../storage";
@@ -13,7 +14,7 @@ import { fetchRemote, REMOTE_TIMEOUT_MS, sized, type Picture } from "./remote";
 import * as gallery from "./gallery";
 import * as repo from "./repo";
 import type { Ok } from "../../shared/auth";
-import type { GalleryList, ImageSaved } from "../../shared/images";
+import { IMAGE_CREDIT_MAX, type GalleryList, type ImageSaved } from "../../shared/images";
 import { contributionLimit, CONTRIBUTION_LIMITS } from "../../shared/access";
 
 export const router = new Router();
@@ -324,6 +325,16 @@ router.post<GalleryList>("/api/gallery/favorite", async (c) => {
   const result = await gallery.favoriteImage(user.id, entryId, favorite);
   await publish("presence", JSON.stringify({ userId: user.id })).catch(() => {});
   return gallery.list(result.kind, result.itemId, result.main, user.id);
+});
+
+router.patch<GalleryList>("/api/gallery/:id", async (c) => {
+  const u = confirmed(poster(c));
+  await limit(`gallery-credit:${u.id}`, 120, 3600, "tooManyRequests");
+  const entryId = Number(c.params[0]);
+  if (!Number.isSafeInteger(entryId) || entryId <= 0) missing("imageNotFound");
+  if (typeof c.body.credit !== "string") bad("invalidImageCredit");
+  const r = await gallery.credit(u, c.actor ?? u, entryId, clean(c.body.credit, IMAGE_CREDIT_MAX) || null);
+  return gallery.list(r.kind, r.itemId, r.main, u.id);
 });
 
 router.delete<GalleryList>("/api/gallery/:id", async (c) => {

@@ -24,7 +24,7 @@ const state = {
 
 const tx = drizzle(async (query, params) => {
   state.queries.push({ sql: query, params });
-  if (query.startsWith('update "artists"') || query.startsWith('update "albums"')) {
+  if (/^update "(artists|albums|catalogue_images)"/.test(query)) {
     state.updates.push({ sql: query, params });
     return { rows: [] };
   }
@@ -109,9 +109,9 @@ beforeEach(reset);
 
 test("lists an item's pictures with the viewer's vote and the current main", async () => {
   state.listRows = [
-    [1, "image-a", 300, 300, true, -1, true, false, 7, "edi", 100, 5, 6, 1],
-    [2, "image-b", 640, 480, false, 0, false, true, null, null, 90, 4, 0, 4],
-    [3, "image-c", null, null, false, 1, false, false, 8, "other", 80, 0, 0, 0],
+    [1, "image-a", 300, 300, true, -1, true, false, 7, "edi", 100, 5, 6, 1, "By Jane Doe, CC BY-SA 4.0"],
+    [2, "image-b", 640, 480, false, 0, false, true, null, null, 90, 4, 0, 4, null],
+    [3, "image-c", null, null, false, 1, false, false, 8, "other", 80, 0, 0, 0, null],
   ];
 
   const result = await gallery.list("artist", 3, "image-a", 7);
@@ -134,6 +134,7 @@ test("lists an item's pictures with the viewer's vote and the current main", asy
         score: 5,
         up: 6,
         down: 1,
+        credit: "By Jane Doe, CC BY-SA 4.0",
       },
       {
         id: 2,
@@ -150,6 +151,7 @@ test("lists an item's pictures with the viewer's vote and the current main", asy
         score: 4,
         up: 0,
         down: 4,
+        credit: null,
       },
       {
         id: 3,
@@ -166,6 +168,7 @@ test("lists an item's pictures with the viewer's vote and the current main", asy
         score: 0,
         up: 0,
         down: 0,
+        credit: null,
       },
     ],
   });
@@ -176,7 +179,7 @@ test("lists an item's pictures with the viewer's vote and the current main", asy
 });
 
 test("anonymous lists are cached per item, main picture and kind", async () => {
-  state.listRows = [[1, "image-a", 300, 300, true, 0, true, false, 7, "edi", 100, 5, 6, 1]];
+  state.listRows = [[1, "image-a", 300, 300, true, 0, true, false, 7, "edi", 100, 5, 6, 1, null]];
 
   await gallery.list("album", 101, "image-a", null);
   await gallery.list("album", 101, "image-a", null);
@@ -385,6 +388,45 @@ test("removing a missing picture fails", async () => {
     status: 404,
     key: "imageNotFound",
   });
+});
+
+test("an uploader credits their own picture without an audit entry", async () => {
+  state.catalogRows = [[["artist", 3, 7, null]]];
+  state.lockRows = [[["image-a", "Artist"]]];
+
+  const result = await gallery.credit(viewer(7), viewer(7), 9, "By Jane Doe, CC BY-SA 4.0");
+
+  expect(result).toEqual({ kind: "artist", itemId: 3, main: "image-a" });
+  expect(state.updates[0]!.sql).toContain('update "catalogue_images" set "credit"');
+  expect(state.updates[0]!.params).toEqual(["By Jane Doe, CC BY-SA 4.0", 9]);
+  expect(state.audits).toEqual([]);
+});
+
+test("staff can change someone else's credit and the change is audited", async () => {
+  const admin = { ...viewer(1, "admin"), isAdmin: true } as Viewer;
+  state.catalogRows = [[["album", 4, 7, "Old credit"]]];
+  state.lockRows = [[["image-a", "Album"]]];
+
+  await gallery.credit(admin, admin, 9, null);
+
+  expect(state.updates[0]!.params).toEqual([null, 9]);
+  expect(state.audits[0]![2]).toMatchObject({
+    action: "image.credit",
+    targetType: "album",
+    targetId: 4,
+    label: "Image for Album",
+    data: { entryId: 9, uploaderId: 7, from: "Old credit", to: null },
+  });
+});
+
+test("a member cannot credit someone else's picture", async () => {
+  state.catalogRows = [[["artist", 3, 7, null]]];
+
+  await expect(gallery.credit(viewer(8), viewer(8), 9, "Mine")).rejects.toMatchObject({
+    status: 403,
+    key: "notYourImageCredit",
+  });
+  expect(state.updates).toEqual([]);
 });
 
 test("moves fold duplicate entries into the surviving target", async () => {

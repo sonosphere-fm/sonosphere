@@ -2,6 +2,8 @@ export type ImageSaved = { image: string };
 
 export const IMAGE_EDGES = { small: 300, large: 1200 } as const;
 
+export const IMAGE_CREDIT_MAX = 300;
+
 export type GalleryKind = "artist" | "album";
 export type GalleryVote = -1 | 0 | 1;
 
@@ -20,6 +22,7 @@ export type GalleryImage = {
   uploader: string | null;
   uploaderId: number | null;
   createdAt: number;
+  credit: string | null;
 };
 
 export type GalleryList = { items: GalleryImage[]; main: string | null };

@@ -498,6 +498,7 @@ export const catalogueImages = pgTable(
       .references(() => images.id, { onDelete: "cascade" }),
     uploaderId: integer("uploader_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: integer("created_at").notNull(),
+    credit: text(),
     score: integer().notNull().default(0),
     up: integer().notNull().default(0),
     down: integer().notNull().default(0),

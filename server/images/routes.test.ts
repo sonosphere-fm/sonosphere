@@ -62,6 +62,7 @@ const state = {
   galleryAdded: [] as unknown[],
   galleryVotes: [] as unknown[],
   galleryRemoved: [] as unknown[],
+  galleryCredited: [] as unknown[],
   galleryListCalls: [] as unknown[],
 };
 
@@ -172,6 +173,10 @@ mock.module("./gallery", () => ({
   },
   remove: async (...args: unknown[]) => {
     state.galleryRemoved.push(args);
+    return { kind: "artist", itemId: 3, main: "image-a" };
+  },
+  credit: async (...args: unknown[]) => {
+    state.galleryCredited.push(args);
     return { kind: "artist", itemId: 3, main: "image-a" };
   },
 }));
@@ -296,6 +301,7 @@ beforeEach(() => {
   state.galleryAdded = [];
   state.galleryVotes = [];
   state.galleryRemoved = [];
+  state.galleryCredited = [];
   state.galleryListCalls = [];
 });
 
@@ -688,6 +694,30 @@ test("deleting a gallery entry checks the id and returns the updated list", asyn
   expect(response.status).toBe(200);
   expect(state.galleryRemoved).toEqual([[member, member, 9]]);
   expect(state.galleryListCalls).toEqual([["artist", 3, "image-a", 7]]);
+});
+
+test("crediting a gallery entry cleans the text and returns the updated list", async () => {
+  expect((await request("/api/gallery/not-a-number", "PATCH", { credit: "x" })).status).toBe(404);
+  expect((await request("/api/gallery/9", "PATCH", { credit: 5 })).status).toBe(400);
+  expect(state.galleryCredited).toEqual([]);
+
+  const long = `  By Jane\n Doe ${"x".repeat(400)}`;
+  expect((await request("/api/gallery/9", "PATCH", { credit: long })).status).toBe(200);
+  expect((await request("/api/gallery/9", "PATCH", { credit: "   " })).status).toBe(200);
+  expect(state.galleryCredited).toEqual([
+    [member, member, 9, `By Jane Doe ${"x".repeat(288)}`],
+    [member, member, 9, null],
+  ]);
+  expect(state.galleryListCalls).toEqual([
+    ["artist", 3, "image-a", 7],
+    ["artist", 3, "image-a", 7],
+  ]);
+});
+
+test("crediting a gallery entry requires a signed-in member", async () => {
+  state.user = null;
+  expect((await request("/api/gallery/9", "PATCH", { credit: "x" })).status).toBe(401);
+  expect(state.galleryCredited).toEqual([]);
 });
 
 test("deleting a gallery entry requires a signed-in member", async () => {
