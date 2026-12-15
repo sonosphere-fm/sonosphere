@@ -55,7 +55,7 @@ mock.module("../../lib", () => ({
   invalidateAll: () => {},
 }));
 
-const { DetailsDialog, MergeDialog, RenameDialog, TracklistDialog } = await import("./dialogs");
+const { DetailsDialog, MergeDialog, NamesakeDialog, RenameDialog, TracklistDialog } = await import("./dialogs");
 
 const item = { id: 10, name: "Souvlaki", artist: "Slowdive" };
 
@@ -74,6 +74,18 @@ test("rename dialog starts from the current name and blocks an unchanged save", 
       .attr("aria-disabled")
   ).toBe("true");
   expect($("button").filter((_, b) => $(b).text() === "Cancel").length).toBe(1);
+});
+
+test("same-name dialog asks for the other artist and waits for an ID", () => {
+  const $ = render(<NamesakeDialog kind="album" item={item} close={() => {}} done={() => {}} />);
+  expect($.text()).toContain("Move to another artist of the same name");
+  expect($.text()).toContain("Souvlaki by Slowdive");
+  expect($("input").length).toBe(2);
+  expect(
+    $("button")
+      .filter((_, b) => $(b).text() === "Move")
+      .attr("aria-disabled")
+  ).toBe("true");
 });
 
 test("details dialog edits album metadata", () => {

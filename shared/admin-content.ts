@@ -76,6 +76,7 @@ export type DuplicateArtist = { id: number; name: string; scrobbles: number; tra
 export type DuplicateArtistSearch = { items: DuplicateArtist[] };
 export type CatalogueDuplicates = { groups: DuplicateArtist[][] };
 export type CatalogueMerged = { ok: true; merged?: number; moved?: number };
+export type NamesakeMoved = { ok: true; id: number; name: string; tracks: number };
 export type OrphanItem = { id: number; name: string; artist: string | null; createdAt: number; basePlaycount: number };
 export type OrphanList = { items: OrphanItem[]; total: number };
 export type OrphansDeleted = { deleted: number; skipped: number };

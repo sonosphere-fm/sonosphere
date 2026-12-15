@@ -15,6 +15,8 @@ const state = {
   calls: [] as unknown[][],
   audits: [] as unknown[][],
   pairs: sql`pair`,
+  namesake: 9,
+  movedTracks: [5] as number[],
 };
 
 const tx = drizzle(async (query, params) => {
@@ -52,6 +54,17 @@ mock.module("../catalog/repo", () => ({
   getOrCreateTracksTx: async (...args: unknown[]) => {
     state.calls.push(["getOrCreateTracks", ...args]);
     return [2];
+  },
+  getOrCreateArtistTx: async (_tx: unknown, ...args: unknown[]) => {
+    state.calls.push(["getOrCreateArtist", ...args]);
+    return state.namesake;
+  },
+  withArtistEvidence: <T>(run: (evidence: unknown) => Promise<T>) => run({ credits: new Map(), comments: new Map() }),
+}));
+mock.module("../catalog/split", () => ({
+  moveTracksTx: async (_tx: unknown, ...args: unknown[]) => {
+    state.calls.push(["moveTracks", ...args]);
+    return { tracks: state.movedTracks, albums: [] };
   },
 }));
 mock.module("../catalog/moves", () => ({
@@ -106,6 +119,8 @@ beforeEach(() => {
   state.calls = [];
   state.audits = [];
   state.pairs = sql`pair`;
+  state.namesake = 9;
+  state.movedTracks = [5];
 });
 
 test("catRow loads an artist, album or track with its display label", async () => {
@@ -574,6 +589,56 @@ test("deleting orphans rechecks them and audits only what is still orphaned", as
   expect(state.queries[2]!.sql).toContain('"scrobbles"."track_id" = "tracks"."id"');
   expect(state.queries[2]!.sql).toContain('"catalogue_refs"."item_id" = "tracks"."id"');
   expect(state.audits[0]![2]).toEqual({ action: "catalogue.orphans", ids: [1], names: ["Lost by Artist"] });
+});
+
+test("deleting an album detaches its plays with an unqualified SET column", async () => {
+  state.handler = (query) => (query.startsWith("WITH moved") ? ([{ n: 2 }] as unknown as unknown[][]) : []);
+
+  await repo.deleteAlbum(4, actor, (scrobbles) => ({ action: "catalogue.delete", scrobbles }));
+
+  const detach = state.queries.find((query) => query.sql.startsWith("WITH moved"))!;
+  expect(detach.sql).toContain('UPDATE "scrobbles" SET album_id = NULL WHERE "scrobbles"."album_id" = $1');
+  expect(state.audits[0]![2]).toEqual({ action: "catalogue.delete", scrobbles: 2 });
+});
+
+test("a same-name move keeps the current artist's ID and labels a new artist as staff asked", async () => {
+  state.handler = (query) => (query.endsWith("for update") ? [["Suzy", "kr"]] : [["Suzy (Portuguese singer)"]]);
+
+  const moved = await repo.moveToNamesake(3, [5, 6], "pt", "Portuguese singer", actor, (to) => ({
+    action: "catalogue.split",
+    data: to,
+  }));
+
+  expect(moved).toEqual({ id: 9, name: "Suzy (Portuguese singer)", tracks: [5] });
+  const create = state.calls.find((call) => call[0] === "getOrCreateArtist")!;
+  expect(create.slice(1, 3)).toEqual(["Suzy", "pt"]);
+  expect((create[3] as { comments: Map<string, string> }).comments.get("pt")).toBe("Portuguese singer");
+  expect(create[4]).toBe(true);
+  expect(state.calls).toContainEqual(["moveTracks", 3, 9, [5, 6]]);
+  expect(state.audits[0]![2]).toEqual({ action: "catalogue.split", data: moved });
+  expect(state.events).toEqual(["begin", "commit"]);
+});
+
+test("a same-name move rolls back when there is nothing to tell the artists apart or nothing moves", async () => {
+  state.handler = (query) => (query.endsWith("for update") ? [["Suzy", null]] : []);
+  await expect(repo.moveToNamesake(3, [5], "pt", "", actor, () => ({ action: "catalogue.split" }))).rejects.toThrow(
+    "namesakeNeedsOwnMbid"
+  );
+
+  state.handler = (query) => (query.endsWith("for update") ? [["Suzy", "kr"]] : []);
+  state.namesake = 3;
+  await expect(repo.moveToNamesake(3, [5], "kr", "", actor, () => ({ action: "catalogue.split" }))).rejects.toThrow(
+    "namesakeIsSameArtist"
+  );
+
+  state.namesake = 9;
+  state.movedTracks = [];
+  await expect(repo.moveToNamesake(3, [5], "pt", "", actor, () => ({ action: "catalogue.split" }))).rejects.toThrow(
+    "namesakeNothingToMove"
+  );
+
+  expect(state.events).toEqual(["begin", "rollback", "begin", "rollback", "begin", "rollback"]);
+  expect(state.audits).toEqual([]);
 });
 
 test("tagRows and tagCount apply the name pattern", async () => {

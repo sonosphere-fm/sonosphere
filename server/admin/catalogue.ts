@@ -16,6 +16,7 @@ import type {
   CatalogueSearch,
   DuplicateArtist,
   DuplicateArtistSearch,
+  NamesakeMoved,
   Ok,
   OrphanList,
   OrphansDeleted,
@@ -191,6 +192,30 @@ export async function mergeItems(me: repo.Actor, kind: repo.Kind, src: number, d
   await queueAll("artist", artists);
   return detail;
 }
+
+const MBID_WITHIN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
+
+router.post<NamesakeMoved>("/api/admin/catalogue/namesake", async (c) => {
+  const me = adminOnly(c, "catalogue.manage");
+  const kind = kindOf(c.body.kind);
+  if (kind === "artist") bad("invalidItemType");
+  const r = await item(kind, Number(c.body.id));
+  const mbid = MBID_WITHIN.exec(String(c.body.mbid ?? "").toLowerCase())?.[0] ?? bad("namesakeMbidInvalid");
+  const label = clean(String(c.body.label ?? "")).slice(0, 80);
+  const ids = kind === "track" ? [r.id] : (await repo.tracklist(r.id)).map((t) => t.id);
+  const why = note(c);
+  const from = r.artistId ?? missing("artistNotFound");
+  const moved = await repo.moveToNamesake(from, ids, mbid, label, me, (to) => ({
+    action: "catalogue.split",
+    targetType: kind,
+    targetId: r.id,
+    label: `${repo.describe(r)} → ${to.name}`,
+    note: why,
+    data: { from, to: to.id, mbid, tracks: to.tracks },
+  }));
+  await queueAll("artist", [from, moved.id]);
+  return { ok: true, id: moved.id, name: moved.name, tracks: moved.tracks.length };
+});
 
 type Revert = { reverts?: number };
 
@@ -392,8 +417,7 @@ router.post<Ok>("/api/admin/catalogue/album-identity", async (c) => {
   const album = await item("album", Number(c.body.id));
   const why = note(c);
   const releaseMbid = typeof c.body.releaseMbid === "string" ? c.body.releaseMbid.trim().toLowerCase() : "";
-  if (releaseMbid && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(releaseMbid))
-    bad("invalidItemType");
+  if (releaseMbid && !MBID.test(releaseMbid)) bad("invalidItemType");
   const aliasArtistId = c.body.aliasArtistId === undefined ? null : Number(c.body.aliasArtistId);
   const title = typeof c.body.title === "string" ? clean(c.body.title) : "";
   if (aliasArtistId !== null) {

@@ -64,7 +64,8 @@ import type {
 import { auditTx } from "../site/audit";
 import { bad, missing, fail } from "../http";
 import { like, now, norm } from "../util";
-import { getOrCreateTracksTx } from "../catalog/repo";
+import { getOrCreateArtistTx, getOrCreateTracksTx, withArtistEvidence } from "../catalog/repo";
+import { moveTracksTx } from "../catalog/split";
 import { movePairs, moveRefsTx, type ItemMove } from "../catalog/moves";
 import { moveEntriesTx, syncAlbumMainsTx, syncMainTx } from "../images/gallery";
 
@@ -742,6 +743,40 @@ export async function setTracklist(
   });
 }
 
+type Namesake = { id: number; name: string; tracks: number[] };
+
+/** Files tracks under the artist of the same name that MusicBrainz knows by `mbid`, creating it when needed. */
+export async function moveToNamesake(
+  from: number,
+  trackIds: number[],
+  mbid: string,
+  label: string,
+  actor: Actor,
+  entry: (moved: Namesake) => AuditEntry
+): Promise<Namesake> {
+  return withArtistEvidence((evidence) => {
+    if (label) evidence.comments.set(mbid, label);
+    return transact(async (tx) => {
+      const [artist] = await tx
+        .select({ name: artists.name, mbid: artists.mbid })
+        .from(artists)
+        .where(eq(artists.id, from))
+        .for("update");
+      if (!artist) return missing("artistNotFound");
+      // Without an ID of its own, the current artist would take this one instead of staying apart from it.
+      if (!artist.mbid) return bad("namesakeNeedsOwnMbid");
+      const to = await getOrCreateArtistTx(tx, artist.name, mbid, evidence, true);
+      if (to === from) return bad("namesakeIsSameArtist");
+      const { tracks: moved } = await moveTracksTx(tx, from, to, trackIds);
+      if (!moved.length) return bad("namesakeNothingToMove");
+      const [target] = await tx.select({ name: artists.name }).from(artists).where(eq(artists.id, to));
+      const result = { id: to, name: target!.name, tracks: moved };
+      await auditTx(tx, actor, entry(result));
+      return result;
+    });
+  });
+}
+
 type MergeDetail = { merged?: number; moved?: number };
 
 // Also returns the artists whose listeners changed, so their taste matches can be refreshed.
@@ -1219,7 +1254,7 @@ export async function deleteAlbum(id: number, actor: Actor, entry: (scrobbles: n
     await tx.select({ id: albums.id }).from(albums).where(eq(albums.id, id)).for("update");
     // Count inside the update: a popular album can hold millions of plays, and RETURNING would ship every id back.
     const [moved] = await tx.execute<{ n: number }>(
-      sql`WITH moved AS (UPDATE ${scrobbles} SET ${scrobbles.albumId} = NULL WHERE ${scrobbles.albumId} = ${id} RETURNING 1)
+      sql`WITH moved AS (UPDATE ${scrobbles} SET album_id = NULL WHERE ${scrobbles.albumId} = ${id} RETURNING 1)
           SELECT count(*)::int AS n FROM moved`
     );
     await tx.update(nowPlaying).set({ albumId: null }).where(eq(nowPlaying.albumId, id));

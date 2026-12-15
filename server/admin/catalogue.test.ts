@@ -21,6 +21,7 @@ const state = {
   counts: [] as Record<string, unknown>[],
   mergeState: { entries: [], moves: [] },
   moveTarget: null as number | null,
+  namesake: { id: 9, name: "Suzy (Portuguese singer)", tracks: [41] },
   mergeResult: { detail: { merged: 0, moved: 0 }, artists: [] as number[] },
   mergeEntry: null as Record<string, unknown> | null,
   clash: null as number | null,
@@ -103,6 +104,12 @@ mock.module("./catalogue.repo", () => ({
   artistMove: async (...args: unknown[]) => {
     state.calls.push(["move", ...args]);
     return state.moveTarget;
+  },
+  moveToNamesake: async (...args: unknown[]) => {
+    state.calls.push(["namesake", ...args.slice(0, 4)]);
+    const entry = args[5] as (moved: Record<string, unknown>) => Record<string, unknown>;
+    state.mergeEntry = entry(state.namesake);
+    return state.namesake;
   },
   merge: async (...args: unknown[]) => {
     state.calls.push(["merge", ...args]);
@@ -334,6 +341,44 @@ test("artist move validates the source and returns its target", async () => {
   const response = await request("/api/admin/catalogue/artist-move?source=3");
   expect(await response.json()).toEqual({ target: 5 });
   expect(state.calls).toContainEqual(["move", 3]);
+});
+
+test("moving an album to a same-name artist sends its tracks and queues both artists", async () => {
+  state.rows.set("album:7", { ...item(7, "Quero Ser Tua"), artist: "Suzy", artistId: 3 });
+  state.tracklist = [{ id: 41 }, { id: 42 }];
+  const mbid = "8e605b0e-06d0-4d25-9340-eb75c8164465";
+
+  const response = await request("/api/admin/catalogue/namesake", "POST", {
+    kind: "album",
+    id: 7,
+    mbid: `https://musicbrainz.org/artist/${mbid.toUpperCase()}`,
+    label: "  Portuguese singer ",
+    note: "report 16",
+  });
+
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ ok: true, id: 9, name: "Suzy (Portuguese singer)", tracks: 1 });
+  expect(state.calls).toContainEqual(["namesake", 3, [41, 42], mbid, "Portuguese singer"]);
+  expect(state.mergeEntry).toMatchObject({
+    action: "catalogue.split",
+    targetType: "album",
+    targetId: 7,
+    note: "report 16",
+    data: { from: 3, to: 9, mbid, tracks: [41] },
+  });
+  expect(state.queues).toEqual([["artist", [3, 9]]]);
+});
+
+test("a same-name move needs a track or album and a MusicBrainz ID", async () => {
+  state.rows.set("artist:3", item(3, "Suzy"));
+  state.rows.set("track:41", { ...item(41, "Quero Ser Tua"), artist: "Suzy", artistId: 3 });
+
+  const artist = await request("/api/admin/catalogue/namesake", "POST", { kind: "artist", id: 3, mbid: "x" });
+  const invalid = await request("/api/admin/catalogue/namesake", "POST", { kind: "track", id: 41, mbid: "suzy" });
+
+  expect(artist.status).toBe(400);
+  expect(invalid.status).toBe(400);
+  expect(state.calls.some((call) => call[0] === "namesake")).toBe(false);
 });
 
 test("merging two items records the move and queues changed artists", async () => {

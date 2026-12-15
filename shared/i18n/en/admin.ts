@@ -240,6 +240,7 @@ export default {
   actionCatalogueEdit: "Edited details",
   actionCatalogueOrphans: "Deleted orphans",
   actionCatalogueDelete: "Deleted album",
+  actionCatalogueSplit: "Moved to same-name artist",
   actionTagDelete: "Deleted tag",
   actionChangelogCreate: "Posted to changelog",
   actionChangelogUpdate: "Edited changelog post",
@@ -444,6 +445,16 @@ export default {
     other: "Removes the tag from {count} items, along with its wiki and wall. This can't be undone.",
   },
   deletedName: "Deleted “{name}”.",
+  namesakeEllipsis: "Other artist…",
+  namesakeTitle: "Move to another artist of the same name",
+  namesakeIntro:
+    "{item}. Use this when two artists share a name and this belongs to the other one. Plays move along, and an album follows once nothing by the current artist is left on it.",
+  namesakeMbid: "MusicBrainz artist ID or link",
+  namesakeLabel: "Label (optional)",
+  namesakeLabelHint:
+    "Shown after the name if the other artist is new here, like “Suzy (Portuguese singer)”. Left empty, the MusicBrainz note is used.",
+  namesakeMove: "Move",
+  namesakeMoved: { one: "Moved {count} track to {name}.", other: "Moved {count} tracks to {name}." },
   deleteAlbumTitle: "Delete album “{name}”",
   deleteAlbumBody: {
     one: "The album page, its tags, wiki and wall go away. Its {count} scrobble and its tracks stay, without an album. This can't be undone.",

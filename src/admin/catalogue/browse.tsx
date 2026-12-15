@@ -7,7 +7,7 @@ import { FILTERBAR, SCROLL, SEARCH, TABLE, useConfirm, useFlash, useQuery, type 
 import { t } from "../i18n";
 import type { Ok } from "../../../shared/auth";
 import type { CatalogueItem, CatalogueSearch } from "../../../shared/admin-content";
-import { DetailsDialog, MergeDialog, RenameDialog, TracklistDialog } from "./dialogs";
+import { DetailsDialog, MergeDialog, NamesakeDialog, RenameDialog, TracklistDialog } from "./dialogs";
 
 type KindKeys = Record<string, AdminKey>;
 const SEARCH_KIND: KindKeys = {
@@ -33,6 +33,7 @@ export function Browse() {
   const [merge, setMerge] = useState<CatalogueItem | null>(null);
   const [editing, setEditing] = useState<CatalogueItem | null>(null);
   const [details, setDetails] = useState<CatalogueItem | null>(null);
+  const [namesake, setNamesake] = useState<CatalogueItem | null>(null);
   const [modal, ask] = useConfirm();
   const flash = useFlash();
   const q = useApi<CatalogueSearch>(`/admin/catalogue/search${qs({ kind, q: term, page })}`);
@@ -58,6 +59,10 @@ export function Browse() {
   };
   const detailed = (msg: string) => {
     setDetails(null);
+    finished(msg);
+  };
+  const moved = (msg: string) => {
+    setNamesake(null);
     finished(msg);
   };
   const askDelete = (item: CatalogueItem) =>
@@ -133,6 +138,14 @@ export function Browse() {
                           <Button kind="link small" type="button" onClick={() => setMerge(it)}>
                             {t("admin.mergeIntoEllipsis")}
                           </Button>
+                          {kind !== "artist" && (
+                            <>
+                              {" "}
+                              <Button kind="link small" type="button" onClick={() => setNamesake(it)}>
+                                {t("admin.namesakeEllipsis")}
+                              </Button>
+                            </>
+                          )}
                           {kind === "album" && (
                             <>
                               {" "}
@@ -158,6 +171,7 @@ export function Browse() {
       {rename && <RenameDialog kind={kind} item={rename} close={() => setRename(null)} done={renamed} />}
       {merge && <MergeDialog kind={kind} item={merge} close={() => setMerge(null)} done={merged} />}
       {editing && <TracklistDialog item={editing} close={() => setEditing(null)} done={edited} />}
+      {namesake && <NamesakeDialog kind={kind} item={namesake} close={() => setNamesake(null)} done={moved} />}
       {details && <DetailsDialog kind={kind} item={details} close={() => setDetails(null)} done={detailed} />}
     </>
   );

@@ -119,7 +119,7 @@ const values = (pairs: { src: number; dst: number }[]) =>
   );
 
 /** Moves the tracks with their plays; an album goes along when nothing of the artist's is left on it. */
-async function moveTracksTx(tx: Tx, from: number, to: number, ids: number[]) {
+export async function moveTracksTx(tx: Tx, from: number, to: number, ids: number[]) {
   const theirs = await tx.select({ titleNorm: tracks.titleNorm }).from(tracks).where(eq(tracks.artistId, to));
   const taken = new Set(theirs.map((t) => t.titleNorm));
   const rows = await tx

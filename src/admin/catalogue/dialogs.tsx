@@ -9,6 +9,7 @@ import type {
   CatalogueItem,
   CatalogueMerged,
   CatalogueSearch,
+  NamesakeMoved,
   Ok,
   Tracklist,
   TracklistTrack,
@@ -67,6 +68,51 @@ export function RenameDialog({ kind, item, close, done }: RenameProps) {
         <div className="row">
           <Button kind="btn" loading={act.busy} disabled={!name.trim() || name.trim() === item.name}>
             {t("admin.rename")}
+          </Button>
+          <Button kind="btn ghost" type="button" onClick={close}>
+            {t("admin.cancel")}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export function NamesakeDialog({ kind, item, close, done }: DialogProps) {
+  const [mbid, setMbid] = useState("");
+  const [label, setLabel] = useState("");
+  const act = useAction2();
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    act.run(async () => {
+      const r = await api<NamesakeMoved>("/admin/catalogue/namesake", {
+        body: { kind, id: item.id, mbid: mbid.trim(), label: label.trim() },
+      });
+      done(t("admin.namesakeMoved", { count: r.tracks, name: r.name }));
+    });
+  };
+  return (
+    <Modal title={t("admin.namesakeTitle")} onClose={close}>
+      <form className="form" onSubmit={submit}>
+        <p className="muted small">{t("admin.namesakeIntro", { item: nameBy(item.name, item.artist) })}</p>
+        <label>
+          {t("admin.namesakeMbid")}
+          <Input
+            value={mbid}
+            onChange={(e) => setMbid(e.target.value)}
+            autoFocus
+            aria-label={t("admin.namesakeMbid")}
+          />
+        </label>
+        <label>
+          {t("admin.namesakeLabel")}
+          <Input value={label} onChange={(e) => setLabel(e.target.value)} aria-label={t("admin.namesakeLabel")} />
+        </label>
+        <p className="muted small">{t("admin.namesakeLabelHint")}</p>
+        {act.note}
+        <div className="row">
+          <Button kind="btn" loading={act.busy} disabled={!mbid.trim()}>
+            {t("admin.namesakeMove")}
           </Button>
           <Button kind="btn ghost" type="button" onClick={close}>
             {t("admin.cancel")}

@@ -57,6 +57,7 @@ const ACTION: Record<string, AdminKey> = {
   "catalogue.edit": "admin.actionCatalogueEdit",
   "catalogue.orphans": "admin.actionCatalogueOrphans",
   "catalogue.delete": "admin.actionCatalogueDelete",
+  "catalogue.split": "admin.actionCatalogueSplit",
   "tag.delete": "admin.actionTagDelete",
   "changelog.create": "admin.actionChangelogCreate",
   "changelog.update": "admin.actionChangelogUpdate",
