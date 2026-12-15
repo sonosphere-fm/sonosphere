@@ -108,6 +108,8 @@ export type Scope = {
   to?: number;
   viewerId?: number;
   global?: boolean;
+  /** Site-wide charts: stop counting the total here, since nothing past this depth is ever shown. */
+  totalCap?: number;
 };
 type Kind = "artists" | "albums" | "tracks";
 
@@ -272,7 +274,12 @@ async function topArtistsRows(s: Scope, limit = 50, offset = 0, withTotal = true
       .orderBy(desc(listeners), desc(playcount), artists.name, artists.id)
       .limit(limit)
       .offset(offset);
-    const count_ = db.select({ c: count() }).from(artists).leftJoin(x, eq(x.artistId, artists.id)).where(where);
+    const matching = db
+      .select({ one: sql`1`.as("one") })
+      .from(artists)
+      .leftJoin(x, eq(x.artistId, artists.id))
+      .where(where);
+    const count_ = db.select({ c: count() }).from((s.totalCap ? matching.limit(s.totalCap) : matching).as("matching"));
     const [rows, total_] = await Promise.all([items, withTotal ? total(count_) : 0]);
     return { items: rows, total: total_ };
   }
@@ -363,12 +370,13 @@ async function topAlbumsRows(s: Scope, limit = 50, offset = 0, withTotal = true)
       .orderBy(desc(c.listeners), desc(c.playcount), albums.title, albums.id)
       .limit(limit)
       .offset(offset);
-    const count_ = db
-      .select({ c: count() })
+    const matching = db
+      .select({ one: sql`1`.as("one") })
       .from(albums)
       .innerJoin(artists, eq(artists.id, albums.artistId))
       .leftJoin(x, eq(x.k, albums.id))
       .where(c.where);
+    const count_ = db.select({ c: count() }).from((s.totalCap ? matching.limit(s.totalCap) : matching).as("matching"));
     const [rows, total_] = await Promise.all([items, withTotal ? total(count_) : 0]);
     return { items: rows, total: total_ };
   }
@@ -470,11 +478,12 @@ async function topTracksRows(s: Scope, limit = 50, offset = 0, withTotal = true)
       .innerJoin(artists, eq(artists.id, tracks.artistId))
       .leftJoin(albums, eq(albums.id, tracks.albumId))
       .orderBy(desc(page.listeners), desc(page.playcount), tracks.title, tracks.id);
-    const count_ = db
-      .select({ c: count() })
+    const matching = db
+      .select({ one: sql`1`.as("one") })
       .from(tracks)
       .leftJoin(excluded, eq(excluded.trackId, tracks.id))
       .where(where);
+    const count_ = db.select({ c: count() }).from((s.totalCap ? matching.limit(s.totalCap) : matching).as("matching"));
     const [rows, total_] = await Promise.all([items, withTotal ? total(count_) : 0]);
     return { items: await rows, total: total_ };
   }
@@ -583,7 +592,7 @@ export async function siteTop(
   // windows like "the last 7 days" move every second; snap them to the minute so they share one entry
   const from = s.from ? s.from - (s.from % 60) : undefined;
   const to = s.to && s.to < FOREVER ? Math.floor(s.to / 60) * 60 : undefined;
-  const scope = { from, to, global: true };
+  const scope = { from, to, global: true, totalCap: SITE_MAX_DEPTH };
   const end = Math.min(offset + limit, SITE_MAX_DEPTH);
   const depth = offset + limit <= SITE_DEPTH ? SITE_DEPTH : SITE_MAX_DEPTH;
   const list = await cachedSiteTop(kind, scope, depth);

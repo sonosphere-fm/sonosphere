@@ -124,9 +124,9 @@ test("missing tuning variables use the documented defaults", async () => {
   expect(state.options[0]!.max).toBe(10);
   expect(state.options[1]!.max).toBe(2);
   expect(state.options[2]!.max).toBe(2);
-  expect(state.options[0]!.connection).toEqual({ statement_timeout: 15_000 });
-  expect(state.options[1]!.connection).toEqual({ statement_timeout: 120_000 });
-  expect(state.options[2]!.connection).toEqual({ statement_timeout: 600_000 });
+  expect(state.options[0]!.connection).toEqual({ statement_timeout: 15_000, jit: "off" });
+  expect(state.options[1]!.connection).toEqual({ statement_timeout: 120_000, jit: "off" });
+  expect(state.options[2]!.connection).toEqual({ statement_timeout: 600_000, jit: "off" });
   expect(state.applied).toEqual(["postgres://localhost/sonosphere"]);
 });
 

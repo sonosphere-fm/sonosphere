@@ -151,17 +151,28 @@ const length = sql`CASE WHEN ${tracks.duration} > 0 THEN ${tracks.duration} ELSE
 /** Plays, distinct artists and seconds per listener: from the log for a window, from the tallies for all time. */
 function perListener(from: number) {
   if (from) {
-    return db
+    // Collapsing repeat plays first means one track lookup per listener and track, not one per play.
+    const heard = db
       .select({
         userId: scrobbles.userId,
-        plays: count().as("plays"),
-        artists: countDistinct(scrobbles.artistId).as("artists"),
-        seconds: sql<number>`SUM(${length})`.mapWith(Number).as("seconds"),
+        trackId: scrobbles.trackId,
+        artistId: scrobbles.artistId,
+        n: count().as("n"),
       })
       .from(scrobbles)
-      .innerJoin(tracks, eq(tracks.id, scrobbles.trackId))
       .where(gte(scrobbles.playedAt, from))
-      .groupBy(scrobbles.userId)
+      .groupBy(scrobbles.userId, scrobbles.trackId, scrobbles.artistId)
+      .as("heard");
+    return db
+      .select({
+        userId: heard.userId,
+        plays: sql<number>`SUM(${heard.n})`.mapWith(Number).as("plays"),
+        artists: countDistinct(heard.artistId).as("artists"),
+        seconds: sql<number>`SUM(${heard.n} * ${length})`.mapWith(Number).as("seconds"),
+      })
+      .from(heard)
+      .innerJoin(tracks, eq(tracks.id, heard.trackId))
+      .groupBy(heard.userId)
       .as("t");
   }
   const byArtist = db

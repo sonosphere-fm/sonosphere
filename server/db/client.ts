@@ -24,6 +24,8 @@ const options = (max: number, statementTimeout: number) => ({
   connection: {
     ...(process.env.DB_PARALLEL_WORKERS ? { max_parallel_workers_per_gather: process.env.DB_PARALLEL_WORKERS } : {}),
     statement_timeout: statementTimeout,
+    // A badly overestimated plan gets compiled for most of a second before running for milliseconds.
+    jit: "off",
   },
   onnotice: () => {},
   types: { asNumber },
