@@ -520,6 +520,7 @@ function Footer() {
       [
         [t("common.apiDocs"), "/developers"],
         [t("common.changelog"), "/changelog"],
+        [t("common.siteStatus"), "https://status.sonosphere.fm/"],
         [t("common.apiKeys"), "/settings/applications"],
         [t("common.github"), "https://github.com/sonosphere-fm/sonosphere"],
       ],

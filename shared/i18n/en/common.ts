@@ -127,6 +127,7 @@ export default {
   exportHistory: "Export history",
   apiDocs: "API documentation",
   changelog: "Changelog",
+  siteStatus: "Status",
   apiKeys: "API keys",
   github: "GitHub",
   joinDiscord: "Join our Discord",
