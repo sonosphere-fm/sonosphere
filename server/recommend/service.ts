@@ -11,6 +11,7 @@ import type {
 } from "../../shared/recommend";
 import { topTagNamesByItem } from "../tags/repo";
 import { exclusive, getJson, setJson } from "../kv";
+import { getOrRefresh } from "../refresh";
 import { now } from "../util";
 import { withCosmetics } from "../users/appearance";
 import { dislikeWeight } from "./dislikes";
@@ -230,13 +231,12 @@ async function recentSeeds(userId: number) {
   return recent;
 }
 
-async function rankArtists(userId: number, limit: number, fb: Feedback): Promise<Ranked> {
-  const key = `recs:v2:${userId}:${limit}:${fb.stamp}`;
-  const cached = await getJson<Ranked>(key);
-  if (cached) return cached;
-  const ranked = await rankFresh(userId, limit, fb);
-  await setJson(key, ranked, RANKED_FOR);
-  return ranked;
+// a returning listener sees the last ranking at once while a new one is worked out
+const RANKED_KEPT = 24 * 60 * 60_000;
+
+function rankArtists(userId: number, limit: number, fb: Feedback): Promise<Ranked> {
+  const key = `recs:v3:${userId}:${limit}:${fb.stamp}`;
+  return getOrRefresh(key, RANKED_FOR, RANKED_KEPT, () => rankFresh(userId, limit, fb));
 }
 
 async function rankFresh(userId: number, limit: number, fb: Feedback): Promise<Ranked> {

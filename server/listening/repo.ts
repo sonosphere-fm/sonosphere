@@ -568,9 +568,12 @@ export function top(kind: Kind, s: Scope, limit = 50, offset = 0): Promise<TopLi
 // (shared between processes through Valkey) and a stale copy is served while a fresh one is computed. Only the
 // `loved` flag depends on the viewer; it is filled in afterwards.
 type SiteList = TopList<TopArtist | TopAlbum | TopTrack>;
+type SiteStored = { at: number; list: SiteList };
 type SiteEntry = { at: number; v: Promise<SiteList>; next?: Promise<unknown> };
 const siteCache = new Map<string, SiteEntry>();
 const SITE_TTL = 60_000;
+// an older list is still shown, once, while a new one is built behind it
+const SITE_KEPT = 24 * 60 * 60_000;
 const SITE_DEPTH = 500;
 export const SITE_MAX_DEPTH = 5_000;
 
@@ -589,13 +592,14 @@ export async function siteTop(
   limit = 50,
   offset = 0
 ): Promise<TopList<TopArtist | TopAlbum | TopTrack>> {
-  // windows like "the last 7 days" move every second; snap them to the minute so they share one entry
   const from = s.from ? s.from - (s.from % 60) : undefined;
   const to = s.to && s.to < FOREVER ? Math.floor(s.to / 60) * 60 : undefined;
   const scope = { from, to, global: true, totalCap: SITE_MAX_DEPTH };
+  // "the last 7 days" starts later every second; naming it by its length keeps one entry to show and refresh
+  const span = s.from && !to ? `last${Math.floor((now() - s.from) / 60)}` : `${from ?? ""}:${to ?? ""}`;
   const end = Math.min(offset + limit, SITE_MAX_DEPTH);
   const depth = offset + limit <= SITE_DEPTH ? SITE_DEPTH : SITE_MAX_DEPTH;
-  const list = await cachedSiteTop(kind, scope, depth);
+  const list = await cachedSiteTop(`v4:${kind}:${depth}:${span}`, kind, scope, depth);
   const items = list.items.slice(offset, end);
   const total = Math.min(list.total, SITE_MAX_DEPTH);
   if (kind !== "tracks" || !s.viewerId || !items.length) return { items, total };
@@ -613,50 +617,27 @@ function rememberSite(key: string, entry: SiteEntry) {
   }
 }
 
-async function cachedSiteTop(kind: Kind, scope: Scope, depth = SITE_DEPTH): Promise<SiteList> {
-  const key = `v3:${kind}:${depth}:${scope.from ?? ""}:${scope.to ?? ""}`;
+async function buildSite(key: string, kind: Kind, scope: Scope, depth: number): Promise<SiteStored> {
+  const cacheKey = `site:${key}`;
+  const built = await exclusive(`site-top:${key}`, 5 * 60_000, async () => {
+    const again = await getJson<SiteStored>(cacheKey);
+    if (again && Date.now() - again.at < SITE_TTL) return again;
+    const fresh = { at: Date.now(), list: await top(kind, scope, depth) };
+    await setJson(cacheKey, fresh, SITE_KEPT);
+    return fresh;
+  });
+  if (built) return built;
+  for (let i = 0; i < 20; i++) {
+    const other = await getJson<SiteStored>(cacheKey);
+    if (other) return other;
+    await Bun.sleep(100);
+  }
+  return fail(503, "siteChartsBusy");
+}
 
-  const load = async (): Promise<{ at: number; list: SiteList }> => {
-    const cacheKey = `site:${key}`;
-    const shared = await getJson<{ at: number; list: SiteList }>(cacheKey);
-    if (shared && Date.now() - shared.at < SITE_TTL) return shared;
-    const built = await exclusive(`site-top:${key}`, 5 * 60_000, async () => {
-      const again = await getJson<{ at: number; list: SiteList }>(cacheKey);
-      if (again && Date.now() - again.at < SITE_TTL) return again;
-      const fresh = { at: Date.now(), list: await top(kind, scope, depth) };
-      await setJson(cacheKey, fresh, 10 * SITE_TTL);
-      return fresh;
-    });
-    if (built) return built;
-    if (shared) return shared;
-    for (let i = 0; i < 20; i++) {
-      await Bun.sleep(100);
-      const again = await getJson<{ at: number; list: SiteList }>(cacheKey);
-      if (again) return again;
-    }
-    return fail(503, "siteChartsBusy");
-  };
-
-  let hit = siteCache.get(key);
-  if (hit) rememberSite(key, hit);
-  if (!hit || Date.now() - hit.at > 10 * SITE_TTL) {
-    // nothing, or too old to show: fetch it now
-    const loading = load();
-    const entry: SiteEntry = { at: Date.now(), v: loading.then((r) => r.list) };
-    loading.then(
-      (r) => {
-        entry.at = r.at;
-      },
-      () => {
-        if (siteCache.get(key) === entry) siteCache.delete(key);
-      }
-    );
-    hit = entry;
-    rememberSite(key, entry);
-  } else if (Date.now() - hit.at > SITE_TTL && !hit.next) {
-    // stale: show it, refresh behind it
-    const old = hit;
-    old.next = load().then(
+function cachedSiteTop(key: string, kind: Kind, scope: Scope, depth: number): Promise<SiteList> {
+  const refresh = (old: SiteEntry) => {
+    old.next = buildSite(key, kind, scope, depth).then(
       (r) => {
         rememberSite(key, { at: r.at, v: Promise.resolve(r.list) });
       },
@@ -664,9 +645,29 @@ async function cachedSiteTop(kind: Kind, scope: Scope, depth = SITE_DEPTH): Prom
         old.next = undefined;
       }
     );
+  };
+
+  const hit = siteCache.get(key);
+  if (hit && Date.now() - hit.at <= SITE_KEPT) {
+    rememberSite(key, hit);
+    if (Date.now() - hit.at > SITE_TTL && !hit.next) refresh(hit);
+    return hit.v;
   }
 
-  return hit.v;
+  // nothing in this process: take the shared copy whatever its age, and only build when there is none
+  const loading = getJson<SiteStored>(`site:${key}`).then((shared) => shared ?? buildSite(key, kind, scope, depth));
+  const entry: SiteEntry = { at: Date.now(), v: loading.then((r) => r.list) };
+  loading.then(
+    (r) => {
+      entry.at = r.at;
+      if (Date.now() - r.at > SITE_TTL && siteCache.get(key) === entry) refresh(entry);
+    },
+    () => {
+      if (siteCache.get(key) === entry) siteCache.delete(key);
+    }
+  );
+  rememberSite(key, entry);
+  return entry.v;
 }
 
 const EMPTY = { playcount: 0, listeners: 0, artists: 0, albums: 0, tracks: 0 };
@@ -912,15 +913,17 @@ export async function recentWithArt(s: Scope, limit: number, offset: number) {
   return { items, total };
 }
 
-/** The user's `ns`th scrobbles, counting from the oldest. */
-export async function milestonePlays(userId: number, ns: number[], viewerId = 0): Promise<Milestone[]> {
+export type MilestoneHit = { id: number; n: number };
+
+/** Which scrobbles were the user's `ns`th, counting from the oldest. Pass only reached counts: the scan ends at the last. */
+export async function milestoneHits(userId: number, ns: number[]): Promise<MilestoneHit[]> {
   const milestones = [...new Set(ns)].filter((n) => Number.isSafeInteger(n) && n > 0).sort((a, b) => a - b);
   if (!milestones.length) return [];
   const wanted = sql.join(
     milestones.map((n) => sql`${n}::bigint`),
     sql`, `
   );
-  const hits = await db.execute<{ id: number; n: number }>(sql`
+  const hits = await db.execute<MilestoneHit>(sql`
     WITH ranked AS (
       SELECT ${scrobbles.id} AS id,
              row_number() OVER (ORDER BY ${scrobbles.playedAt}, ${scrobbles.id}) AS rn
@@ -932,6 +935,10 @@ export async function milestonePlays(userId: number, ns: number[], viewerId = 0)
     WHERE rn <= ${milestones.at(-1)!}::bigint AND rn IN (${wanted})
     ORDER BY rn
   `);
+  return [...hits];
+}
+
+export async function milestonePlays(hits: MilestoneHit[], viewerId = 0): Promise<Milestone[]> {
   if (!hits.length) return [];
   const plays = await playRows(viewerId).where(
     inArray(
@@ -1799,20 +1806,16 @@ export async function blasts(
       FROM artist_plays
     ),
     track_plays AS (
-      SELECT plays.year, track.id, track.title, track.duration, artist.name AS artist, album.title AS album,
-        COALESCE(album.image_id, artist.image_id) AS image,
-        count(*)::int AS playcount, count(DISTINCT plays.user_id)::int AS listeners
-      FROM plays
-      JOIN ${tracks} track ON track.id = plays.track_id
-      JOIN ${artists} artist ON artist.id = track.artist_id
-      LEFT JOIN ${albums} album ON album.id = track.album_id
-      GROUP BY plays.year, track.id, artist.id, album.id
+      SELECT year, track_id, count(*)::int AS playcount FROM plays GROUP BY year, track_id
     ),
     ranked_tracks AS (
-      SELECT *, (row_number() OVER (
-        PARTITION BY year ORDER BY playcount DESC, listeners DESC, title, id
-      ))::int AS place
+      SELECT track_plays.year, track_plays.playcount, track.id, track.title, track.duration,
+        track.artist_id, track.album_id,
+        (row_number() OVER (
+          PARTITION BY track_plays.year ORDER BY track_plays.playcount DESC, track.title, track.id
+        ))::int AS place
       FROM track_plays
+      JOIN ${tracks} track ON track.id = track_plays.track_id
     )
     SELECT 'count' AS kind, totals.year, totals.playcount, NULL::int AS place, NULL::int AS id,
       NULL::text AS name, NULL::text AS image, NULL::text AS title, NULL::int AS duration,
@@ -1822,8 +1825,12 @@ export async function blasts(
     SELECT 'artist', year, playcount, place, id, name, image_id, NULL, NULL, NULL, NULL, listeners
     FROM ranked_artists WHERE place <= ${limit}
     UNION ALL
-    SELECT 'track', year, playcount, place, id, NULL, image, title, duration, artist, album, listeners
-    FROM ranked_tracks WHERE place <= ${limit}
+    SELECT 'track', ranked.year, ranked.playcount, ranked.place, ranked.id, NULL,
+      COALESCE(album.image_id, artist.image_id), ranked.title, ranked.duration, artist.name, album.title, 1
+    FROM ranked_tracks ranked
+    JOIN ${artists} artist ON artist.id = ranked.artist_id
+    LEFT JOIN ${albums} album ON album.id = ranked.album_id
+    WHERE ranked.place <= ${limit}
     ORDER BY year DESC, kind, place
   `);
   for (const row of rows) {

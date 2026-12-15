@@ -8,7 +8,7 @@ import { isDislikeKind } from "../recommend/dislikes";
 import { dismissedRecommendations, setDislike } from "../recommend/repo";
 import { feedback, recommendations, recommendedArtists, type Feedback } from "../recommend/service";
 import { listEvents } from "../events/repo";
-import { getJson, setJson } from "../kv";
+import { getOrRefresh } from "../refresh";
 import { now } from "../util";
 import * as repo from "./repo";
 import {
@@ -29,26 +29,14 @@ import { wantCovers } from "../metadata/wanted";
 export const router = new Router();
 
 const WEEK = 7 * 86400;
+const DAY_MS = 86_400_000;
 const playedAt = (f: FriendActivity) => ("playedAt" in f.track ? f.track.playedAt : 0);
 
-const BUSY_KEY = "home:week-listeners:v2";
+const BUSY_KEY = "home:week-listeners:v3";
 const BUSY_FOR = 120_000;
-let counting: Promise<number> | undefined;
 
-function weekListeners(): Promise<number> {
-  if (!counting) {
-    counting = (async () => {
-      const cached = await getJson<number>(BUSY_KEY);
-      if (cached !== null) return cached;
-      const { listeners } = await counts({ from: now() - WEEK, global: true });
-      await setJson(BUSY_KEY, listeners, BUSY_FOR);
-      return listeners;
-    })().finally(() => {
-      counting = undefined;
-    });
-  }
-  return counting;
-}
+const weekListeners = () =>
+  getOrRefresh(BUSY_KEY, BUSY_FOR, DAY_MS, async () => (await counts({ from: now() - WEEK, global: true })).listeners);
 
 function chartPaging(q: URLSearchParams, limit?: number) {
   const pg = paging(q, limit);

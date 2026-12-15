@@ -472,13 +472,22 @@ export async function stats(userId: number, offset: number, z: Zone, viewerId = 
   };
 }
 
+const MILESTONE_CACHE_MS = 10 * 60_000;
+
+/** The reached milestones' scrobbles. Finding them walks the history, and they only move when old plays change. */
+async function milestoneHits(userId: number, reached: number[]): Promise<repo.MilestoneHit[]> {
+  const key = `milestones:${userId}:${reached.length}`;
+  const cached = await getJson<repo.MilestoneHit[]>(key);
+  if (cached) return cached;
+  const hits = await repo.milestoneHits(userId, reached);
+  await setJson(key, hits, MILESTONE_CACHE_MS);
+  return hits;
+}
+
 export async function milestones(userId: number, viewerId = 0): Promise<Milestones> {
-  const [total, firsts, milestones] = await Promise.all([
-    repo.recentTotal({ userId }),
-    repo.firstPlays(userId, viewerId),
-    repo.milestonePlays(userId, MILESTONES, viewerId),
-  ]);
-  const items = milestones.filter((m) => m.n <= total);
+  const [total, firsts] = await Promise.all([repo.recentTotal({ userId }), repo.firstPlays(userId, viewerId)]);
+  const reached = MILESTONES.filter((n) => n <= total);
+  const items = await repo.milestonePlays(await milestoneHits(userId, reached), viewerId);
   return {
     total,
     items: items.sort((a, b) => b.n - a.n),
