@@ -65,22 +65,25 @@ function DmStatus({ s }: { s: string }) {
   return <Badge tone={DM_STATUS[s]?.[1]}>{dmStatusLabel(s)}</Badge>;
 }
 
+function Person({ u }: { u: DmPerson }) {
+  if (!u.username) return <span className="muted">{t("admin.deletedAccount")}</span>;
+  return (
+    <>
+      <Avatar user={u} size={24} />
+      <Link className="strong" to={adminUrl(u.username)}>
+        <Username name={u.username} />
+      </Link>
+    </>
+  );
+}
+
 function Pair({ users }: { users: DmPerson[] }) {
   return (
     <span className="adm-pair inline-flex flex-wrap items-center gap-[8px]">
       {users.map((u, i) => (
         <span key={u.id ?? i} className={WHO}>
           {i > 0 && <span className="muted small">{t("admin.and")}</span>}
-          {u.username ? (
-            <>
-              <Avatar user={u} size={24} />
-              <Link className="strong" to={adminUrl(u.username)}>
-                <Username name={u.username} />
-              </Link>
-            </>
-          ) : (
-            <span className="muted">{t("admin.deletedAccount")}</span>
-          )}
+          <Person u={u} />
         </span>
       ))}
     </span>
@@ -191,7 +194,7 @@ function Threads() {
                 <table className={TABLE}>
                   <thead>
                     <tr>
-                      <th>{t("admin.colBetween")}</th>
+                      <th colSpan={2}>{t("admin.colBetween")}</th>
                       <th>{t("admin.status")}</th>
                       <th className="num">{t("admin.navMessages")}</th>
                       <th className="num">{t("admin.openReportsLabel")}</th>
@@ -203,16 +206,20 @@ function Threads() {
                   <tbody>
                     {d.items.map((th) => (
                       <tr key={th.id}>
-                        <td>
-                          <Pair users={th.users} />
-                        </td>
+                        {th.users.map((u, i) => (
+                          <td key={u.id ?? i} className="whitespace-nowrap">
+                            <span className={WHO}>
+                              <Person u={u} />
+                            </span>
+                          </td>
+                        ))}
                         <td className="whitespace-nowrap">
                           <DmStatus s={th.status} />
                           {th.requester && (
                             <span className="muted small"> {t("admin.fromName", { name: th.requester })}</span>
                           )}
                         </td>
-                        <td className="num">
+                        <td className="num whitespace-nowrap">
                           {num(th.messages)}
                           {th.deleted > 0 && (
                             <span className="muted small"> {t("admin.deletedParen", { count: th.deleted })}</span>

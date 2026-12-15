@@ -241,6 +241,7 @@ const FIELD_MIN = cx(
 );
 export const FILTERBAR = cx(
   "flex flex-wrap items-center gap-[10px] mb-[14px] max-[860px]:*:flex-[1_1_160px]",
+  "[&_.astryx-selector]:min-h-10 [&_.astryx-selector]:text-[15px]",
   FIELD_MIN
 );
 const SEARCH_BOX = "[&_.search-field]:h-10 [&_.search-go]:w-[42px] [&_.search-go]:text-[16px]";
