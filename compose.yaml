@@ -17,6 +17,8 @@ services:
       - -c
       - shared_buffers=2GB
       - -c
+      - max_locks_per_transaction=4096
+      - -c
       - effective_cache_size=4GB
       - -c
       - work_mem=16MB
