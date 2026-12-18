@@ -670,7 +670,7 @@ const liveEmit = (e: LiveEvent) => {
 
 function liveOpen() {
   clearTimeout(liveTimer);
-  if ((!liveWanted && !listeningNames.length) || sock) return;
+  if ((!liveWanted && !listeningNames.length) || sock || typeof WebSocket === "undefined") return;
   const s = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws`);
   sock = s;
   s.onopen = () => {
