@@ -621,6 +621,14 @@ test("trackList maps the first release, skipping video discs and empty titles", 
   expect(state.calls[1]!.params).toEqual([9]);
 });
 
+test("trackCredits lists each joint credit in order", async () => {
+  state.responses = [[{ title: "Don’t Stop", artists: ["Lead", "Guest’s Band"] }]];
+
+  expect(await mbdb.trackCredits(mbid)).toEqual([{ title: "Don't Stop", artists: ["Lead", "Guest's Band"] }]);
+  expect(state.calls[0]!.text).toContain("ORDER BY acn.position");
+  expect(state.calls[0]!.params).toEqual([mbid]);
+});
+
 test("events returns no rows as an empty list", async () => {
   expect(await mbdb.events("2026-01-01", "2026-12-31")).toEqual([]);
 });

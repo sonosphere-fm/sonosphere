@@ -51,6 +51,10 @@ mock.module("../catalog/repo", () => ({
     state.created.push(args);
     return 11;
   },
+  getOrCreateArtistIdsTx: async (_tx: unknown, names: string[]) => {
+    state.created.push(names);
+    return names.map((_, i) => 40 + i);
+  },
   getOrCreateAlbumTx: async (...args: unknown[]) => {
     state.created.push(args);
     return 12;
@@ -253,6 +257,41 @@ test("attachTrack files an unplaced track on the album", async () => {
   expect(update.sql).toContain('"album_id"');
   expect(update.sql).toContain('"tracks"."album_id" is null');
   expect(update.params).toEqual([9, 3]);
+});
+
+test("creditTracks credits the uncredited tracks whose published credit names their artist", async () => {
+  state.responses = [
+    [
+      [1, "Shared", 5, "Lead"],
+      [2, "Other Lead", 5, "Lead"],
+      [3, "Disputed", 5, "Lead"],
+      [4, "Flipped (feat. Guest B)", 6, "Guest B"],
+    ],
+  ];
+
+  await repo.creditTracks(9, [
+    { title: "Shared", artists: ["Lead", "Guest A", "Guest B"] },
+    { title: "Other Lead", artists: ["Someone", "Guest A"] },
+    { title: "Disputed", artists: ["Lead", "Guest A"] },
+    { title: "Disputed", artists: ["Lead", "Guest B"] },
+    { title: "Flipped", artists: ["Lead", "Guest B"] },
+  ]);
+
+  expect(state.queries[0]!.sql).toContain("not exists");
+  expect(state.created).toEqual([["Guest A", "Guest B", "Lead"]]);
+  const insert = state.queries[1]!;
+  expect(insert.sql).toContain('insert into "track_artists"');
+  expect(insert.sql).toContain("on conflict do nothing");
+  expect(insert.params).toEqual([1, 40, 1, 1, 41, 2, 4, 42, 1]);
+});
+
+test("creditTracks leaves the database alone without a usable credit", async () => {
+  await repo.creditTracks(9, []);
+  expect(state.queries).toHaveLength(0);
+
+  state.responses = [[[1, "Shared", 5, "Lead"]]];
+  await repo.creditTracks(9, [{ title: "Elsewhere", artists: ["Lead", "Guest A"] }]);
+  expect(state.queries).toHaveLength(1);
 });
 
 test("row getters ask for one row or the requested ids", async () => {

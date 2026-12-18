@@ -457,6 +457,21 @@ export async function trackList(rgid: string): Promise<ListedTrack[]> {
   return rows.map((r) => ({ title: tidy(r.name), seconds: Math.round((r.length || 0) / 1000) })).filter((t) => t.title);
 }
 
+export type TrackCredit = { title: string; artists: string[] };
+
+/** Who each track on the release group's official releases is credited to, in credit order. */
+export async function trackCredits(rgid: string): Promise<TrackCredit[]> {
+  const rows = await db()<TrackCredit[]>`
+    SELECT DISTINCT t.name AS title, c.artists
+    FROM release_group rg JOIN release rl ON rl.release_group = rg.id
+    JOIN release_status st ON st.id = rl.status AND st.name = 'Official'
+    JOIN medium md ON md.release = rl.id JOIN track t ON t.medium = md.id JOIN recording r ON r.id = t.recording
+    CROSS JOIN LATERAL (SELECT array_agg(acn.name ORDER BY acn.position) AS artists
+                        FROM artist_credit_name acn WHERE acn.artist_credit = r.artist_credit) c
+    WHERE rg.gid = ${rgid}::uuid AND cardinality(c.artists) > 1 LIMIT 2000`;
+  return rows.map((r) => ({ title: tidy(r.title), artists: r.artists.map(tidy) }));
+}
+
 /** Lineup is headliners first. */
 export type MbEvent = {
   gid: string;

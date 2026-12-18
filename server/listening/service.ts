@@ -1,7 +1,7 @@
 import { findItem, resolveTrack, type TrackNames, type TrackRef } from "../catalog/repo";
 import { transactRetry, type Tx } from "../db/client";
 import { clockOf, localDay, midnight, type Zone } from "../time";
-import { billing, withoutTitleFeature } from "../catalog/billing";
+import { billing, prime, withoutTitleFeature } from "../catalog/billing";
 import { correct } from "../corrections/service";
 import { bad, HttpError, throttle } from "../http";
 import { tr, type ErrorKey } from "../i18n";
@@ -193,6 +193,7 @@ export async function namesMany(inputs: ScrobbleInput[]): Promise<(TrackNames | 
     if (cached) found.set(p.key, cached);
     else pending.push(p);
   }
+  await prime(pending);
   let next = 0;
   const worker = async () => {
     while (next < pending.length) {

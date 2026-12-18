@@ -1,7 +1,22 @@
-import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, notExists, notInArray, or, sql } from "drizzle-orm";
 import { db, transact, transactRetry } from "../db/client";
-import { albumFolds, albums, albumTracks, artists, scrobbles, spotifyArtistPics, tracks } from "../db/schema";
-import { getOrCreateAlbumTx, getOrCreateArtistTx, getOrCreateTrackTx, withArtistEvidence } from "../catalog/repo";
+import {
+  albumFolds,
+  albums,
+  albumTracks,
+  artists,
+  scrobbles,
+  spotifyArtistPics,
+  trackArtists,
+  tracks,
+} from "../db/schema";
+import {
+  getOrCreateAlbumTx,
+  getOrCreateArtistIdsTx,
+  getOrCreateArtistTx,
+  getOrCreateTrackTx,
+  withArtistEvidence,
+} from "../catalog/repo";
 import { updateArtistMbid } from "../catalog/artist-mbid";
 import { withoutTitleFeature } from "../catalog/billing";
 import { offer } from "../images/gallery";
@@ -142,6 +157,49 @@ const played = sql<boolean>`EXISTS (SELECT 1 FROM ${scrobbles} WHERE ${scrobbles
 const titleKey = (s: string) => norm(withoutTitleFeature(s)).replace(/[^\p{L}\p{N}]+/gu, "") || norm(s);
 const secondsOf = (duration: number) =>
   Number.isFinite(duration) && duration > 0 && duration <= 86_400 ? Math.round(duration) : 0;
+
+/** Credits the album's tracks nobody has credited yet, where the published credit includes the track's own artist. */
+export async function creditTracks(albumId: number, credits: { title: string; artists: string[] }[]): Promise<void> {
+  const published = new Map<string, string[] | null>();
+  for (const c of credits) {
+    const key = titleKey(c.title);
+    const other = published.get(key);
+    // releases that disagree about a title's credit don't settle it
+    const same =
+      other === undefined || (other !== null && other.map(norm).join("\n") === c.artists.map(norm).join("\n"));
+    published.set(key, same ? c.artists : null);
+  }
+  if (!published.size) return;
+  await transactRetry(async (tx) => {
+    const uncredited = await tx
+      .select({ id: tracks.id, title: tracks.title, artistId: tracks.artistId, artist: artists.name })
+      .from(albumTracks)
+      .innerJoin(tracks, eq(tracks.id, albumTracks.trackId))
+      .innerJoin(artists, eq(artists.id, tracks.artistId))
+      .where(
+        and(
+          eq(albumTracks.albumId, albumId),
+          notExists(tx.select({ one: sql`1` }).from(trackArtists).where(eq(trackArtists.trackId, tracks.id)))
+        )
+      );
+    const wanted = uncredited.flatMap((t) => {
+      const names = published.get(titleKey(t.title));
+      const lead = norm(t.artist);
+      if (!names?.some((n) => norm(n) === lead)) return [];
+      return [{ ...t, guests: names.filter((n) => norm(n) !== lead) }];
+    });
+    const names = [...new Set(wanted.flatMap((t) => t.guests))];
+    const ids = await getOrCreateArtistIdsTx(tx, names);
+    const idOf = new Map(names.map((name, i) => [name, ids[i]!]));
+    const rows = wanted.flatMap((t) =>
+      t.guests.flatMap((name, i) => {
+        const artistId = idOf.get(name)!;
+        return artistId === t.artistId ? [] : [{ trackId: t.id, artistId, position: i + 1 }];
+      })
+    );
+    if (rows.length) await tx.insert(trackArtists).values(rows).onConflictDoNothing();
+  });
+}
 
 /** Tracks already on the album that the published list doesn't have (a bonus track someone scrobbled) go after it. */
 export async function setTrackList(

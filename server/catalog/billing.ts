@@ -74,15 +74,37 @@ async function loadQueued(): Promise<void> {
   }
 }
 
-// Cached answers only: ingestion never waits for MusicBrainz; the first spelling queues a background fill for later plays.
+let flushing: Promise<void> | null = null;
+
 function known(name: string): Answer {
   const key = norm(name);
   const cached = knowledge.get(key);
   if (cached !== undefined) return cached;
   if (!mbdb.available()) return null;
-  if (!queued.size) queueMicrotask(() => void loadQueued());
   queued.set(key, name);
+  flushing ??= Promise.resolve().then(() => {
+    flushing = null;
+    return loadQueued();
+  });
   return null;
+}
+
+const WAIT_MS = 1500;
+const IMPATIENT_MS = 60_000;
+let impatientUntil = 0;
+
+// A joint credit filed unsplit becomes an artist of its own, so a first spelling waits briefly for its answer; a slow copy isn't waited on again for a minute.
+async function answered(): Promise<boolean> {
+  const loading = flushing;
+  if (!loading || Date.now() < impatientUntil) return false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(false), WAIT_MS);
+  });
+  const done = await Promise.race([loading.then(() => true), late]);
+  clearTimeout(timer);
+  if (!done) impatientUntil = Date.now() + IMPATIENT_MS;
+  return done;
 }
 
 function joint(name: string) {
@@ -123,7 +145,7 @@ function apart({ name, parts, pairs }: ReturnType<typeof joint>, answers: Map<st
   return out.every((p) => answers.get(norm(p))) ? out : [name];
 }
 
-export async function billing(artist: string, track: string): Promise<Billing> {
+function credits(artist: string, track: string) {
   const feat = FEAT.exec(artist);
   const titled = titleFeature(track);
   const whole = feat ? null : joint(artist);
@@ -138,8 +160,24 @@ export async function billing(artist: string, track: string): Promise<Billing> {
       if (name) candidates.set(norm(name), name);
     }
   }
+  return { whole, lead, featured, named, candidates };
+}
+
+/** Looks up a batch's names together, so its credits don't each wait their turn. */
+export async function prime(batch: { artist: string; track: string }[]): Promise<void> {
+  for (const { artist, track } of batch) {
+    for (const name of credits(artist, track).candidates.values()) known(name);
+  }
+  await answered();
+}
+
+export async function billing(artist: string, track: string): Promise<Billing> {
+  const { whole, lead, featured, named, candidates } = credits(artist, track);
   const answers = new Map<string, Answer>();
   for (const [key, name] of candidates) answers.set(key, known(name));
+  if ([...answers.values()].includes(null) && (await answered())) {
+    for (const key of candidates.keys()) answers.set(key, knowledge.get(key) ?? null);
+  }
   // Explicit features still split when a lookup fails.
   const split = lead && !answers.get(norm(artist));
   const [first, ...rest] = split ? apart(lead, answers) : whole ? apart(whole, answers) : [artist];

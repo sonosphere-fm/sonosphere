@@ -274,6 +274,7 @@ async function fillAlbum(id: number, artist: string, hint?: src.MbAlbum | null, 
       }
       if (list.length) await repo.setTrackList(id, al.artistId, list);
     }
+    if (mbid) await repo.creditTracks(id, await src.mbTrackCredits(mbid));
     if (!al.imageId) await findCover(id, mbid, spotify, lastfm, al);
   });
 }

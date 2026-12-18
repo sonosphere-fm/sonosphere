@@ -398,6 +398,16 @@ export const mbTrackList = (rgid: string) =>
     () => mbdb.trackList(rgid),
     () => apiTrackList(rgid)
   );
+/** Only our own copy is asked: the API would take a rate-limited request for every release. */
+export async function mbTrackCredits(rgid: string): Promise<mbdb.TrackCredit[]> {
+  if (!mbdb.available()) return [];
+  try {
+    return await mbdb.trackCredits(rgid);
+  } catch (e) {
+    mbdb.pause(e);
+    return [];
+  }
+}
 export const mbReleaseTypes = (mbids: string[]) =>
   own(
     () => mbdb.releaseTypes(mbids),

@@ -8,6 +8,7 @@ const state = {
   asked: [] as string[][],
   paused: [] as unknown[],
   captured: [] as unknown[],
+  hold: null as Promise<void> | null,
 };
 
 mock.module("@sentry/bun", () => ({
@@ -19,6 +20,7 @@ mock.module("../metadata/mbdb", () => ({
   available: () => state.available,
   knownArtists: async (names: string[]) => {
     state.asked.push(names);
+    if (state.hold) await state.hold;
     if (state.failure) throw state.failure;
     return new Set(names.filter((name) => state.known.has(name)));
   },
@@ -28,7 +30,7 @@ mock.module("../metadata/mbdb", () => ({
   },
 }));
 
-const { billing, withoutTitleFeature } = await import("./billing");
+const { billing, prime, withoutTitleFeature } = await import("./billing");
 
 test("preserves measurements and version names reported in Bleh #533 and #534", async () => {
   expect(withoutTitleFeature("5 Ft. Tall")).toBe("5 Ft. Tall");
@@ -86,6 +88,7 @@ beforeEach(() => {
   state.asked = [];
   state.paused = [];
   state.captured = [];
+  state.hold = null;
 });
 
 test("a featured artist splits even when MusicBrainz cannot be asked", async () => {
@@ -305,8 +308,48 @@ test("failed lookups are retried and fill the cache after a success", async () =
   expect(state.paused).toHaveLength(1);
 
   state.failure = null;
-  expect(await billing("Retry One & Retry Two", "")).toEqual({ artist: "Retry One & Retry Two", guests: [] });
-  await settle();
-  expect(state.asked).toHaveLength(2);
   expect(await billing("Retry One & Retry Two", "")).toEqual({ artist: "Retry One", guests: ["Retry Two"] });
+  expect(state.asked).toHaveLength(2);
+});
+
+test("a first spelling waits for its answer", async () => {
+  state.available = true;
+  state.known = new Set(["First Lead", "First Guest", "Other Guest"]);
+  expect(await billing("First Lead, First Guest & Other Guest", "")).toEqual({
+    artist: "First Lead",
+    guests: ["First Guest", "Other Guest"],
+  });
+  expect(state.asked).toHaveLength(1);
+});
+
+test("a primed batch asks once for all of its credits", async () => {
+  state.available = true;
+  state.known = new Set(["Prime One", "Prime Two", "Prime Three"]);
+  await prime([
+    { artist: "Prime One & Prime Two", track: "Song" },
+    { artist: "Prime Three", track: "Song (feat. Prime One)" },
+    { artist: "Plain", track: "Song" },
+  ]);
+  expect(state.asked).toHaveLength(1);
+  expect(await billing("Prime One & Prime Two", "Song")).toEqual({ artist: "Prime One", guests: ["Prime Two"] });
+  expect(state.asked).toHaveLength(1);
+});
+
+test("a slow lookup is not waited for, nor is the next one", async () => {
+  state.available = true;
+  state.known = new Set(["Slow One", "Slow Two", "Slow Three"]);
+  let release = () => {};
+  state.hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const started = Date.now();
+  expect(await billing("Slow One & Slow Two", "")).toEqual({ artist: "Slow One & Slow Two", guests: [] });
+  expect(Date.now() - started).toBeGreaterThanOrEqual(1400);
+  const again = Date.now();
+  expect(await billing("Slow One & Slow Three", "")).toEqual({ artist: "Slow One & Slow Three", guests: [] });
+  expect(Date.now() - again).toBeLessThan(500);
+  state.hold = null;
+  release();
+  await settle();
+  expect(await billing("Slow One & Slow Two", "")).toEqual({ artist: "Slow One", guests: ["Slow Two"] });
 });

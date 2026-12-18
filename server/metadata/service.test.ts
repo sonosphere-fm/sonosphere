@@ -44,6 +44,7 @@ const state = {
     track: { value: null as unknown, error: null as unknown },
     discography: { value: [] as unknown, error: null as unknown },
     trackList: { value: [] as unknown, error: null as unknown },
+    trackCredits: { value: [] as unknown, error: null as unknown },
     spotifyId: { value: null as unknown, error: null as unknown },
     spArtist: { value: null as unknown, error: null as unknown },
     spAlbum: { value: null as unknown, error: null as unknown },
@@ -249,6 +250,7 @@ mock.module("./repo", () => ({
   },
   attachTrack: async (...args: unknown[]) => record("attachTrack", ...args),
   setTrackList: async (...args: unknown[]) => record("setTrackList", ...args),
+  creditTracks: async (...args: unknown[]) => record("creditTracks", ...args),
   trackAlbumCover: async (id: number) => {
     record("trackAlbumCover", id);
     return { imageId: null } as never;
@@ -328,6 +330,7 @@ mock.module("./sources", () => ({
   mbTrack: source("track", "mbTrack"),
   mbDiscography: source("discography", "mbDiscography"),
   mbTrackList: source("trackList", "mbTrackList"),
+  mbTrackCredits: source("trackCredits", "mbTrackCredits"),
   mbSpotifyId: source("spotifyId", "mbSpotifyId"),
   spArtist: source("spArtist"),
   spAlbum: source("spAlbum"),
@@ -452,6 +455,7 @@ beforeEach(() => {
     entry.error = null;
   }
   state.src.trackList.value = [];
+  state.src.trackCredits.value = [];
   state.src.discography.value = [];
   state.src.spTrackList.value = [];
   state.src.artist.value = null;
@@ -615,6 +619,7 @@ test("albumOrImport files a MusicBrainz album, its track list and a Last.fm cove
     type: "Album",
   };
   state.src.trackList.value = [];
+  state.src.trackCredits.value = [{ title: "One", artists: ["Artist", "Guest"] }];
   state.src.lfAlbum.value = {
     title: "Album",
     artist: "Artist",
@@ -634,6 +639,8 @@ test("albumOrImport files a MusicBrainz album, its track list and a Last.fm cove
   expect(calls("mbAlbum")[0]!.args).toEqual(["Artist", "Album"]);
   expect(calls("addAlbum")[0]!.args).toEqual([10, "Album", "2001-01-01"]);
   expect(calls("setTrackList")[0]!.args).toEqual([21, 10, [{ title: "One", seconds: 200 }]]);
+  expect(calls("mbTrackCredits")[0]!.args).toEqual(["mbid-album"]);
+  expect(calls("creditTracks")[0]!.args).toEqual([21, [{ title: "One", artists: ["Artist", "Guest"] }]]);
   expect(calls("coverArt")[0]!.args).toEqual(["mbid-album", "release-group"]);
   expect(calls("lastfmAnswered")[0]!.args).toEqual(["album", 21]);
   expect(calls("saveRemoteImage")[0]!.args).toEqual(["https://images.test/cover.jpg", 600, 600]);
