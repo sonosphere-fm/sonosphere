@@ -474,7 +474,8 @@ test("the purge locks and deletes each eligible account in its own transaction",
   expect(batches).toEqual([[7], [8]]);
   const [timeout, select] = state.queries;
   expect(timeout!.sql).toContain("set_config('transaction_timeout'");
-  expect(timeout!.params).toEqual(["60000ms"]);
+  expect(timeout!.sql).toContain("set_config('statement_timeout'");
+  expect(timeout!.params).toEqual(["60000ms", "60000ms"]);
   expect(select!.sql).toContain('"users"."email_verified_at" is null');
   expect(select!.sql).toContain("access_user_permissions");
   expect(select!.sql).toContain('"users"."email" not like');

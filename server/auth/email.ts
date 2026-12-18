@@ -260,7 +260,9 @@ export async function purgeUnverified(): Promise<void> {
     let userId: number | undefined;
     try {
       const done = await db.transaction(async (tx) => {
-        await tx.execute(sql`select set_config('transaction_timeout', ${`${PURGE_TIMEOUT_MS}ms`}, true)`);
+        await tx.execute(
+          sql`select set_config('transaction_timeout', ${`${PURGE_TIMEOUT_MS}ms`}, true), set_config('statement_timeout', ${`${PURGE_TIMEOUT_MS}ms`}, true)`
+        );
         const [due] = await tx
           .select({ id: users.id })
           .from(users)
