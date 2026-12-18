@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/bun";
-import { and, asc, eq, gte, inArray, isNull, lt, lte, notLike, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, lte, notInArray, notLike, or, sql } from "drizzle-orm";
 import { UNVERIFIED_DAYS } from "../../shared/auth";
 import { db, type Conn, type Tx } from "../db/client";
 import { apiSessions, apiTokens, emailTokens, oauthAccounts, sessions, users } from "../db/schema";
@@ -240,10 +240,12 @@ export async function warnUnverified(conn: Conn = db): Promise<void> {
 }
 
 const PURGE_BATCH_SIZE = 10;
-const PURGE_TIMEOUT_MS = 15_000;
+const PURGE_TIMEOUT_MS = 60_000;
+const PURGE_FAILURES = 3;
 
 // Imported profiles have placeholder addresses (@x.invalid) that can never be confirmed, so they are kept.
 // Nobody is deleted until a day after their last warning.
+// One account per transaction: a large listening history takes a while to erase and shouldn't sink the rest.
 export async function purgeUnverified(): Promise<void> {
   const at = now();
   const eligible = and(
@@ -252,28 +254,33 @@ export async function purgeUnverified(): Promise<void> {
     gte(users.purgeWarnedAt, sql`${users.registeredAt} + ${FINAL_WARNING}`),
     lte(users.purgeWarnedAt, at - DAY)
   );
-  try {
-    const purged = await db.transaction(async (tx) => {
-      await tx.execute(sql`select set_config('transaction_timeout', ${`${PURGE_TIMEOUT_MS}ms`}, true)`);
-      const due = await tx
-        .select({ id: users.id })
-        .from(users)
-        .where(eligible)
-        .orderBy(asc(users.registeredAt), asc(users.id))
-        .limit(PURGE_BATCH_SIZE)
-        .for("update", { skipLocked: true });
-      if (due.length) {
-        await deleteLockedAccountsTx(
-          tx,
-          due.map((u) => u.id)
-        );
-      }
-      return due.length;
-    });
-    if (purged) log.info("Unconfirmed account purge finished", { purged });
-  } catch (e) {
-    log.error("Could not purge unconfirmed accounts", { error: e });
-    Sentry.captureException(e);
+  const failed: number[] = [];
+  let purged = 0;
+  while (purged + failed.length < PURGE_BATCH_SIZE && failed.length < PURGE_FAILURES) {
+    let userId: number | undefined;
+    try {
+      const done = await db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('transaction_timeout', ${`${PURGE_TIMEOUT_MS}ms`}, true)`);
+        const [due] = await tx
+          .select({ id: users.id })
+          .from(users)
+          .where(failed.length ? and(eligible, notInArray(users.id, failed)) : eligible)
+          .orderBy(asc(users.registeredAt), asc(users.id))
+          .limit(1)
+          .for("update", { skipLocked: true });
+        userId = due?.id;
+        if (due) await deleteLockedAccountsTx(tx, [due.id]);
+        return !!due;
+      });
+      if (!done) break;
+      purged++;
+    } catch (e) {
+      log.error("Could not purge an unconfirmed account", { userId, error: e });
+      Sentry.captureException(e);
+      if (userId === undefined) break;
+      failed.push(userId);
+    }
   }
+  if (purged) log.info("Unconfirmed account purge finished", { purged });
 }
 import { staffSql } from "../access/sql";
