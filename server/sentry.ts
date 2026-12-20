@@ -1,5 +1,7 @@
 import { execSync } from "node:child_process";
 import * as Sentry from "@sentry/bun";
+import { DrizzleQueryError } from "drizzle-orm";
+import { sqlState } from "./db/retry";
 
 function gitSha(): string | undefined {
   try {
@@ -25,6 +27,19 @@ Sentry.init({
     // Ignore aborted /api/diag tunnel requests when a browser navigates away.
     const exc = event.exception?.values?.[0];
     if (exc && (exc.type === "AbortError" || /connection.*closed/i.test(exc.value ?? ""))) return null;
+    const error = hint.originalException;
+    if (error instanceof DrizzleQueryError) {
+      const code = sqlState(error);
+      const operation =
+        error.query
+          .trimStart()
+          .match(/^(select|insert|update|delete|with|merge)\b/i)?.[1]
+          ?.toUpperCase() ?? "query";
+      const queryId = Bun.hash(error.query.replace(/\s+/g, " ").trim()).toString(16);
+      const wrapper = event.exception?.values?.findLast((e) => e.value?.startsWith("Failed query:"));
+      if (wrapper) wrapper.value = `PostgreSQL ${operation} failed${code ? ` (${code})` : ""} [${queryId}]`;
+      event.tags = { ...event.tags, queryId, ...(code && { sqlstate: code }) };
+    }
     return event;
   },
 });

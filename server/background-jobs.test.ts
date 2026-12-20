@@ -205,12 +205,12 @@ test("isolates a failing job and schedules its next run", async () => {
       corrections: async () => {},
       expirePlaying: async () => {},
       deliver: async () => {},
-      report: (error) => errors.push(error),
+      report: (error, job) => errors.push({ error, job }),
     });
     clock.fire(60_000);
     await flush();
     expect(events).toEqual(["healthy"]);
-    expect(String(errors[0])).toBe("Error: boom");
+    expect(errors).toEqual([{ error: new Error("boom"), job: "failing" }]);
     expect([...clock.timers.values()].filter(({ repeat }) => !repeat).map(({ delay }) => delay)).toEqual([
       600_000, 600_000,
     ]);

@@ -12,6 +12,8 @@ import {
   eventTime,
   imageUrl,
   invalidate,
+  liveConnect,
+  liveSend,
   mergeProfile,
   mutate,
   num,
@@ -45,6 +47,22 @@ afterEach(() => {
   fetchMock = undefined;
   Reflect.deleteProperty(navigator, "connection");
   Reflect.deleteProperty(navigator, "clipboard");
+});
+
+test("live subscriptions and heartbeats are optional when WebSocket is unavailable", () => {
+  const socket = Object.getOwnPropertyDescriptor(globalThis, "WebSocket");
+  const interval = spyOn(globalThis, "setInterval");
+  try {
+    Reflect.deleteProperty(globalThis, "WebSocket");
+    liveConnect(true, 7);
+    liveSend({ t: "listen", names: ["listener"] });
+    liveSend({ t: "listen-following", on: true });
+    expect(interval).not.toHaveBeenCalled();
+  } finally {
+    liveConnect(false);
+    interval.mockRestore();
+    if (socket) Object.defineProperty(globalThis, "WebSocket", socket);
+  }
 });
 
 test("api sends same-origin GET requests with the current locale", async () => {

@@ -1,7 +1,7 @@
 // PostgreSQL asks for another run when it picks our transaction as a deadlock victim (40P01) or loses a
 // serialization race (40001). Drizzle wraps the driver error, so the SQLSTATE may sit in a cause.
 const RETRYABLE = new Set(["40P01", "40001"]);
-function sqlState(e: unknown): string | undefined {
+export function sqlState(e: unknown): string | undefined {
   let x: unknown = e;
   for (let depth = 0; depth < 5 && x && typeof x === "object"; depth++) {
     const code = (x as { code?: unknown }).code;

@@ -1,6 +1,7 @@
 import { beforeEach, expect, mock, test } from "bun:test";
 import { getTableColumns } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pg-proxy";
+import { retrySql } from "../db/retry";
 import { users } from "../db/schema";
 import type { User } from "../users/repo";
 import { digest, now } from "../util";
@@ -160,7 +161,11 @@ const mailOf = (subject: string) => (locale: string, to: string, _username: stri
 });
 
 mock.module("@sentry/bun", () => ({ captureException: (error: unknown) => state.sentry.push(error) }));
-mock.module("../db/client", () => ({ db, transact: async <T>(fn: (tx: unknown) => Promise<T>) => fn(tx) }));
+mock.module("../db/client", () => ({
+  db,
+  transact: async <T>(fn: (tx: unknown) => Promise<T>) => fn(tx),
+  housekeepingTransactRetry: (fn: Parameters<typeof db.transaction>[0]) => retrySql(() => db.transaction(fn)),
+}));
 mock.module("../account/history", () => ({
   recordChange: async (...args: unknown[]) => {
     state.changes.push(args);
@@ -484,6 +489,23 @@ test("the purge locks and deletes each eligible account in its own transaction",
   expect(select!.sql).toContain('"users"."purge_warned_at" <=');
   expect(select!.sql).toContain('order by "users"."registered_at" asc, "users"."id" asc limit');
   expect(select!.params.at(-1)).toBe(1);
+  expect(state.sentry).toEqual([]);
+});
+
+test("a deadlocked purge rechecks eligibility in a new transaction", async () => {
+  state.purgeIds = [7, 8];
+  const attempts: number[] = [];
+  state.deleteLockedAccounts = async ([id]) => {
+    attempts.push(id!);
+    if (attempts.length === 1) {
+      state.purgeIds = [8];
+      throw new Error("Failed query", { cause: { code: "40P01" } });
+    }
+    state.purgeIds = [];
+  };
+  await email.purgeUnverified();
+  expect(attempts).toEqual([7, 8]);
+  expect(state.transactions).toBe(3);
   expect(state.sentry).toEqual([]);
 });
 

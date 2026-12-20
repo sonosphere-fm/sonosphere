@@ -56,7 +56,7 @@ let templated = false;
 
 type Write = { kind: Kind; docs: Doc[]; gone: number[] };
 
-async function write(...writes: Write[]) {
+async function write(writes: Write[], timeoutMs: number) {
   if (!templated) {
     await putTemplate();
     templated = true;
@@ -73,12 +73,14 @@ async function write(...writes: Write[]) {
     ];
   });
   if (!lines.length) return;
-  const r = await es<{ errors: boolean; items?: unknown[] }>(
-    "POST",
-    "/_bulk?filter_path=errors,items.*.error",
-    lines,
-    60_000
-  );
+  // Index and delete use stable IDs, so a lost response can be retried with the same seen timestamp.
+  const bulk = () =>
+    es<{ errors: boolean; items?: unknown[] }>("POST", "/_bulk?filter_path=errors,items.*.error", lines, timeoutMs);
+  const r = await bulk().catch(async (error) => {
+    if (!(error instanceof EsUnavailable)) throw error;
+    await Bun.sleep(500);
+    return bulk();
+  });
   if (r.errors) throw new Error(`search index: ${JSON.stringify(r.items).slice(0, 300)}`);
 }
 
@@ -159,7 +161,8 @@ async function flush() {
     writes.push({ kind, docs, gone: pending.filter((id) => !found.has(id)) });
     if (kind === "artists") artistIds = docs.map(({ id }) => String(id));
   }
-  if (writes.length) await write(...writes);
+  // Leave room for both attempts and the database work in the 30-second flush budget.
+  if (writes.length) await write(writes, 12_000);
   if (children && progress) {
     const more = CHILD_KINDS.some((kind) => progress[kind].after < progress[kind].through);
     await setFinish(CHILD_QUEUE, children, more ? progress : undefined);
@@ -177,7 +180,7 @@ async function sweep(from?: Partial<Record<Kind, number>>) {
   for (const kind of kinds) {
     const query = indexPg().unsafe<Doc[]>(`${SELECT[kind]} WHERE x.id >= $1 ORDER BY x.id`, [from?.[kind] ?? 0]);
     for await (const page of query.cursor(PAGE)) {
-      await write({ kind, docs: page, gone: [] });
+      await write([{ kind, docs: page, gone: [] }], 60_000);
       await Bun.sleep(SWEEP_PAUSE);
     }
     if (from) continue;

@@ -237,9 +237,9 @@ if (!preflight) {
     expirePlaying: () => exclusive("nowplaying-expiry", 30_000, dropExpiredNowPlaying),
     digests: () => exclusive("notification-digests", 60_000, sendDigests),
     deliver,
-    report: (error) => {
-      log.error("Background job failed", { error });
-      Sentry.captureException(error);
+    report: (error, job) => {
+      log.error("Background job failed", { job, error });
+      Sentry.captureException(error, { tags: { job } });
     },
   });
 }

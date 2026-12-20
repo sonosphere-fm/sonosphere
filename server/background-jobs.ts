@@ -12,7 +12,7 @@ type Jobs = {
   expirePlaying: Job;
   digests?: Job;
   deliver: Job;
-  report: (error: unknown) => void;
+  report: (error: unknown, job: string) => void;
 };
 
 const CONCURRENCY = 2;
@@ -63,14 +63,14 @@ export function startBackgroundJobs({ housekeeping, corrections, expirePlaying, 
     };
     const budget = setTimeout(() => {
       timers.delete(budget);
-      if (!stopped) report(new Error(`${job.name} exceeded its ${job.budget} ms budget`));
+      if (!stopped) report(new Error(`${job.name} exceeded its ${job.budget} ms budget`), job.name);
     }, job.budget);
     timers.add(budget);
     const settled = Promise.resolve()
       .then(job.run)
       .then(
         () => undefined,
-        (error) => report(error)
+        (error) => report(error, job.name)
       )
       .finally(() => {
         clearTimeout(budget);
@@ -92,10 +92,12 @@ export function startBackgroundJobs({ housekeeping, corrections, expirePlaying, 
   };
 
   for (const job of housekeeping) schedule(job, FIRST_RUN);
-  const correctionsTimer = setInterval(() => void corrections().catch(report), CORRECTIONS);
-  const playingTimer = setInterval(() => void expirePlaying().catch(report), PLAYING);
-  const digestTimer = setInterval(() => void digests?.().catch(report), 60_000);
-  const mailTimer = setInterval(() => void deliver().catch(report), MAIL);
+  const failed = (job: string) => (error: unknown) => report(error, job);
+  const runCorrections = () => void corrections().catch(failed("corrections"));
+  const correctionsTimer = setInterval(runCorrections, CORRECTIONS);
+  const playingTimer = setInterval(() => void expirePlaying().catch(failed("nowplaying-expiry")), PLAYING);
+  const digestTimer = setInterval(() => void digests?.().catch(failed("notification-digests")), 60_000);
+  const mailTimer = setInterval(() => void deliver().catch(failed("deliver")), MAIL);
 
   g.__spinStopBackgroundJobs = () => {
     stopped = true;
@@ -106,7 +108,7 @@ export function startBackgroundJobs({ housekeeping, corrections, expirePlaying, 
     clearInterval(digestTimer);
     clearInterval(mailTimer);
   };
-  corrections().catch(report);
+  runCorrections();
 }
 
 export async function drainServer(stop: (force?: boolean) => Promise<void>, drainWork: Job, exit: () => void) {

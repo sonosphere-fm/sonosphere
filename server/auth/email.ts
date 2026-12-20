@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/bun";
 import { and, asc, eq, gte, inArray, isNull, lt, lte, notInArray, notLike, or, sql } from "drizzle-orm";
 import { UNVERIFIED_DAYS } from "../../shared/auth";
-import { db, type Conn, type Tx } from "../db/client";
+import { db, housekeepingTransactRetry, type Conn, type Tx } from "../db/client";
 import { apiSessions, apiTokens, emailTokens, oauthAccounts, sessions, users } from "../db/schema";
 import { notifyWatched } from "../discord/repo";
 import { recordChange } from "../account/history";
@@ -259,7 +259,8 @@ export async function purgeUnverified(): Promise<void> {
   while (purged + failed.length < PURGE_BATCH_SIZE && failed.length < PURGE_FAILURES) {
     let userId: number | undefined;
     try {
-      const done = await db.transaction(async (tx) => {
+      const done = await housekeepingTransactRetry(async (tx) => {
+        userId = undefined;
         await tx.execute(
           sql`select set_config('transaction_timeout', ${`${PURGE_TIMEOUT_MS}ms`}, true), set_config('statement_timeout', ${`${PURGE_TIMEOUT_MS}ms`}, true)`
         );
@@ -278,7 +279,7 @@ export async function purgeUnverified(): Promise<void> {
       purged++;
     } catch (e) {
       log.error("Could not purge an unconfirmed account", { userId, error: e });
-      Sentry.captureException(e);
+      Sentry.captureException(e, { tags: { job: "unverified-purge" } });
       if (userId === undefined) break;
       failed.push(userId);
     }

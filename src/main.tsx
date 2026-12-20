@@ -2,7 +2,6 @@ import { CloseIcon, RightIcon, SearchIcon, MoreIcon, Spinner } from "./icons";
 import { registerPwa } from "./pwa";
 import { showDmBrowserNotification } from "./browser-notifications";
 import {
-  Component,
   lazy,
   Suspense,
   useCallback,
@@ -11,7 +10,6 @@ import {
   useRef,
   useState,
   type ComponentProps,
-  type ErrorInfo,
   type FocusEvent,
   type FormEvent,
   type ReactNode,
@@ -33,8 +31,9 @@ import { FavoriteArtworkProvider } from "./ui/favorite-artwork";
 import { PageMetadata } from "./page-metadata";
 import { isSettingsTab, settingsTabs } from "./pages/settings/tabs";
 import { setUnreadViewer, updateUnreadCounts, useUnread } from "./unread";
-import { captureEarlyErrors, captureRenderError, scheduleReporting } from "./reporting";
-import { isFailedBuildLink, isStaleBuild, recoverAsset } from "./asset-recovery";
+import { captureEarlyErrors, scheduleReporting } from "./reporting";
+import { isFailedBuildLink, recoverAsset } from "./asset-recovery";
+import { AppErrorBoundary } from "./app-error-boundary";
 import {
   BrowserRouter,
   Link,
@@ -1315,34 +1314,6 @@ function App() {
       </LinkProvider>
     </Theme>
   );
-}
-
-class AppErrorBoundary extends Component<{ children: ReactNode }> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  componentDidCatch(error: unknown, info: ErrorInfo) {
-    if (isStaleBuild(error)) {
-      recoverAsset();
-      return;
-    }
-    captureRenderError(error, info);
-  }
-
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return (
-      <div style={{ padding: 24 }}>
-        <p>{t("common.somethingWrong")}</p>
-        <button type="button" onClick={() => this.setState({ failed: false })}>
-          {t("common.tryAgain")}
-        </button>
-      </div>
-    );
-  }
 }
 
 // Bun can re-evaluate this entry during HMR; keep one React root for the page.

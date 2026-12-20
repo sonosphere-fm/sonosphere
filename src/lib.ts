@@ -648,7 +648,7 @@ function reconcileLive() {
   clearInterval(livePing);
   if (liveWanted || listeningNames.length) {
     liveOpen();
-    livePing = setInterval(() => liveSend({ t: "ping" }), 50_000);
+    if (sock) livePing = setInterval(() => liveSend({ t: "ping" }), 50_000);
   } else {
     clearTimeout(liveTimer);
     const previous = sock;
@@ -670,7 +670,7 @@ const liveEmit = (e: LiveEvent) => {
 
 function liveOpen() {
   clearTimeout(liveTimer);
-  if ((!liveWanted && !listeningNames.length) || sock || typeof WebSocket === "undefined") return;
+  if ((!liveWanted && !listeningNames.length) || sock || typeof WebSocket !== "function") return;
   const s = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws`);
   sock = s;
   s.onopen = () => {
@@ -734,7 +734,7 @@ export function liveConnect(on: boolean, identity = 0) {
 }
 
 export const liveSend = (m: Outgoing) => {
-  if (sock?.readyState === WebSocket.OPEN) sock.send(JSON.stringify(m));
+  if (sock && sock.readyState === sock.OPEN) sock.send(JSON.stringify(m));
 };
 
 export function useLive(fn: (e: LiveEvent) => void) {

@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
+import { DrizzleQueryError } from "drizzle-orm";
 
 type InitOptions = {
   dsn?: string;
@@ -84,6 +85,26 @@ test("only reports real failures in production", async () => {
   ).toBeNull();
   expect(options.beforeSend({ exception: { values: [{ type: "TypeError", value: "other" }] } }, {})).not.toBeNull();
   expect(options.beforeSend({}, {})).toEqual({});
+});
+
+test("multiline query failures identify the statement and cause without exposing parameters", async () => {
+  process.env.NODE_ENV = "production";
+  const options = await load();
+  const cause = Object.assign(new Error("statement timeout"), { code: "57014" });
+  const originalException = new DrizzleQueryError(
+    "\n  select id from users where email = $1",
+    ["private@example.test"],
+    cause
+  );
+  const wrapper = { type: "Error", value: originalException.message };
+  const event = {
+    tags: { job: "cleanup" },
+    exception: { values: [{ type: "PostgresError", value: cause.message }, wrapper] },
+  };
+  expect(options.beforeSend(event, { originalException })).toBe(event);
+  expect(event.tags).toMatchObject({ job: "cleanup", sqlstate: "57014", queryId: expect.any(String) });
+  expect(wrapper.value).toMatch(/^PostgreSQL SELECT failed \(57014\) \[[a-f0-9]+\]$/);
+  expect(JSON.stringify(event)).not.toContain("private@example.test");
 });
 
 test("uses Cloudflare's default DSN only for the deployed site", async () => {

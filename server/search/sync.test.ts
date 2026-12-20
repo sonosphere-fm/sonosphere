@@ -5,6 +5,7 @@ type Query = { text: string; params: unknown[] };
 type Batch = { members: string[]; progress?: unknown };
 const DIRTY = "search:dirty";
 const CHILDREN = "search:dirty-artist-children";
+class EsUnavailable extends Error {}
 
 const state = {
   queue: [] as string[],
@@ -19,6 +20,8 @@ const state = {
   json: new Map<string, unknown>(),
   rejectQueue: false,
   rejectBulk: false,
+  unavailable: 0,
+  attempts: [] as unknown[],
   deletes: 0,
   writes: [] as string[],
   scans: 0,
@@ -116,13 +119,15 @@ mock.module("./es", () => ({
   findAll: async () => [],
   es: async (_method: string, path: string, body?: unknown) => {
     if (path.startsWith("/_bulk")) {
+      state.attempts.push(body);
+      if (state.attempts.length <= state.unavailable) throw new EsUnavailable("offline");
       if (state.rejectBulk) throw new Error("bulk failed");
       state.batches.push(body as unknown[]);
     }
     if (path.includes("_delete_by_query")) state.deletes++;
     return { errors: false };
   },
-  EsUnavailable: class EsUnavailable extends Error {},
+  EsUnavailable,
 }));
 mock.module("../auth/session", () => ({
   viewerOf: async () => ({ user: null, actor: null }),
@@ -173,6 +178,8 @@ beforeEach(() => {
   state.json.clear();
   state.rejectQueue = false;
   state.rejectBulk = false;
+  state.unavailable = 0;
+  state.attempts = [];
   state.deletes = 0;
   state.writes = [];
   state.scans = 0;
@@ -337,6 +344,28 @@ test("a scheduled resweep walks only from the recorded id and leaves deletions t
   expect(query.params).toEqual([42]);
   expect(state.deletes).toBe(0);
   expect(state.json.get("search:resweep")).toEqual({});
+});
+
+test("a transient outage retries the same sweep page before pruning", async () => {
+  state.unavailable = 1;
+  state.sweep.artists = [[{ id: 1, name: "Artist", pop: 1 }]];
+  await sweepSearchIndex();
+  expect(state.attempts).toEqual([state.batches[0], state.batches[0]]);
+  expect(state.deletes).toBe(3);
+  expect(state.json.has("search:retry")).toBe(false);
+});
+
+test("a sustained outage keeps the claim and backs off after one retry", async () => {
+  state.queue = ["albums:7"];
+  state.unavailable = 2;
+  await expect(flushSearchIndex()).rejects.toThrow("offline");
+  await flushSearchIndex();
+  expect(state.attempts).toHaveLength(2);
+  expect(state.claims.get(DIRTY)?.members).toEqual(["albums:7"]);
+  state.json.delete("search:retry");
+  await flushSearchIndex();
+  expect(state.claims.size).toBe(0);
+  expect(state.batches).toEqual([[{ delete: { _index: "ours_albums", _id: "7" } }]]);
 });
 
 test("a deleted document is removed in the same batch", async () => {
