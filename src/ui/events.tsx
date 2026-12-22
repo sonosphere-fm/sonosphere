@@ -43,8 +43,12 @@ export function eventLocation({ venue, city, country }: Pick<EventSummary, "venu
       {venue}
       {venue && (city || country) && " · "}
       {city}
-      {city && country && ", "}
-      {country && <CountryLabel country={country} />}
+      {city && country && <span className="me-[0.15em]">, </span>}
+      {country && (
+        <span className="whitespace-nowrap">
+          <CountryLabel country={country} />
+        </span>
+      )}
     </>
   );
 }
