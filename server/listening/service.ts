@@ -310,11 +310,12 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
  * current one.
  */
 export async function report(userId: number, type: ReportType, offset: number, z: Zone, viewerId = 0): Promise<Report> {
-  if (type !== "all") return loadReport(userId, type, offset, z, viewerId);
-  const key = `listening-report:all:${userId}:${viewerId}:${z.name ?? z.minutes}`;
+  if (type !== "all" && type !== "year") return loadReport(userId, type, offset, z, viewerId);
+  const at = type === "all" ? "all" : `year:${localDay(z).getUTCFullYear() - offset}:${offset}`;
+  const key = `listening-report:${at}:${userId}:${viewerId}:${z.name ?? z.minutes}`;
   const cached = await getJson<Report>(key);
   if (cached) return cached;
-  const result = await loadReport(userId, type, 0, z, viewerId);
+  const result = await loadReport(userId, type, offset, z, viewerId);
   await setJson(key, result, 3 * 60_000);
   return result;
 }

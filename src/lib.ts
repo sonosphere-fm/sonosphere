@@ -71,15 +71,6 @@ export const clock = () => ({
   zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 });
 
-export const qs = (o: Record<string, string | number | boolean | null | undefined>) => {
-  const p = new URLSearchParams();
-  for (const [k, v] of Object.entries(o)) {
-    if (v !== undefined && v !== null && v !== "") p.set(k, String(v));
-  }
-  const s = p.toString();
-  return s ? "?" + s : "";
-};
-
 // GET replies are cached by path. React keeps the old tree while the next one suspends, so views never drop
 // to a loading state.
 export type ApiError = Error & { status?: number };
@@ -429,7 +420,7 @@ export function mergeProfile(viewer: Me | null, user: ProfileSaved["user"]) {
       : current;
 }
 
-export { enc, dec, artistUrl, albumUrl, trackUrl, userUrl, tagUrl } from "../shared/paths";
+export { qs, enc, dec, artistUrl, albumUrl, trackUrl, userUrl, tagUrl } from "../shared/paths";
 export const { artistTitle, journalTitle, releaseTitle, searchTitle, tagTitle, TITLES, userTitle } = titles(
   (key, params) => t(`common.${key}`, params)
 );

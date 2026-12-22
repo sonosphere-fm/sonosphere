@@ -118,6 +118,14 @@ beforeAll(async () => {
   writeFileSync(join(dist, "home.html"), shell("__SHELL_HOME__"));
   writeFileSync(join(dist, "guidelines.html"), renderToString(createElement(GuidelinesDocument)));
   writeFileSync(join(dist, "not-found.html"), notFoundTemplate());
+  writeFileSync(
+    join(dist, "route-assets.json"),
+    JSON.stringify({
+      main: ["/assets/main.js", "/assets/shared.js"],
+      "music/home": ["/assets/home.js"],
+      "music/artist": ["/assets/artist.js", "/assets/shared.js"],
+    })
+  );
   writeFileSync(join(dist, "staff.json"), JSON.stringify({ scripts: ["assets/staff.js"] }));
   writeFileSync(join(dist, "assets", "app.js"), "console.log('app')");
   writeFileSync(join(dist, "assets", "staff.js"), "console.log('staff')");
@@ -331,7 +339,9 @@ test("omits unrecognized locales from the inline session", async () => {
   const html = await response.text();
   expect(html).toContain('window.__ME={"user":{"id":7,"locale":""}}');
   expect(html).not.toContain("</script><b>");
-  expect(response.headers.get("link")).toBe("</api/me>; rel=preload; as=fetch; crossorigin=anonymous");
+  expect(response.headers.get("link")).toBe(
+    "</api/me>; rel=preload; as=fetch; crossorigin=anonymous, </api/charts/overview?period=overall>; rel=preload; as=fetch; crossorigin=anonymous"
+  );
 });
 
 test("omits the scheme attribute for the default theme", async () => {
@@ -401,6 +411,23 @@ test("honours SEO status codes", async () => {
   expect(html).toContain('name="q"');
   expect(html).toContain('href="/charts"');
   expect(html).not.toContain("Loading app");
+});
+
+const moduleLinksIn = (html: string) =>
+  [...html.matchAll(/rel="modulepreload" crossorigin href="([^"]+)"/g)].map((m) => m[1]);
+
+test("names the page's code and data up front", async () => {
+  const response = await get("/music/Simon+%26+Garfunkel");
+  expect(response.headers.get("link")).toBe(
+    "</api/artist?name=Simon+%26+Garfunkel>; rel=preload; as=fetch; crossorigin=anonymous"
+  );
+  expect(moduleLinksIn(await response.text())).toEqual(["/assets/main.js", "/assets/shared.js", "/assets/artist.js"]);
+  expect(moduleLinksIn(await (await get("/")).text())).toContain("/assets/home.js");
+
+  state.seo = { title: "Not found", description: "Missing", status: 404, index: false };
+  const absent = await get("/music/Nobody");
+  expect(absent.headers.get("link")).toBeNull();
+  expect(moduleLinksIn(await absent.text())).toEqual(["/assets/main.js", "/assets/shared.js"]);
 });
 
 test("adds anonymous edge caching to an artist page", async () => {

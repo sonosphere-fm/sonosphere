@@ -196,7 +196,8 @@ const publicAssets = new Set(
 );
 const routeAssets: Record<string, string[]> = {};
 for (const [name, output] of metaOutputs) {
-  const entry = output.entryPoint?.match(/^src\/pages\/(.+)\.tsx?$/)?.[1];
+  const entry =
+    output.entryPoint === "src/main.tsx" ? "main" : output.entryPoint?.match(/^src\/pages\/(.+)\.tsx?$/)?.[1];
   if (!entry || !name.endsWith(".js") || !publicAssets.has(name)) continue;
   const dependencies = new Set([name]);
   for (const dependency of dependencies) {
@@ -208,7 +209,7 @@ for (const [name, output] of metaOutputs) {
   }
   routeAssets[entry] = [...dependencies].map((dependency) => `/${dependency}`);
 }
-if (!Object.keys(routeAssets).length) die("Build failed: no public route assets were found.");
+if (!routeAssets.main || !routeAssets["music/home"]) die("Build failed: no public route assets were found.");
 await Bun.write(`${out}/route-assets.json`, JSON.stringify(routeAssets));
 const assetConfig = { assets: [...publicAssets].sort().map((name) => `/${name}`) };
 const sw = await Bun.file("src/sw.js").text();

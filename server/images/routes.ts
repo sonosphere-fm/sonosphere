@@ -6,7 +6,7 @@ import { requestLocale } from "../i18n";
 import { clean } from "../util";
 
 import { exclusive, getJson, hits, publish, setJson } from "../kv";
-import { store } from "../storage";
+import { cachedFile, store } from "../storage";
 import { caps, spendRead, takeRead } from "../storage/budget";
 import { convert, sniff, validateGif } from "./process";
 import { stripGifMetadata } from "./metadata";
@@ -155,6 +155,8 @@ function recall(key: string): CachedPicture | null {
 }
 
 async function stored(key: string): Promise<Picture | null> {
+  const local = await cachedFile(key);
+  if (local) return { mime: "image/webp", data: local };
   const refundRead = takeRead() ?? (await spendRead());
   if (!refundRead) return fail(503, "picturesUnavailableRestToday");
   try {

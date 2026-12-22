@@ -38,6 +38,7 @@ test("a picture only in the backup is served and copied back", async () => {
   await r2.store.put("old.webp", bytes, "image/webp");
   const store = mirrored(nas.store, r2.store);
   expect(await store.get("old.webp")).toEqual(bytes);
+  await Bun.sleep(0);
   expect(nas.files.get("old.webp")?.type).toBe("image/webp");
   expect(await store.get("missing.webp")).toBeNull();
 });
@@ -50,4 +51,26 @@ test("one store being down doesn't stop pictures", async () => {
   await expect(mirrored(memory(true).store, memory(true).store).put("x.webp", bytes, "image/webp")).rejects.toThrow(
     "down"
   );
+});
+
+test("a failing primary is left alone for a while, except for pictures the backup lacks", async () => {
+  const r2 = memory();
+  await r2.store.put("a.webp", bytes, "image/webp");
+  const asked: string[] = [];
+  let down = true;
+  const nas: Store = {
+    ...memory().store,
+    get: async (key) => {
+      asked.push(key);
+      if (down) throw new Error("down");
+      return key === "only.webp" ? bytes : null;
+    },
+  };
+  const store = mirrored(nas, r2.store);
+  expect(await store.get("a.webp")).toEqual(bytes);
+  expect(await store.get("a.webp")).toEqual(bytes);
+  expect(asked).toEqual(["a.webp"]);
+  down = false;
+  expect(await store.get("only.webp")).toEqual(bytes);
+  expect(asked).toEqual(["a.webp", "only.webp"]);
 });

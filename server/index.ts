@@ -44,6 +44,7 @@ import { housekeepingDb, housekeepingTransactRetry, pg, preflight } from "./db/c
 import { readiness, serveReadinessSocket } from "./readiness";
 import { docsRoutes } from "./developer-docs";
 import { edgeCachePublic } from "./edge-cache";
+import { pruneFileCache } from "./storage";
 import { apiReferenceRoutes } from "./api-reference";
 import { OPENAPI_PATH } from "../shared/docs";
 import { logger } from "../shared/log";
@@ -194,6 +195,7 @@ const housekeeping = [
     lane: "images-and-digests",
     run: () => sweepUnused(housekeepingDb),
   },
+  { name: "image-cache", every: 30 * 60_000, budget: 5 * 60_000, lane: "images-and-digests", run: pruneFileCache },
   {
     name: "image-deletes",
     every: 5 * 60_000,

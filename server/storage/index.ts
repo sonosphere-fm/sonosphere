@@ -2,6 +2,8 @@ import { S3Client } from "bun";
 import { mkdir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { logger } from "../../shared/log";
+import { diskCached } from "./disk-cache";
+import { checked } from "./key";
 import { retryS3, retryS3Delete } from "./retry";
 
 const log = logger("storage");
@@ -11,11 +13,6 @@ export interface Store {
   get(key: string): Promise<Uint8Array<ArrayBuffer> | null>;
   delete(key: string): Promise<void>;
 }
-
-const checked = (key: string) => {
-  if (!/^[a-z0-9][a-z0-9/_-]*\.[a-z0-9]+$/.test(key) || key.includes("//")) throw new Error(`bad storage key: ${key}`);
-  return key;
-};
 
 function s3Store(env: NodeJS.ProcessEnv, prefix: string): Store {
   const region = env[`${prefix}REGION`];
@@ -71,8 +68,18 @@ function localStore(env: NodeJS.ProcessEnv): Store {
   };
 }
 
+const COOLDOWN_MS = 30_000;
+
 /** Reads from the primary and falls back to the backup, copying what it finds back. Writes need one copy to land. */
 export function mirrored(primary: Store, backup: Store): Store {
+  let downUntil = 0;
+  const failed = (message: string, key: string, error: unknown) => {
+    log.warn(message, { key, error: String(error) });
+    downUntil = Date.now() + COOLDOWN_MS;
+    return null;
+  };
+  const fromPrimary = (key: string) =>
+    primary.get(key).catch((error) => failed("Storage primary get failed", key, error));
   const both = async (op: string, key: string, run: (s: Store) => Promise<void>) => {
     const [main, copy] = await Promise.allSettled([run(primary), run(backup)]);
     if (main.status === "rejected" && copy.status === "rejected") throw main.reason;
@@ -86,27 +93,31 @@ export function mirrored(primary: Store, backup: Store): Store {
   return {
     put: (key, data, type) => both("put", key, (s) => s.put(key, data, type)),
     async get(key) {
-      const found = await primary.get(key).catch((error) => {
-        log.warn("Storage primary get failed", { key, error: String(error) });
-        return null;
-      });
+      const skipped = Date.now() < downUntil;
+      const found = skipped ? null : await fromPrimary(key);
       if (found) return found;
       const copy = await backup.get(key);
-      if (copy) {
-        await primary.put(key, copy, Bun.file(key).type).catch((error) => {
-          log.warn("Storage primary backfill failed", { key, error: String(error) });
-        });
-      }
+      if (!copy) return skipped ? fromPrimary(key) : null;
+      if (Date.now() >= downUntil)
+        void primary
+          .put(key, copy, Bun.file(key).type)
+          .catch((error) => failed("Storage primary backfill failed", key, error));
       return copy;
     },
     delete: (key) => both("delete", key, (s) => s.delete(key)),
   };
 }
 
-function configured(env: NodeJS.ProcessEnv): Store {
-  if (!env.S3_BUCKET) return localStore(env);
+function remoteStore(env: NodeJS.ProcessEnv): Store | null {
+  if (!env.S3_BUCKET) return null;
   const primary = s3Store(env, "S3_");
   return env.S3_BACKUP_BUCKET ? mirrored(primary, s3Store(env, "S3_BACKUP_")) : primary;
 }
 
-export const store = configured(process.env);
+const CACHE_MAX_BYTES = 8_000_000_000;
+const remote = remoteStore(process.env);
+const cached = remote && diskCached(remote, join(process.env.DATA_DIR || "data", "image-cache"));
+
+export const store: Store = cached ?? localStore(process.env);
+export const cachedFile = async (key: string) => (cached ? cached.near(key) : null);
+export const pruneFileCache = async () => cached?.prune(CACHE_MAX_BYTES);

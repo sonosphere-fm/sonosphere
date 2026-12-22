@@ -24,6 +24,7 @@ const state = {
   kv: new Map<string, unknown>(),
   setJson: [] as { key: string; value: unknown; ttl: number }[],
   storeData: new Map<string, Uint8Array>(),
+  diskData: new Map<string, Uint8Array>(),
   storeError: null as Error | null,
   spendReadAllowed: true,
   refunds: 0,
@@ -102,6 +103,7 @@ mock.module("../kv", () => ({
   },
 }));
 mock.module("../storage", () => ({
+  cachedFile: async (key: string) => state.diskData.get(key) ?? null,
   store: {
     get: async (key: string) => {
       if (state.storeError) throw state.storeError;
@@ -263,6 +265,7 @@ beforeEach(() => {
   state.kv = new Map();
   state.setJson = [];
   state.storeData = new Map();
+  state.diskData = new Map();
   state.storeError = null;
   state.spendReadAllowed = true;
   state.refunds = 0;
@@ -437,6 +440,17 @@ test("a denied storage read budget reports pictures unavailable", async () => {
 
   expect(response.status).toBe(503);
   expect(state.storeData.size).toBe(0);
+});
+
+test("a picture kept on disk is served without spending a storage read", async () => {
+  state.foundImage = { key: "img/disk" };
+  state.diskData.set("img/disk.webp", bytes("disk"));
+  state.spendReadAllowed = false;
+
+  const response = await request(`/api/image/${id(131)}`, "GET", undefined, { "x-forwarded-for": "203.0.113.231" });
+
+  expect(response.status).toBe(200);
+  expect(await response.text()).toBe("disk");
 });
 
 test("saving Spotify artwork stores only the address and returns its hash", async () => {

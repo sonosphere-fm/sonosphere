@@ -564,14 +564,17 @@ export function top(kind: Kind, s: Scope, limit = 50, offset = 0): Promise<TopLi
   return topTracks(s, limit, offset);
 }
 
-// Site charts scan every play and every visitor asks for the same ones, so each is computed at most once a minute
-// (shared between processes through Valkey) and a stale copy is served while a fresh one is computed. Only the
+// Site charts scan every play and every visitor asks for the same ones, so each is computed at most once a minute,
+// less often for long spans that barely move (shared between processes through Valkey) and a stale copy is served while a fresh one is computed. Only the
 // `loved` flag depends on the viewer; it is filled in afterwards.
 type SiteList = TopList<TopArtist | TopAlbum | TopTrack>;
 type SiteStored = { at: number; list: SiteList };
 type SiteEntry = { at: number; v: Promise<SiteList>; next?: Promise<unknown> };
 const siteCache = new Map<string, SiteEntry>();
 const SITE_TTL = 60_000;
+const SITE_TTL_MAX = 10 * 60_000;
+export const siteTtl = (from: number | undefined, to: number) =>
+  from ? Math.min(SITE_TTL_MAX, Math.max(SITE_TTL, (to - from) / 5)) : SITE_TTL_MAX;
 // an older list is still shown, once, while a new one is built behind it
 const SITE_KEPT = 24 * 60 * 60_000;
 const SITE_DEPTH = 500;
@@ -599,7 +602,8 @@ export async function siteTop(
   const span = s.from && !to ? `last${Math.floor((now() - s.from) / 60)}` : `${from ?? ""}:${to ?? ""}`;
   const end = Math.min(offset + limit, SITE_MAX_DEPTH);
   const depth = offset + limit <= SITE_DEPTH ? SITE_DEPTH : SITE_MAX_DEPTH;
-  const list = await cachedSiteTop(`v4:${kind}:${depth}:${span}`, kind, scope, depth);
+  const ttl = siteTtl(from, to ?? now());
+  const list = await cachedSiteTop(`v4:${kind}:${depth}:${span}`, kind, scope, depth, ttl);
   const items = list.items.slice(offset, end);
   const total = Math.min(list.total, SITE_MAX_DEPTH);
   if (kind !== "tracks" || !s.viewerId || !items.length) return { items, total };
@@ -617,11 +621,11 @@ function rememberSite(key: string, entry: SiteEntry) {
   }
 }
 
-async function buildSite(key: string, kind: Kind, scope: Scope, depth: number): Promise<SiteStored> {
+async function buildSite(key: string, kind: Kind, scope: Scope, depth: number, ttl: number): Promise<SiteStored> {
   const cacheKey = `site:${key}`;
   const built = await exclusive(`site-top:${key}`, 5 * 60_000, async () => {
     const again = await getJson<SiteStored>(cacheKey);
-    if (again && Date.now() - again.at < SITE_TTL) return again;
+    if (again && Date.now() - again.at < ttl) return again;
     const fresh = { at: Date.now(), list: await top(kind, scope, depth) };
     await setJson(cacheKey, fresh, SITE_KEPT);
     return fresh;
@@ -635,9 +639,9 @@ async function buildSite(key: string, kind: Kind, scope: Scope, depth: number): 
   return fail(503, "siteChartsBusy");
 }
 
-function cachedSiteTop(key: string, kind: Kind, scope: Scope, depth: number): Promise<SiteList> {
+function cachedSiteTop(key: string, kind: Kind, scope: Scope, depth: number, ttl: number): Promise<SiteList> {
   const refresh = (old: SiteEntry) => {
-    old.next = buildSite(key, kind, scope, depth).then(
+    old.next = buildSite(key, kind, scope, depth, ttl).then(
       (r) => {
         rememberSite(key, { at: r.at, v: Promise.resolve(r.list) });
       },
@@ -650,17 +654,19 @@ function cachedSiteTop(key: string, kind: Kind, scope: Scope, depth: number): Pr
   const hit = siteCache.get(key);
   if (hit && Date.now() - hit.at <= SITE_KEPT) {
     rememberSite(key, hit);
-    if (Date.now() - hit.at > SITE_TTL && !hit.next) refresh(hit);
+    if (Date.now() - hit.at > ttl && !hit.next) refresh(hit);
     return hit.v;
   }
 
   // nothing in this process: take the shared copy whatever its age, and only build when there is none
-  const loading = getJson<SiteStored>(`site:${key}`).then((shared) => shared ?? buildSite(key, kind, scope, depth));
+  const loading = getJson<SiteStored>(`site:${key}`).then(
+    (shared) => shared ?? buildSite(key, kind, scope, depth, ttl)
+  );
   const entry: SiteEntry = { at: Date.now(), v: loading.then((r) => r.list) };
   loading.then(
     (r) => {
       entry.at = r.at;
-      if (Date.now() - r.at > SITE_TTL && siteCache.get(key) === entry) refresh(entry);
+      if (Date.now() - r.at > ttl && siteCache.get(key) === entry) refresh(entry);
     },
     () => {
       if (siteCache.get(key) === entry) siteCache.delete(key);

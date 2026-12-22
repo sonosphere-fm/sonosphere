@@ -24,3 +24,12 @@ export const shortMusicUrl = (letter: keyof typeof SHORT_KINDS, id: number) => s
 /** By account id, so the link follows renames and never lands on whoever takes the old name. */
 export const shortUserUrl = (id: number) => shortUrl(`u/${id.toString(36)}`);
 export const tagUrl = (tag: string) => `/tag/${enc(tag)}`;
+
+export const qs = (o: Record<string, string | number | boolean | null | undefined>) => {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(o)) {
+    if (v !== undefined && v !== null && v !== "") p.set(k, String(v));
+  }
+  const s = p.toString();
+  return s ? "?" + s : "";
+};

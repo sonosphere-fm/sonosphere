@@ -13,6 +13,7 @@ import { isLocale, LOCALES, RTL, type Locale } from "../shared/i18n/core";
 import type { ShellSession } from "../shared/auth";
 import { findByName, type User } from "./users/repo";
 import { TITLES } from "../shared/titles";
+import { apiFor, routeEntryFor } from "../shared/routes";
 import { usernameRedirect } from "../shared/username-redirect";
 import { IMPORT_WORKER_PATH } from "../shared/import-worker";
 import { logger } from "../shared/log";
@@ -21,13 +22,14 @@ import { notFoundContent } from "./not-found";
 import { mascotRoutes } from "./mascot";
 
 type Asset = { file: ReturnType<typeof Bun.file>; staff: boolean; etag?: Promise<string | null> };
-type Dist = { assets: Map<string, Asset>; html: string; guestHome: string };
+type Dist = { assets: Map<string, Asset>; html: string; guestHome: string; routeAssets: Record<string, string[]> };
 type Seo = Awaited<ReturnType<typeof pageSeo>>;
 const g = globalThis as { __spinDist?: Promise<Dist> };
 const log = logger("app");
 const DIST = "dist";
 const FOREVER = "max-age=31536000, immutable";
 const GUEST_HOME_TTL = 10_000;
+const MUSIC_SCHEMAS = new Set(["MusicGroup", "MusicAlbum", "MusicRecording"]);
 const GUEST_NONCE = "__spin_guest_nonce__";
 const HOME_PRELOAD =
   "</api/home>; rel=preload; as=fetch; crossorigin=anonymous; fetchpriority=low, </api/site>; rel=preload; as=fetch; crossorigin=anonymous; fetchpriority=low";
@@ -45,8 +47,12 @@ async function readDist(): Promise<Dist> {
     const file = Bun.file(`${DIST}/${path}`);
     assets.set(`/${path}`, { file, staff: staffOnly.has(path) });
   }
-  const [html, guestHome] = await Promise.all([page.text(), Bun.file(`${DIST}/home.html`).text()]);
-  return { assets, html, guestHome };
+  const [html, guestHome, routeAssets] = await Promise.all([
+    page.text(),
+    Bun.file(`${DIST}/home.html`).text(),
+    Bun.file(`${DIST}/route-assets.json`).json(),
+  ]);
+  return { assets, html, guestHome, routeAssets };
 }
 
 function load() {
@@ -102,7 +108,7 @@ function compileShell(html: string, lang: Locale) {
 }
 
 export async function appRoutes() {
-  const { assets, html, guestHome } = await load();
+  const { assets, html, guestHome, routeAssets } = await load();
   const renderShell = compileShell(html, "en");
   const guidelines = await Bun.file(`${DIST}/guidelines.html`).text();
   const notFoundTemplate = await Bun.file(`${DIST}/not-found.html`).text();
@@ -118,12 +124,20 @@ export async function appRoutes() {
     )
   );
   const missing = () => new Response("Not found", { status: 404 });
+  // The app loads its code in steps; naming every file up front saves a round trip per step.
+  const moduleLinks = (entry?: string) => {
+    const route = entry && Object.hasOwn(routeAssets, entry) ? routeAssets[entry]! : [];
+    return [...new Set([...routeAssets.main!, ...route])]
+      .map((path) => `<link rel="modulepreload" crossorigin href="${path}">`)
+      .join("");
+  };
   // Guest home has no viewer data, so cache it per locale and swap in a fresh nonce per response.
   const guestPages = new Map<string, { at: number; html: string }>();
   const guestPage = (locale: Locale, seo: Seo) => {
     const cached = guestPages.get(locale);
     if (cached && Date.now() - cached.at < GUEST_HOME_TTL) return cached.html;
-    const html = guestShells.get(locale)!("", seoHead(seo, GUEST_NONCE), "", GUEST_DATA, GUEST_NONCE);
+    const head = seoHead(seo, GUEST_NONCE) + moduleLinks("music/home");
+    const html = guestShells.get(locale)!("", head, "", GUEST_DATA, GUEST_NONCE);
     guestPages.set(locale, { at: Date.now(), html });
     return html;
   };
@@ -181,14 +195,21 @@ export async function appRoutes() {
       ? guestPage(requestLocale(req), found).replaceAll(GUEST_NONCE, nonce)
       : (notFound && locale !== "en" ? compileShell(html, locale) : renderShell)(
           scheme,
-          seoHead(seo, nonce),
+          seoHead(seo, nonce) + moduleLinks(notFound ? undefined : routeEntryFor(url.pathname)),
           content,
           data,
           nonce,
           notFound || !!seo.overview,
           notFound
         );
-    const preload = [viewer && SESSION_PRELOAD, home && HOME_PRELOAD].filter(Boolean).join(", ");
+    const api = home || notFound ? null : apiFor(url.pathname, url.searchParams);
+    const preload = [
+      viewer && SESSION_PRELOAD,
+      home && HOME_PRELOAD,
+      api && `</api${api}>; rel=preload; as=fetch; crossorigin=anonymous`,
+    ]
+      .filter(Boolean)
+      .join(", ");
     const headers = new Headers({
       "Content-Type": "text/html; charset=utf-8",
       "Content-Security-Policy": policy(nonce),
@@ -196,8 +217,8 @@ export async function appRoutes() {
       "Cache-Control": "private, no-cache",
       Vary: `Cookie, Authorization, Accept-Language, X-Locale${docs ? ", Accept" : ""}`,
     });
-    const artist = seo.schema?.["@type"] === "MusicGroup";
-    if (!publicHome && !viewer && !actor && status === 200 && !url.search && artist)
+    const music = MUSIC_SCHEMAS.has(String(seo.schema?.["@type"]));
+    if (!publicHome && !viewer && !actor && status === 200 && !url.search && music)
       cacheAnonymousAtEdge(req, headers, 60);
     return new Response(page, { headers, status });
   };
@@ -236,12 +257,12 @@ export async function appRoutes() {
     })
   );
 
-  const routeAssets = Bun.file(`${DIST}/route-assets.json`);
+  const routeAssetsFile = Bun.file(`${DIST}/route-assets.json`);
   return {
     ...crawlerRoutes,
     ...icons,
     ...mascotRoutes,
-    "/route-assets.json": () => new Response(routeAssets, { headers: { "Cache-Control": "no-cache" } }),
+    "/route-assets.json": () => new Response(routeAssetsFile, { headers: { "Cache-Control": "no-cache" } }),
     "/assets/*": asset,
     "/*": shell,
   };

@@ -68,6 +68,7 @@ import {
 import type { MeResponse, ShellSession } from "../shared/auth";
 import { DISCORD_INVITE } from "../shared/discord";
 import { reportStart, reportType } from "../shared/listening";
+import { apiFor, routeEntryFor } from "../shared/routes";
 import { logger } from "../shared/log";
 import { applyDmEvent } from "./dm";
 import { PlayerProvider } from "./player";
@@ -642,77 +643,6 @@ function ScrollTop() {
   return null;
 }
 
-function safeDec(x: string) {
-  try {
-    return dec(x);
-  } catch (e) {
-    log.debug("could not decode path segment", { value: x, error: e });
-    return x;
-  }
-}
-
-/** The first API request a page makes, so it can be prefetched on hover. */
-function apiFor(pathname: string): string | null {
-  const p = pathname.split("/").filter(Boolean);
-  if (!p.length) return "/home";
-  if (p[0] === "music" && p[1]) {
-    if (p[2] === "_" && p[3]) return `/track${qs({ artist: safeDec(p[1]), track: safeDec(p[3]) })}`;
-    if (p[2] && !p[2].startsWith("+")) return `/album${qs({ artist: safeDec(p[1]), album: safeDec(p[2]) })}`;
-    return `/artist${qs({ name: safeDec(p[1]) })}`;
-  }
-  if (p[0] === "tag" && p[1]) return `/tag${qs({ name: safeDec(p[1]) })}`;
-  if (p[0] === "user" && p[1]) return `/user${qs({ name: safeDec(p[1]), core: 1 })}`;
-  if ((p[0] === "event" || p[0] === "playlist") && p[1]) return `/${p[0]}/${p[1]}`;
-  return null;
-}
-
-const routeEntries: Record<string, string> = {
-  charts: "music/charts",
-  leaderboards: "music/leaderboard",
-  music: "music/charts",
-  search: "music/search",
-  tag: "music/tag",
-  user: "user/index",
-  events: "events",
-  event: "event-detail",
-  playlist: "playlist",
-  login: "auth",
-  join: "auth",
-  forgot: "account-recovery",
-  reset: "account-recovery",
-  verify: "verify",
-  settings: "settings",
-  inbox: "inbox",
-  messages: "messages",
-  recommended: "recommended",
-  import: "import",
-  scrobble: "scrobble",
-  connect: "connect",
-  welcome: "onboarding",
-  invites: "invites",
-  invite: "invites",
-  changelog: "changelog",
-  terms: "terms",
-  privacy: "privacy",
-  help: "help",
-  developers: "developers",
-  guidelines: "guidelines",
-};
-
-function routeEntryFor(pathname: string) {
-  const p = pathname.split("/").filter(Boolean);
-  if (!p.length) return "music/home";
-  if (p[0] === "charts" && p[1] === "maker") return "music/chart-maker";
-  if (p[0] === "events" && p[1] === "add") return "event-add";
-  if (p[0] === "event" && p[1] && p[2] === "edit") return "event-edit";
-  if (p[0] === "user" && p[2] === "full-orbit") return "orbit";
-  if (p[0] === "music" && p[1]) {
-    if (p[2] === "_" && p[3]) return "music/track";
-    return p[2] && !p[2].startsWith("+") ? "music/album" : "music/artist";
-  }
-  return Object.hasOwn(routeEntries, p[0]) ? routeEntries[p[0]] : undefined;
-}
-
 function chunkFor(pathname: string) {
   const entry = routeEntryFor(pathname);
   const routes: Record<string, () => Promise<unknown>> = {
@@ -830,7 +760,7 @@ function userTabApi(p: string[], sp: URLSearchParams, name: string): string[] {
 
 function apisFor(url: string): string[] {
   const at = new URL(url, location.origin);
-  const first = apiFor(at.pathname);
+  const first = apiFor(at.pathname, at.searchParams);
   if (!first) return [];
   const p = at.pathname.split("/").filter(Boolean);
   if (p[0] !== "user" || !p[1]) return [first];
@@ -1125,7 +1055,7 @@ function LookAhead() {
       timer = setTimeout(() => {
         if (!canPrefetch() || !root.contains(anchor)) return;
         prefetchRouteAssets(pathname);
-        const path = apiFor(pathname);
+        const path = apiFor(pathname, new URLSearchParams(search));
         if (path) {
           pending = path;
           prefetch(path, { artwork: true });
