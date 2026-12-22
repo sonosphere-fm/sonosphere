@@ -21,7 +21,12 @@ import { guidelinesShell } from "./guidelines";
 import { notFoundContent } from "./not-found";
 import { mascotRoutes } from "./mascot";
 
-type Asset = { file: ReturnType<typeof Bun.file>; staff: boolean; etag?: Promise<string | null> };
+type Asset = {
+  file: ReturnType<typeof Bun.file>;
+  brotli?: ReturnType<typeof Bun.file>;
+  staff: boolean;
+  etag?: Promise<string | null>;
+};
 type Dist = { assets: Map<string, Asset>; html: string; guestHome: string; routeAssets: Record<string, string[]> };
 type Seo = Awaited<ReturnType<typeof pageSeo>>;
 const g = globalThis as { __spinDist?: Promise<Dist> };
@@ -41,11 +46,16 @@ async function readDist(): Promise<Dist> {
   if (!names || !(await page.exists())) throw new Error("dist/ is missing. Run `bun run build` first.");
   const manifest: { scripts: string[] } = await Bun.file(`${DIST}/staff.json`).json();
   const staffOnly = new Set(manifest.scripts);
+  const compressed = new Set(names.filter((name) => name.endsWith(".br")));
   const assets = new Map<string, Asset>();
   for (const name of names) {
+    if (compressed.has(name)) continue;
     const path = `assets/${name}`;
-    const file = Bun.file(`${DIST}/${path}`);
-    assets.set(`/${path}`, { file, staff: staffOnly.has(path) });
+    assets.set(`/${path}`, {
+      file: Bun.file(`${DIST}/${path}`),
+      brotli: compressed.has(`${name}.br`) ? Bun.file(`${DIST}/${path}.br`) : undefined,
+      staff: staffOnly.has(path),
+    });
   }
   const [html, guestHome, routeAssets] = await Promise.all([
     page.text(),
@@ -66,6 +76,9 @@ async function assetEtag(file: Asset["file"]) {
   const stat = await file.stat().catch(() => null);
   return stat && `W/"${stat.size}-${stat.mtimeMs}"`;
 }
+
+const acceptsBrotli = (req: Request) =>
+  /(?:^|,)\s*br\s*(?:,|$|;\s*q=(?!0(?:\.0*)?\s*(?:,|$)))/i.test(req.headers.get("Accept-Encoding") ?? "");
 
 const SCRIPTS = "'self' https://plausible.sonosphere.fm https://challenges.cloudflare.com";
 const policy = (nonce: string) =>
@@ -234,7 +247,7 @@ export async function appRoutes() {
     let lifetime = FOREVER;
     if (path === "/assets/social-card.png") lifetime = "max-age=86400";
     if (path === IMPORT_WORKER_PATH) lifetime = "no-cache";
-    const { file } = found;
+    const { file, brotli } = found;
     const etag =
       lifetime === FOREVER
         ? await (found.etag ??= assetEtag(file).then((tag) => {
@@ -243,9 +256,12 @@ export async function appRoutes() {
           }))
         : await assetEtag(file);
     if (!etag) return missing();
-    return revalidate(req, file, etag, {
+    const useBrotli = brotli && acceptsBrotli(req);
+    return revalidate(req, useBrotli ? brotli : file, etag, {
       "Content-Type": file.type,
       "Cache-Control": `${found.staff ? "private" : "public"}, ${lifetime}`,
+      ...(brotli && { Vary: "Accept-Encoding" }),
+      ...(useBrotli && { "Content-Encoding": "br" }),
       ...(found.staff && { Vary: "Cookie" }),
     });
   };

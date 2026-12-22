@@ -1,7 +1,9 @@
-import { mkdir, mkdtemp, rename } from "node:fs/promises";
+import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { rmSync } from "node:fs";
 import { relative as relativePath, resolve } from "node:path";
 import { execSync } from "node:child_process";
+import { promisify } from "node:util";
+import { brotliCompress, constants } from "node:zlib";
 import tailwind from "bun-plugin-tailwind";
 import { guestHomeShell } from "./home-shell";
 import { STAFF_BUNDLE_MARK } from "../src/admin/index";
@@ -14,6 +16,7 @@ import { renderToString } from "react-dom/server";
 import { createElement } from "react";
 import { notFoundTemplate } from "./not-found";
 import GuidelinesDocument from "../src/pages/guidelines-document";
+import { dropUnusedClasses } from "./unused-css";
 
 const log = logger("build");
 
@@ -66,7 +69,13 @@ await Bun.write(`${out}/not-found.html`, notFoundTemplate());
 // the subsets the page's text needs
 const INLINE_FONT = /url\(data:font\/(woff2?);base64,([A-Za-z0-9+/=]+)\)/g;
 const fontPaths = new Set<string>();
+const library = await Bun.file("node_modules/@astryxdesign/core/dist/astryx.css").text();
+const shipped = await Promise.all(
+  [...new Bun.Glob("**/*.{js,html}").scanSync(out)].map((name) => Bun.file(`${out}/${name}`).text())
+);
 const stylesheets = result.outputs.filter((file) => file.path.endsWith(".css"));
+const renamed = new Map<string, string>();
+const finalName = (file: { path: string }) => renamed.get(relative(file.path)) ?? relative(file.path);
 for (const file of stylesheets) {
   const css = await file.text();
   const fonts: [string, Buffer][] = [];
@@ -80,8 +89,16 @@ for (const file of stylesheets) {
     fontPaths.add(name);
     await Bun.write(`${out}/${name}`, bytes);
   }
-  await Bun.write(file.path, rewritten);
+  // Bun's name covers what it wrote; browsers keep assets for a year, so the name has to follow the final contents
+  const final = dropUnusedClasses(rewritten, library, shipped);
+  const name = `assets/index-${Bun.hash(final).toString(36)}.css`;
+  await rm(file.path);
+  await Bun.write(`${out}/${name}`, final);
+  renamed.set(relative(file.path), name);
 }
+let html = await Bun.file(`${out}/index.html`).text();
+for (const [from, to] of renamed) html = html.replaceAll(from, to);
+await Bun.write(`${out}/index.html`, html);
 
 type MetaOutput = {
   entryPoint?: string;
@@ -134,18 +151,17 @@ for (const file of result.outputs) {
 
 // staff code must not be in what everyone downloads: stop if that cannot be shown
 if (!staff.length) die("Build failed: no file carries the staff portal mark, so it cannot be walled off.");
-const html = await Bun.file(`${out}/index.html`).text();
 const leaked = staff.filter((name) => html.includes(name));
 if (leaked.length) die(`Build failed: the page loads staff-only files for everyone: ${leaked.join(", ")}`);
 
 // the portal styles itself with utilities from the main stylesheet, so nothing loads a second one
-const unloaded = result.outputs.map((f) => relative(f.path)).filter((n) => n.endsWith(".css") && !html.includes(n));
+const unloaded = result.outputs.map(finalName).filter((n) => n.endsWith(".css") && !html.includes(n));
 if (unloaded.length) die(`Build failed: nothing loads these stylesheets: ${unloaded.join(", ")}`);
 const shell = /<!--app-shell-->[\s\S]*?<!--\/app-shell-->/;
 if (!shell.test(html)) die("Build failed: the guest home shell is missing its insertion point.");
-const appStylesheet = stylesheets.find((file) => html.includes(relative(file.path)));
+const appStylesheet = stylesheets.map(finalName).find((name) => html.includes(name));
 if (!appStylesheet) die("Build failed: the guest home shell cannot find the app stylesheet.");
-const css = await Bun.file(appStylesheet.path).text();
+const css = await Bun.file(`${out}/${appStylesheet}`).text();
 const faceRules = css.match(/@font-face\{[^}]*\}/g) ?? [];
 const criticalFaces = [];
 for (const family of ["source-sans-3", "radio-canada"]) {
@@ -190,7 +206,7 @@ await Bun.write(
 );
 await Bun.write(`${out}/staff.json`, JSON.stringify({ scripts: staff }));
 const publicAssets = new Set(
-  [...result.outputs.map((file) => relative(file.path)), ...fontPaths].filter(
+  [...result.outputs.map(finalName), ...fontPaths].filter(
     (name) => name.startsWith("assets/") && !staffOnly.has(name) && !staff.includes(name)
   )
 );
@@ -238,6 +254,18 @@ for (const path of mascotLayers) await Bun.write(`${out}/mascot/${path.slice("br
 await Bun.write(`${out}/icons/logo-on-blue.svg`, offlineLogo);
 await Bun.write(`${out}/icons/icon.svg`, Bun.file("brand/icon.svg"));
 for (const [to, from] of Object.entries(ICONS)) await Bun.write(`${out}/icons${to}`, Bun.file(from));
+
+// The server only has time for light compression per request, so do the slow, smaller kind once here
+const compress = promisify(brotliCompress);
+await Promise.all(
+  [...publicAssets]
+    .filter((name) => /\.(?:js|css)$/.test(name))
+    .map(async (name) => {
+      const bytes = await Bun.file(`${out}/${name}`).bytes();
+      const params = { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length };
+      await Bun.write(`${out}/${name}.br`, await compress(bytes, { params }));
+    })
+);
 
 const size = (names: string[]) => {
   const bytes = names.reduce((n, f) => n + Bun.file(`${out}/${f}`).size, 0);

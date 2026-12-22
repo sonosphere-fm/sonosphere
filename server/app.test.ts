@@ -128,6 +128,7 @@ beforeAll(async () => {
   );
   writeFileSync(join(dist, "staff.json"), JSON.stringify({ scripts: ["assets/staff.js"] }));
   writeFileSync(join(dist, "assets", "app.js"), "console.log('app')");
+  writeFileSync(join(dist, "assets", "app.js.br"), "compressed app");
   writeFileSync(join(dist, "assets", "staff.js"), "console.log('staff')");
   writeFileSync(join(dist, "assets", "import-worker.js"), "self.onmessage = () => {};");
   writeFileSync(join(dist, "assets", "social-card.png"), "png");
@@ -232,6 +233,23 @@ test("serves public assets with long-lived caching and revalidation", async () =
   const cached = await asset("/assets/app.js", { "if-none-match": etag! });
   expect(cached.status).toBe(304);
   expect(await cached.text()).toBe("");
+});
+
+test("serves the precompressed copy only to browsers that accept it", async () => {
+  for (const accepted of ["br", "gzip, deflate, br, zstd", "gzip, br;q=0.5"]) {
+    const response = await asset("/assets/app.js", { "accept-encoding": accepted });
+    expect(response.headers.get("content-encoding")).toBe("br");
+    expect(response.headers.get("vary")).toBe("Accept-Encoding");
+    expect(response.headers.get("content-type")).toStartWith("text/javascript");
+    expect(await response.text()).toBe("compressed app");
+  }
+  for (const accepted of ["gzip", "gzip, br;q=0", "br;q=0.0, gzip"]) {
+    const response = await asset("/assets/app.js", { "accept-encoding": accepted });
+    expect(response.headers.get("content-encoding")).toBeNull();
+    expect(response.headers.get("vary")).toBe("Accept-Encoding");
+    expect(await response.text()).toBe("console.log('app')");
+  }
+  expect((await asset("/assets/app.js.br")).status).toBe(404);
 });
 
 test("gives the social card and import worker their own cache lifetimes", async () => {

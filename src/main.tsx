@@ -177,6 +177,7 @@ const FullOrbit = lazy(() => modules.orbit().then((m) => ({ default: m.FullOrbit
 
 const loadAccountMenu = () => import("./ui/account-menu");
 const warmAccountMenu = () => void loadAccountMenu();
+const warmSearch = () => prefetchRouteAssets("/search");
 const AccountMenu = lazy(loadAccountMenu);
 const AdminPage = lazy(() => modules.admin().then(async (m) => (await m.ready, m)));
 
@@ -271,7 +272,14 @@ function Header() {
           className="site-nav ms-auto flex min-w-0 flex-1 items-center justify-end gap-0.5 self-stretch"
           aria-label={t("common.mainNav")}
         >
-          <Button kind={navSearch} type="button" aria-label={t("common.search")} onClick={() => setOpen(true)}>
+          <Button
+            kind={navSearch}
+            type="button"
+            aria-label={t("common.search")}
+            onPointerEnter={warmSearch}
+            onFocus={warmSearch}
+            onClick={() => setOpen(true)}
+          >
             <SearchIcon />
           </Button>
           <NavLink to="/" className={`${navLink} upto-520:hidden`} end>
@@ -1015,9 +1023,11 @@ function Pages() {
   return useRoutes(pages);
 }
 
+const HOVER_DELAY = 65;
+
 function LookAhead() {
   const { pathname, search } = useLocation();
-  const cancelOnNavigation = useRef<() => void>(undefined);
+  const cancelOnNavigation = useRef<(kept: string[]) => void>(undefined);
 
   useEffect(() => {
     const root = document.getElementById("root");
@@ -1026,10 +1036,10 @@ function LookAhead() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let intent: { anchor: HTMLAnchorElement; source: "pointer" | "focus" } | undefined;
     let pending: string | undefined;
-    const cancel = () => {
+    const cancel = (kept: string[] = []) => {
       clearTimeout(timer);
       intent = undefined;
-      if (pending) cancelPrefetch(pending);
+      if (pending && !kept.includes(pending)) cancelPrefetch(pending);
       pending = undefined;
     };
     const onIntent = (event: Event) => {
@@ -1038,6 +1048,8 @@ function LookAhead() {
       if (!(target instanceof Element)) return;
       if (event.type !== "pointerover" && event.type !== "focusin") {
         if (intent?.source !== source || !intent.anchor.contains(target)) return;
+        // Lifting a finger leaves the link just before the click; a scroll sends pointercancel instead
+        if (event.type === "pointerout" && (event as PointerEvent).pointerType === "touch") return;
         const related = "relatedTarget" in event ? event.relatedTarget : null;
         if (!(related instanceof Node && intent.anchor.contains(related))) cancel();
         return;
@@ -1065,7 +1077,7 @@ function LookAhead() {
           pending = path;
           prefetch(path, { artwork: true });
         }
-      }, 150);
+      }, HOVER_DELAY);
     };
     const events = ["pointerover", "pointerout", "pointercancel", "focusin", "focusout"];
     for (const event of events) root.addEventListener(event, onIntent, { passive: true });
@@ -1077,7 +1089,12 @@ function LookAhead() {
     };
   }, []);
 
-  useEffect(() => cancelOnNavigation.current?.(), [pathname, search]);
+  // The page's code may still be loading, so ask for its data now rather than after it renders
+  useEffect(() => {
+    const paths = apisFor(pathname + search);
+    cancelOnNavigation.current?.(paths);
+    for (const path of paths) prefetch(path);
+  }, [pathname, search]);
 
   return null;
 }
