@@ -17,12 +17,10 @@ router.get<AuditList>("/api/admin/audit", async (c) => {
     term: text("q"),
     automatic: c.q.get("automatic") === "1",
   };
-  const { items, total } = await repo.entries(filter, pg);
-  return {
-    items,
-    ...pg,
-    total,
-    actors: await repo.actors(),
-    actions: await repo.actions(),
-  };
+  const [{ items, total }, actors, actions] = await Promise.all([
+    repo.entries(filter, pg),
+    repo.actors(),
+    repo.actions(),
+  ]);
+  return { items, ...pg, total, actors, actions };
 });

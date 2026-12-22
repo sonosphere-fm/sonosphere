@@ -2,7 +2,7 @@ import { Fragment, useState, type FormEvent, type ReactNode } from "react";
 import { Arrow, arrowed } from "../icons";
 import { Link } from "react-router-dom";
 import { Button, Input, Select } from "../kit";
-import { ago, api, dateTime, qs, useApi, useTitle } from "../lib";
+import { ago, api, dateTime, useApi, useTitle } from "../lib";
 import { Async, Empty, Pager } from "../ui/base";
 import {
   FILTERBAR,
@@ -17,6 +17,7 @@ import {
 } from "./common";
 import { act, actButton, adminUrl, useConfirm, useFlash, useQuery, usePermission } from "./common";
 import { t, tx } from "./i18n";
+import { auditApi } from "./sections";
 import { sameRun, type AuditRow } from "../../shared/admin";
 import { COSMETICS } from "../../shared/cosmetics";
 import { ChevDownIcon } from "../icons";
@@ -301,11 +302,10 @@ export function Audit() {
   const action = sp.get("action") || "";
   const who = sp.get("user") || "";
   const term = sp.get("q") || "";
-  const page = sp.get("page") || "";
   const automatic = sp.get("automatic") || "";
   const [user, setUser] = useState(who);
   const [text, setText] = useState(term);
-  const q = useApi<AuditPage>(`/admin/audit${qs({ actor, action, user: who, q: term, automatic, page })}`);
+  const q = useApi<AuditPage>(auditApi(sp));
   const admin = usePermission()("catalogue.manage");
   const [modal, ask] = useConfirm();
   const flash = useFlash();

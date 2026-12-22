@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/bun";
 import { and, count, countDistinct, desc, eq, gte, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "../db/client";
@@ -23,101 +24,95 @@ import { administratorSql, staffSql } from "../access/sql";
 import type { Dashboard, DayCount } from "../../shared/admin";
 
 const DAY = 86400;
-const TOTALS_TTL = 60;
-const ACTIVITY_TTL_MS = 60 * 60_000;
+const SIZES_FRESH_MS = 10 * 60_000;
+const ACTIVITY_FRESH_MS = 60 * 60_000;
+const KEPT_MS = 7 * DAY * 1000;
 
 type Totals = Dashboard["totals"];
 type Activity = Dashboard["series"];
+type Sizes = Pick<Totals, "scrobbles" | "importedScrobbles" | "artists" | "albums" | "tracks">;
+type Saved<T> = { at: number; value: T };
 
-// Staff reopen the dashboard repeatedly, and whole-table counts only need to be roughly current.
-let cached: { at: number; pending: Promise<Totals> } | null = null;
-
-const totalsKey = (t: number) => `admin:totals:v2:${Math.floor(t / TOTALS_TTL)}`;
-
-async function sharedDashboard<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
-  for (let waited = 0; waited < 5000; waited += 100) {
-    const cached = await getJson<T>(key);
-    if (cached !== null) return cached;
-    const fresh = await exclusive(`${key}:load`, 60_000, async () => {
-      const cached = await getJson<T>(key);
-      if (cached !== null) return cached;
+/** Counting whole tables takes seconds, so staff get the last result while a new one is counted. */
+async function saved<T>(key: string, freshMs: number, load: () => Promise<T>): Promise<T> {
+  const refresh = () =>
+    exclusive(`${key}:load`, 60_000, async () => {
+      const current = await getJson<Saved<T>>(key);
+      if (current && Date.now() - current.at < freshMs) return current.value;
       const value = await load();
-      await setJson(key, value, ttl);
+      await setJson(key, { at: Date.now(), value }, KEPT_MS);
       return value;
     });
-    if (fresh !== null) return fresh;
+  for (let waited = 0; waited < 5000; waited += 100) {
+    const last = await getJson<Saved<T>>(key);
+    if (last) {
+      if (Date.now() - last.at >= freshMs) void refresh().catch((error) => Sentry.captureException(error));
+      return last.value;
+    }
+    const first = await refresh();
+    if (first !== null) return first;
     await Bun.sleep(100);
   }
   return fail(503, "tooManyRequestsTryAgain");
 }
 
-export async function totals(t: number): Promise<Totals> {
-  if (cached && t - cached.at < TOTALS_TTL) return cached.pending;
-  const entry = { at: t, pending: sharedDashboard(totalsKey(t), TOTALS_TTL * 1000, () => loadTotals(t)) };
-  cached = entry;
-  void entry.pending.catch(() => {
-    if (cached === entry) cached = null;
-  });
-  return entry.pending;
-}
+const imported = eq(scrobbles.source, "import");
+const counted = (condition: SQL) => sql<number>`count(*) filter (where ${condition})`.mapWith(Number);
 
-async function loadTotals(t: number): Promise<Totals> {
-  const week = t - 7 * DAY;
-  const staffOnly = and(staffSql(sql`${users.id}`), eq(users.banned, false));
-  const counted = (condition: SQL) => sql<number>`count(*) filter (where ${condition})`.mapWith(Number);
-  const imported = eq(scrobbles.source, "import");
-  const openReport = eq(reports.status, "open");
-  const recentReport = gte(reports.createdAt, week);
-  const [
-    [listens],
-    [accounts],
-    [scrobbleTotals],
-    [reportCounts],
-    openFlags,
-    shouts7,
-    journals7,
-    wikis7,
-    artistsTotal,
-    albumsTotal,
-    tracksTotal,
-    lockedWikis,
-  ] = await Promise.all([
-    db
-      .select({ active: countDistinct(scrobbles.userId), plays: count(), imported: counted(imported) })
-      .from(scrobbles)
-      .where(gte(scrobbles.playedAt, week)),
-    db
-      .select({
-        total: count(),
-        new7: counted(gte(users.registeredAt, week)),
-        new30: counted(gte(users.registeredAt, t - 30 * DAY)),
-        suspended: counted(and(eq(users.suspended, true), eq(users.banned, false))!),
-        banned: counted(eq(users.banned, true)),
-        admins: counted(and(staffOnly, administratorSql(sql`${users.id}`))!),
-        moderators: counted(and(staffOnly, sql`NOT ${administratorSql(sql`${users.id}`)}`)!),
-      })
-      .from(users),
+async function loadSizes(): Promise<Sizes> {
+  const [[plays], artistsTotal, albumsTotal, tracksTotal] = await Promise.all([
     db.select({ total: count(), imported: counted(imported) }).from(scrobbles),
-    db
-      .select({ open: counted(openReport), recent: counted(recentReport) })
-      .from(reports)
-      .where(or(openReport, recentReport)),
-    db.$count(dmFlags, isNull(dmFlags.resolvedAt)),
-    db.$count(shouts, gte(shouts.createdAt, week)),
-    db.$count(journals, gte(journals.createdAt, week)),
-    db.$count(wikis, gte(wikis.createdAt, week)),
     db.$count(artists),
     db.$count(albums),
     db.$count(tracks),
-    db.$count(wikiLocks),
   ]);
+  return {
+    scrobbles: plays!.total,
+    importedScrobbles: plays!.imported,
+    artists: artistsTotal,
+    albums: albumsTotal,
+    tracks: tracksTotal,
+  };
+}
+
+export async function totals(t: number): Promise<Totals> {
+  const week = t - 7 * DAY;
+  const staffOnly = and(staffSql(sql`${users.id}`), eq(users.banned, false));
+  const openReport = eq(reports.status, "open");
+  const recentReport = gte(reports.createdAt, week);
+  const [[listens], [accounts], [reportCounts], openFlags, shouts7, journals7, wikis7, lockedWikis, sizes] =
+    await Promise.all([
+      db
+        .select({ active: countDistinct(scrobbles.userId), plays: count(), imported: counted(imported) })
+        .from(scrobbles)
+        .where(gte(scrobbles.playedAt, week)),
+      db
+        .select({
+          total: count(),
+          new7: counted(gte(users.registeredAt, week)),
+          new30: counted(gte(users.registeredAt, t - 30 * DAY)),
+          suspended: counted(and(eq(users.suspended, true), eq(users.banned, false))!),
+          banned: counted(eq(users.banned, true)),
+          admins: counted(and(staffOnly, administratorSql(sql`${users.id}`))!),
+          moderators: counted(and(staffOnly, sql`NOT ${administratorSql(sql`${users.id}`)}`)!),
+        })
+        .from(users),
+      db
+        .select({ open: counted(openReport), recent: counted(recentReport) })
+        .from(reports)
+        .where(or(openReport, recentReport)),
+      db.$count(dmFlags, isNull(dmFlags.resolvedAt)),
+      db.$count(shouts, gte(shouts.createdAt, week)),
+      db.$count(journals, gte(journals.createdAt, week)),
+      db.$count(wikis, gte(wikis.createdAt, week)),
+      db.$count(wikiLocks),
+      saved("admin:sizes:v1", SIZES_FRESH_MS, loadSizes),
+    ]);
   return {
     users: accounts!.total,
     newUsers7: accounts!.new7,
     newUsers30: accounts!.new30,
     active7: listens!.active,
-    scrobbles: scrobbleTotals!.total,
-    importedScrobbles: scrobbleTotals!.imported,
     importedScrobbles7: listens!.imported,
     scrobbles7: listens!.plays,
     openReports: reportCounts!.open,
@@ -130,10 +125,8 @@ async function loadTotals(t: number): Promise<Totals> {
     shouts7,
     journals7,
     wikis7,
-    artists: artistsTotal,
-    albums: albumsTotal,
-    tracks: tracksTotal,
     lockedWikis,
+    ...sizes,
   };
 }
 
@@ -152,24 +145,8 @@ function series(from: number, days: number, ...counts: Map<string, number>[]): D
   });
 }
 
-let cachedActivity: { from: number; days: number; at: number; pending: Promise<Activity> } | null = null;
-
-const activityKey = (from: number, days: number) => `admin:activity:${from}:${days}`;
-
-export async function activity(from: number, days: number): Promise<Activity> {
-  const at = Date.now();
-  if (cachedActivity?.from === from && cachedActivity.days === days && at - cachedActivity.at < ACTIVITY_TTL_MS) {
-    return cachedActivity.pending;
-  }
-
-  const key = activityKey(from, days);
-  const entry = { from, days, at, pending: sharedDashboard(key, ACTIVITY_TTL_MS, () => loadActivity(from, days)) };
-  cachedActivity = entry;
-  void entry.pending.catch(() => {
-    if (cachedActivity === entry) cachedActivity = null;
-  });
-  return entry.pending;
-}
+export const activity = (from: number, days: number): Promise<Activity> =>
+  saved(`admin:activity:v2:${from}:${days}`, ACTIVITY_FRESH_MS, () => loadActivity(from, days));
 
 async function loadActivity(from: number, days: number): Promise<Activity> {
   const [plays, signups, filedReports, shoutPosts, journalPosts, wikiPosts] = await Promise.all([

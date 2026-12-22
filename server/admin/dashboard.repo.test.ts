@@ -1,4 +1,4 @@
-import { beforeEach, expect, mock, test } from "bun:test";
+import { beforeEach, expect, mock, spyOn, test } from "bun:test";
 import { drizzle } from "drizzle-orm/pg-proxy";
 import { users } from "../db/schema";
 import type { Tx } from "../db/client";
@@ -93,10 +93,10 @@ test("totals map every count query onto the dashboard fields", async () => {
     shouts7: 2,
     journals7: 3,
     wikis7: 4,
-    artists: 5,
-    albums: 6,
-    tracks: 7,
-    lockedWikis: 8,
+    lockedWikis: 5,
+    artists: 6,
+    albums: 7,
+    tracks: 8,
   });
   expect(state.queries).toHaveLength(12);
   expect(state.queries[0]!.sql).toContain("count(distinct");
@@ -106,23 +106,37 @@ test("totals map every count query onto the dashboard fields", async () => {
   expect(state.queries[1]!.sql).toContain("system = 'admin'");
 });
 
-test("totals are cached for a minute and a failed load is not cached", async () => {
-  state.rows = [[100]];
+test("open work is counted on every load while whole-table counts are reused", async () => {
   await repo.totals(2_000);
-  const queries = state.queries.length;
+  await repo.totals(2_001);
 
-  await repo.totals(2_030);
-  expect(state.queries).toHaveLength(queries);
+  expect(state.queries).toHaveLength(16);
+  expect(state.queries.filter(({ sql }) => sql.includes('from "reports"'))).toHaveLength(2);
+  expect(state.queries.some(({ sql }) => /from "(artists|albums|tracks)"/.test(sql))).toBe(false);
+});
 
-  state.rows = [[100]];
+test("old whole-table counts are served at once while new ones are counted", async () => {
+  const now = Date.now();
+  const clock = spyOn(Date, "now").mockReturnValue(now + 11 * 60_000);
+  try {
+    state.counts = 50;
+    const stale = await repo.totals(2_000);
+    expect(stale.artists).toBe(6);
+    await Bun.sleep(20);
+    expect(state.queries.filter(({ sql }) => sql.includes('from "artists"'))).toHaveLength(1);
+
+    const fresh = await repo.totals(2_001);
+    expect(fresh.artists).toBeGreaterThan(50);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+test("a failed first load is not kept", async () => {
+  const from = 20 * 86400;
   state.fail = true;
-  await expect(repo.totals(3_000)).rejects.toThrow();
-
-  state.rows = [[100]];
-  state.counts = 0;
-  const retried = await repo.totals(3_000);
-  expect(retried.active7).toBe(100);
-  expect(state.queries.length).toBeGreaterThan(queries);
+  await expect(repo.activity(from, 2)).rejects.toThrow();
+  expect((await repo.activity(from, 2)).scrobbles).toHaveLength(2);
 });
 
 test("activity builds one bucket per day and adds all post kinds", async () => {

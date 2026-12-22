@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { StaffUserLink, StaffUserList } from "../../shared/admin";
 import { SpotifyIcon, DiscordIcon, LastfmIcon, SortUpIcon, SortDownIcon } from "../icons";
 import { SearchField, Select } from "../kit";
-import { ago, date, dateTime, num, qs, useApi, useTitle } from "../lib";
+import { ago, date, dateTime, num, useApi, useTitle } from "../lib";
 import { Async, Avatar, Empty, Pager } from "../ui/base";
 import { Username } from "../ui/username";
 import {
@@ -20,6 +20,7 @@ import {
   usePermission,
 } from "./common";
 import { t } from "./i18n";
+import { defaultDir, usersApi } from "./sections";
 
 const USER_FILTERS = [
   ["all", "admin.filterEveryone"],
@@ -32,8 +33,6 @@ const USER_FILTERS = [
   ["admins", "admin.filterAdmins"],
   ["moderators", "admin.filterModerators"],
 ] as const;
-
-const defaultDir = (key: string) => (key === "username" ? "asc" : "desc");
 
 const LINKS: Record<StaffUserLink, () => [ReactNode, string]> = {
   spotify: () => [<SpotifyIcon />, t("admin.linkedTo", { name: "Spotify" })],
@@ -64,11 +63,8 @@ export function Users() {
   const filter = sp.get("filter") || "all";
   const sort = sp.get("sort") || "registered";
   const dir = sp.get("dir") || defaultDir(sort);
-  const page = sp.get("page") || "";
   const [text, setText] = useState(term);
-  const q = useApi<StaffUserList>(
-    `/admin/users${qs({ q: term, filter: filter === "all" ? "" : filter, sort, dir, page })}`
-  );
+  const q = useApi<StaffUserList>(usersApi(sp));
   useTitle(t("admin.navUsers"));
   const search = (e: FormEvent) => {
     e.preventDefault();

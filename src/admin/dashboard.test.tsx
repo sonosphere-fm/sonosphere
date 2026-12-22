@@ -89,6 +89,9 @@ test("renders dashboard totals and recent members", () => {
   expect($('a[href="/admin/users?filter=suspended"]').text()).toBe("3");
   expect($('a[href="/admin/users?filter=banned"]').text()).toContain("4");
   expect($(".section h2").filter((_, h) => $(h).text() === "Scrobbles per day").length).toBe(1);
+  expect($(".section header").first().text()).toContain("10 in 30 days");
+  expect($("dl").text()).toContain("98,760 recorded · 5 imported");
+  expect($("dl").text()).toContain("4,319 recorded · 2 imported");
   expect($('a[href="/admin/users/listener"]').length).toBe(1);
   expect($(".state.empty").text()).toContain("No staff actions");
 });

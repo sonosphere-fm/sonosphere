@@ -18,6 +18,7 @@ const state = {
 };
 
 mock.module("../lib", () => ({
+  prefetch: () => {},
   useAuth: () => ({ me: state.me, setMe: () => {}, refresh: () => {} }),
   useApi: (path: string | null) => {
     if (path === "/admin/users/alice")

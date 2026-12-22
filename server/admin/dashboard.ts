@@ -95,14 +95,13 @@ router.get<Dashboard>("/api/admin/dashboard", async (c) => {
   const me = staff(c, "dashboard.read");
   const t = now();
   const today = Math.floor(t / DAY) * DAY;
-  return {
-    totals: await totals(t),
-    series: await activity(today - 29 * DAY, 30),
-    recentUsers: await newestUsers(8),
-    recentActions:
-      !me.access || me.access.owner || me.access.permissions.includes("audit.read")
-        ? await auditRows(undefined, 10, 0)
-        : [],
-    mail30: await mailStats(t - 30 * DAY),
-  };
+  const canAudit = !me.access || me.access.owner || me.access.permissions.includes("audit.read");
+  const [counts, series, recentUsers, recentActions, mail30] = await Promise.all([
+    totals(t),
+    activity(today - 29 * DAY, 30),
+    newestUsers(8),
+    canAudit ? auditRows(undefined, 10, 0) : [],
+    mailStats(t - 30 * DAY),
+  ]);
+  return { totals: counts, series, recentUsers, recentActions, mail30 };
 });

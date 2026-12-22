@@ -8,6 +8,7 @@ import { subTabsClass } from "../ui/tab-classes";
 import { Badge, CHECK, COMPACT_LIST, COMPACT_TABLE, FILTERBAR, LINKISH, LIST, usePermission } from "./common";
 import { QUOTE, RED, TOOLBAR, TYPE_LABEL, adminUrl, cx, useQuery, useConfirm, type AdminKey } from "./common";
 import { t, tx } from "./i18n";
+import { contentApi } from "./sections";
 import type {
   ContentList,
   JournalItem,
@@ -63,14 +64,11 @@ export function Content() {
   const term = sp.get("q") || "";
   const who = sp.get("user") || "";
   const locked = sp.get("locked") || "";
-  const page = sp.get("page") || "";
   const [text, setText] = useState(term);
   const [user, setUser] = useState(who);
   const [wiki, setWiki] = useState<string | null>(null);
   const [lockRev, setLockRev] = useState(0);
-  const q = useApi<ContentList>(
-    `/admin/content${qs({ kind, q: term, user: who, locked: kind === "wikis" ? locked : "", page })}`
-  );
+  const q = useApi<ContentList>(contentApi(sp));
   useTitle(t("admin.navContent"));
   const del = (k: string, id: number, what: ReactNode) =>
     ask({

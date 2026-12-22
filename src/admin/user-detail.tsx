@@ -49,6 +49,7 @@ import {
 } from "./common";
 import { CosmeticsAdmin } from "./cosmetics";
 import { t, tx } from "./i18n";
+import { userApi } from "./sections";
 import { ManageUserLabels } from "./user-labels";
 import { ManageUsernames } from "./usernames";
 
@@ -75,7 +76,7 @@ export function UserDetail() {
   const navigate = useNavigate();
   const [modal, ask] = useConfirm();
   const flash = useFlash();
-  const q = useApi<StaffUserPage>(`/admin/users/${encodeURIComponent(name)}`);
+  const q = useApi<StaffUserPage>(userApi(name));
   const [noteText, setNoteText] = useState("");
   const [deleted, setDeleted] = useState(false);
   useTitle(name);

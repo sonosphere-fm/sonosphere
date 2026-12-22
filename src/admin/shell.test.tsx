@@ -27,25 +27,26 @@ mock.module("../lib", () => ({
   trackUrl: () => "",
   tagUrl: () => "",
   invalidateAll: () => {},
+  prefetch: () => {},
 }));
 
 const Stub = ({ label }: { label: string }) => <div data-stub={label}>{label}</div>;
-const stub = (name: string) => () => ({ default: () => <Stub label={name} /> });
+const stub = (name: string, component: string) => () => ({ [component]: () => <Stub label={name} /> });
 
-mock.module("./dashboard", stub("dashboard"));
-mock.module("./debug-tools", stub("debug"));
-mock.module("./reports", stub("reports"));
+mock.module("./dashboard", stub("dashboard", "Dashboard"));
+mock.module("./debug-tools", stub("debug", "DebugTools"));
+mock.module("./reports", stub("reports", "Reports"));
 mock.module("./messages", () => ({
   FlagCount: () => <span data-stub="flags">0</span>,
   Messages: () => <Stub label="messages" />,
   Transcript: () => <Stub label="transcript" />,
 }));
-mock.module("./users", stub("users"));
-mock.module("./user-detail", stub("user-detail"));
-mock.module("./content", stub("content"));
-mock.module("./catalogue", stub("catalogue"));
-mock.module("./audit", stub("audit"));
-mock.module("./settings", stub("settings"));
+mock.module("./users", stub("users", "Users"));
+mock.module("./user-detail", stub("user-detail", "UserDetail"));
+mock.module("./content", stub("content", "Content"));
+mock.module("./catalogue", stub("catalogue", "Catalogue"));
+mock.module("./audit", stub("audit", "Audit"));
+mock.module("./settings", stub("settings", "SiteSettings"));
 mock.module("./changelog", () => ({
   ChangelogEditor: () => <Stub label="changelog-editor" />,
   ChangelogPosts: () => <Stub label="changelog-posts" />,

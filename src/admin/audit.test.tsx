@@ -15,6 +15,7 @@ const state = {
 };
 
 mock.module("../lib", () => ({
+  prefetch: () => {},
   useAuth: () => ({ me: state.me, setMe: () => {}, refresh: () => {} }),
   useApi: (path: string | null) =>
     path?.startsWith("/admin/audit")

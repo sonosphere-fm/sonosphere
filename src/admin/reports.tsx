@@ -3,13 +3,14 @@ import { Suspense } from "../suspense";
 import { Link } from "react-router-dom";
 import { RightIcon } from "../icons";
 import { Button, Input, Select } from "../kit";
-import { ago, api, dateTime, imageUrl, invalidateMatching, qs, useApi, useAuth, useTitle } from "../lib";
+import { ago, api, dateTime, imageUrl, invalidateMatching, useApi, useAuth, useTitle } from "../lib";
 import { Async, badgeClass, Empty, Pager } from "../ui/base";
 import { subTabsClass } from "../ui/tab-classes";
 import { CHECK, NOTE, PICKED_BG, TOOLBAR, TYPE_LABEL, usePermission } from "./common";
 import { REASONS, TYPES, adminUrl, outcomeLabel, reasonLabel, typeLabel, useQuery, useConfirm } from "./common";
 import type { AdminKey } from "./common";
 import { t, tx } from "./i18n";
+import { reportsApi } from "./sections";
 import { ListeningInvestigationView } from "./listening";
 import type {
   ReportResolved,
@@ -170,7 +171,7 @@ export function Reports() {
   const type = sp.get("type") || "";
   const reason = sp.get("reason") || "";
   const page = sp.get("page") || "";
-  const q = useApi<StaffReportList>(`/admin/reports${qs({ status, type, reason, page })}`);
+  const q = useApi<StaffReportList>(reportsApi(sp));
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const counts = q.data;
   useTitle(t("admin.navReports"));

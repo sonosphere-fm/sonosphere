@@ -5,50 +5,87 @@ import { locale } from "../i18n";
 import { Async, Avatar, Section, Stat, sidebarClass } from "../ui/base";
 import { BarChart } from "../ui/charts";
 import { evenColumnTracks, sidebarColumns } from "../ui/column-classes";
-import { FACTS, PEOPLE, PERSON, TILES, adminUrl } from "./common";
+import { FACTS, PEOPLE, PERSON, adminUrl, cx } from "./common";
 import { AuditList } from "./audit";
 import { t } from "./i18n";
 import type { Dashboard as DashboardData, DayCount } from "../../shared/admin";
 
-const formatSeries = (rows: DayCount[], formatter: Intl.DateTimeFormat) =>
-  rows.map((r) => {
-    const day = new Date(r.day * 1000);
-    return {
-      label: String(day.getUTCDate()),
-      value: r.count,
-      tip: Number.isNaN(day.getTime()) ? day.toString() : formatter.format(day),
-    };
-  });
+const STATS = cx(
+  "mb-7 grid grid-cols-3 gap-px border border-site-line bg-site-line upto-600:grid-cols-2",
+  "[&_.stat]:min-w-0 [&_.stat]:bg-site-bg [&_.stat]:px-4 [&_.stat]:py-3",
+  "[&_.stat-value]:text-[26px] [&_.stat-value]:tabular-nums upto-600:[&_.stat-value]:text-[21px]"
+);
+const CHARTS = cx(
+  `cols even ${evenColumnTracks} mb-4 gap-x-8 gap-y-5`,
+  "[&_.section]:mb-0 [&_.section-head]:mb-1 [&_h2]:text-[17px]"
+);
+
+type Formatters = { axis: Intl.DateTimeFormat; tip: Intl.DateTimeFormat };
+
+function DailyChart({
+  title,
+  rows,
+  unit,
+  formatters,
+}: {
+  title: string;
+  rows: DayCount[];
+  unit?: string;
+  formatters: Formatters;
+}) {
+  const data = useMemo(
+    () =>
+      rows.map((row, i) => {
+        const day = new Date(row.day * 1000);
+        return {
+          // Starting a few bars in keeps the first and last dates inside the chart
+          label: i % 7 === 3 ? formatters.axis.format(day) : "",
+          value: row.count,
+          tip: formatters.tip.format(day),
+        };
+      }),
+    [rows, formatters]
+  );
+  const total = rows.reduce((sum, row) => sum + row.count, 0);
+  return (
+    <Section
+      title={title}
+      aside={<span className="muted small tabular-nums">{t("admin.inThirtyDays", { count: num(total) })}</span>}
+    >
+      <BarChart data={data} height={90} unit={unit} />
+    </Section>
+  );
+}
 
 function DashboardCharts({ rows, language }: { rows: DashboardData["series"]; language: ReturnType<typeof locale> }) {
-  const formatter = useMemo(
-    () => new Intl.DateTimeFormat(language, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }),
-    [language]
-  );
-  const series = useMemo(
-    () => ({
-      scrobbles: formatSeries(rows.scrobbles, formatter),
-      signups: formatSeries(rows.signups, formatter),
-      reports: formatSeries(rows.reports, formatter),
-      posts: formatSeries(rows.posts, formatter),
-    }),
-    [rows, formatter]
-  );
-
+  const formatters = useMemo(() => {
+    const day = { day: "numeric", month: "short", timeZone: "UTC" } as const;
+    return {
+      axis: new Intl.DateTimeFormat(language, day),
+      tip: new Intl.DateTimeFormat(language, { ...day, weekday: "short" }),
+    };
+  }, [language]);
   return (
-    <div className={`cols even ${evenColumnTracks} gap-x-8 gap-y-2 [&_.section]:mb-[18px]`}>
-      <Section title={t("admin.scrobblesPerDay")}>
-        <BarChart data={series.scrobbles} height={110} every={5} />
-      </Section>
-      <Section title={t("admin.signupsPerDay")}>
-        <BarChart data={series.signups} height={110} every={5} unit={t("admin.unitSignups")} />
-      </Section>
-      <Section title={t("admin.reportsPerDay")}>
-        <BarChart data={series.reports} height={110} every={5} unit={t("admin.unitReports")} />
-      </Section>
-      <Section title={t("admin.postsPerDay")}>
-        <BarChart data={series.posts} height={110} every={5} unit={t("admin.unitPosts")} />
-      </Section>
+    <div className={CHARTS}>
+      <DailyChart title={t("admin.scrobblesPerDay")} rows={rows.scrobbles} formatters={formatters} />
+      <DailyChart
+        title={t("admin.signupsPerDay")}
+        rows={rows.signups}
+        unit={t("admin.unitSignups")}
+        formatters={formatters}
+      />
+      <DailyChart
+        title={t("admin.reportsPerDay")}
+        rows={rows.reports}
+        unit={t("admin.unitReports")}
+        formatters={formatters}
+      />
+      <DailyChart
+        title={t("admin.postsPerDay")}
+        rows={rows.posts}
+        unit={t("admin.unitPosts")}
+        formatters={formatters}
+      />
     </div>
   );
 }
@@ -62,7 +99,7 @@ export function Dashboard() {
         const totals = d.totals;
         return (
           <>
-            <div className={TILES}>
+            <div className={STATS}>
               <Stat
                 label={t("admin.members")}
                 value={num(totals.users)}
@@ -72,23 +109,7 @@ export function Dashboard() {
               <Stat
                 label={t("admin.colScrobbles")}
                 value={num(totals.scrobbles)}
-                hint={
-                  <>
-                    <span>
-                      {t("admin.scrobbleSourceSplit", {
-                        recorded: num(totals.scrobbles - totals.importedScrobbles),
-                        imported: num(totals.importedScrobbles),
-                      })}
-                    </span>
-                    <br />
-                    <span>
-                      {t("admin.scrobbleSourceSplitWeek", {
-                        recorded: num(totals.scrobbles7 - totals.importedScrobbles7),
-                        imported: num(totals.importedScrobbles7),
-                      })}
-                    </span>
-                  </>
-                }
+                hint={t("admin.thisWeek", { count: num(totals.scrobbles7) })}
               />
               <Stat
                 label={t("admin.openReportsLabel")}
@@ -109,7 +130,7 @@ export function Dashboard() {
               />
             </div>
             <DashboardCharts rows={d.series} language={locale()} />
-            <div className={`${sidebarColumns} mt-2`}>
+            <div className={`${sidebarColumns} mt-2 [&_h2]:text-[17px]`}>
               <Section title={t("admin.recentStaffActions")} more="/admin/audit" moreLabel={t("admin.navAudit")}>
                 <AuditList items={d.recentActions} empty={t("admin.noStaffActions")} />
               </Section>
@@ -129,6 +150,20 @@ export function Dashboard() {
                 </Section>
                 <Section title={t("admin.atAGlance")}>
                   <dl className={FACTS}>
+                    <dt>{t("admin.colScrobbles")}</dt>
+                    <dd>
+                      {t("admin.scrobbleSourceSplit", {
+                        recorded: num(totals.scrobbles - totals.importedScrobbles),
+                        imported: num(totals.importedScrobbles),
+                      })}
+                    </dd>
+                    <dt>{t("admin.scrobblesThisWeek")}</dt>
+                    <dd>
+                      {t("admin.scrobbleSourceSplit", {
+                        recorded: num(totals.scrobbles7 - totals.importedScrobbles7),
+                        imported: num(totals.importedScrobbles7),
+                      })}
+                    </dd>
                     <dt>{t("admin.colStaff")}</dt>
                     <dd>
                       {t("admin.staffCounts", {

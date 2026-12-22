@@ -1,28 +1,29 @@
-import { lazy, type ReactNode } from "react";
-import { Suspense } from "../suspense";
+import type { ReactNode } from "react";
+import { lazyPage, Suspense } from "../suspense";
 import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { ShieldIcon } from "../icons";
 import { useAuth, useTitle } from "../lib";
 import { Empty, Pane, pageTitleClass } from "../ui/base";
 import { COUNT, cx, useRole, type AdminKey, type Role } from "./common";
 import { t } from "./i18n";
+import { sections } from "./sections";
 import type { Permission } from "../../shared/access";
 
-const Dashboard = lazy(() => import("./dashboard").then((m) => ({ default: m.Dashboard })));
-const AccessSettings = lazy(() => import("./access").then((m) => ({ default: m.AccessSettings })));
-const DebugTools = lazy(() => import("./debug-tools").then((m) => ({ default: m.DebugTools })));
-const Reports = lazy(() => import("./reports").then((m) => ({ default: m.Reports })));
-const FlagCount = lazy(() => import("./messages").then((m) => ({ default: m.FlagCount })));
-const Messages = lazy(() => import("./messages").then((m) => ({ default: m.Messages })));
-const Transcript = lazy(() => import("./messages").then((m) => ({ default: m.Transcript })));
-const Users = lazy(() => import("./users").then((m) => ({ default: m.Users })));
-const UserDetail = lazy(() => import("./user-detail").then((m) => ({ default: m.UserDetail })));
-const Content = lazy(() => import("./content").then((m) => ({ default: m.Content })));
-const Catalogue = lazy(() => import("./catalogue").then((m) => ({ default: m.Catalogue })));
-const Audit = lazy(() => import("./audit").then((m) => ({ default: m.Audit })));
-const SiteSettings = lazy(() => import("./settings").then((m) => ({ default: m.SiteSettings })));
-const ChangelogEditor = lazy(() => import("./changelog").then((m) => ({ default: m.ChangelogEditor })));
-const ChangelogPosts = lazy(() => import("./changelog").then((m) => ({ default: m.ChangelogPosts })));
+const Dashboard = lazyPage(sections.dashboard, (m) => m.Dashboard);
+const AccessSettings = lazyPage(sections.access, (m) => m.AccessSettings);
+const DebugTools = lazyPage(sections.debug, (m) => m.DebugTools);
+const Reports = lazyPage(sections.reports, (m) => m.Reports);
+const FlagCount = lazyPage(sections.messages, (m) => m.FlagCount);
+const Messages = lazyPage(sections.messages, (m) => m.Messages);
+const Transcript = lazyPage(sections.messages, (m) => m.Transcript);
+const Users = lazyPage(sections.users, (m) => m.Users);
+const UserDetail = lazyPage(sections.user, (m) => m.UserDetail);
+const Content = lazyPage(sections.content, (m) => m.Content);
+const Catalogue = lazyPage(sections.catalogue, (m) => m.Catalogue);
+const Audit = lazyPage(sections.audit, (m) => m.Audit);
+const SiteSettings = lazyPage(sections.settings, (m) => m.SiteSettings);
+const ChangelogEditor = lazyPage(sections.changelog, (m) => m.ChangelogEditor);
+const ChangelogPosts = lazyPage(sections.changelog, (m) => m.ChangelogPosts);
 
 const SECTIONS: [string, AdminKey, boolean][] = [
   ["/admin", "admin.navDashboard", false],
@@ -76,7 +77,7 @@ export function AdminPage() {
   const role = useRole();
   const can = (permission: Permission) =>
     me.access ? me.access.owner || me.access.permissions.includes(permission) : role === "admin";
-  const sections: Record<string, Permission> = {
+  const permissions: Record<string, Permission> = {
     "/admin": "dashboard.read",
     "/admin/reports": "reports.read",
     "/admin/messages": "messages.moderate",
@@ -103,7 +104,7 @@ export function AdminPage() {
       </div>
       <div className={LAYOUT}>
         <nav className={NAV} aria-label={t("admin.sections")}>
-          {SECTIONS.filter(([to, , a]) => (me.access ? can(sections[to]) : !a || role === "admin")).map(
+          {SECTIONS.filter(([to, , a]) => (me.access ? can(permissions[to]) : !a || role === "admin")).map(
             ([to, label]) => (
               <NavLink key={to} to={to} end={to === "/admin"} className={navLink}>
                 {t(label)}

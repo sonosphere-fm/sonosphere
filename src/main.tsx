@@ -183,7 +183,18 @@ const warmAccountMenu = () => void loadAccountMenu();
 // The page itself reports a failed import when it opens.
 const warmSearch = () => void modules.search().catch(() => {});
 const AccountMenu = lazy(loadAccountMenu);
-const AdminPage = lazy(() => modules.admin().then(async (m) => (await m.ready, m)));
+const staffModule = loader(async () => {
+  const module = await modules.admin();
+  await module.ready;
+  return module;
+});
+const AdminPage = lazyPage(staffModule, (m) => m.default);
+const isStaffPath = (pathname: string) => /^\/admin(\/|$)/.test(pathname);
+// Section code and data stay in the staff bundle, which members never download.
+const warmStaff = (pathname: string, search: string) =>
+  void staffModule()
+    .then((m) => m.warm(pathname, search))
+    .catch(() => {});
 
 function HeaderAnnouncement() {
   const { pathname } = useLocation();
@@ -1078,6 +1089,7 @@ function LookAhead() {
       intent = { anchor, source };
       timer = setTimeout(() => {
         if (!canPrefetch() || !root.contains(anchor)) return;
+        if (isStaffPath(pathname)) return warmStaff(pathname, search);
         prefetchRouteAssets(pathname);
         void chunkFor(pathname)?.().catch(() => {});
         const path = apiFor(pathname, new URLSearchParams(search));
@@ -1102,6 +1114,7 @@ function LookAhead() {
     const paths = apisFor(pathname + search);
     cancelOnNavigation.current?.(paths);
     for (const path of paths) prefetch(path);
+    if (isStaffPath(pathname) && staffModule.ready()) warmStaff(pathname, search);
   }, [pathname, search]);
 
   return null;
@@ -1339,7 +1352,10 @@ if (
 const mount = () =>
   loadLocale(boot?.user?.locale)
     .catch((error) => log.warn("could not load shell translations", { error }))
-    .then(() => chunkFor(location.pathname)?.())
+    .then(() => {
+      if (boot?.user && isStaffPath(location.pathname)) warmStaff(location.pathname, location.search);
+      return chunkFor(location.pathname)?.();
+    })
     .then(render, render);
 
 if (stylesheet?.media === "print") {

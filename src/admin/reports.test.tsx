@@ -14,6 +14,7 @@ const state = {
 };
 
 mock.module("../lib", () => ({
+  prefetch: () => {},
   useAuth: () => ({
     me: state.me,
     setMe: () => {},
