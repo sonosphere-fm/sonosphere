@@ -1153,4 +1153,24 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     const copy = await target.request("/api/me/export?what=loved");
     expect(await json(copy)).toEqual(parsed.rows.map((row) => ({ ...row, album: row.album || null })));
   }, 90_000);
+
+  test("opening a long chart period reads the chart built ahead of time", async () => {
+    const { getJson, setJson } = await import("../kv");
+    const { range } = await import("./period");
+    await repo.warmSiteCharts();
+    for (const [period, days] of [
+      ["3month", 90],
+      ["6month", 180],
+      ["12month", 365],
+    ] as const) {
+      for (const kind of ["artists", "albums", "tracks"] as const) {
+        const key = `site:v4:${kind}:500:last${days * 1440}`;
+        const built = await getJson<{ at: number; list: { items: unknown[]; total: number } }>(key);
+        expect(built).not.toBeNull();
+        await setJson(key, { at: built!.at, list: { items: [], total: 4_321 } }, 60_000);
+        const [from, to] = range(new URLSearchParams({ period }));
+        expect((await repo.siteTop(kind, { from, to }, 10)).total).toBe(4_321);
+      }
+    }
+  });
 });

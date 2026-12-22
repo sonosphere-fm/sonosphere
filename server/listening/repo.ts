@@ -21,7 +21,7 @@ import {
 } from "drizzle-orm";
 import { playImage, trackImage } from "../catalog/art";
 import { union } from "drizzle-orm/pg-core";
-import { db, transact, transactRetry, type Conn, type Tx } from "../db/client";
+import { db, housekeepingDb, transact, transactRetry, type Conn, type Tx } from "../db/client";
 import { localTimestamp, pairsIn, timeBucket, type Bucket } from "../db/dialect";
 import { exclusive, getJson, setJson } from "../kv";
 import {
@@ -59,7 +59,8 @@ import {
   type TrackRef,
 } from "../catalog/repo";
 import { clean, first, norm, now } from "../util";
-import { FOREVER } from "./period";
+import { FOREVER, range } from "./period";
+import { CHART_PERIODS } from "../../shared/charts";
 import { SCROBBLE_CHANGE_LOCK } from "./change-lock";
 import { lifetimeRecentKey, recentTotals } from "./recent-cache";
 import { captureDeleted, finishReceipt, lockReceipts, startReceipt } from "./receipts";
@@ -110,6 +111,8 @@ export type Scope = {
   global?: boolean;
   /** Site-wide charts: stop counting the total here, since nothing past this depth is ever shown. */
   totalCap?: number;
+  /** Runs the ranking on another pool, for scans nobody is waiting for. */
+  conn?: Conn;
 };
 type Kind = "artists" | "albums" | "tracks";
 
@@ -251,6 +254,7 @@ function catalogued(base: Base, byArtists: (ids: number[]) => SQL, x: Tallies, s
 }
 
 async function topArtistsRows(s: Scope, limit = 50, offset = 0, withTotal = true): Promise<TopList<TopArtist>> {
+  const conn = s.conn ?? db;
   if (wholeSite(s)) {
     const ids = s.artistId ? [s.artistId] : s.artistIds;
     const x = db
@@ -266,7 +270,7 @@ async function topArtistsRows(s: Scope, limit = 50, offset = 0, withTotal = true
       .as("artist_play_totals");
     const { playcount, listeners, hasAny } = catalogueTotals(artists, x);
     const where = and(ids && inArray(artists.id, ids), hasAny);
-    const items = db
+    const items = conn
       .select({ ...artistCols, playcount, listeners })
       .from(artists)
       .leftJoin(x, eq(x.artistId, artists.id))
@@ -279,7 +283,9 @@ async function topArtistsRows(s: Scope, limit = 50, offset = 0, withTotal = true
       .from(artists)
       .leftJoin(x, eq(x.artistId, artists.id))
       .where(where);
-    const count_ = db.select({ c: count() }).from((s.totalCap ? matching.limit(s.totalCap) : matching).as("matching"));
+    const count_ = conn
+      .select({ c: count() })
+      .from((s.totalCap ? matching.limit(s.totalCap) : matching).as("matching"));
     const [rows, total_] = await Promise.all([items, withTotal ? total(count_) : 0]);
     return { items: rows, total: total_ };
   }
@@ -324,7 +330,7 @@ async function topArtistsRows(s: Scope, limit = 50, offset = 0, withTotal = true
   const heard = countDistinct(plays.userId).as("listeners");
   // The window counts the grouped set before LIMIT, so the page carries its own total instead of rescanning.
   const windowed = sql<number>`count(*) OVER ()::int`.as("total");
-  const rows = await db
+  const rows = await conn
     .with(plays)
     .select({ ...artistCols, playcount, listeners: heard, total: windowed })
     .from(plays)
@@ -342,7 +348,7 @@ async function topArtistsRows(s: Scope, limit = 50, offset = 0, withTotal = true
     total:
       withTotal && !rows.length
         ? await total(
-            db
+            conn
               .with(plays)
               .select({ c: countDistinct(artistId) })
               .from(plays)
@@ -358,10 +364,11 @@ async function topArtistsRows(s: Scope, limit = 50, offset = 0, withTotal = true
 type AlbumWithArtist = TopAlbum & { artistId: number };
 
 async function topAlbumsRows(s: Scope, limit = 50, offset = 0, withTotal = true): Promise<TopList<AlbumWithArtist>> {
+  const conn = s.conn ?? db;
   if (wholeSite(s)) {
     const x = albumTallies(s);
     const c = catalogued(albums, (ids) => inArray(albums.artistId, ids), x, s, directly(s, "album"));
-    const items = db
+    const items = conn
       .select({ ...albumCols, artistId: albums.artistId, playcount: c.playcount, listeners: c.listeners })
       .from(albums)
       .innerJoin(artists, eq(artists.id, albums.artistId))
@@ -376,7 +383,9 @@ async function topAlbumsRows(s: Scope, limit = 50, offset = 0, withTotal = true)
       .innerJoin(artists, eq(artists.id, albums.artistId))
       .leftJoin(x, eq(x.k, albums.id))
       .where(c.where);
-    const count_ = db.select({ c: count() }).from((s.totalCap ? matching.limit(s.totalCap) : matching).as("matching"));
+    const count_ = conn
+      .select({ c: count() })
+      .from((s.totalCap ? matching.limit(s.totalCap) : matching).as("matching"));
     const [rows, total_] = await Promise.all([items, withTotal ? total(count_) : 0]);
     return { items: rows, total: total_ };
   }
@@ -404,7 +413,7 @@ async function topAlbumsRows(s: Scope, limit = 50, offset = 0, withTotal = true)
     return { items: rows, total: total_ };
   }
   const w = within(s, isNotNull(scrobbles.albumId));
-  const items = db
+  const items = conn
     .select({ ...albumCols, artistId: albums.artistId, playcount: played, listeners: heardBy })
     .from(scrobbles)
     .innerJoin(albums, eq(albums.id, scrobbles.albumId))
@@ -418,7 +427,7 @@ async function topAlbumsRows(s: Scope, limit = 50, offset = 0, withTotal = true)
     items,
     withTotal
       ? total(
-          db
+          conn
             .select({ c: countDistinct(scrobbles.albumId) })
             .from(scrobbles)
             .where(w)
@@ -429,6 +438,7 @@ async function topAlbumsRows(s: Scope, limit = 50, offset = 0, withTotal = true)
 }
 
 async function topTracksRows(s: Scope, limit = 50, offset = 0, withTotal = true): Promise<TopList<TopTrack>> {
+  const conn = s.conn ?? db;
   if (wholeSite(s)) {
     const ids = s.artistId ? [s.artistId] : s.artistIds;
     const eligibleTracks =
@@ -470,7 +480,7 @@ async function topTracksRows(s: Scope, limit = 50, offset = 0, withTotal = true)
           .limit(limit)
           .offset(offset)
       );
-    const items = db
+    const items = conn
       .with(page)
       .select({ ...trackColsFor(s.viewerId), playcount: page.playcount, listeners: page.listeners })
       .from(page)
@@ -483,7 +493,9 @@ async function topTracksRows(s: Scope, limit = 50, offset = 0, withTotal = true)
       .from(tracks)
       .leftJoin(excluded, eq(excluded.trackId, tracks.id))
       .where(where);
-    const count_ = db.select({ c: count() }).from((s.totalCap ? matching.limit(s.totalCap) : matching).as("matching"));
+    const count_ = conn
+      .select({ c: count() })
+      .from((s.totalCap ? matching.limit(s.totalCap) : matching).as("matching"));
     const [rows, total_] = await Promise.all([items, withTotal ? total(count_) : 0]);
     return { items: await rows, total: total_ };
   }
@@ -529,7 +541,7 @@ async function topTracksRows(s: Scope, limit = 50, offset = 0, withTotal = true)
       .limit(limit)
       .offset(offset)
   );
-  const items = db
+  const items = conn
     .with(plays, page)
     .select({ ...trackColsFor(s.viewerId), playcount: page.playcount, listeners: page.listeners })
     .from(page)
@@ -541,7 +553,7 @@ async function topTracksRows(s: Scope, limit = 50, offset = 0, withTotal = true)
       tracks.title,
       tracks.id
     );
-  const count_ = db
+  const count_ = conn
     .select({ c: countDistinct(scrobbles.trackId) })
     .from(scrobbles)
     .where(w);
@@ -595,19 +607,23 @@ export async function siteTop(
   limit = 50,
   offset = 0
 ): Promise<TopList<TopArtist | TopAlbum | TopTrack>> {
-  const from = s.from ? s.from - (s.from % 60) : undefined;
-  const to = s.to && s.to < FOREVER ? Math.floor(s.to / 60) * 60 : undefined;
-  const scope = { from, to, global: true, totalCap: SITE_MAX_DEPTH };
-  // "the last 7 days" starts later every second; naming it by its length keeps one entry to show and refresh
-  const span = s.from && !to ? `last${Math.floor((now() - s.from) / 60)}` : `${from ?? ""}:${to ?? ""}`;
   const end = Math.min(offset + limit, SITE_MAX_DEPTH);
   const depth = offset + limit <= SITE_DEPTH ? SITE_DEPTH : SITE_MAX_DEPTH;
-  const ttl = siteTtl(from, to ?? now());
-  const list = await cachedSiteTop(`v4:${kind}:${depth}:${span}`, kind, scope, depth, ttl);
+  const list = await cachedSiteTop(siteChart(kind, s, depth));
   const items = list.items.slice(offset, end);
   const total = Math.min(list.total, SITE_MAX_DEPTH);
   if (kind !== "tracks" || !s.viewerId || !items.length) return { items, total };
   return { items: await withLoved(items, s.viewerId, "id"), total };
+}
+
+type SiteChart = { key: string; kind: Kind; scope: Scope; depth: number; ttl: number };
+function siteChart(kind: Kind, s: Scope, depth: number): SiteChart {
+  const from = s.from ? s.from - (s.from % 60) : undefined;
+  const to = s.to && s.to < FOREVER ? Math.floor(s.to / 60) * 60 : undefined;
+  // "the last 7 days" starts later every second; naming it by its length keeps one entry to show and refresh
+  const span = s.from && !to ? `last${Math.floor((now() - s.from) / 60)}` : `${from ?? ""}:${to ?? ""}`;
+  const scope = { from, to, global: true, totalCap: SITE_MAX_DEPTH };
+  return { key: `v4:${kind}:${depth}:${span}`, kind, scope, depth, ttl: siteTtl(from, to ?? now()) };
 }
 
 const SITE_CACHE_MAX = 500;
@@ -621,27 +637,44 @@ function rememberSite(key: string, entry: SiteEntry) {
   }
 }
 
-async function buildSite(key: string, kind: Kind, scope: Scope, depth: number, ttl: number): Promise<SiteStored> {
+/** Null when another process is already building the same chart. */
+function buildSiteOnce({ key, kind, scope, depth, ttl }: SiteChart, conn: Conn): Promise<SiteStored | null> {
   const cacheKey = `site:${key}`;
-  const built = await exclusive(`site-top:${key}`, 5 * 60_000, async () => {
+  return exclusive(`site-top:${key}`, 5 * 60_000, async () => {
     const again = await getJson<SiteStored>(cacheKey);
     if (again && Date.now() - again.at < ttl) return again;
-    const fresh = { at: Date.now(), list: await top(kind, scope, depth) };
+    const fresh = { at: Date.now(), list: await top(kind, { ...scope, conn }, depth) };
     await setJson(cacheKey, fresh, SITE_KEPT);
     return fresh;
   });
+}
+
+async function buildSite(chart: SiteChart, conn: Conn): Promise<SiteStored> {
+  const built = await buildSiteOnce(chart, conn);
   if (built) return built;
   for (let i = 0; i < 20; i++) {
-    const other = await getJson<SiteStored>(cacheKey);
+    const other = await getJson<SiteStored>(`site:${chart.key}`);
     if (other) return other;
     await Bun.sleep(100);
   }
   return fail(503, "siteChartsBusy");
 }
 
-function cachedSiteTop(key: string, kind: Kind, scope: Scope, depth: number, ttl: number): Promise<SiteList> {
+const SITE_WARM = 60 * 60_000;
+
+/** Long spans read plays that have long left memory, so they are built before anyone opens them. */
+export async function warmSiteCharts() {
+  for (const period of Object.values(CHART_PERIODS)) {
+    const [from, to] = range(new URLSearchParams({ period }));
+    for (const kind of ["tracks", "artists", "albums"] as const)
+      await buildSiteOnce({ ...siteChart(kind, { from, to }, SITE_DEPTH), ttl: SITE_WARM }, housekeepingDb);
+  }
+}
+
+function cachedSiteTop(chart: SiteChart): Promise<SiteList> {
+  const { key, ttl } = chart;
   const refresh = (old: SiteEntry) => {
-    old.next = buildSite(key, kind, scope, depth, ttl).then(
+    old.next = buildSite(chart, housekeepingDb).then(
       (r) => {
         rememberSite(key, { at: r.at, v: Promise.resolve(r.list) });
       },
@@ -659,9 +692,7 @@ function cachedSiteTop(key: string, kind: Kind, scope: Scope, depth: number, ttl
   }
 
   // nothing in this process: take the shared copy whatever its age, and only build when there is none
-  const loading = getJson<SiteStored>(`site:${key}`).then(
-    (shared) => shared ?? buildSite(key, kind, scope, depth, ttl)
-  );
+  const loading = getJson<SiteStored>(`site:${key}`).then((shared) => shared ?? buildSite(chart, db));
   const entry: SiteEntry = { at: Date.now(), v: loading.then((r) => r.list) };
   loading.then(
     (r) => {
