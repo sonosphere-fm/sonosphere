@@ -28,9 +28,9 @@ const FUR: Record<string, Fur> = {
   brown: { base: "#8a5a3c", inner: "#d9b196" },
   golden: { base: "#dcb365", inner: "#f3dca8" },
   spotted: { base: "#f1e3c8", inner: "#f1e3c8" },
-  red: { base: "#de6a40", inner: "#fff0cb", tip: "#2b2830" },
+  red: { base: "#de6a40", inner: "#fff0cb", tip: "#7c3a2a" },
   arctic: { base: "#eef6ff", inner: "#cfe0f3", tip: "#8394a8" },
-  silver: { base: "#b9c6d4", inner: "#f1f5f9", tip: "#2b2830" },
+  silver: { base: "#b9c6d4", inner: "#f1f5f9", tip: "#6d7a8b" },
   panda: { base: "#3b3942", inner: "#8b8794" },
   polar: { base: "#fbf6ec", inner: "#d9b8b8" },
 };
@@ -128,7 +128,7 @@ const EAR_SHAPES: Record<string, EarShape> = {
   fox: {
     outer: "M10 26C8 6 12 -14 19 -30C21 -33.5 25 -32 27.5 -28C34 -15 41 -3 46 12Z",
     inner: "M17 22C15 8 18 -6 22 -18C23 -20.5 25 -20 26 -18C30 -10 35 -1 38 12Z",
-    tip: "M12 -14L36 -14L36 -40L12 -40Z",
+    tip: "M4 -40H44V-6C36 -9 30 -15 24 -13C18 -15 12 -11 4 -4Z",
   },
   wolf: {
     outer: "M8 28C6 8 8 -8 12 -22L21 -15L24 -26C32 -17 40 -6 45 12Z",
@@ -168,12 +168,12 @@ function Ears({ kind, color, uid }: { kind: string; color: string; uid: string }
             )}
             {color === "spotted" && kind === "dog" && <ellipse cx="-4" cy="42" rx="11" ry="17" fill="#7a4f33" />}
           </g>
+          {shape.tip && <path d={shape.tip} fill={fur.tip ?? "#2b2830"} clipPath={`url(#${clip})`} />}
           {bear ? (
             <circle cx="20" cy="12" r="8" fill={fur.inner} />
           ) : (
             shape.inner && <path d={shape.inner} fill={fur.inner} />
           )}
-          {kind === "fox" && shape.tip && <path d={shape.tip} fill={fur.tip ?? "#2b2830"} clipPath={`url(#${clip})`} />}
           <g fill="none" {...LINE}>
             {outline}
           </g>

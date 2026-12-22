@@ -38,7 +38,7 @@ const itemClass =
   "hover:bg-site-card data-equipped:border-site-link data-equipped:bg-[var(--now)] data-equipped:hover:bg-[var(--now)]";
 const itemButtonClass =
   "cos-item-main grid min-h-[72px] w-full cursor-pointer content-start justify-items-center gap-[6px] " +
-  "border-0 [background:none] p-[28px_12px_0] text-center text-site-ink aria-pressed:cursor-default " +
+  "border-0 [background:none] p-[36px_12px_0] text-center text-site-ink aria-pressed:cursor-default " +
   "[&_.cos-avatar]:mb-[8px] [&>.cos-item-icon]:mb-[4px] [&>.cos-item-icon]:size-[36px]";
 
 const cosmeticName = (c: Cosmetic) => {
@@ -228,11 +228,24 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
                 disabled={act.busy}
                 onClick={() => current && save({ slot, id: null })}
               >
-                <span
-                  className="cos-item-icon cos-none-icon inline-grid size-[1.2em] flex-none place-items-center text-site-link
-                    before:aspect-square before:w-[60%] before:rounded-[50%] before:border before:border-dashed before:border-site-muted"
-                  aria-hidden="true"
-                />
+                {slot === "accessory" || slot === "frame" ? (
+                  <CosmeticAvatar
+                    name={me!.username}
+                    image={me!.image}
+                    size={64}
+                    appearance={{ cosmetics: [], showCosmetics: true }}
+                  />
+                ) : (
+                  <span
+                    className="cos-item-icon inline-grid flex-none text-site-muted [&_svg]:size-full"
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M5.64 5.64 18.36 18.36" />
+                    </svg>
+                  </span>
+                )}
                 <b>{t("settings.none")}</b>
               </button>
             </div>

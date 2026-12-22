@@ -93,6 +93,8 @@ test("shows the preview, slot tabs and owned accessories with swatches", () => {
   expect(items.length).toBe(2);
   expect(items.eq(0).text()).toBe("None");
   expect(items.eq(0).attr("data-equipped")).toBeUndefined();
+  expect(items.eq(0).find(".cos-avatar").length).toBe(1);
+  expect(items.eq(0).find(".cos-decoration svg").length).toBe(0);
   expect(items.eq(1).attr("data-equipped")).toBe("");
   expect(items.eq(1).text()).toContain("Cat Ears");
   expect(items.eq(1).find("button.cos-item-main").attr("aria-pressed")).toBe("true");
