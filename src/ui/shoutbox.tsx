@@ -8,6 +8,7 @@ import { Link, useLocation } from "react-router-dom";
 import { t, tx } from "../i18n";
 import { ago, api, dateTime, qs, useApi, useAuth, userUrl } from "../lib";
 import { Empty, Async, useAction, Avatar } from "./base";
+import { useTranslation } from "./translation";
 import { UserLabels } from "./user-labels";
 import { Loading } from "./loading";
 import type { ReportOk } from "../../shared/reports";
@@ -303,6 +304,7 @@ function ShoutThread({
     row.current?.scrollIntoView();
   }, [focused]);
   const act = useAction();
+  const translation = useTranslation("shout", s.id, s.language, [s.body]);
   const mine = !s.deleted && me?.username === s.author.username;
   const saveEdit = (event: FormEvent) => {
     event.preventDefault();
@@ -374,9 +376,12 @@ function ShoutThread({
               </div>
             </form>
           ) : (
-            <p className="m-0 mt-[2px] whitespace-pre-line wrap-anywhere">
-              {s.deleted ? <span className="muted">{t("messages.postDeleted")}</span> : s.body}
-            </p>
+            <>
+              <p className="m-0 mt-[2px] whitespace-pre-line wrap-anywhere">
+                {s.deleted ? <span className="muted">{t("messages.postDeleted")}</span> : translation.texts[0]}
+              </p>
+              {translation.control}
+            </>
           )}
           <div className="flex flex-wrap gap-3">
             {me && enabled && (

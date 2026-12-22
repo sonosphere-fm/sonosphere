@@ -40,8 +40,8 @@ const history: WikiHistory = {
   locked: false,
   more: false,
   versions: [
-    { id: 9, version: 2, content: "Made in **Sheffield**.", createdAt: 1_700_000_000, author: "owner" },
-    { id: 8, version: 1, content: "Early draft.", createdAt: 1_600_000_000, author: null },
+    { id: 9, version: 2, content: "Made in **Sheffield**.", createdAt: 1_700_000_000, author: "owner", language: null },
+    { id: 8, version: 1, content: "Early draft.", createdAt: 1_600_000_000, author: null, language: null },
   ],
 };
 

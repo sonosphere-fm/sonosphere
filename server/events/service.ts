@@ -1,5 +1,6 @@
 import { bad, missing, type Body, type Viewer } from "../http";
 import { shoutCount } from "../shouts/repo";
+import { languageOf } from "../translate/language";
 import { clean } from "../util";
 import * as repo from "./repo";
 import { validZone, wallTime } from "../time";
@@ -67,6 +68,7 @@ export async function eventPage(id: number, viewer: Viewer | null): Promise<Even
   return {
     ...e,
     ...details,
+    descriptionLanguage: await languageOf(details.description),
     attendees: { going, interested },
     mine: !!viewer && viewer.username === e.creator,
     shoutCount: shoutTotal,

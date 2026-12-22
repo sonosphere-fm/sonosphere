@@ -29,6 +29,7 @@ import {
   useAction,
   pageTitleClass,
 } from "../../ui/base";
+import { useTranslation } from "../../ui/translation";
 import { UserLabels } from "../../ui/user-labels";
 import { Username } from "../../ui/username";
 import { ReportButton, Shoutbox } from "../../ui/shoutbox";
@@ -87,6 +88,27 @@ export function Journal({ name, mine }: { name: string; mine: boolean }) {
   );
 }
 
+function JournalText({ post }: { post: JournalPostData }) {
+  const { texts, control } = useTranslation("journal", post.id, post.language, [post.title, post.body]);
+  const [title, body] = texts;
+  return (
+    <>
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{title}</h1>
+      <p className="muted small journal-by flex flex-wrap items-center gap-[6px]">
+        <Avatar user={post.author} size={28} />{" "}
+        <Link to={userUrl(post.author.username)}>
+          <Username user={post.author} />
+        </Link>{" "}
+        <UserLabels name={post.author.username} /> ·{" "}
+        <span title={dateTime(post.createdAt)}>{date(post.createdAt)}</span>
+        {post.updatedAt > post.createdAt + 60 && <> · {t("user.editedAgo", { ago: ago(post.updatedAt) })}</>}
+      </p>
+      {control}
+      <Markdown text={body!} className="prose m-[18px_0_22px] max-w-[68ch] text-[17px]/[1.6] whitespace-pre-line" />
+    </>
+  );
+}
+
 export function JournalPost({ name, id, mine }: { name: string; id: number; mine: boolean }) {
   const q = useApi<JournalPostData>(`/journal/${id}`);
   const title = q.data ? journalTitle(q.data.title, q.data.author.username) : null;
@@ -132,19 +154,7 @@ export function JournalPost({ name, id, mine }: { name: string; id: number; mine
               <LeftIcon /> {t("user.nameJournal", { name })}
             </Link>
           </p>
-          <h1 className={`${pageTitleClass} mb-[18px]`}>{j.title}</h1>
-          <p className="muted small journal-by flex flex-wrap items-center gap-[6px]">
-            <Avatar user={j.author} size={28} />{" "}
-            <Link to={userUrl(j.author.username)}>
-              <Username user={j.author} />
-            </Link>{" "}
-            <UserLabels name={j.author.username} /> · <span title={dateTime(j.createdAt)}>{date(j.createdAt)}</span>
-            {j.updatedAt > j.createdAt + 60 && <> · {t("user.editedAgo", { ago: ago(j.updatedAt) })}</>}
-          </p>
-          <Markdown
-            text={j.body}
-            className="prose m-[18px_0_22px] max-w-[68ch] text-[17px]/[1.6] whitespace-pre-line"
-          />
+          <JournalText post={j} />
           <div className="row">
             {mine ? (
               <>

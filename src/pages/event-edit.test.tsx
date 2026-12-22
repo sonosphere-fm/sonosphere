@@ -17,6 +17,7 @@ const event: EventPage = {
   timezone: "Europe/London",
   timeKnown: true,
   description: "A night of dream pop",
+  descriptionLanguage: null,
   url: "https://example.com/event",
   creator: "alice",
   source: "manual",

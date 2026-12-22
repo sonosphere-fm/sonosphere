@@ -4,6 +4,7 @@ import { albums, artists, blocks, events, journals, shouts, tags, tracks, users 
 import { missing } from "../http";
 import { publicCols, publicUser } from "../users/repo";
 import { withCosmetics } from "../users/appearance";
+import { languageOf } from "../translate/language";
 import { first, now } from "../util";
 import { SHOUT_REPLY_LIMIT, type Shout, type ShoutList, type ShoutPath } from "../../shared/shouts";
 import type { ItemType } from "../../shared/catalog";
@@ -115,16 +116,18 @@ export async function listShouts(
   ]);
   if (page.length === 0) return { items: [], total };
 
-  const [rows, counts] = await Promise.all([
+  const [rows, languages, counts] = await Promise.all([
     withCosmetics(page),
+    Promise.all(page.map((r) => (r.deleted ? null : languageOf(r.body)))),
     replyCounts(
       page.map((r) => r.shoutId),
       authorFilter
     ),
   ]);
-  const items: Shout[] = rows.map((r) => ({
+  const items: Shout[] = rows.map((r, i) => ({
     id: r.shoutId,
     body: r.deleted ? "" : r.body,
+    language: languages[i]!,
     createdAt: r.createdAt,
     editedAt: r.editedAt,
     author: publicUser(r),

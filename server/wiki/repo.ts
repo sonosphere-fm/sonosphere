@@ -41,12 +41,9 @@ export const wikiLock = (type: string, id: number): Promise<WikiLock | null> =>
       .limit(1)
   );
 
-export async function wikiHistory(
-  type: string,
-  id: number,
-  limit: number,
-  before?: number
-): Promise<WikiHistory["versions"]> {
+type StoredVersion = Omit<WikiHistory["versions"][number], "language">;
+
+export async function wikiHistory(type: string, id: number, limit: number, before?: number): Promise<StoredVersion[]> {
   const excerpt = 500;
   const abbreviated = before === undefined ? sql`row_number() over (order by ${wikis.version} desc) > 1` : sql`true`;
   return db
@@ -67,7 +64,11 @@ export async function wikiHistory(
     .limit(limit);
 }
 
-export const wikiRevision = (type: string, id: number, version: number): Promise<WikiRevision | null> =>
+export const wikiRevision = (
+  type: string,
+  id: number,
+  version: number
+): Promise<Omit<WikiRevision, "language"> | null> =>
   first(
     db
       .select({
@@ -82,6 +83,11 @@ export const wikiRevision = (type: string, id: number, version: number): Promise
       .where(and(eq(wikis.itemType, type), eq(wikis.itemId, id), eq(wikis.version, version)))
       .limit(1)
   );
+
+export async function wikiContent(id: number): Promise<string | null> {
+  const [row] = await db.select({ content: wikis.content }).from(wikis).where(eq(wikis.id, id));
+  return row?.content ?? null;
+}
 
 export type WikiAddResult = WikiVersion | "locked" | "conflict" | "missing";
 

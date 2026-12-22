@@ -1,3 +1,4 @@
+import { languageOf } from "../translate/language";
 import { localDay, type Zone } from "../time";
 import type { Viewer } from "../http";
 import * as listening from "../listening/repo";
@@ -56,17 +57,19 @@ async function profileHeader(u: repo.User, open: boolean): Promise<ProfileHeader
 export async function profileCore(u: repo.User, viewer: Viewer | null): Promise<ProfileCore> {
   const visible = canSee(u, viewer);
   const open = canSeeCharts(u, viewer);
-  const [header, follow, nowPlaying, blocked] = await Promise.all([
+  const [header, follow, nowPlaying, blocked, aboutLanguage] = await Promise.all([
     profileHeader(u, open),
     viewer ? repo.followState(viewer.id, u.id) : undefined,
     visible ? listening.nowPlaying(u.id, viewer?.id) : null,
     viewer ? repo.hasBlocked(viewer.id, u.id) : false,
+    languageOf(u.about),
   ]);
   return {
     ...repo.publicUser(u),
     ...header,
     banner: u.bannerId,
     about: u.about,
+    aboutLanguage,
     pronouns: u.pronouns,
     links: storedProfileLinks(u.profileLinks),
     registeredAt: u.registeredAt,

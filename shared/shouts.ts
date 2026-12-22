@@ -7,6 +7,7 @@ export const SHOUT_REPLY_LIMIT = 10;
 export type Shout = {
   id: number;
   body: string;
+  language: string | null;
   createdAt: number;
   editedAt: number | null;
   author: PublicUser;

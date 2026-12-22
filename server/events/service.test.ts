@@ -266,6 +266,7 @@ test("eventPage adds attendance, the creator flag and the discussion count", asy
 
   expect(await service.eventPage(12, creator)).toEqual({
     ...summary,
+    descriptionLanguage: null,
     attendees: { going, interested },
     mine: true,
     shoutCount: 3,

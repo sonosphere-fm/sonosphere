@@ -42,6 +42,7 @@ import { router as mail } from "./mail/routes";
 import { router as stations } from "./stations/routes";
 import { router as tags } from "./tags/routes";
 import { router as users } from "./users/routes";
+import { router as translation } from "./translate/routes";
 import { router as video } from "./video/routes";
 import { router as wiki } from "./wiki/routes";
 import { router as adminAudit } from "./admin/audit";
@@ -78,6 +79,7 @@ export const api = new Router().include(
   tags,
   wiki,
   shouts,
+  translation,
   video,
   stations,
   listening,

@@ -1,6 +1,9 @@
 export default {
   language: "Language",
   languageAutomatic: "Automatic",
+  translate: "Translate",
+  translatedFrom: "Translated from {language}",
+  showOriginal: "Show original",
   justNow: "just now",
   last7Days: "Last 7 days",
   last30Days: "Last 30 days",

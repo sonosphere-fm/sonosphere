@@ -23,6 +23,7 @@ const list = (items: JournalList["items"]): JournalList => ({
 const post: JournalPostData = {
   ...summary,
   body: "Hello **journal** readers",
+  language: null,
   author: { id: 1, username: "alice", realname: "Alice", country: "US", image: null },
 };
 

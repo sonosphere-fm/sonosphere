@@ -43,6 +43,7 @@ const posted: ShoutList = {
     {
       id: 7,
       body: "Lovely record.",
+      language: null,
       createdAt: 1_700_000_000,
       editedAt: null,
       author,
@@ -163,4 +164,15 @@ test("guests cannot report and dm reports explain the context", () => {
   const $ = render(<ReportButton type="dm" id={3} open />, me);
   expect($("dialog").text()).toContain("report");
   expect($("dialog").text()).toContain("Reason");
+});
+
+test("only signed-in readers are offered a translation, and only of another language", () => {
+  const page = (language: string | null, viewer: Me | null) => {
+    wall.data = { ...posted, items: [{ ...posted.items[0]!, language }] };
+    return render(<Shoutbox type="artist" id={3} />, viewer).text();
+  };
+  expect(page("es", me)).toContain("Translate");
+  expect(page("en", me)).not.toContain("Translate");
+  expect(page(null, me)).not.toContain("Translate");
+  expect(page("es", null)).not.toContain("Translate");
 });

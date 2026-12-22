@@ -432,4 +432,5 @@ export default {
   albumMergeDifferentGroups: "These albums have different MusicBrainz release groups and cannot be merged here.",
   albumMergeIncludeCanonical:
     "An album or alias already uses that artist and title. Include the existing album in the merge.",
+  translationUnavailable: "This can't be translated right now. Try again later.",
 };

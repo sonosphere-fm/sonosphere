@@ -29,6 +29,7 @@ export type EventList = {
 export type UserEvents = { items: EventSummary[] };
 export type EventPage = EventSummary & {
   description: string;
+  descriptionLanguage: string | null;
   url: string;
   attendees: Record<Attendance, PublicUser[]>;
   mine: boolean;

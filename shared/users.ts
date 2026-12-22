@@ -22,6 +22,7 @@ export type Paging = { limit: number; page: number; offset: number };
 export type ProfileCore = PublicUser & {
   banner: string | null;
   about: string;
+  aboutLanguage: string | null;
   pronouns: string;
   links: ProfileLink[];
   registeredAt: number;

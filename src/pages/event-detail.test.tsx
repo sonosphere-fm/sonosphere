@@ -40,6 +40,7 @@ const event: EventData = {
   timezone: "Europe/Paris",
   timeKnown: true,
   description: "Doors at 8.",
+  descriptionLanguage: null,
   url: "https://tickets.example/9",
   creator: "edi",
   source: "manual",

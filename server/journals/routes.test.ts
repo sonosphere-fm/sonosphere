@@ -231,6 +231,7 @@ test("a journal page returns its author and live comment count", async () => {
     updatedAt: 110,
     comments: 3,
     body: "A long enough body.",
+    language: null,
     author: { id: 9, username: "author", realname: "", country: "", image: null },
   });
   expect(state.calls).toEqual(["journal:4", "comments:4", "hidden:false:7", "public:9"]);

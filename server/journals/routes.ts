@@ -1,5 +1,6 @@
 import { confirmed, need, poster } from "../guards";
 import { bad, missing, paging, Router, throttle, type Body, type Ctx } from "../http";
+import { languageOf } from "../translate/language";
 import { publicUser } from "../users/repo";
 import { hiddenFrom, requireVisibleUser } from "../users/service";
 import { clean } from "../util";
@@ -55,7 +56,7 @@ router.get<JournalPost>("/api/journal/:id", async (c) => {
   if (!found) return missing("postNotFound");
   const { journal: j, author } = found;
   if (hiddenFrom(author, c.user)) return missing("postNotFound");
-  return { ...summary(j, comments), body: j.body, author: publicUser(author) };
+  return { ...summary(j, comments), body: j.body, language: await languageOf(j.body), author: publicUser(author) };
 });
 
 router.post<JournalSaved>("/api/journal", async (c) => {

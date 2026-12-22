@@ -70,7 +70,9 @@ const track: TrackData = {
 };
 
 const wiki: WikiHistory = {
-  versions: [{ id: 1, version: 1, content: "A shoegaze classic.", createdAt: 1700000000, author: "edi" }],
+  versions: [
+    { id: 1, version: 1, content: "A shoegaze classic.", createdAt: 1700000000, author: "edi", language: null },
+  ],
   locked: false,
   more: false,
 };

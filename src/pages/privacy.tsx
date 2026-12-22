@@ -298,7 +298,8 @@ export default function Privacy() {
           including hosting, cloud computing and data storage providers (which may include Cloudflare, Inc., Amazon Web
           Services, Inc., Google LLC and Microsoft Corporation), content delivery, security and analytics providers
           (such as Cloudflare, Inc.), email delivery providers, error monitoring and diagnostics providers (which may
-          include Functional Software, Inc., doing business as Sentry), and providers of software and technical support,
+          include Functional Software, Inc., doing business as Sentry), machine translation providers, which receive the
+          text of public posts when a user asks to translate them, and providers of software and technical support,
           subject to obligations to process such information only to provide services to us;
         </li>
         <li>

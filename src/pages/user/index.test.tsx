@@ -49,6 +49,7 @@ const profile: Profile = {
   image: null,
   banner: null,
   about: "Hello from Alice",
+  aboutLanguage: null,
   pronouns: "she/her",
   links: [{ label: "Website", url: "https://alice.example" }],
   registeredAt: 1_600_000_000,

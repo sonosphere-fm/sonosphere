@@ -5,7 +5,7 @@ import { ExternalIcon, CheckIcon, EditIcon } from "../icons";
 import { t, tx } from "../i18n";
 import { Button, useConfirm } from "../kit";
 import { api, eventTime, num, TITLES, useApi, useAuth, userUrl, useTitle } from "../lib";
-import { Markdown } from "../md";
+import { TranslatableMarkdown } from "../ui/translation";
 import { Async, Section, Stat, sidebarClass, useAction } from "../ui/base";
 import { eventLocation } from "../ui/events";
 import { Grid, UserList } from "../ui/lists";
@@ -147,7 +147,12 @@ export function EventPage() {
                   </Section>
                   {e.description && (
                     <Section title={t("events.details")}>
-                      <Markdown text={e.description} />
+                      <TranslatableMarkdown
+                        type="event"
+                        id={e.id}
+                        language={e.descriptionLanguage}
+                        text={e.description}
+                      />
                     </Section>
                   )}
                   <Section title={t("events.wall")}>

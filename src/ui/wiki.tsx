@@ -4,7 +4,8 @@ import { sidebarColumns } from "./column-classes";
 import { useState, type FormEvent } from "react";
 import { t, tx } from "../i18n";
 import { Button, useConfirm } from "../kit";
-import { excerptMd, Markdown, MdEditor } from "../md";
+import { excerptMd, MdEditor } from "../md";
+import { TranslatableMarkdown } from "./translation";
 import { Link } from "react-router-dom";
 import { api, date, qs, useApi, useAuth, userUrl, type ApiError } from "../lib";
 import { Empty, Async, sidebarClass, useAction } from "./base";
@@ -211,7 +212,12 @@ export function WikiPage({ type, id, title }: { type: ItemType; id: number; titl
                   {comparing && historical ? (
                     <WikiDiff before={current} after={latest} />
                   ) : current ? (
-                    <Markdown text={current.content} />
+                    <TranslatableMarkdown
+                      type="wiki"
+                      id={current.id}
+                      language={current.language}
+                      text={current.content}
+                    />
                   ) : (
                     <Empty>{t("music.noWikiFor", { title })}</Empty>
                   )}

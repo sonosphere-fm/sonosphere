@@ -119,6 +119,7 @@ test("the history route returns one page and says whether older versions exist",
     content: `Version ${100 - index}`,
     createdAt: 1_000 - index,
     author: "member",
+    language: null,
   }));
   state.locked = true;
 
@@ -135,7 +136,7 @@ test("the history route returns one page and says whether older versions exist",
 });
 
 test("the history route reports a short page and ignores a malformed before", async () => {
-  state.page = [{ id: 9, version: 4, content: "Last", createdAt: 100, author: null }];
+  state.page = [{ id: 9, version: 4, content: "Last", createdAt: 100, author: null, language: null }];
 
   const response = await request("/api/wiki?type=artist&id=3&before=soon");
 

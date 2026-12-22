@@ -6,7 +6,7 @@ import { lazy, useMemo, useState } from "react";
 import { Suspense } from "../../suspense";
 import { DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
 import { Button } from "../../kit";
-import { Markdown } from "../../md";
+import { TranslatableMarkdown } from "../../ui/translation";
 import { StationButton } from "../../player";
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { usernameRedirect } from "../../../shared/username-redirect";
@@ -618,7 +618,10 @@ function About({ u }: { u: Profile }) {
   return (
     <Section title={t("user.about")}>
       <div className="profile-about min-w-0 wrap-anywhere">
-        <Markdown
+        <TranslatableMarkdown
+          type="about"
+          id={u.id}
+          language={u.aboutLanguage}
           text={u.about}
           className="prose min-w-0 max-w-full leading-[1.6] whitespace-pre-line [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere"
           images
