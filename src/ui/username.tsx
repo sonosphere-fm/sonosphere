@@ -33,6 +33,8 @@ const nameClasses: Record<string, string> = {
     [background-size:200%_100%,100%_100%] [background-position:150%_0,0_0]`,
   spotlight: `bg-clip-text [-webkit-text-fill-color:transparent] [text-shadow:none] bg-no-repeat
     [background-image:radial-gradient(circle_at_var(--cos-spot)_50%,var(--ink)_0_16%,var(--muted)_46%)]`,
+  candy: `bg-clip-text [-webkit-text-fill-color:transparent] [text-shadow:none] [background-size:0.6em_0.6em]
+    [background-image:linear-gradient(45deg,light-dark(#d02a55,#ff6f91)_25%,light-dark(#8a1c3d,#ffeef2)_25%_50%,light-dark(#d02a55,#ff6f91)_50%_75%,light-dark(#8a1c3d,#ffeef2)_75%)]`,
   decrypt: "inline-block",
   eq: "[.hero-name_&]:inline-block",
   "pixel-mixtape": "[--pixel-color:light-dark(#af3858,#f27683)] [--pixel-y:-0.2em] [--pixel-x:0em]",
@@ -177,6 +179,7 @@ export function Username({
         </>
       ) : (nameEffect?.id === "name.bounce" ||
           nameEffect?.id === "name.cascade" ||
+          nameEffect?.id === "name.jelly" ||
           nameEffect?.id === "name.marquee") &&
         text ? (
         <>

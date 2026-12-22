@@ -70,6 +70,27 @@
     transform: translateY(-0.16em);
   }
 }
+@keyframes cos-jelly {
+  0%,
+  45%,
+  100% {
+    transform: scale(1);
+  }
+  10% {
+    transform: scale(1.16, 0.8);
+  }
+  20% {
+    transform: scale(0.88, 1.16);
+  }
+  30% {
+    transform: scale(1.06, 0.94);
+  }
+}
+@keyframes cos-candy {
+  to {
+    background-position: 0.6em 0;
+  }
+}
 @keyframes cos-equalize {
   0%,
   100% {

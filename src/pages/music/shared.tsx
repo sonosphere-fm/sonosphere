@@ -47,8 +47,8 @@ const HERO_ART = [
   "has-[.art-user]:overflow-hidden has-[.art-user]:rounded-[50%] [&_.art-user]:overflow-hidden",
   "[.profile-theme_&:has(.cos-avatar)]:overflow-visible [.profile-theme_&:has(>.cos-avatar)]:[container-type:inline-size]",
   "[.profile-theme_&:has(.cos-acc-ears-cat)]:[--cos-rise:20cqw]",
-  "[.profile-theme_&:has(.cos-acc-acc-horns,.cos-acc-acc-crown,.cos-acc-ears-wolf)]:[--cos-rise:27cqw]",
-  "[.profile-theme_&:has(.cos-acc-ears-fox)]:[--cos-rise:40cqw] [.profile-theme_&:has(.cos-acc-ears-bunny)]:[--cos-rise:47cqw]",
+  "[.profile-theme_&:has(.cos-acc-acc-horns,.cos-acc-acc-crown,.cos-acc-ears-wolf,.cos-acc-acc-froghat)]:[--cos-rise:27cqw]",
+  "[.profile-theme_&:has(.cos-acc-ears-fox,.cos-acc-acc-partyhat,.cos-acc-acc-propeller,.cos-acc-acc-duck)]:[--cos-rise:40cqw] [.profile-theme_&:has(.cos-acc-ears-bunny,.cos-acc-acc-wizard)]:[--cos-rise:47cqw]",
   "[.profile-theme_&>.cos-avatar]:mt-[max(0px,var(--cos-rise,0px)-12px)]",
   "upto-600:col-start-1 upto-600:row-[1/span_3] upto-600:w-full upto-600:self-start",
 ].join(" ");

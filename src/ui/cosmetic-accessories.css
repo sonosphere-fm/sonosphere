@@ -62,3 +62,21 @@
 .cos-avatar:is(:hover, :focus-within) > .cos-decoration[data-motion="on"] .cos-acc-acc-pin .cos-pin-shine {
   animation: cos-pin-shine 0.8s ease-in-out;
 }
+.cos-avatar:is(:hover, :focus-within) > .cos-decoration[data-motion="on"] .cos-acc-acc-froghat .cos-blink {
+  animation: cos-blink 1.4s ease-in-out;
+}
+.cos-avatar:is(:hover, :focus-within) > .cos-decoration[data-motion="on"] .cos-acc-acc-wizard .cos-twinkle {
+  animation: cos-twinkle 0.9s ease-in-out infinite alternate;
+}
+.cos-avatar:is(:hover, :focus-within) > .cos-decoration[data-motion="on"] .cos-acc-acc-partyhat .cos-hat {
+  animation: cos-tilt 0.8s ease-in-out;
+}
+.cos-avatar:is(:hover, :focus-within) > .cos-decoration[data-motion="on"] .cos-acc-acc-duck .cos-duck {
+  animation: cos-waggle 0.6s ease-in-out;
+}
+:is(.cos-avatar:is(:hover, :focus-within), .cos-avatar[data-now-playing="on"]:not([data-offscreen]))
+  > .cos-decoration[data-motion="on"]
+  .cos-acc-acc-propeller
+  .cos-propeller {
+  animation: cos-propeller 0.45s linear infinite;
+}

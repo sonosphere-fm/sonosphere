@@ -608,6 +608,128 @@ function Pin({ color }: { color: string }) {
   );
 }
 
+function FrogHat({ color }: { color: string }) {
+  const c = SOLID[color] ?? SOLID.lime;
+  const eye = (x: number) => (
+    <g>
+      <circle cx={x} cy="-15" r="13" fill={c} {...LINE} />
+      <g className="cos-blink origin-center [transform-box:fill-box]">
+        <circle cx={x} cy="-16" r="8.4" fill="#fffaf0" {...LINE} />
+        <circle cx={x} cy="-15" r="5" fill="#2a2130" />
+        <circle cx={x - 1.8} cy="-17.4" r="1.7" fill="#fff" />
+      </g>
+    </g>
+  );
+  return (
+    <g>
+      {eye(26)}
+      {eye(74)}
+      <path d="M5 23C1 -4 22 -17 50 -17C78 -17 99 -4 95 23C72 7 28 7 5 23Z" fill={c} {...LINE} />
+      <path d="M37 -5Q50 4 63 -5" fill="none" stroke="#2a2130" strokeWidth="2.4" strokeLinecap="round" />
+      <ellipse cx="26" cy="1" rx="5" ry="3" fill="#ff8f9c" fillOpacity="0.75" />
+      <ellipse cx="74" cy="1" rx="5" ry="3" fill="#ff8f9c" fillOpacity="0.75" />
+    </g>
+  );
+}
+
+const STAR = "M0 -5L1.4 -1.6L5 -1.4L2.2 0.9L3.2 4.5L0 2.5L-3.2 4.5L-2.2 0.9L-5 -1.4L-1.4 -1.6Z";
+
+function WizardHat({ color }: { color: string }) {
+  const c = SOLID[color] ?? SOLID.cobalt;
+  return (
+    <g transform="rotate(-5 50 10)">
+      <path d="M-6 16C14 2 86 2 106 16C98 29 74 22 50 22C26 22 2 29 -6 16Z" fill={c} {...LINE} />
+      <path
+        d="M20 13C28 -6 34 -24 43 -36C51 -47 67 -46 76 -33C67 -35 63 -31 65 -24C69 -10 75 2 80 13C62 19 38 19 20 13Z"
+        fill={c}
+        {...LINE}
+      />
+      <path d="M20 13C22 8 24 4 25.5 0C40 6 60 6 74.5 0L80 13C62 19 38 19 20 13Z" fill="#f2cd5c" {...LINE} />
+      <path
+        d="M36 -10C40 -21 44 -30 50 -36"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity="0.28"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <g fill="#ffe08a">
+        {["translate(56 -26) scale(.9)", "translate(43 -9) scale(1.2)", "translate(62 -7) scale(.8)"].map((place) => (
+          <g key={place} transform={place}>
+            <path className="cos-twinkle origin-center [transform-box:fill-box]" d={STAR} />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+function PartyHat({ color, uid }: { color: string; uid: string }) {
+  const c = SOLID[color] ?? SOLID.pink;
+  const cone = "M27 9L50 -34L73 9Q50 0 27 9Z";
+  return (
+    <g transform="rotate(9 50 50)">
+      <g className="cos-hat origin-[50%_5%] [transform-box:view-box]">
+        <defs>
+          <clipPath id={`${uid}p`}>
+            <path d={cone} />
+          </clipPath>
+        </defs>
+        <path d={cone} fill={c} />
+        <path d="M22 -4L78 -24M22 12L78 -8M30 25L86 5" stroke="#fffaf0" strokeWidth="5.5" clipPath={`url(#${uid}p)`} />
+        <path d={cone} fill="none" {...LINE} />
+        <path
+          d="M50 -44L52.6 -38.5L58 -40L56 -34.5L61 -31L55 -29.5L54.5 -24L50 -28L45.5 -24L45 -29.5L39 -31L44 -34.5L42 -40L47.400 -38.5Z"
+          fill="#ffd75e"
+          {...LINE}
+        />
+      </g>
+    </g>
+  );
+}
+
+function PropellerCap() {
+  return (
+    <g>
+      <path d="M50 -20V-31" stroke="#2a2130" strokeWidth="4" strokeLinecap="round" />
+      <g className="cos-propeller origin-center [transform-box:fill-box]">
+        <path d="M50 -31C40 -41 24 -40 20 -34C23 -27 40 -26 50 -31Z" fill="#e5484d" {...LINE} />
+        <path d="M50 -31C60 -21 76 -22 80 -28C77 -35 60 -36 50 -31Z" fill="#3f8ae0" {...LINE} />
+      </g>
+      <circle cx="50" cy="-31" r="3.6" fill="#ffd75e" {...LINE} />
+      <path d="M7 22C4 -6 24 -21 50 -21C76 -21 96 -6 93 22C70 7 30 7 7 22Z" fill="#ffd75e" />
+      <path d="M7 22C4 -6 24 -21 50 -21C35 -14 29 -2 29 12C20 14 13 18 7 22Z" fill="#e5484d" />
+      <path d="M50 -21C76 -21 96 -6 93 22C87 18 80 14 71 12C71 -2 65 -14 50 -21Z" fill="#3f8ae0" />
+      <path d="M50 -21C35 -14 29 -2 29 12M50 -21C65 -14 71 -2 71 12" fill="none" {...LINE} />
+      <path d="M7 22C4 -6 24 -21 50 -21C76 -21 96 -6 93 22C70 7 30 7 7 22Z" fill="none" {...LINE} />
+      <path d="M7 22C30 7 70 7 93 22C99 25 98 31 91 30C66 18 34 18 9 30C2 31 1 25 7 22Z" fill="#48b06a" {...LINE} />
+    </g>
+  );
+}
+
+function Duck({ color }: { color: string }) {
+  const c = SOLID[color] ?? SOLID.gold;
+  return (
+    <g className="cos-duck origin-[50%_5%] [transform-box:view-box]">
+      <path
+        d="M27 -15C31 -10 38 -10 44 -12C39 -17 38 -24 41 -30C46 -39 61 -39 65 -29C67 -23 65 -18 62 -14C73 -9 74 3 64 7C54 11 39 11 31 5C24 0 23 -9 27 -15Z"
+        fill={c}
+        {...LINE}
+      />
+      <path d="M64 -28C69 -30 75 -28 77 -25C74 -21 68 -20 64 -21Z" fill="#f08a2c" {...LINE} />
+      <path
+        d="M37 -4C42 -8 51 -7 54 -3C51 4 42 5 37 -4Z"
+        fill="#fff"
+        fillOpacity="0.3"
+        {...LINE}
+        strokeOpacity={0.35}
+      />
+      <circle cx="57" cy="-27" r="2.5" fill="#2a2130" />
+      <circle cx="56.2" cy="-27.9" r="0.9" fill="#fff" />
+    </g>
+  );
+}
+
 function Accessory({ item }: { item: Equipped }) {
   const uid = useId().replace(/\W/g, "");
   const [group, kind] = item.id.split(".");
@@ -639,6 +761,11 @@ function Accessory({ item }: { item: Equipped }) {
   else if (item.id === "acc.bowtie") (body = <BowTie color={color} />), (layer = "front");
   else if (item.id === "acc.earring") (body = <Earring color={color} />), (layer = "front");
   else if (item.id === "acc.pin") (body = <Pin color={color} />), (layer = "front");
+  else if (item.id === "acc.froghat") (body = <FrogHat color={color} />), (layer = "front");
+  else if (item.id === "acc.wizard") (body = <WizardHat color={color} />), (layer = "front");
+  else if (item.id === "acc.partyhat") (body = <PartyHat color={color} uid={uid} />), (layer = "front");
+  else if (item.id === "acc.propeller") (body = <PropellerCap />), (layer = "front");
+  else if (item.id === "acc.duck") (body = <Duck color={color} />), (layer = "front");
   if (!body) return null;
   return (
     <svg
@@ -767,6 +894,86 @@ function SonoRing() {
   );
 }
 
+const ICING = Array.from({ length: 73 }, (_, i) => {
+  const angle = (i * Math.PI) / 36;
+  const at = (radius: number) =>
+    `${(50 + radius * Math.cos(angle)).toFixed(2)} ${(50 + radius * Math.sin(angle)).toFixed(2)}`;
+  return { outer: at(48.4 + Math.sin(angle * 9)), inner: at(41.6 + Math.sin(angle * 7) * 0.7) };
+});
+const ICING_PATH = `M${ICING.map((point) => point.outer).join("L")}ZM${ICING.map((point) => point.inner).join("L")}Z`;
+const SPRINKLES = ["#fff6e0", "#ffd75e", "#6fd0e8", "#8be08f", "#a98be8"];
+
+function Donut() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className="cos-donut size-full overflow-visible">
+      <circle cx="50" cy="50" r="45.5" fill="none" stroke="#8a5a2c" strokeWidth="11.4" />
+      <circle cx="50" cy="50" r="45.5" fill="none" stroke="#dda45c" strokeWidth="10" />
+      <path d={ICING_PATH} fill="#f58bb6" stroke="#c4568a" strokeWidth="0.6" fillRule="evenodd" />
+      <path
+        d="M14 27A43 43 0 0 1 36 9.5"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity="0.5"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <g strokeWidth="1.8" strokeLinecap="round">
+        {Array.from({ length: 20 }, (_, i) => (
+          <path
+            key={i}
+            d="M-1.5 0H1.5"
+            stroke={SPRINKLES[i % SPRINKLES.length]}
+            transform={`rotate(${i * 18 + 5} 50 50) translate(50 ${i % 2 ? 3.8 : 6.4}) rotate(${(i * 67) % 180})`}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+const DISCO_TILES = ["#f3f6ff", "#ff9ad5", "#8fd6ff", "#a9b2c9"];
+
+function Disco() {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      focusable="false"
+      className="cos-disco size-full overflow-visible"
+      fill="none"
+    >
+      <circle cx="50" cy="50" r="45.5" stroke="#343747" strokeWidth="10" />
+      {[43.2, 47.8].map((radius, row) =>
+        DISCO_TILES.map((tile, i) => (
+          <circle
+            key={`${radius}${tile}`}
+            className="[.cos-decoration[data-motion=on]_&]:animate-[cos-breathe_2.4s_ease-in-out_infinite]"
+            style={{ animationDelay: `${(i + row * 2) * -0.6}s` }}
+            cx="50"
+            cy="50"
+            r={radius}
+            stroke={tile}
+            strokeWidth="3.9"
+            pathLength="36"
+            strokeDasharray="0.84 3.16"
+            strokeDashoffset={-(i + row * 2)}
+          />
+        ))
+      )}
+      <g fill="#fff">
+        {["translate(17 16)", "translate(86 26) scale(.7)", "translate(74 90) scale(.85)"].map((place) => (
+          <path
+            key={place}
+            className="[filter:drop-shadow(0_0_1.5px_#fff)]"
+            transform={place}
+            d="M0 -8Q0 0 8 0Q0 0 0 8Q0 0 -8 0Q0 0 0 -8Z"
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 const frameHole = `[--_hole:radial-gradient(farthest-side,transparent_calc(100%_-_var(--cos-ring)*1.2),#000_calc(100%_-_var(--cos-ring)*1.2_+_0.5px))]`;
 const vinylHole = `[--_hole:radial-gradient(farthest-side,transparent_calc(100%_-_var(--cos-ring)*2.35),#000_calc(100%_-_var(--cos-ring)*2.2_+_0.5px))]`;
 const maskedFrame = `${frameHole} [-webkit-mask:var(--_hole)] [mask:var(--_hole)]`;
@@ -815,6 +1022,8 @@ const pixelFrameLights: Record<string, string> = {
 const frameInsets: Record<string, string> = {
   laurel: "-inset-[9%]",
   garden: "-inset-[10%]",
+  donut: "-inset-[11%]",
+  disco: "-inset-[11%]",
   tape: "inset-[calc(var(--cos-ring)*-1.5)]",
   arcade: "inset-[calc(var(--cos-ring)*-1.6)]",
   vinyl: "inset-[calc(var(--cos-ring)*-2.2)]",
@@ -873,6 +1082,8 @@ function Frame({ id }: { id: string }) {
       {kind === "laurel" && <Laurel />}
       {kind === "garden" && <Garden />}
       {kind === "sono" && <SonoRing />}
+      {kind === "donut" && <Donut />}
+      {kind === "disco" && <Disco />}
       {kind === "tape" && (
         <span
           className="cos-frame-reels absolute inset-[0px] before:absolute before:inset-x-[21%] before:bottom-0

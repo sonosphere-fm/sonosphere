@@ -11,6 +11,14 @@
   animation: cos-hop 2.4s ease-in-out infinite;
   animation-delay: calc(var(--letter) * 90ms);
 }
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="jelly"] > span {
+  transform-origin: 50% 85%;
+  animation: cos-jelly 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--letter) * 80ms);
+}
+.profile-theme[data-effects-active="on"] .hero-name [data-name-fx="candy"] {
+  animation: cos-candy 1.6s linear infinite;
+}
 .profile-theme[data-effects-active="on"][data-now-playing="on"] .cos-eq i {
   animation: cos-equalize 1.3s ease-in-out infinite;
   animation-delay: calc(var(--bar-index) * -170ms);

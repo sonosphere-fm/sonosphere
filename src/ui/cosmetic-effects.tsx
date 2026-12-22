@@ -31,6 +31,10 @@ type Kind =
   | "note"
   | "bubble"
   | "aurora"
+  | "petal"
+  | "meteor"
+  | "record"
+  | "firework"
   | "pixel";
 interface Particle {
   kind: Kind;
@@ -61,6 +65,19 @@ const NOTES = ["#f2cd5c", "#8ed6eb", "#ef9cc3", "#c7b0ed"];
 const STARS = ["#ffc52e", "#f2a51f", "#ffd766"];
 const BUBBLES = ["#8ed6eb", "#c7b0ed", "#f5d66e"];
 const SPARK = ["#ffc52e", "#ffd766", "#ff9a2e"];
+const PETALS = ["#f7b3cb", "#f291b4", "#fbd0de"];
+const METEORS = ["#ffc52e", "#6fb7f2", "#b18bff"];
+const SCROBBLE_PERIODS: Record<string, number> = {
+  "scrob.heart": 1000,
+  "scrob.notes": 1500,
+  "scrob.stars": 2000,
+  "scrob.bubbles": 450,
+  "scrob.records": 1500,
+  "scrob.spark": 300,
+  "scrob.aurora": 300,
+  "scrob.fireworks": 300,
+};
+const TRACK_CHANGE_ONLY = ["scrob.spark", "scrob.aurora", "scrob.fireworks"];
 const HEART = "#d9688d";
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -118,6 +135,54 @@ function drawLeaf(ctx: CanvasRenderingContext2D, size: number) {
   ctx.stroke();
 }
 
+function drawPetal(ctx: CanvasRenderingContext2D, size: number) {
+  ctx.beginPath();
+  ctx.moveTo(0, size * 1.6);
+  ctx.bezierCurveTo(-size * 1.6, size * 0.4, -size * 1.1, -size * 1.3, -size * 0.35, -size * 1.5);
+  ctx.lineTo(0, -size);
+  ctx.lineTo(size * 0.35, -size * 1.5);
+  ctx.bezierCurveTo(size * 1.1, -size * 1.3, size * 1.6, size * 0.4, 0, size * 1.6);
+  ctx.fill();
+}
+
+function drawRecord(ctx: CanvasRenderingContext2D, size: number, label: string) {
+  const disc = (radius: number, color: string) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, 6.283);
+    ctx.fill();
+  };
+  disc(size, "#8b8798");
+  disc(size - 1, "#211f28");
+  ctx.strokeStyle = "#ffffff99";
+  ctx.lineWidth = 1;
+  for (const start of [0.3, 3.44]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.7, start, start + 0.8);
+    ctx.stroke();
+  }
+  disc(size * 0.42, label);
+  disc(size * 0.1, "#211f28");
+}
+
+function drawFirework(ctx: CanvasRenderingContext2D, p: Particle, t: number) {
+  const top = p.y - p.size * 1.7;
+  if (t < 0.3) {
+    const y = p.y + (top - p.y) * (t / 0.3);
+    ctx.fillRect(p.x - 1, y, 2, 8);
+    return;
+  }
+  const spread = 1 - (1 - (t - 0.3) / 0.7) ** 3;
+  ctx.globalAlpha = 1 - ((t - 0.3) / 0.7) ** 2;
+  for (let i = 0; i < 20; i++) {
+    const inner = i % 2;
+    const angle = (i / 20) * 6.283 + p.phase;
+    const radius = p.size * spread * (inner ? 0.55 : 1);
+    ctx.fillStyle = inner ? "#ffd766" : p.color;
+    drawStar(ctx, p.x + Math.cos(angle) * radius, top + Math.sin(angle) * radius + spread * 8, inner ? 1.3 : 2);
+  }
+}
+
 interface Config {
   page?: string;
   scrobble?: string;
@@ -143,7 +208,10 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
   };
   const [pageVx, pageVy] = pixelPageVelocity[cfg.page ?? ""] ?? [0, 0];
   const ambientPage =
-    Boolean(pagePixel) || ["fx.sparkles", "fx.leaves", "fx.snow", "fx.fireflies", "fx.bokeh"].includes(cfg.page ?? "");
+    Boolean(pagePixel) ||
+    ["fx.sparkles", "fx.leaves", "fx.snow", "fx.fireflies", "fx.bokeh", "fx.petals", "fx.meteors"].includes(
+      cfg.page ?? ""
+    );
   let ambient = ambientPage && !motion.matches && !lowPower;
   const ps: Particle[] = [];
   let accumulator = 0;
@@ -226,6 +294,41 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
           color: pick(LEAVES),
         });
       }
+    } else if (cfg.page === "fx.petals") {
+      accumulator += (mobile ? 0.8 : 1.5) * dt;
+      while (accumulator >= 1) {
+        accumulator -= 1;
+        add({
+          ...base(),
+          kind: "petal",
+          x: rand(-40, W),
+          y: -20,
+          vx: rand(6, 22),
+          vy: rand(20, 40),
+          life: rand(9, 14),
+          size: rand(3, 5.2),
+          rot: rand(0, 6.283),
+          vr: rand(-1, 1),
+          color: pick(PETALS),
+        });
+      }
+    } else if (cfg.page === "fx.meteors") {
+      accumulator += (mobile ? 0.35 : 0.7) * dt;
+      while (accumulator >= 1) {
+        accumulator -= 1;
+        const speed = rand(240, 420);
+        add({
+          ...base(),
+          kind: "meteor",
+          x: rand(0, W * 0.8),
+          y: rand(0, H * 0.5),
+          vx: speed,
+          vy: speed * 0.45,
+          life: rand(0.8, 1.3),
+          size: rand(50, 95),
+          color: pick(METEORS),
+        });
+      }
     } else if (cfg.page === "fx.snow") {
       accumulator += (mobile ? 1.1 : 2.2) * dt;
       while (accumulator >= 1) {
@@ -297,7 +400,8 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
       p.vy += p.ay * dt;
       p.x += p.vx * dt;
       if (p.kind === "paper") (p.vx *= 1 - 1.6 * dt), (p.vy *= 1 - 0.6 * dt);
-      if (p.kind === "leaf" || p.kind === "snow") p.x += Math.sin(p.age * 1.4 + p.phase) * 16 * dt;
+      if (p.kind === "leaf" || p.kind === "snow" || p.kind === "petal")
+        p.x += Math.sin(p.age * 1.4 + p.phase) * 16 * dt;
       if (p.kind === "glow") p.x += Math.sin(p.age * 1.2 + p.phase) * 4 * dt;
       if (p.kind === "bubble") p.x += Math.sin(p.age * 4 + p.phase) * 10 * dt;
       p.y += p.vy * dt;
@@ -348,6 +452,45 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
           ctx.rotate(p.rot);
           drawLeaf(ctx, p.size);
           ctx.restore();
+          break;
+        case "petal":
+          ctx.globalAlpha = Math.sin(Math.PI * t) * 0.95;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(p.rot);
+          ctx.scale(0.45 + 0.55 * Math.abs(Math.cos(p.age * 1.7 + p.phase)), 1);
+          drawPetal(ctx, p.size);
+          ctx.restore();
+          break;
+        case "meteor": {
+          ctx.globalAlpha = Math.sin(Math.PI * t) * 0.9;
+          const length = Math.hypot(p.vx, p.vy);
+          const tailX = x - (p.vx / length) * p.size;
+          const tailY = y - (p.vy / length) * p.size;
+          const g = ctx.createLinearGradient(x, y, tailX, tailY);
+          g.addColorStop(0, p.color);
+          g.addColorStop(1, `${p.color}00`);
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+          drawStar(ctx, x, y, 2.6);
+          break;
+        }
+        case "record":
+          ctx.globalAlpha = 1 - t ** 3;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(p.rot);
+          drawRecord(ctx, p.size, p.color);
+          ctx.restore();
+          break;
+        case "firework":
+          ctx.globalAlpha = 1;
+          drawFirework(ctx, p, t);
           break;
         case "snow":
           ctx.globalAlpha = Math.sin(Math.PI * t) * 0.9;
@@ -676,6 +819,46 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
     }
     wake();
   };
+  const burstRecords = () => {
+    const r = labelAt();
+    if (!r) return;
+    for (let i = 0; i < 2; i++)
+      add(
+        {
+          ...base(),
+          kind: "record",
+          x: r.x + rand(-r.width * 0.35, r.width * 0.35),
+          y: r.y,
+          vx: rand(-20, 20),
+          vy: rand(-95, -70),
+          ay: 32,
+          life: rand(1.6, 2.3),
+          size: rand(8, 12),
+          vr: rand(3, 6),
+          color: pick(CONFETTI),
+        },
+        true
+      );
+    wake();
+  };
+  const burstFireworks = () => {
+    const r = labelAt();
+    if (!r) return;
+    for (const side of [-0.35, 0, 0.35])
+      add(
+        {
+          ...base(),
+          kind: "firework",
+          x: r.x + side * r.width + rand(-8, 8),
+          y: r.y,
+          life: rand(1.1, 1.8),
+          size: rand(26, 40),
+          color: pick(CONFETTI),
+        },
+        true
+      );
+    wake();
+  };
   const burstAurora = () => {
     const r = labelAt();
     if (!r) return;
@@ -734,9 +917,11 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
     "scrob.bubbles": burstBubbles,
     "scrob.spark": burstSpark,
     "scrob.aurora": burstAurora,
+    "scrob.records": burstRecords,
+    "scrob.fireworks": burstFireworks,
   };
   const burst = scrobblePixel ? () => burstPixels(scrobblePixel) : scrobbleBursts[cfg.scrobble ?? ""];
-  const trackChangeOnly = cfg.scrobble === "scrob.spark" || cfg.scrobble === "scrob.aurora";
+  const trackChangeOnly = TRACK_CHANGE_ONLY.includes(cfg.scrobble ?? "");
   const scrobbleTick = () => {
     if (paused) return;
     if (cfg.contained) {
@@ -759,19 +944,7 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
   if (cfg.page === "fx.cursor") events.addEventListener("pointermove", onMove);
   if (cfg.page === "fx.confetti") events.addEventListener("click", onClick);
   if (cfg.page === "fx.ripple") events.addEventListener("pointerdown", onPress);
-  const period = scrobblePixel
-    ? 1800
-    : cfg.scrobble === "scrob.heart"
-      ? 1000
-      : cfg.scrobble === "scrob.notes"
-        ? 1500
-        : cfg.scrobble === "scrob.stars"
-          ? 2000
-          : cfg.scrobble === "scrob.bubbles"
-            ? 450
-            : cfg.scrobble === "scrob.spark" || cfg.scrobble === "scrob.aurora"
-              ? 300
-              : 0;
+  const period = scrobblePixel ? 1800 : (SCROBBLE_PERIODS[cfg.scrobble ?? ""] ?? 0);
   const interval = cfg.contained && trackChangeOnly ? 1900 : period;
   const scrobbleTimer = cfg.nowPlaying && interval ? window.setInterval(scrobbleTick, interval) : undefined;
   if (cfg.nowPlaying && interval) scrobbleTick();

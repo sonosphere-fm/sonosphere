@@ -13,12 +13,17 @@ const glyphs: Record<string, string> = {
     "M9 14m-2.5 0a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M9 7v2m0 10v2M2 14h2m10 0h2M18 6m-1.5 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M18 1.5v1m0 7v1M13.5 6h1m7 0h1",
   "fx.ripple": "M12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0m-6 0a9 9 0 1 0 18 0 9 9 0 1 0-18 0",
   "fx.bokeh": "M9 10m-6 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0M16 16m-5 0a5 5 0 1 0 10 0 5 5 0 1 0-10 0",
+  "fx.petals": "M12 21C4 16 4 8 9 3l3 3 3-3c5 5 5 13-3 18zm0-4v-6",
+  "fx.meteors": "M14 14 3 3m12 5-5-5m-2 12-5-5M18 13l1.5 3.5L23 18l-3.5 1.5L18 23l-1.5-3.5L13 18l3.5-1.5z",
   "scrob.heart": "M12 20l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z",
   "scrob.notes": "M8 17V5l12-2v12M8 9l12-2M8 17c0 4-6 4-6 1s6-4 6-1zm12-2c0 4-6 4-6 1s6-4 6-1z",
   "scrob.spark": "M12 2v20M2 12h20M5 5l14 14M5 19 19 5M12 8l4 4-4 4-4-4z",
   "scrob.stars": "M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z",
   "scrob.bubbles": "M8 16m-5 0a5 5 0 1 0 10 0 5 5 0 1 0-10 0M17 7m-4 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0",
   "scrob.aurora": "M2 16C8 1 13 21 22 6M2 21C8 6 13 26 22 11",
+  "scrob.records":
+    "M12 12m-10 0a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M6 12a6 6 0 0 1 6-6",
+  "scrob.fireworks": "M12 9V2m0 13v7M9 12H2m13 0h7M10 10 5 5m9 5 5-5m-9 9-5 5m9-5 5 5",
   "name.rainbow": "M3 17a9 9 0 0 1 18 0M6 17a6 6 0 0 1 12 0M9 17a3 3 0 0 1 6 0",
   "name.glitch": "M4 6h12m-8 4h12M3 14h10m-5 4h12",
   "name.neon": "M13 2l-9 12h7l-1 8 10-12h-7z",
@@ -37,6 +42,8 @@ const glyphs: Record<string, string> = {
   "name.marquee": "M3 5h18v14H3zm4 5h10m-10 4h10",
   "name.spotlight": "M9 2h6l1 5H8zM8 7 3 20h18L16 7",
   "name.halo": "M12 12a10 4 0 1 0 0-8 10 4 0 1 0 0 8zm-5 7h10",
+  "name.jelly": "M4 18V11a8 8 0 0 1 16 0v7c-2 3-4-1-6 1s-3 0-4-1-4 3-6-1z",
+  "name.candy": "M7 21V8a5 5 0 0 1 10 0v2h-4V8a1 1 0 0 0-2 0v13zM7 14l4-3M7 19l4-3",
   "name.echo": "M4 8v8m5-11c5 3 5 11 0 14m5-17c8 4 8 16 0 20",
 };
 

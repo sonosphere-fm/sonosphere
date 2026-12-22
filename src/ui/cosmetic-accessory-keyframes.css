@@ -171,3 +171,26 @@
     opacity: 1;
   }
 }
+@keyframes cos-blink {
+  0%,
+  30%,
+  50%,
+  70%,
+  100% {
+    transform: scaleY(1);
+  }
+  40%,
+  60% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes cos-twinkle {
+  to {
+    transform: scale(1.35) rotate(18deg);
+  }
+}
+@keyframes cos-propeller {
+  50% {
+    transform: scaleX(-1);
+  }
+}

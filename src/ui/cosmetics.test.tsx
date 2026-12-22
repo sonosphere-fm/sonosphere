@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { load } from "cheerio";
 import { renderToStaticMarkup } from "react-dom/server";
 import { COSMETIC_COLORS, CosmeticAvatar, CosmeticDecoration } from "./cosmetics";
-import type { EquippedCosmetic } from "../../shared/cosmetics";
+import { COSMETICS, type EquippedCosmetic } from "../../shared/cosmetics";
 
 const cosmetic = (slot: EquippedCosmetic["slot"], id: string, color?: string): EquippedCosmetic => ({
   slot,
@@ -57,6 +57,23 @@ test("front-layer accessories and pixel collections are supported", () => {
   const frame = render(<CosmeticDecoration appearance={{ cosmetics: [cosmetic("frame", "frame.pixel-orbit")] }} />);
   expect(frame(".cos-pixel-frame").length).toBe(1);
   expect(frame(".cos-pixel-frame-rail").length).toBe(4);
+});
+
+test("every accessory draws something and every color has a swatch", () => {
+  for (const item of COSMETICS.filter((c) => c.slot === "accessory")) {
+    const $ = render(
+      <CosmeticDecoration appearance={{ cosmetics: [cosmetic("accessory", item.id, item.colors[0])] }} />
+    );
+    expect([item.id, $(".cos-accessory").children().length > 0]).toEqual([item.id, true]);
+    for (const color of item.colors) expect([color, color in COSMETIC_COLORS]).toEqual([color, true]);
+  }
+});
+
+test("the donut and disco frames draw their rings", () => {
+  for (const kind of ["donut", "disco"]) {
+    const $ = render(<CosmeticDecoration appearance={{ cosmetics: [cosmetic("frame", `frame.${kind}`)] }} />);
+    expect($(`.cos-frame-${kind} svg.cos-${kind}`).length).toBe(1);
+  }
 });
 
 test("unknown cosmetics and colors degrade without breaking the wrapper", () => {
