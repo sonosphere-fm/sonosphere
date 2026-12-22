@@ -758,7 +758,8 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
   test("suspicion scoring that fails after the commit is retried and counts each play once", async () => {
     const { drainSuspicion } = await import("./suspicion");
     const user = await listener("suspicion");
-    const plays = Array.from({ length: 6 }, (_, i) => ({ ...song, duration: 240, timestamp: AT + i * 5 }));
+    const recent = now() - 3600;
+    const plays = Array.from({ length: 6 }, (_, i) => ({ ...song, duration: 240, timestamp: recent + i * 5 }));
     const check = `suspicion_fail_${runId}`;
     await pg.unsafe(`ALTER TABLE listening_suspicion ADD CONSTRAINT ${check} CHECK (user_id <> ${user.id})`);
     try {
@@ -780,6 +781,15 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     await drainSuspicion();
     const [again] = await db.select().from(listeningSuspicion).where(eq(listeningSuspicion.userId, user.id));
     expect(again!.score).toBe(scored!.score);
+  });
+
+  test("old plays backfilled through a live API are not scored for suspicion", async () => {
+    const user = await listener("backfill");
+    const plays = Array.from({ length: 6 }, (_, i) => ({ ...song, duration: 240, timestamp: AT + i * 5 }));
+    await service.scrobbleMany(user.id, plays, "lb:spotify-history");
+    expect(await repo.recentTotal({ userId: user.id })).toBe(6);
+    expect(await db.select().from(suspicionQueue).where(eq(suspicionQueue.userId, user.id))).toEqual([]);
+    expect(await db.select().from(listeningSuspicion).where(eq(listeningSuspicion.userId, user.id))).toEqual([]);
   });
 
   test("a superseded import worker cannot commit after a new owner takes the lease", async () => {

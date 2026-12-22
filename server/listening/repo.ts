@@ -1566,6 +1566,8 @@ async function resolvePlays(
   });
 }
 
+const SCORED_FOR = 14 * 86_400;
+
 /** One entry per play, in order: where it was filed, or null when that play was already recorded. */
 export async function recordScrobbles(
   userId: number,
@@ -1617,11 +1619,12 @@ export async function recordScrobbles(
         ON CONFLICT DO NOTHING
         RETURNING id, track_id AS "trackId", played_at AS "playedAt"
       `);
-      // Imports keep whatever timing the old service had, so they are never scored.
-      if (source !== "import" && rows.length) {
+      // Old plays keep whatever timing their first service had, whether imported or backfilled through a live API.
+      const scored = source === "import" ? [] : rows.filter((row) => row.playedAt >= now() - SCORED_FOR);
+      if (scored.length) {
         await tx
           .insert(suspicionQueue)
-          .values(rows.map((row) => ({ scrobbleId: row.id, userId, playedAt: row.playedAt })))
+          .values(scored.map((row) => ({ scrobbleId: row.id, userId, playedAt: row.playedAt })))
           .onConflictDoNothing();
       }
       const inserted = new Map(rows.map((row) => [`${row.trackId}:${row.playedAt}`, row.id]));
