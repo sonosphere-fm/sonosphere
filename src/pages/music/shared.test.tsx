@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { Recommended } from "../../../shared/home";
 import type { TopAlbum, TopTrack } from "../../../shared/listening";
 import type { Recommendation } from "../../../shared/recommend";
-import { Hero, HomeTabs, ImportPrompt, mixRecs, RemoveScrobbles } from "./shared";
+import { Hero, HomeTabs, ImportPrompt, mixRecs, recommendedTab, RemoveScrobbles } from "./shared";
 
 function render(node: React.ReactNode) {
   return load(renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>));
@@ -100,6 +100,13 @@ test("HomeTabs marks the current tab and links the rest", () => {
   expect($("a.active").text()).toBe("Tracks");
   expect($("a.active").attr("href")).toBe("/recommended?show=tracks");
   expect($("a[href='/recommended?show=albums']").text()).toBe("Albums");
+});
+
+test("recommendedTab opens artists for a missing or unknown tab", () => {
+  expect(recommendedTab("releases")).toBe("releases");
+  expect(recommendedTab("home")).toBe("artists");
+  expect(recommendedTab("nope")).toBe("artists");
+  expect(recommendedTab(null)).toBe("artists");
 });
 
 test("ImportPrompt offers scrobbling and player connection", () => {

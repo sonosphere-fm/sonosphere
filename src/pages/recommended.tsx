@@ -15,11 +15,13 @@ import {
   type TrackRow,
 } from "../ui/lists";
 import { PlayButton, StationButton } from "../player";
-import { HeroActionSkeleton, HomeTabs, ImportPrompt, type HomeTab } from "./music/shared";
+import { HeroActionSkeleton, ImportPrompt, recommendedTab, type HomeTab } from "./music/shared";
 import { DismissedRecommendations } from "./dismissed-recommendations";
 import { NewReleases } from "./new-releases";
 import type { Recommended as RecommendedData } from "../../shared/home";
 import type { RecommendedTrack } from "../../shared/recommend";
+
+export { HomeFrame } from "./music/shared";
 
 type RecTab = Exclude<HomeTab, "home" | "dismissed" | "releases">;
 
@@ -88,15 +90,12 @@ function RecommendedBody({ d, at }: { d: RecommendedData; at: HomeTab }) {
 function RecommendedPicks({ at }: { at: RecTab }) {
   useTitle(TITLES.recommended);
   return (
-    <>
-      <HomeTabs at={at} />
-      <div className="wrap page home-page pt-0 pb-[48px] upto-600:pt-[18px]">
-        <h1 className={`${pageTitleClass} mt-[28px] mb-[18px]`}>{RECOMMENDED_TITLES[at]()}</h1>
-        <Suspense fallback={<RecommendedSkeleton at={at} />}>
-          <RecommendedResults at={at} />
-        </Suspense>
-      </div>
-    </>
+    <div className="wrap page home-page pt-0 pb-[48px] upto-600:pt-[18px]">
+      <h1 className={`${pageTitleClass} mt-[28px] mb-[18px]`}>{RECOMMENDED_TITLES[at]()}</h1>
+      <Suspense fallback={<RecommendedSkeleton at={at} />}>
+        <RecommendedResults at={at} />
+      </Suspense>
+    </div>
   );
 }
 
@@ -130,9 +129,8 @@ function RecommendedSkeleton({ at }: { at: RecTab }) {
 }
 
 export function Recommended() {
-  const show = useSearchParams()[0].get("show");
-  if (show === "dismissed") return <DismissedRecommendations />;
-  if (show === "releases") return <NewReleases />;
-  const at = show === "tracks" || show === "albums" || show === "events" ? show : "artists";
+  const at = recommendedTab(useSearchParams()[0].get("show"));
+  if (at === "dismissed") return <DismissedRecommendations />;
+  if (at === "releases") return <NewReleases />;
   return <RecommendedPicks at={at} />;
 }

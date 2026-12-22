@@ -2,7 +2,7 @@ import "../../test-i18n";
 import { beforeEach, expect, mock, test } from "bun:test";
 import { load } from "cheerio";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { PlayerProvider } from "../../player";
 import type { Me } from "../../../shared/auth";
 import type { Home as HomeData, Recommended } from "../../../shared/home";
@@ -46,7 +46,7 @@ mock.module("../../lib", () => ({
   useTitle: () => {},
 }));
 
-const { Home } = await import("./home");
+const { Home, HomeFrame } = await import("./home");
 
 const track: TopTrack = {
   id: 1,
@@ -146,7 +146,11 @@ function render() {
     renderToStaticMarkup(
       <MemoryRouter>
         <PlayerProvider>
-          <Home />
+          <Routes>
+            <Route element={<HomeFrame />}>
+              <Route path="/" element={<Home />} />
+            </Route>
+          </Routes>
         </PlayerProvider>
       </MemoryRouter>
     )

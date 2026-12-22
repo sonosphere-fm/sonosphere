@@ -36,18 +36,13 @@ import {
 import { EventList, EventListSkeleton } from "../../ui/events";
 import { TagChips, TagChipsSkeleton } from "../../ui/tags";
 import { StationRow } from "../../player";
-import {
-  HomeTabs,
-  ImportPrompt,
-  mixRecs,
-  homeSearchColumnsClass,
-  homeSearchMainClass,
-  homeSearchSideClass,
-} from "./shared";
+import { ImportPrompt, mixRecs, homeSearchColumnsClass, homeSearchMainClass, homeSearchSideClass } from "./shared";
 import type { FriendLove, Friends, Home as HomeData, Recommended } from "../../../shared/home";
 import type { Blasts } from "../../../shared/listening";
 import type { UserRecent } from "../../../shared/users";
 import GuestHero from "./home-hero";
+
+export { HomeFrame } from "./shared";
 
 const Leaderboard = lazy(() => import("./leaderboard").then((m) => ({ default: m.Leaderboard })));
 
@@ -286,8 +281,12 @@ export function Home() {
   useTitle(me ? TITLES.home : TITLES?.guestHome);
   return (
     <>
-      {me ? <HomeTabs at="home" /> : <GuestHero />}
-      {!me && <SiteBanner />}
+      {!me && (
+        <>
+          <GuestHero />
+          <SiteBanner />
+        </>
+      )}
       <HomeContent name={username} />
     </>
   );

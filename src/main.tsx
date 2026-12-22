@@ -135,6 +135,9 @@ const modules = {
 };
 
 const Home = lazy(() => modules.home().then((m) => ({ default: m.Home })));
+const HomeFrame = lazy(() =>
+  (location.pathname === "/recommended" ? modules.recommended : modules.home)().then((m) => ({ default: m.HomeFrame }))
+);
 const ArtistPage = lazy(() => modules.artist().then((m) => ({ default: m.ArtistPage })));
 const AlbumPage = lazy(() => modules.album().then((m) => ({ default: m.AlbumPage })));
 const TrackPage = lazy(() => modules.track().then((m) => ({ default: m.TrackPage })));
@@ -791,7 +794,17 @@ function SettingsRoute() {
 const U = (tab: ComponentProps<typeof UserPage>["tab"]) => <UserPage tab={tab} />;
 const pages = createRoutesFromElements(
   <>
-    <Route path="/" element={<Home />} />
+    <Route element={<HomeFrame />}>
+      <Route path="/" element={<Home />} />
+      <Route
+        path="/recommended"
+        element={
+          <Private>
+            <Recommended />
+          </Private>
+        }
+      />
+    </Route>
     <Route path="/charts" element={<Charts />} />
     <Route path="/charts/maker" element={<ChartMaker />} />
     <Route path="/leaderboards" element={<LeaderboardsPage />} />
@@ -954,14 +967,6 @@ const pages = createRoutesFromElements(
       }
     />
     <Route
-      path="/recommended"
-      element={
-        <Private>
-          <Recommended />
-        </Private>
-      }
-    />
-    <Route
       path="/import"
       element={
         <Private>
@@ -1081,6 +1086,7 @@ for (const path of apisFor(location.pathname + location.search)) prefetch(path);
 
 function routeFamily(pathname: string) {
   const [, family, name] = pathname.split("/");
+  if (family === "recommended") return "/";
   if (family === "messages" || family === "settings") return `/${family}`;
   if (family === "user" && name) return `/user/${name}`;
   if (family === "music" || family === "tag") return pathname.split("/+", 1)[0]!;

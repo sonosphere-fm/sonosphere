@@ -11,8 +11,9 @@ import { createPortal } from "react-dom";
 import { DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
 import { t, tx } from "../../i18n";
 import { Button, useConfirm } from "../../kit";
-import { Link } from "react-router-dom";
-import { api, imageUrl, invalidateAll, qs } from "../../lib";
+import { Link, Outlet, useLocation, useSearchParams } from "react-router-dom";
+import { Spinner } from "../../icons";
+import { api, imageUrl, invalidateAll, qs, useAuth } from "../../lib";
 import { sidebarLayoutClass, useAction } from "../../ui/base";
 import { sidebarColumnTracks } from "../../ui/column-classes";
 import { topTabsClass } from "../../ui/tab-classes";
@@ -257,6 +258,27 @@ export function HomeTabs({ at }: { at: HomeTab }) {
         </Link>
       ))}
     </TopTabs>
+  );
+}
+
+export function recommendedTab(show: string | null) {
+  const tabs = homeTabs().map(([tab]) => tab);
+  return tabs.find((tab): tab is Exclude<HomeTab, "home"> => tab !== "home" && tab === show) ?? "artists";
+}
+
+/** Keeps the tabs in place while the page under them loads. */
+export function HomeFrame() {
+  const { me } = useAuth();
+  const { pathname } = useLocation();
+  const show = useSearchParams()[0].get("show");
+  if (!me) return <Outlet />;
+  return (
+    <>
+      <HomeTabs at={pathname === "/" ? "home" : recommendedTab(show)} />
+      <Suspense key={pathname} fallback={<Spinner page />}>
+        <Outlet />
+      </Suspense>
+    </>
   );
 }
 

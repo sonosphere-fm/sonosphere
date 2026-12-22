@@ -1,7 +1,7 @@
 import { beforeEach, expect, mock, test } from "bun:test";
 import { load } from "cheerio";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { t } from "../i18n";
 import { AuthContext } from "../lib";
 import type { Me } from "../../shared/auth";
@@ -27,7 +27,7 @@ mock.module("../player", () => ({
   StationButton: ({ label }: { label: string }) => <span data-station={label} />,
 }));
 
-const { Recommended } = await import("./recommended");
+const { HomeFrame, Recommended } = await import("./recommended");
 
 const artist = {
   id: 1,
@@ -73,7 +73,11 @@ function render(entry: string, d: RecommendedData = base): ReturnType<typeof loa
     renderToStaticMarkup(
       <AuthContext.Provider value={{ me, setMe: () => {}, refresh: () => {} }}>
         <MemoryRouter initialEntries={[entry]}>
-          <Recommended />
+          <Routes>
+            <Route element={<HomeFrame />}>
+              <Route path="/recommended" element={<Recommended />} />
+            </Route>
+          </Routes>
         </MemoryRouter>
       </AuthContext.Provider>
     )

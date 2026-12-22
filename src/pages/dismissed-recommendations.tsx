@@ -1,11 +1,11 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { useId, useState } from "react";
+import { Suspense, useId, useState } from "react";
 import type { DismissedRecommendation, DismissedRecommendations as DismissedData } from "../../shared/recommend";
 import { t } from "../i18n";
+import { Spinner } from "../icons";
 import { Button } from "../kit";
 import { albumUrl, api, artistUrl, date, invalidate, invalidateMatching, qs, trackUrl, useApi, useTitle } from "../lib";
 import { Async, Empty, Pager, useAction, pageTitleClass } from "../ui/base";
-import { HomeTabs } from "./music/shared";
 
 const ENDPOINT = "/recommended/dismissed";
 const typeLabel = { artist: "user.typeArtist", album: "user.typeAlbum", track: "user.typeTrack" } as const;
@@ -57,39 +57,44 @@ function DismissedRow({ item }: { item: DismissedRecommendation }) {
   );
 }
 
-export function DismissedRecommendations() {
+function DismissedResults() {
   const [params] = useSearchParams();
   const page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
   const q = useApi<DismissedData>(`${ENDPOINT}${qs({ page })}`);
+  return (
+    <Async q={q}>
+      {(d) => (
+        <>
+          {d.items.length > 0 ? (
+            <ul className="feed m-0 list-none p-0">
+              {d.items.map((item) => (
+                <DismissedRow key={`${item.kind}:${item.id}`} item={item} />
+              ))}
+            </ul>
+          ) : d.page > 1 ? (
+            <p>
+              <Link to="/recommended?show=dismissed">{t("music.dismissedFirstPage")}</Link>
+            </p>
+          ) : (
+            <Empty>{t("music.noDismissedRecommendations")}</Empty>
+          )}
+          <Pager total={d.total} limit={d.limit} />
+        </>
+      )}
+    </Async>
+  );
+}
+
+export function DismissedRecommendations() {
   const title = t("music.dismissedRecommendations");
   useTitle(title);
 
   return (
-    <>
-      <HomeTabs at="dismissed" />
-      <div className="wrap page narrow max-w-[560px]">
-        <h1 className={`${pageTitleClass} mb-[18px]`}>{title}</h1>
-        <Async q={q}>
-          {(d) => (
-            <>
-              {d.items.length > 0 ? (
-                <ul className="feed m-0 list-none p-0">
-                  {d.items.map((item) => (
-                    <DismissedRow key={`${item.kind}:${item.id}`} item={item} />
-                  ))}
-                </ul>
-              ) : d.page > 1 ? (
-                <p>
-                  <Link to="/recommended?show=dismissed">{t("music.dismissedFirstPage")}</Link>
-                </p>
-              ) : (
-                <Empty>{t("music.noDismissedRecommendations")}</Empty>
-              )}
-              <Pager total={d.total} limit={d.limit} />
-            </>
-          )}
-        </Async>
-      </div>
-    </>
+    <div className="wrap page narrow max-w-[560px]">
+      <h1 className={`${pageTitleClass} mb-[18px]`}>{title}</h1>
+      <Suspense fallback={<Spinner />}>
+        <DismissedResults />
+      </Suspense>
+    </div>
   );
 }
