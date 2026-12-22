@@ -24,11 +24,12 @@ const frameClass =
   "[&_.maplibregl-canvas-container]:size-full [&_.maplibregl-canvas-container]:cursor-grab " +
   "[&_.maplibregl-canvas-container]:touch-none [&_.maplibregl-canvas-container]:select-none " +
   "[&_.maplibregl-canvas-container:active]:cursor-grabbing";
-const markerClass =
-  "absolute top-0 left-0 grid place-items-center cursor-pointer rounded-none border border-[#17150f] bg-site-sun p-0 " +
-  "font-site font-bold leading-none tabular-nums text-site-on-sun hover:z-1 hover:bg-site-ink hover:text-site-bg " +
-  "aria-pressed:z-1 aria-pressed:bg-site-ink aria-pressed:text-site-bg " +
-  "focus-visible:z-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-ink";
+const markerClass = "absolute top-0 left-0 hover:z-1 has-aria-pressed:z-1 has-focus-visible:z-2";
+const markerButtonClass =
+  "grid place-items-center cursor-pointer rounded-none border border-[#17150f] bg-site-sun p-0 " +
+  "font-site font-bold leading-none tabular-nums text-site-on-sun hover:bg-site-ink hover:text-site-bg " +
+  "aria-pressed:bg-site-ink aria-pressed:text-site-bg " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-ink";
 const controlClass =
   "grid size-9 place-items-center cursor-pointer rounded-none border-0 bg-site-card p-0 text-site-ink hover:bg-site-panel";
 
@@ -123,7 +124,7 @@ export default function EventMap({ spots, past }: { spots: EventSpot[]; past: bo
   }, [map, spots]);
 
   const selectedKey = selected && spotKey(selected);
-  const markers = useRef(new Map<string, { marker: Marker; spot?: EventSpot }>());
+  const markers = useRef(new Map<string, { marker: Marker; button: HTMLButtonElement; spot?: EventSpot }>());
   useEffect(() => {
     if (!map) return;
     const shown = markers.current;
@@ -140,10 +141,15 @@ export default function EventMap({ spots, past }: { spots: EventSpot[]; past: bo
         const key = spot ? spotKey(spot) : `cluster ${lon},${lat},${properties.count}`;
         wanted.add(key);
         if (shown.has(key)) continue;
+        // the site drops the transform of a pressed button, which is what holds a marker in place
+        const holder = document.createElement("div");
+        holder.className = markerClass;
+        holder.role = "presentation";
         const button = document.createElement("button");
+        holder.append(button);
         const size = sizeFor(properties.count);
         button.type = "button";
-        button.className = markerClass;
+        button.className = markerButtonClass;
         button.style.width = button.style.height = `${size}px`;
         button.style.fontSize = size > 26 ? "14px" : "13px";
         button.textContent = properties.count.toLocaleString(locale());
@@ -158,7 +164,7 @@ export default function EventMap({ spots, past }: { spots: EventSpot[]; past: bo
             map.easeTo({ center: [lon, lat], zoom: index.getClusterExpansionZoom(properties.cluster_id) });
           }
         };
-        shown.set(key, { marker: new Marker({ element: button }).setLngLat([lon, lat]).addTo(map), spot });
+        shown.set(key, { marker: new Marker({ element: holder }).setLngLat([lon, lat]).addTo(map), button, spot });
       }
       for (const [key, { marker }] of shown)
         if (!wanted.has(key)) {
@@ -180,8 +186,8 @@ export default function EventMap({ spots, past }: { spots: EventSpot[]; past: bo
   useEffect(() => {
     if (!map) return;
     const mark = () => {
-      for (const [key, { marker, spot }] of markers.current)
-        if (spot) marker.getElement().setAttribute("aria-pressed", String(key === selectedKey));
+      for (const [key, { button, spot }] of markers.current)
+        if (spot) button.setAttribute("aria-pressed", String(key === selectedKey));
     };
     mark();
     map.on("move", mark);
