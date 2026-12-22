@@ -2453,7 +2453,9 @@ export async function refileScrobbles(src: Scrobble, edit: BulkEdit) {
     }
     const albumEdited = norm(edit.album) !== norm(srcAlbum);
     const replaceAlbum = edit.scope === "album" || (edit.scope === "track" && (albumEdited || !!edit.albumArtist));
-    const defaultOwner = edit.scope === "track" && srcAlbumArtistId === src.artistId ? artistId : srcAlbumArtistId;
+    const defaultOwner = edit.scope !== "artist" && srcAlbumArtistId === src.artistId ? artistId : srcAlbumArtistId;
+    // Leaving the artist alone while correcting an album must not give a compilation's plays one artist.
+    const keepArtists = edit.scope === "album" && artistId === src.artistId;
     const albumArtistId = edit.albumArtist ? await getOrCreateArtistTx(tx, edit.albumArtist) : defaultOwner;
     const replacement = replaceAlbum && edit.album ? await getOrCreateAlbumTx(tx, albumArtistId, edit.album) : null;
 
@@ -2512,7 +2514,7 @@ export async function refileScrobbles(src: Scrobble, edit: BulkEdit) {
         if (!newTracks.has(key)) {
           const title = edit.scope === "track" ? edit.track : r.title;
           pending.set(key, {
-            artistId: edit.scope === "album" ? r.artistId : artistId,
+            artistId: keepArtists ? r.artistId : artistId,
             title,
             duration: r.duration,
             albumId,

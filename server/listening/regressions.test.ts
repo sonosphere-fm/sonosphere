@@ -298,6 +298,34 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     expect((await catalog.findItem("album", edited[0]!.albumId!))!.artistId).toBe(composer!.id);
   });
 
+  test("changing the artist of a whole album files every play under it", async () => {
+    const user = await listener("album-artist");
+    const tag = randomBytes(6).toString("hex");
+    const inputs = ["Main", "Main & Guest"].map((name, index) => ({
+      artist: `${name} ${tag}`,
+      track: `Uniform ${index}`,
+      album: `Uniform ${tag}`,
+      albumArtist: `Main ${tag}`,
+      timestamp: AT + index,
+      duration: 180,
+    }));
+    await service.scrobbleMany(user.id, inputs, "import");
+    const plays = () => db.select().from(scrobbles).where(eq(scrobbles.userId, user.id)).orderBy(scrobbles.playedAt);
+    const [source] = await plays();
+    const artist = `Renamed ${tag}`;
+    const path = `/api/scrobble/${source!.id}`;
+    const result = await json(await user.request(path, "PATCH", { scope: "album", artist, album: inputs[0]!.album }));
+    expect(result).toMatchObject({ changed: 2 });
+
+    const catalog = await import("../catalog/repo");
+    const renamed = await catalog.findArtist(artist);
+    const edited = await plays();
+    expect(edited.map((play) => play.artistId)).toEqual([renamed!.id, renamed!.id]);
+    expect(edited[0]!.albumId).toBe(edited[1]!.albumId);
+    expect((await catalog.findItem("album", edited[0]!.albumId!))!.artistId).toBe(renamed!.id);
+    expect((await tallies(user.id)).artist).toEqual([{ id: renamed!.id, plays: 2 }]);
+  });
+
   test("JSON round trips keep corrected album owners and explicit album removals", async () => {
     const user = await listener("corrected-export");
     const target = await listener("corrected-reimport");

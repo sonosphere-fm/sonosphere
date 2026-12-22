@@ -220,7 +220,9 @@ function EditScrobble({ row, onClose, onSaved }: { row: RecentTrack; onClose: ()
             {row.album ? t("player.scopeAlbumNote", { album: row.album }) : t("player.scopeThisAlbumNote")}
           </p>
         )}
-        {scope !== "one" && counts && <CorrectionPreview scope={scope} draft={f} preview={counts} />}
+        {scope !== "one" && counts && (
+          <CorrectionPreview scope={scope} sourceArtist={row.artist} draft={f} preview={counts} />
+        )}
         {act.note}
         <Button kind="btn" loading={act.busy}>
           {n > 1 ? t("player.updateScrobbles", { count: n }) : t("player.save")}

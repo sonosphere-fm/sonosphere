@@ -12,10 +12,12 @@ function names({ track, artist, album }: CorrectionNames) {
 
 export function CorrectionPreview({
   scope,
+  sourceArtist,
   draft,
   preview,
 }: {
   scope: EditScope;
+  sourceArtist: string;
   draft: CorrectionDraft;
   preview: CorrectionScopePreview;
 }) {
@@ -23,6 +25,7 @@ export function CorrectionPreview({
   const track = clean(draft.track);
   const album = clean(draft.album);
   const replaceAlbum = scope === "album" || (scope === "track" && norm(album) !== norm(preview.sourceAlbum ?? ""));
+  const keepArtists = scope === "album" && norm(artist) === norm(sourceArtist);
   const valid = artist && (scope !== "track" || track);
   const examples = preview.examples[scope];
 
@@ -33,7 +36,7 @@ export function CorrectionPreview({
       <ul className="[list-style:none] my-2 p-0">
         {examples.map((before) => {
           const after = {
-            artist: norm(artist) === norm(before.artist) ? before.artist : artist,
+            artist: keepArtists || norm(artist) === norm(before.artist) ? before.artist : artist,
             track: scope === "track" && norm(track) !== norm(before.track) ? track : before.track,
             album: replaceAlbum && norm(album) !== norm(before.album ?? "") ? album || null : before.album,
           };
