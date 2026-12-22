@@ -44,6 +44,7 @@ const options = init.mock.calls[0]?.[0] as {
   release: string;
   tracesSampleRate: number;
   ignoreErrors: RegExp[];
+  denyUrls: RegExp[];
   integrations: unknown[];
   beforeSend: (event: unknown, hint: { originalException?: unknown }) => unknown;
 };
@@ -64,10 +65,15 @@ test("initializes Sentry once for the deployed site", () => {
   expect(options.release).toBe("dev");
   expect(options.tracesSampleRate).toBe(1);
   expect(options.integrations).toHaveLength(2);
-  expect(options.ignoreErrors).toHaveLength(5);
+  expect(options.ignoreErrors).toHaveLength(6);
   expect(options.ignoreErrors[0]?.test("__firefox__")).toBe(true);
   expect(options.ignoreErrors[4]?.test("AbortError: signal is aborted without reason")).toBe(true);
+  expect(options.ignoreErrors[5]?.test("Unable to load image data:image/svg+xml;base64,AAAA")).toBe(true);
   expect(options.ignoreErrors[0]?.test("ordinary error")).toBe(false);
+  const denied = (url: string) => options.denyUrls.some((pattern) => pattern.test(url));
+  expect(denied("chrome-extension://abc/executors/200.js")).toBe(true);
+  expect(denied("webkit-masked-url://hidden/")).toBe(true);
+  expect(denied("https://sonosphere.fm/assets/index-abc.js")).toBe(false);
 });
 
 test("reports render errors as handled React error-boundary exceptions", () => {

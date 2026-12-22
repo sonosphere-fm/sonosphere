@@ -57,7 +57,9 @@ if (!Sentry.getClient()) {
       /Failed to fetch \(plausible\.sonosphere\.fm\)/,
       /Failed to fetch \((?:lyricsplus[^)]*|lyrics-plus-backend\.vercel\.app)\)/,
       /^AbortError: signal is aborted without reason$/,
+      /^Unable to load image data:/,
     ],
+    denyUrls: [/^(?:chrome|moz|safari-web)-extension:\/\//, /^webkit-masked-url:\/\//],
     beforeSend(event, hint) {
       const env = import.meta.env?.VITE_SENTRY_ENVIRONMENT || process.env.NODE_ENV || "development";
       if (env !== "production") return null;
