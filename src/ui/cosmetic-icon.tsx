@@ -9,7 +9,8 @@ const glyphs: Record<string, string> = {
   "fx.confetti": "M4 20l4-12 8 8zM13 6l2-3m3 9 3-2m-3-4 3-3",
   "fx.leaves": "M5 19C2 8 12 4 20 4c0 11-5 16-15 15zm0 0L16 8",
   "fx.snow": "M12 2v20M3 7l18 10M3 17L21 7M8 4l4 4 4-4M8 20l4-4 4 4",
-  "fx.fireflies": "M12 6v12m-6-6h12M4 5h2m13 14h2M19 4v3",
+  "fx.fireflies":
+    "M9 14m-2.5 0a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M9 7v2m0 10v2M2 14h2m10 0h2M18 6m-1.5 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M18 1.5v1m0 7v1M13.5 6h1m7 0h1",
   "fx.ripple": "M12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0m-6 0a9 9 0 1 0 18 0 9 9 0 1 0-18 0",
   "fx.bokeh": "M9 10m-6 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0M16 16m-5 0a5 5 0 1 0 10 0 5 5 0 1 0-10 0",
   "scrob.heart": "M12 20l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z",
@@ -34,7 +35,7 @@ const glyphs: Record<string, string> = {
   "name.decrypt": "M5 11h14v10H5zm3 0V7a4 4 0 0 1 7-3m-3 11v3",
   "name.vapor": "M4 18c-4-7 15-2 15-8 0-5-14 0-14-5m5 16c2-3 11-1 11-5",
   "name.marquee": "M3 5h18v14H3zm4 5h10m-10 4h10",
-  "name.spotlight": "M4 3h8v4H4zm1 4L2 20h20L11 7",
+  "name.spotlight": "M9 2h6l1 5H8zM8 7 3 20h18L16 7",
   "name.halo": "M12 12a10 4 0 1 0 0-8 10 4 0 1 0 0 8zm-5 7h10",
   "name.echo": "M4 8v8m5-11c5 3 5 11 0 14m5-17c8 4 8 16 0 20",
 };
@@ -57,7 +58,7 @@ const slotGlyphs = {
 const iconClass =
   "cos-item-icon inline-grid size-[1.2em] flex-none place-items-center text-site-link [&_svg]:size-full";
 
-export function CosmeticIcon({ item }: { item: Pick<Cosmetic, "id" | "slot"> }) {
+export function CosmeticIcon({ item }: { item: Pick<Cosmetic, "id" | "slot"> & Partial<Pick<Cosmetic, "colors">> }) {
   const art = pixelCollection(item.id);
   if (item.id && (item.slot === "accessory" || item.slot === "frame")) {
     return (
@@ -66,7 +67,9 @@ export function CosmeticIcon({ item }: { item: Pick<Cosmetic, "id" | "slot"> }) 
           align-middle leading-[0] [--avatar-size:20px] [--cos-ring:clamp(2px,calc(var(--avatar-size)*0.06),6px)]`}
         aria-hidden="true"
       >
-        <CosmeticDecoration appearance={{ cosmetics: [{ ...item, options: {} }], showCosmetics: false }} />
+        <CosmeticDecoration
+          appearance={{ cosmetics: [{ ...item, options: { color: item.colors?.[0] ?? "" } }], showCosmetics: false }}
+        />
       </span>
     );
   }

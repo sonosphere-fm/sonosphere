@@ -19,15 +19,6 @@
     filter: drop-shadow(0 -1px 2px #f57920aa) drop-shadow(0 -3px 8px #f5792040);
   }
 }
-@keyframes cos-chrome-sweep {
-  0%,
-  100% {
-    background-position: 50% 0%;
-  }
-  50% {
-    background-position: 50% 100%;
-  }
-}
 @keyframes cos-neon-flicker {
   0%,
   18%,

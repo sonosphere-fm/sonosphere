@@ -1,6 +1,4 @@
-.profile-theme[data-effects-active="on"]
-  .hero-name
-  :is([data-name-fx="rainbow"], [data-name-fx="wave"], [data-name-fx="chrome"]) {
+.profile-theme[data-effects-active="on"] .hero-name :is([data-name-fx="rainbow"], [data-name-fx="wave"]) {
   animation: cos-gradient 6s linear infinite;
 }
 .profile-theme[data-effects-active="on"] .hero-name [data-name-fx="glitch"] {
@@ -28,6 +26,5 @@
   animation: cos-fire-glow 2s ease-in-out infinite alternate;
 }
 .profile-theme[data-effects-active="on"] .hero-name [data-name-fx="chrome"] {
-  background-size: 100% 300%;
-  animation: cos-chrome-sweep 4s ease-in-out infinite;
+  animation: cos-shimmer 5s linear infinite;
 }

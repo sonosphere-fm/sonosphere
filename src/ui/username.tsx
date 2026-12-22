@@ -12,18 +12,20 @@ const gradientName =
   "bg-clip-text [-webkit-text-fill-color:transparent] [text-shadow:none] [background-size:200%_100%]";
 
 const nameClasses: Record<string, string> = {
-  rainbow: `${gradientName} [background-image:linear-gradient(100deg,#ff416c,#ff922b,#ffe34d,#38e884,#34cfff,#7480ff,#d85cff,#ff416c)]
-    data-[name-palette=pastel]:[background-image:linear-gradient(100deg,#f4a9c4,#f5d69b,#afe0c2,#a9d3f5,#cfb5ed,#f4a9c4)]`,
+  rainbow: `${gradientName} [background-image:linear-gradient(100deg,light-dark(#d81e4e,#ff416c),light-dark(#c95a00,#ff922b),light-dark(#a87d00,#ffe34d),light-dark(#0e8f49,#38e884),light-dark(#0881b8,#34cfff),light-dark(#4152e0,#7480ff),light-dark(#a62bd0,#d85cff),light-dark(#d81e4e,#ff416c))]
+    data-[name-palette=pastel]:[background-image:linear-gradient(100deg,light-dark(#c4628a,#f4a9c4),light-dark(#a57a2c,#f5d69b),light-dark(#46916a,#afe0c2),light-dark(#4a86b8,#a9d3f5),light-dark(#8a68b8,#cfb5ed),light-dark(#c4628a,#f4a9c4))]`,
   wave: `${gradientName} [background-image:linear-gradient(100deg,var(--ink),var(--accent),var(--ink))]`,
   fire: `${gradientName} [background-image:linear-gradient(100deg,light-dark(#96320f,#ffc47c),light-dark(#b9600d,#ff9475))]`,
   frost: `${gradientName} [background-image:linear-gradient(100deg,light-dark(#116273,#b7f1ff),light-dark(#48589e,#cdd0ff))]`,
-  chrome: `${gradientName} [background-image:linear-gradient(180deg,var(--ink)_0%,var(--muted)_45%,var(--ink)_50%,var(--muted)_90%)]`,
+  chrome: `bg-clip-text [-webkit-text-fill-color:transparent] [text-shadow:none] bg-no-repeat
+    [background-image:linear-gradient(100deg,transparent_42%,#fff_50%,transparent_58%),linear-gradient(180deg,light-dark(#3a4350,#ffffff)_15%,light-dark(#6f7a8c,#aeb9c9)_48%,light-dark(#1f242d,#697586)_54%,light-dark(#6b7687,#eef2f8)_88%)]
+    [background-size:200%_100%,100%_100%] [background-position:150%_0,0_0]`,
   glitch: "[text-shadow:-1px_0_#cd5587,1px_0_#318995]",
   neon: `text-[color:var(--_lit)] [text-shadow:var(--_glow)]
     [--_lit:light-dark(color-mix(in_srgb,var(--link)_45%,var(--ink)),color-mix(in_srgb,#fff_70%,var(--link)))]
     [--_glow:0_0_1px_light-dark(transparent,#fff),0_0_3px_light-dark(color-mix(in_srgb,var(--link)_50%,transparent),var(--link)),0_0_8px_light-dark(color-mix(in_srgb,var(--link)_45%,transparent),color-mix(in_srgb,var(--link)_75%,transparent)),0_0_18px_color-mix(in_srgb,var(--link)_45%,transparent),0_0_36px_color-mix(in_srgb,var(--link)_20%,transparent)]`,
-  vapor: "[text-shadow:-1px_0_#f27bb5b3,1px_0_#43e0f0b3]",
-  halo: `text-[color:color-mix(in_srgb,#fff_80%,var(--accent))]
+  vapor: "[text-shadow:-0.06em_0_0.05em_#f27bb5cc,0.06em_0_0.05em_#43c4f0cc]",
+  halo: `text-[color:light-dark(color-mix(in_srgb,var(--accent)_75%,var(--ink)),color-mix(in_srgb,#fff_80%,var(--accent)))]
     [text-shadow:0_0_2px_color-mix(in_srgb,var(--accent)_80%,transparent),0_0_8px_color-mix(in_srgb,var(--accent)_45%,transparent),0_0_22px_color-mix(in_srgb,var(--accent)_20%,transparent)]`,
   echo: "[text-shadow:0.06em_0.06em_0_color-mix(in_srgb,var(--accent)_50%,transparent),0.12em_0.12em_0_color-mix(in_srgb,var(--accent)_22%,transparent)]",
   shimmer: `bg-clip-text [-webkit-text-fill-color:transparent] [text-shadow:none] bg-no-repeat
@@ -45,7 +47,7 @@ const particleClasses: Record<string, string> = {
     [filter:drop-shadow(0_0_1px_#fff8)_drop-shadow(0_0_3px_#ffcf33aa)]`,
   frost: `size-[0.12em] rotate-45 [border:1px_solid_light-dark(#367ca5,#d5f7ff)]
     [box-shadow:0_0_1px_#fff,0_0_4px_#8bdfff99,0_0_9px_#8bdfff40]`,
-  fire: `top-[80%] size-[0.12em] rounded-[50%] [background:light-dark(#d35d1d,#ffb85c)]
+  fire: `top-[80%] size-[0.16em] rounded-[50%] [background:light-dark(#d35d1d,#ffb85c)]
     [box-shadow:0_0_1px_#ffe2b0,0_0_4px_#ff7529aa,0_0_10px_#ff752944]`,
 };
 
@@ -166,7 +168,7 @@ export function Username({
               style={{ "--letter": index % 14 } as import("react").CSSProperties}
             >
               <span className="inline-block">{letter}</span>
-              <i className="absolute inset-[22%_0] bg-(--pixel-color) opacity-0" aria-hidden="true" />
+              <i className="absolute inset-[30%_10%] bg-(--pixel-color) opacity-0" aria-hidden="true" />
             </span>
           ))}
           <span className="cos-pixel-name ms-[0.22em] inline-block size-[0.85em] align-[-0.03em]">
@@ -202,12 +204,12 @@ export function Username({
         <>
           {text}
           <span
-            className="cos-eq pointer-events-none absolute start-[0px] bottom-[-0.15em] hidden h-[0.12em] w-full gap-[3px] [.hero-name_&]:flex"
+            className="cos-eq pointer-events-none absolute start-[0px] bottom-[-0.3em] hidden h-[0.28em] w-full gap-[3px] [.hero-name_&]:flex"
             aria-hidden="true"
           >
             {[0, 1, 2, 3, 4, 5, 6, 7].map((bar) => (
               <i
-                className="origin-bottom flex-1 bg-current [transform:scaleY(0.5)]"
+                className="origin-bottom flex-1 bg-site-link [transform:scaleY(0.5)]"
                 key={bar}
                 style={{ "--bar-index": bar } as import("react").CSSProperties}
               />

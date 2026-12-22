@@ -58,9 +58,9 @@ const SNOW = ["#f4f8ff", "#dbe7ff", "#ffffff"];
 const FIREFLY = ["#ffd666", "#ffe89a", "#f7c84b"];
 const BOKEH = ["#ffcf33", "#5468ff", "#ff9ad5"];
 const NOTES = ["#f2cd5c", "#8ed6eb", "#ef9cc3", "#c7b0ed"];
-const STARS = ["#ffd257", "#ffe89a", "#fff3c4"];
+const STARS = ["#ffc52e", "#f2a51f", "#ffd766"];
 const BUBBLES = ["#8ed6eb", "#c7b0ed", "#f5d66e"];
-const SPARK = ["#ffd257", "#fff3c4", "#ffb04a"];
+const SPARK = ["#ffc52e", "#ffd766", "#ff9a2e"];
 const HEART = "#d9688d";
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -93,6 +93,29 @@ function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
   ctx.quadraticCurveTo(x, y, x - r * 2, y);
   ctx.quadraticCurveTo(x, y, x, y - r * 2);
   ctx.fill();
+}
+
+function drawHeart(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  const r = size / 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 0.85);
+  ctx.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.8, y - r * 1.15, x, y - r * 0.4);
+  ctx.bezierCurveTo(x + r * 0.8, y - r * 1.15, x + r * 1.5, y - r * 0.1, x, y + r * 0.85);
+  ctx.fill();
+}
+
+function drawLeaf(ctx: CanvasRenderingContext2D, size: number) {
+  ctx.beginPath();
+  ctx.moveTo(-size * 1.5, 0);
+  ctx.quadraticCurveTo(0, -size * 1.3, size * 1.5, 0);
+  ctx.quadraticCurveTo(0, size * 1.3, -size * 1.5, 0);
+  ctx.fill();
+  ctx.strokeStyle = "#2a213066";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(-size * 2, 0);
+  ctx.lineTo(size, 0);
+  ctx.stroke();
 }
 
 interface Config {
@@ -316,18 +339,14 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
           break;
         case "heart":
           ctx.globalAlpha = 1 - t * t;
-          ctx.font = `${p.size}px system-ui, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.fillText("\u2665", x, y);
+          drawHeart(ctx, x, y, p.size);
           break;
         case "leaf":
           ctx.globalAlpha = Math.sin(Math.PI * t) * 0.9;
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(p.rot);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, 6.283);
-          ctx.fill();
+          drawLeaf(ctx, p.size);
           ctx.restore();
           break;
         case "snow":
@@ -335,12 +354,15 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
           ctx.beginPath();
           ctx.arc(x, y, p.size, 0, 6.283);
           ctx.fill();
+          ctx.strokeStyle = "#7fa6d680";
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
           break;
         case "glow": {
           ctx.globalAlpha = Math.sin(Math.PI * t) * 0.75;
           const g = ctx.createRadialGradient(x, y, 0, x, y, p.size * 4);
           g.addColorStop(0, p.color);
-          g.addColorStop(1, "transparent");
+          g.addColorStop(1, `${p.color}00`);
           ctx.fillStyle = g;
           ctx.beginPath();
           ctx.arc(x, y, p.size * 4, 0, 6.283);
@@ -352,7 +374,7 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
           const g = ctx.createRadialGradient(x, y, 0, x, y, p.size);
           g.addColorStop(0, p.color);
           g.addColorStop(0.35, p.color);
-          g.addColorStop(1, "transparent");
+          g.addColorStop(1, `${p.color}00`);
           ctx.fillStyle = g;
           ctx.beginPath();
           ctx.arc(x, y, p.size, 0, 6.283);
@@ -380,16 +402,28 @@ function runEngine(canvas: HTMLCanvasElement, root: HTMLElement, cfg: Config): (
           ctx.beginPath();
           ctx.arc(x, y, p.size, 0, 6.283);
           ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x, y, p.size * 0.65, 3.5, 4.5);
+          ctx.stroke();
           break;
         case "aurora": {
-          const g = ctx.createLinearGradient(x - p.size / 2, y, x + p.size / 2, y);
-          g.addColorStop(0, "transparent");
-          g.addColorStop(0.3, "#3ee6a0");
-          g.addColorStop(0.65, "#b18bff");
-          g.addColorStop(1, "transparent");
           ctx.globalAlpha = Math.sin(Math.PI * t) * 0.6;
-          ctx.fillStyle = g;
-          ctx.fillRect(x - p.size / 2, y - 9, p.size, 18);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(1, 0.18);
+          for (const [offset, color] of [
+            [-0.18, "#3ee6a0"],
+            [0.18, "#b18bff"],
+          ] as const) {
+            const center = offset * p.size;
+            const radius = p.size * 0.36;
+            const g = ctx.createRadialGradient(center, 0, 0, center, 0, radius);
+            g.addColorStop(0, color);
+            g.addColorStop(1, `${color}00`);
+            ctx.fillStyle = g;
+            ctx.fillRect(center - radius, -radius, radius * 2, radius * 2);
+          }
+          ctx.restore();
           break;
         }
       }
