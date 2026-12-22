@@ -1,13 +1,13 @@
 import { lazy, useEffect, useState, type FormEvent } from "react";
 import { Suspense } from "../suspense";
 import { useSearchParams } from "react-router-dom";
-import type { EventList as Events } from "../../shared/events";
-import { PlusIcon } from "../icons";
+import type { EventList as Events, EventMap as MapData } from "../../shared/events";
+import { ListIcon, MapIcon, PlusIcon } from "../icons";
 import { t, tx } from "../i18n";
 import { Button, Input } from "../kit";
 import { qs, TITLES, useApi, useAuth, useParam, useTitle } from "../lib";
 import { logger } from "../../shared/log";
-import { Async, Pager, inlineFormClass, toolbarClass, pageTitleClass } from "../ui/base";
+import { Async, Empty, Pager, inlineFormClass, toolbarClass, pageTitleClass } from "../ui/base";
 import { subTabsClass } from "../ui/tab-classes";
 import { CountryLabel } from "../ui/country-label";
 import { EventCalendar } from "../ui/event-calendar";
@@ -15,6 +15,8 @@ import { EventList, EventListSkeleton } from "../ui/events";
 
 const CountryInput = lazy(() => import("../ui/country").then((m) => ({ default: m.CountryInput })));
 const PlaceInput = lazy(() => import("../ui/country").then((m) => ({ default: m.PlaceInput })));
+
+const EventMap = lazy(() => import("../ui/event-map"));
 
 type NearPlace = { country: string; city: string };
 const log = logger("events");
@@ -131,6 +133,8 @@ export function EventsPage() {
   const [sp, setSp] = useSearchParams();
   const { me } = useAuth();
   const [when, setWhen] = useParam("when", "upcoming");
+  const [view, setView] = useParam("view", "list");
+  const onMap = view === "map";
   const [mine, setMine] = useParam("mine");
   const [term, setTerm] = useParam("q");
   const [text, setText] = useState(term);
@@ -139,7 +143,7 @@ export function EventsPage() {
   // a place in the link wins, then one picked before on this device, then the connection's
   const picked = sp.get("country") ? { country: sp.get("country")!, city: sp.get("city") || "" } : saved;
   const at = when === "near" ? picked : null;
-  const path = `/events${qs({ when: when === "upcoming" ? undefined : when, mine, q: term, page: sp.get("page"), country: at?.country, city: at?.city || undefined })}`;
+  const path = `/events${onMap ? "/map" : ""}${qs({ when: when === "upcoming" ? undefined : when, mine, q: term, page: onMap ? undefined : sp.get("page"), country: at?.country, city: at?.city || undefined })}`;
   const pickPlace = (p: NearPlace | null) => {
     try {
       if (p) localStorage.setItem(NEAR_KEY, JSON.stringify(p));
@@ -170,9 +174,14 @@ export function EventsPage() {
     <div className="wrap page">
       <div className={toolbarClass}>
         <h1 className={`${pageTitleClass} mb-0`}>{t("events.title")}</h1>
-        <Button kind="btn" href="/events/add">
-          <PlusIcon /> {t("events.addEvent")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button kind="btn ghost" onClick={() => setView(onMap ? "list" : "map")}>
+            {onMap ? <ListIcon /> : <MapIcon />} {onMap ? t("events.list") : t("events.map")}
+          </Button>
+          <Button kind="btn" href="/events/add">
+            <PlusIcon /> {t("events.addEvent")}
+          </Button>
+        </div>
       </div>
       <div className={toolbarClass}>
         <nav className={subTabsClass}>
@@ -203,10 +212,45 @@ export function EventsPage() {
         </form>
       </div>
       {me && !me.impersonating && <EventCalendar key={me.id} />}
-      <Suspense fallback={<EventListSkeleton count={8} />}>
-        <EventResults path={path} near={when === "near"} picked={picked} onPick={pickPlace} />
-      </Suspense>
+      {onMap ? (
+        <Suspense fallback={<div className="mt-4 h-[min(680px,72svh)] min-h-[380px] bg-site-panel" />}>
+          <MapResults path={path} when={when} picked={picked} onPick={pickPlace} />
+        </Suspense>
+      ) : (
+        <Suspense fallback={<EventListSkeleton count={8} />}>
+          <EventResults path={path} near={when === "near"} picked={picked} onPick={pickPlace} />
+        </Suspense>
+      )}
     </div>
+  );
+}
+
+function MapResults({
+  path,
+  when,
+  picked,
+  onPick,
+}: {
+  path: string;
+  when: string;
+  picked: NearPlace | null;
+  onPick: (place: NearPlace | null) => void;
+}) {
+  const q = useApi<MapData>(path);
+  return (
+    <Async q={q}>
+      {(d) => (
+        <>
+          {when === "near" && <NearNote near={d.near} picked={picked} onPick={onPick} />}
+          {d.spots.length || d.unplaced ? (
+            <EventMap spots={d.spots} past={when === "past"} />
+          ) : (
+            <Empty>{t("events.noEvents")}</Empty>
+          )}
+          {d.unplaced > 0 && <p className="muted small mt-2">{t("events.unplaced", { count: d.unplaced })}</p>}
+        </>
+      )}
+    </Async>
   );
 }
 

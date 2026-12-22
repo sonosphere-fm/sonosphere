@@ -80,6 +80,10 @@ mock.module("./repo", () => ({
     record("list")(...args);
     return state.events;
   },
+  eventSpots: async (...args: unknown[]) => {
+    record("spots")(...args);
+    return { spots: [{ lat: 52.5, lon: 13.4, city: "Berlin", ids: [12] }], unplaced: 1 };
+  },
   countEvents: async (...args: unknown[]) => {
     record("count")(...args);
     const next = state.counts.shift();
@@ -195,6 +199,35 @@ test("a user's events use the visible account as the attendee", async () => {
   expect(await json(response)).toEqual({ items: state.events });
   expect(state.entries[0]).toEqual({ name: "list", args: [{ attendee: 8 }, 7, "desc", 100] });
   expect(state.visibleCalls).toEqual([["visible", state.user]]);
+});
+
+test("the map uses the same filters as the list", async () => {
+  const path = "?when=past&mine=1&q=berlin";
+  await request(`/api/events${path}`);
+  const response = await request(`/api/events/map${path}`);
+
+  expect(await json(response)).toEqual({
+    spots: [{ lat: 52.5, lon: 13.4, city: "Berlin", ids: [12] }],
+    unplaced: 1,
+  });
+  const listed = state.entries.find((entry) => entry.name === "list")!.args[0] as { before: number };
+  const mapped = state.entries.find((entry) => entry.name === "spots")!.args[0] as { before: number };
+  expect(mapped).toMatchObject({ fanOf: 7, text: "berlin" });
+  expect({ ...mapped, before: 0 }).toEqual({ ...listed, before: 0 });
+});
+
+test("events at a spot are fetched by id", async () => {
+  const response = await request("/api/events/at?ids=12,13");
+
+  expect(await json(response)).toEqual({ items: state.events });
+  expect(state.entries[0]).toEqual({ name: "list", args: [{ ids: [12, 13] }, 7, "asc", 100] });
+});
+
+test("events at a spot refuses anything but a short list of ids", async () => {
+  const tooMany = Array.from({ length: 101 }, (_, index) => index + 1).join(",");
+  for (const ids of ["", "12,", "a", "0", "1.5", "2147483648", tooMany])
+    expect((await request(`/api/events/at?ids=${ids}`)).status).toBe(400);
+  expect(state.entries).toEqual([]);
 });
 
 test("the upcoming list keeps events for six hours and pages upward", async () => {

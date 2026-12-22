@@ -259,7 +259,7 @@ for (const [to, from] of Object.entries(ICONS)) await Bun.write(`${out}/icons${t
 const compress = promisify(brotliCompress);
 await Promise.all(
   [...publicAssets]
-    .filter((name) => /\.(?:js|css)$/.test(name))
+    .filter((name) => /\.(?:m?js|css)$/.test(name))
     .map(async (name) => {
       const bytes = await Bun.file(`${out}/${name}`).bytes();
       const params = { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length };

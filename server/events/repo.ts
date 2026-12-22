@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray, lt, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { getOrCreateArtistIdsTx } from "../catalog/repo";
 import { db, transact, type Tx } from "../db/client";
 import { matches } from "../db/dialect";
@@ -6,7 +6,13 @@ import { eventArtists, eventAttendance, events, shouts, userArtists, users } fro
 import { publicCols } from "../users/repo";
 import { withCosmetics } from "../users/appearance";
 import { like, now } from "../util";
-import { canSuggestEventPlace, type Attendance, type EventPlace, type EventSummary } from "../../shared/events";
+import {
+  canSuggestEventPlace,
+  type Attendance,
+  type EventPlace,
+  type EventSpot,
+  type EventSummary,
+} from "../../shared/events";
 import type { PublicUser } from "../../shared/users";
 import { eventLineups } from "./lineup";
 import { changedEvent, eventNoticeFields, storeEventNotice } from "./notifications";
@@ -15,6 +21,7 @@ import { publishNotice } from "../notifications/repo";
 /** Every field narrows the list. */
 export type Filter = {
   id?: number;
+  ids?: number[];
   before?: number;
   from?: number;
   text?: string;
@@ -49,6 +56,7 @@ function nearby(lat: number, lon: number, km: number): SQL[] {
 function matching(f: Filter): SQL | undefined {
   const c: SQL[] = [];
   if (f.id !== undefined) c.push(eq(events.id, f.id));
+  if (f.ids) c.push(inArray(events.id, f.ids));
   if (f.before !== undefined) c.push(lt(events.startsAt, f.before));
   if (f.from !== undefined) c.push(gte(events.startsAt, f.from));
   if (f.text) {
@@ -138,6 +146,50 @@ export async function listEvents(
       artists: artistsByEvent.get(event.id) ?? [],
     };
   });
+}
+
+/** Where the matching events are, soonest first at each spot. One without coordinates goes to the middle of its city. */
+export async function eventSpots(f: Filter): Promise<{ spots: EventSpot[]; unplaced: number }> {
+  const cities = db
+    .select({
+      city: sql<string>`lower(${events.city})`.as("known_city"),
+      country: sql<string>`lower(${events.country})`.as("known_country"),
+      lat: sql<number>`avg(${events.lat})`.as("city_lat"),
+      lon: sql<number>`avg(${events.lon})`.as("city_lon"),
+    })
+    .from(events)
+    .where(and(ne(events.city, ""), isNotNull(events.lat), isNotNull(events.lon)))
+    .groupBy(sql`lower(${events.city})`, sql`lower(${events.country})`)
+    // a country can have several towns of the same name, whose middle is nowhere
+    .having(sql`max(${events.lat}) - min(${events.lat}) < 1 and max(${events.lon}) - min(${events.lon}) < 1`)
+    .as("cities");
+  const rows = await db
+    .select({
+      id: events.id,
+      city: events.city,
+      lat: sql<number | null>`coalesce(${events.lat}, ${cities.lat})`,
+      lon: sql<number | null>`coalesce(${events.lon}, ${cities.lon})`,
+    })
+    .from(events)
+    .leftJoin(
+      cities,
+      and(eq(cities.city, sql`lower(${events.city})`), eq(cities.country, sql`lower(${events.country})`))
+    )
+    .where(matching(f))
+    .orderBy(asc(events.startsAt), asc(events.id));
+  const spots = new Map<string, EventSpot>();
+  let unplaced = 0;
+  for (const { id, city, lat, lon } of rows) {
+    if (lat === null || lon === null) {
+      unplaced++;
+      continue;
+    }
+    const key = `${lat},${lon}`;
+    const spot = spots.get(key);
+    if (spot) spot.ids.push(id);
+    else spots.set(key, { lat, lon, city, ids: [id] });
+  }
+  return { spots: [...spots.values()], unplaced };
 }
 
 export const countEvents = async (f: Filter): Promise<number> => {

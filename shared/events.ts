@@ -26,6 +26,14 @@ export type EventList = {
   /** `manual` when the place was picked by hand rather than read from the connection */
   near?: { city: string; country: string; wide: boolean; manual: boolean } | null;
 } & Paging;
+export type EventSpot = { lat: number; lon: number; city: string; ids: number[] };
+export type EventMap = {
+  spots: EventSpot[];
+  /** Matching events whose place is unknown */
+  unplaced: number;
+  near?: EventList["near"];
+};
+export const EVENTS_AT_SPOT = 100;
 export type UserEvents = { items: EventSummary[] };
 export type EventPage = EventSummary & {
   description: string;

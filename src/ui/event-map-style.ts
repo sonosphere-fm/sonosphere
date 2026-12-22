@@ -1,0 +1,225 @@
+import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
+
+const LIGHT = {
+  land: "#f6f2e9",
+  green: "#e9e6d3",
+  water: "#c9d1ee",
+  building: "#ece7db",
+  road: "#ffffff",
+  roadEdge: "#ddd6c6",
+  border: "#a59d8c",
+  region: "#d0c8b7",
+  ink: "#17150f",
+  muted: "#6b665c",
+  waterText: "#4a56a8",
+};
+const DARK: typeof LIGHT = {
+  land: "#17181c",
+  green: "#1a1e1d",
+  water: "#0b0c12",
+  building: "#1f2025",
+  road: "#2c2d33",
+  roadEdge: "#17181c",
+  border: "#5b5c64",
+  region: "#34353b",
+  ink: "#f3efe4",
+  muted: "#9b9ca3",
+  waterText: "#6d6f79",
+};
+
+const FONT = ['"Source Sans 3 Variable"'];
+const MAJOR = ["motorway", "trunk", "primary"];
+const MINOR = ["secondary", "tertiary", "minor"];
+
+const by = (...stops: number[]): ExpressionSpecification => [
+  "interpolate",
+  ["exponential", 1.4],
+  ["zoom"],
+  ...(stops as [number, number]),
+];
+
+export function eventMapStyle(dark: boolean, locale: string): StyleSpecification {
+  const color = dark ? DARK : LIGHT;
+  const name: ExpressionSpecification = ["coalesce", ["get", `name:${locale}`], ["get", "name:latin"], ["get", "name"]];
+  const source = "map";
+  const classIs = (...classes: string[]): ExpressionSpecification => ["match", ["get", "class"], classes, true, false];
+  const halo = { "text-halo-color": color.land, "text-halo-width": 1.5 };
+  return {
+    version: 8,
+    sources: { [source]: { type: "vector", url: "https://tiles.openfreemap.org/planet" } },
+    layers: [
+      { id: "land", type: "background", paint: { "background-color": color.land } },
+      {
+        id: "green",
+        type: "fill",
+        source,
+        "source-layer": "landcover",
+        minzoom: 7,
+        filter: classIs("wood", "grass"),
+        paint: { "fill-color": color.green },
+      },
+      {
+        id: "park",
+        type: "fill",
+        source,
+        "source-layer": "park",
+        minzoom: 9,
+        paint: { "fill-color": color.green },
+      },
+      { id: "water", type: "fill", source, "source-layer": "water", paint: { "fill-color": color.water } },
+      {
+        id: "river",
+        type: "line",
+        source,
+        "source-layer": "waterway",
+        minzoom: 8,
+        filter: ["!=", ["get", "brunnel"], "tunnel"],
+        paint: { "line-color": color.water, "line-width": by(8, 0.5, 16, 4) },
+      },
+      {
+        id: "building",
+        type: "fill",
+        source,
+        "source-layer": "building",
+        minzoom: 14,
+        paint: { "fill-color": color.building },
+      },
+      {
+        id: "minor-road",
+        type: "line",
+        source,
+        "source-layer": "transportation",
+        minzoom: 11,
+        filter: classIs(...MINOR),
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": dark ? color.road : color.roadEdge, "line-width": by(11, 0.4, 14, 1.5, 18, 12) },
+      },
+      {
+        id: "major-road-edge",
+        type: "line",
+        source,
+        "source-layer": "transportation",
+        minzoom: 7,
+        filter: classIs(...MAJOR),
+        layout: { "line-join": "round" },
+        paint: { "line-color": color.roadEdge, "line-width": by(7, 0.8, 12, 3.5, 18, 26) },
+      },
+      {
+        id: "major-road",
+        type: "line",
+        source,
+        "source-layer": "transportation",
+        minzoom: dark ? 7 : 9,
+        filter: classIs(...MAJOR),
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": color.road, "line-width": by(7, 0.5, 12, 2, 18, 22) },
+      },
+      {
+        id: "region-border",
+        type: "line",
+        source,
+        "source-layer": "boundary",
+        minzoom: 4,
+        filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
+        paint: { "line-color": color.region, "line-width": 1 },
+      },
+      {
+        id: "country-border",
+        type: "line",
+        source,
+        "source-layer": "boundary",
+        filter: [
+          "all",
+          ["==", ["get", "admin_level"], 2],
+          ["!=", ["get", "maritime"], 1],
+          ["!=", ["get", "disputed"], 1],
+        ],
+        paint: { "line-color": color.border, "line-width": by(0, 0.5, 6, 1.4) },
+      },
+      {
+        id: "disputed-border",
+        type: "line",
+        source,
+        "source-layer": "boundary",
+        filter: [
+          "all",
+          ["==", ["get", "admin_level"], 2],
+          ["!=", ["get", "maritime"], 1],
+          ["==", ["get", "disputed"], 1],
+        ],
+        paint: { "line-color": color.border, "line-width": by(0, 0.5, 6, 1.4), "line-dasharray": [3, 2] },
+      },
+      {
+        id: "road-name",
+        type: "symbol",
+        source,
+        "source-layer": "transportation_name",
+        minzoom: 14,
+        layout: { "symbol-placement": "line", "text-field": name, "text-font": FONT, "text-size": 12 },
+        paint: { "text-color": color.muted, ...halo },
+      },
+      {
+        id: "water-name",
+        type: "symbol",
+        source,
+        "source-layer": "water_name",
+        minzoom: 2,
+        filter: ["==", ["geometry-type"], "Point"],
+        layout: { "text-field": name, "text-font": FONT, "text-size": 12, "text-max-width": 6 },
+        paint: { "text-color": color.waterText },
+      },
+      {
+        id: "village-name",
+        type: "symbol",
+        source,
+        "source-layer": "place",
+        minzoom: 11,
+        filter: classIs("village", "suburb", "neighbourhood", "quarter"),
+        layout: {
+          "text-field": name,
+          "text-font": FONT,
+          "text-size": 12,
+          "text-max-width": 7,
+          "symbol-sort-key": ["coalesce", ["get", "rank"], 99],
+        },
+        paint: { "text-color": color.muted, ...halo },
+      },
+      {
+        id: "city-name",
+        type: "symbol",
+        source,
+        "source-layer": "place",
+        minzoom: 3,
+        filter: classIs("city", "town"),
+        layout: {
+          "text-field": name,
+          "text-font": FONT,
+          "text-size": by(3, 11, 10, 17),
+          "text-max-width": 7,
+          "text-padding": 6,
+          "symbol-sort-key": ["coalesce", ["get", "rank"], 99],
+        },
+        paint: { "text-color": color.ink, ...halo },
+      },
+      {
+        id: "country-name",
+        type: "symbol",
+        source,
+        "source-layer": "place",
+        minzoom: 1,
+        maxzoom: 7,
+        filter: classIs("country"),
+        layout: {
+          "text-field": name,
+          "text-font": FONT,
+          "text-size": by(1, 10, 6, 17),
+          "text-max-width": 6,
+          "text-transform": "uppercase",
+          "text-letter-spacing": 0.06,
+          "symbol-sort-key": ["coalesce", ["get", "rank"], 99],
+        },
+        paint: { "text-color": color.muted, ...halo },
+      },
+    ],
+  };
+}

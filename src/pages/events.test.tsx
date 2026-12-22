@@ -105,6 +105,11 @@ test("lists events and offers the event form", () => {
   expect(requested.at(-1)).toBe("/events");
 });
 
+test("the map asks for the same filters without a page", () => {
+  render("/events?view=map&when=past&q=berlin&page=3");
+  expect(requested.at(-1)).toBe("/events/map?when=past&q=berlin");
+});
+
 test("hides the followed-artists filter from guests and shows it when signed in", () => {
   payload = list([event]);
   expect(render()(".check").length).toBe(0);

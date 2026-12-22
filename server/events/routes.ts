@@ -3,25 +3,28 @@ import { calendar } from "./calendar";
 import * as feeds from "./calendar-repo";
 import { requireItem } from "../catalog/service";
 import { confirmed, need, owner, poster } from "../guards";
-import { bad, fail, missing, oneOf, paging, Router, throttle } from "../http";
+import { bad, fail, missing, oneOf, paging, Router, throttle, type Ctx } from "../http";
 import { requireVisibleUser } from "../users/service";
 import { clean, norm, now } from "../util";
 import * as repo from "./repo";
 import { whereFrom, type Place } from "./where";
 import { countryName } from "../../shared/countries";
 import { addEvent, editEvent, eventPage } from "./service";
-import type {
-  AttendResult,
-  EventCreated,
-  EventList,
-  EventOk,
-  EventPage,
-  EventPlaces,
-  UserEvents,
+import {
+  EVENTS_AT_SPOT,
+  type AttendResult,
+  type EventCreated,
+  type EventList,
+  type EventMap,
+  type EventOk,
+  type EventPage,
+  type EventPlaces,
+  type UserEvents,
 } from "../../shared/events";
 
 export const router = new Router();
 
+const MAX_ID = 2_147_483_647;
 const ANSWERS = ["going", "interested"] as const;
 
 router.get<UserEvents>("/api/user/events", async (c) => {
@@ -57,25 +60,39 @@ async function nearFilter(f: repo.Filter, at: Place | null, manual: boolean) {
   };
 }
 
+async function eventFilter(c: Ctx): Promise<{ filter: repo.Filter; near?: EventList["near"]; total?: number }> {
+  const when = c.q.get("when");
+  // upcoming lists keep an event for six hours after it starts
+  const filter: repo.Filter = when === "past" ? { before: now() } : { from: now() - 6 * 3600 };
+  filter.text = norm(c.q.get("q") || "");
+  if (c.q.get("mine") && c.user) filter.fanOf = c.user.id;
+  if (when !== "near") return { filter };
+  const picked = chosenPlace(c.q);
+  return nearFilter(filter, picked ?? whereFrom(c.req.headers), !!picked);
+}
+
 router.get<EventList>("/api/events", async (c) => {
   const pg = paging(c.q, 30);
-  const when = c.q.get("when");
-  const past = when === "past";
-  // upcoming lists keep an event for six hours after it starts
-  let f: repo.Filter = past ? { before: now() } : { from: now() - 6 * 3600 };
-  f.text = norm(c.q.get("q") || "");
-  if (c.q.get("mine") && c.user) f.fanOf = c.user.id;
-  let near: EventList["near"];
-  let knownTotal: number | undefined;
-  if (when === "near") {
-    const picked = chosenPlace(c.q);
-    ({ filter: f, near, total: knownTotal } = await nearFilter(f, picked ?? whereFrom(c.req.headers), !!picked));
-  }
+  const { filter, near, total: knownTotal } = await eventFilter(c);
   const [items, total] = await Promise.all([
-    repo.listEvents(f, c.user?.id, past ? "desc" : "asc", pg.limit, pg.offset),
-    knownTotal ?? repo.countEvents(f),
+    repo.listEvents(filter, c.user?.id, c.q.get("when") === "past" ? "desc" : "asc", pg.limit, pg.offset),
+    knownTotal ?? repo.countEvents(filter),
   ]);
   return { items, total, near, ...pg };
+});
+
+router.get<EventMap>("/api/events/map", async (c) => {
+  const { filter, near } = await eventFilter(c);
+  return { ...(await repo.eventSpots(filter)), near };
+});
+
+router.get<UserEvents>("/api/events/at", async (c) => {
+  const ids = (c.q.get("ids") ?? "").split(",").map(Number);
+  if (ids.length > EVENTS_AT_SPOT || !ids.every((id) => Number.isInteger(id) && id > 0 && id <= MAX_ID))
+    return bad("eventNotFound");
+  return {
+    items: await repo.listEvents({ ids }, c.user?.id, c.q.get("when") === "past" ? "desc" : "asc", EVENTS_AT_SPOT),
+  };
 });
 
 router.get<EventPlaces>("/api/events/places", async (c) => {
@@ -130,7 +147,7 @@ router.get(
   "/api/event/:id/calendar\\.ics",
   async (c) => {
     const id = Number(c.params[0]);
-    if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) return missing("eventNotFound");
+    if (!Number.isInteger(id) || id < 1 || id > MAX_ID) return missing("eventNotFound");
     const event = await feeds.calendarEvent(id);
     if (!event) return missing("eventNotFound");
     return calendarResponse([event], `event-${id}.ics`);

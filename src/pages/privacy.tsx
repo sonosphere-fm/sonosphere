@@ -241,7 +241,9 @@ export default function Privacy() {
           (Google LLC) or Spotify may set cookies and collect information subject to their own policies. When a track
           page shows lyrics, your browser requests them directly from the third-party lyrics providers used by the
           open-source am-lyrics component, which receive the track's title, artist, album and duration together with
-          your IP address and browser information, subject to their own policies.
+          your IP address and browser information, subject to their own policies. When you open the events map, your
+          browser requests map tiles directly from OpenFreeMap, which receives your IP address, browser information and
+          the area shown.
         </li>
       </ol>
       <p>
@@ -313,8 +315,8 @@ export default function Privacy() {
         </li>
         <li>
           <b>Embedded content providers:</b> to YouTube (Google LLC) and other providers of embedded content when you
-          use the web player, and to third-party lyrics providers when you view a track page, which receive information
-          from your browser directly;
+          use the web player, and to third-party lyrics providers when you view a track page, and to OpenFreeMap when
+          you open the events map, which receive information from your browser directly;
         </li>
         <li>
           <b>Other users and the public:</b> as described in Section 5, and to the participants in any conversation you

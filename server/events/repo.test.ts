@@ -126,6 +126,23 @@ test("listEvents defaults missing attendance and line-ups", async () => {
   expect(state.queries[0]!.params).toEqual([12, 1]);
 });
 
+test("eventSpots gathers events at the same place and counts the ones without one", async () => {
+  state.places = [
+    [1, "Berlin", 52.5, 13.4],
+    [2, "Paris", 48.8, 2.3],
+    [3, "Berlin", 52.5, 13.4],
+    [4, "", null, null],
+  ];
+
+  expect(await repo.eventSpots({ from: 5 })).toEqual({
+    spots: [
+      { lat: 52.5, lon: 13.4, city: "Berlin", ids: [1, 3] },
+      { lat: 48.8, lon: 2.3, city: "Paris", ids: [2] },
+    ],
+    unplaced: 1,
+  });
+});
+
 test("listEvents asks for nothing when the page is empty", async () => {
   expect(await repo.listEvents({}, undefined, "asc", 10)).toEqual([]);
   expect(state.queries).toHaveLength(1);

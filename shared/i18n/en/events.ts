@@ -58,6 +58,18 @@ export default {
   timeZone: "Time zone",
   linkOptional: "Link (optional)",
   descriptionOptional: "Description (optional)",
+  map: "Map",
+  list: "List",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  eventCount: { one: "{count} event", other: "{count} events" },
+  eventsIn: { one: "{count} event in {place}", other: "{count} events in {place}" },
+  unplaced: {
+    one: "{count} more event has no known location, so it's only in the list.",
+    other: "{count} more events have no known location, so they're only in the list.",
+  },
+  closeSpot: "Close",
+  mapUnavailable: "The map can't be shown in this browser. The list has the same events.",
   noEvents: "No events found.",
   goingSmall: "{count} going",
 };
