@@ -137,7 +137,6 @@ export default {
   images: "Images",
   photoCount: { one: "{count} photo", other: "{count} photos" },
   currentImage: "Current image",
-  viewCurrentImage: "View current image",
   youVotedUp: "You voted up",
   youVotedDown: "You voted down",
   voteUp: "Vote up",

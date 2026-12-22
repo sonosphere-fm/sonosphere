@@ -171,7 +171,6 @@ export function MusicHero({
         <h1 className={`${heroHeadingClass} text-[54px] leading-[1.05] upto-900:text-[32px]`}>{title}</h1>
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3.5">
           <div className={heroActionsClass}>{actions}</div>
-          {loadedImageHref && <Link to={loadedImageHref}>{t("music.viewCurrentImage")}</Link>}
           {stats && <div className="flex gap-6">{stats}</div>}
         </div>
         {children}
