@@ -352,6 +352,7 @@ test("a windowed leaderboard bounds devotion to the ranked listeners", async () 
   )!;
   expect(fanQuery.sql).toContain('"scrobbles"."user_id" in');
   expect(fanQuery.params).toContain(1);
+  expect(state.housekeeping).toContain(fanQuery.sql);
 });
 
 test("a cold leaderboard without the build lock reports that it is warming", async () => {

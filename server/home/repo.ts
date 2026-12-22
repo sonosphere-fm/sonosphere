@@ -241,7 +241,6 @@ async function listenerStandings(from: number) {
     })
     .from(stats)
     .as("totals");
-  // A year of plays outgrows the web statement timeout; standings are built in the background and cached.
   const rows = await housekeepingDb
     .with(stats)
     .select({
@@ -306,7 +305,7 @@ async function devotedBoard(from: number, userIds?: number[]): Promise<FanEntry[
     .from(pairs)
     .orderBy(pairs.userId, desc(pairs.n), pairs.artistId)
     .as("b");
-  const rows = await db
+  const rows = await housekeepingDb
     .select({ ...publicCols, value: best.n, artist: artists.name })
     .from(best)
     .innerJoin(users, eq(users.id, best.userId))
@@ -328,7 +327,7 @@ async function devotedBoard(from: number, userIds?: number[]): Promise<FanEntry[
 
 function devotionTotals(from: number, ids: number[]) {
   if (from) {
-    return db
+    return housekeepingDb
       .select({ userId: scrobbles.userId, plays: count() })
       .from(scrobbles)
       .where(and(inArray(scrobbles.userId, ids), gte(scrobbles.playedAt, from)))
@@ -347,7 +346,7 @@ function devotionTotals(from: number, ids: number[]) {
     .where(inArray(userArtists.userId, ids))
     .groupBy(userArtists.userId)
     .as("artist_plays");
-  return db
+  return housekeepingDb
     .select({
       userId: users.id,
       plays: sql<number>`COALESCE(${trackPlays.trackTotal}, ${artistPlays.artistTotal}, 0)`.mapWith(Number),
@@ -381,6 +380,7 @@ const STANDINGS_TTL = 600_000;
 const ALL_TIME_TTL = 60 * 60_000;
 const BUILD_LEASE = 5_000;
 
+// A year of plays outgrows the web statement timeout, so the scans run on the housekeeping pool.
 async function buildStandings(period: LeaderPeriod, key: string): Promise<Standings> {
   const from = since(period);
   const listener = listenerStandings(from);
