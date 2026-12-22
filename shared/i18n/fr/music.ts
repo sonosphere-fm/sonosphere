@@ -380,7 +380,6 @@ export default {
   dismissedFirstPage: "Retour à la première page des recommandations rejetées",
   undoDismissal: "Annuler le licenciement",
   currentImage: "Image actuelle",
-  viewCurrentImage: "Afficher l'image actuelle",
   youVotedUp: "Vous avez donné un « J'aime »",
   youVotedDown: "Vous avez voté contre",
   currentImageOf: "Image {position} sur {total}, image actuelle",

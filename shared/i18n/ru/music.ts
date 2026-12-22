@@ -409,7 +409,6 @@ export default {
   dismissedFirstPage: "Вернуться на первую страницу отклоненных рекомендаций",
   undoDismissal: "Отменить увольнение",
   currentImage: "Текущее изображение",
-  viewCurrentImage: "Просмотр текущего изображения",
   youVotedUp: "Вы проголосовали за",
   youVotedDown: "Вы проголосовали против",
   currentImageOf: "Изображение {position} из {total}, текущее изображение",

@@ -377,7 +377,6 @@ export default {
   dismissedFirstPage: "Zurück zur ersten Seite der abgelehnten Empfehlungen",
   undoDismissal: "Entlassung rückgängig machen",
   currentImage: "Aktuelles Bild",
-  viewCurrentImage: "Aktuelles Bild anzeigen",
   youVotedUp: "Du hast dafür gestimmt",
   youVotedDown: "Du hast dagegen gestimmt",
   currentImageOf: "Bild {position} von {total}, aktuelles Bild",

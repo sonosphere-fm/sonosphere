@@ -406,7 +406,6 @@ export default {
   dismissedFirstPage: "Powrót do pierwszej strony odrzuconych zaleceń",
   undoDismissal: "Cofnij zwolnienie",
   currentImage: "Bieżący obraz",
-  viewCurrentImage: "Wyświetl bieżący obraz",
   youVotedUp: "Głosowałeś za",
   youVotedDown: "Głosowałeś przeciwko",
   currentImageOf: "Obraz {position} {total}, bieżący obraz",

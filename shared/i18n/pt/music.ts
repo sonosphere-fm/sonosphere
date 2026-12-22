@@ -377,7 +377,6 @@ export default {
   dismissedFirstPage: "Voltar para a primeira página de recomendações rejeitadas",
   undoDismissal: "Desfazer demissão",
   currentImage: "Imagem atual",
-  viewCurrentImage: "Ver imagem atual",
   youVotedUp: "Você votou",
   youVotedDown: "Você votou contra",
   currentImageOf: "Imagem {position} de {total}, imagem atual",

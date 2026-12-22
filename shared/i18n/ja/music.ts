@@ -367,7 +367,6 @@ export default {
   dismissedFirstPage: "却下された推奨事項の最初のページに戻る",
   undoDismissal: "解雇を取り消す",
   currentImage: "現在の画像",
-  viewCurrentImage: "現在の画像を表示する",
   youVotedUp: "「いいね」しました",
   youVotedDown: "「反対」に投票しました",
   currentImageOf: "{total}の{position}番目の画像、現在の画像",

@@ -364,7 +364,6 @@ export default {
   dismissedFirstPage: "返回已驳回建议的第一页",
   undoDismissal: "撤消解雇",
   currentImage: "当前图像",
-  viewCurrentImage: "查看当前图像",
   youVotedUp: "你投了赞成票",
   youVotedDown: "你投了反对票",
   currentImageOf: "{total} 的图像 {position}，当前图像",

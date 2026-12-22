@@ -365,7 +365,6 @@ export default {
   dismissedFirstPage: "닫은 추천의 첫 페이지로 돌아가기",
   undoDismissal: "취소 취소",
   currentImage: "현재 이미지",
-  viewCurrentImage: "현재 이미지 보기",
   youVotedUp: "당신은 투표했습니다",
   youVotedDown: "당신은 반대표를 던졌습니다",
   currentImageOf: "{total}의 이미지 {position}, 현재 이미지",

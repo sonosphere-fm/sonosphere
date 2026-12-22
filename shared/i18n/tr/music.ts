@@ -372,7 +372,6 @@ export default {
   dismissedFirstPage: "Reddedilen önerilerin ilk sayfasına geri dön",
   undoDismissal: "İşten çıkarmayı geri al",
   currentImage: "Mevcut görüntü",
-  viewCurrentImage: "Mevcut görüntüyü görüntüle",
   youVotedUp: "Oy verdiniz",
   youVotedDown: "Red oyu kullandınız",
   currentImageOf: "{total}'nin {position} görüntüsü, mevcut görüntü",

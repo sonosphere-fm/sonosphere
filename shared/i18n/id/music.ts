@@ -373,7 +373,6 @@ export default {
   dismissedFirstPage: "Kembali ke halaman pertama rekomendasi yang ditolak",
   undoDismissal: "Membatalkan pemecatan",
   currentImage: "Gambar saat ini",
-  viewCurrentImage: "Melihat gambar saat ini",
   youVotedUp: "Anda memilih",
   youVotedDown: "Anda menolak",
   currentImageOf: "Gambar {position} dari {total}, gambar saat ini",

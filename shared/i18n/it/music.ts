@@ -378,7 +378,6 @@ export default {
   dismissedFirstPage: "Torna alla prima pagina delle raccomandazioni respinte",
   undoDismissal: "Annulla il licenziamento",
   currentImage: "Immagine corrente",
-  viewCurrentImage: "Visualizza l'immagine corrente",
   youVotedUp: "Hai votato a favore",
   youVotedDown: "Hai votato contro",
   currentImageOf: "Immagine {position} di {total}, immagine corrente",

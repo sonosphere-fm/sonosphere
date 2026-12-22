@@ -376,7 +376,6 @@ export default {
   dismissedFirstPage: "חזרה לדף הראשון של המלצות שנפסלו",
   undoDismissal: "בטל פיטורים",
   currentImage: "תמונה נוכחית",
-  viewCurrentImage: "הצג את התמונה הנוכחית",
   youVotedUp: "הצבעת בעד",
   youVotedDown: "הצבעת נגד",
   currentImageOf: "תמונה {position} של {total}, תמונה נוכחית",

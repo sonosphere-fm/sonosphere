@@ -448,7 +448,6 @@ export default {
   dismissedFirstPage: "العودة إلى الصفحة الأولى للتوصيات المرفوضة",
   undoDismissal: "التراجع عن الفصل",
   currentImage: "الصورة الحالية",
-  viewCurrentImage: "عرض الصورة الحالية",
   youVotedUp: "لقد صوتت لصالح",
   youVotedDown: "لقد قمت بالتصويت بالرفض",
   currentImageOf: "صورة {position} لـ {total}، الصورة الحالية",

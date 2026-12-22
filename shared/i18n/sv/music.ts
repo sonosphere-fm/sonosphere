@@ -373,7 +373,6 @@ export default {
   dismissedFirstPage: "Tillbaka till första sidan med avvisade rekommendationer",
   undoDismissal: "Ångra uppsägning",
   currentImage: "Aktuell bild",
-  viewCurrentImage: "Visa aktuell bild",
   youVotedUp: "Du röstade upp",
   youVotedDown: "Du röstade ner",
   currentImageOf: "Bild {position} av {total}, aktuell bild",

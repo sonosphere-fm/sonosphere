@@ -387,7 +387,6 @@ export default {
   dismissedFirstPage: "Atgriezties pie noraidīto ieteikumu pirmās lappuses",
   undoDismissal: "Atcelt atlaišanu",
   currentImage: "Pašreizējais attēls",
-  viewCurrentImage: "Apskatīt pašreizējo attēlu",
   youVotedUp: "Jūs balsojāt „par”",
   youVotedDown: "Jūs nobalsojāt „pret“",
   currentImageOf: "Attēls {position} no {total}, pašreizējais attēls",

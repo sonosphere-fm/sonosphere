@@ -391,7 +391,6 @@ export default {
   dismissedFirstPage: "Înapoi la prima pagină a recomandărilor respinse",
   undoDismissal: "Anularea concedierii",
   currentImage: "Imaginea curentă",
-  viewCurrentImage: "Vizualizează imaginea curentă",
   youVotedUp: "Ai dat un „like”",
   youVotedDown: "Ai votat împotrivă",
   currentImageOf: "Imaginea {position} din {total}, imaginea curentă",

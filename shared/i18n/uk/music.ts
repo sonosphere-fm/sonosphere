@@ -405,7 +405,6 @@ export default {
   dismissedFirstPage: "Назад до першої сторінки відхилених рекомендацій",
   undoDismissal: "Скасувати звільнення",
   currentImage: "Поточне зображення",
-  viewCurrentImage: "Переглянути поточне зображення",
   youVotedUp: "Ви проголосували за",
   youVotedDown: "Ви проголосували проти",
   currentImageOf: "Зображення {position} з {total}, поточне зображення",
