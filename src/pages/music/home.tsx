@@ -1,6 +1,7 @@
 import { CloseIcon, HeartIcon } from "../../icons";
 import { sidebarColumns } from "../../ui/column-classes";
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense } from "../../suspense";
 import { SiteBanner } from "../../banner";
 import { t, tx } from "../../i18n";
 import { Button } from "../../kit";

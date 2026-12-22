@@ -10,7 +10,8 @@ import {
   Translate,
   Sparkle,
 } from "../icons";
-import { Suspense, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
+import { Suspense } from "../suspense";
 import { useApi } from "../lib";
 import type { LabelDirectory, UserLabel } from "../../shared/user-labels";
 

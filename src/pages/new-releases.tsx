@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense } from "../suspense";
 import { t } from "../i18n";
 import { releaseDate, TITLES, useApi, useTitle } from "../lib";
 import { Async, Empty, Section, pageTitleClass } from "../ui/base";

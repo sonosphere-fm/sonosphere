@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
+import { Suspense } from "../suspense";
 import type { UserAppearance } from "../../shared/username-fonts";
 const Effects = lazy(() => import("./cosmetic-effects"));
 export function ProfileCosmetics({

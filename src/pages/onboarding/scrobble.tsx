@@ -1,4 +1,5 @@
-import { Suspense, useState } from "react";
+import { useState } from "react";
+import { Suspense } from "../../suspense";
 import { imageUrl, num, useApi } from "../../lib";
 import { ALBUMS_PATH, type Album } from "./system";
 import { t } from "../../i18n";

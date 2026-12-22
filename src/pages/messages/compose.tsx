@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Suspense } from "../../suspense";
 import { Link, useNavigate } from "react-router-dom";
 import { CloseIcon, ChevLeftIcon } from "../../icons";
 import { t } from "../../i18n";

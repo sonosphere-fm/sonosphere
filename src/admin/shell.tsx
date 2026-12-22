@@ -1,4 +1,5 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, type ReactNode } from "react";
+import { Suspense } from "../suspense";
 import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { ShieldIcon } from "../icons";
 import { useAuth, useTitle } from "../lib";

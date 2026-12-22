@@ -11,9 +11,17 @@ const named = (segment: string) => {
 };
 
 /** The first API request a page makes, so it can be fetched ahead of the page's code. */
+export const searchApi = (q: string, type = "all", page = 1) => `/search${qs({ q, type, page })}`;
+
 export function apiFor(pathname: string, search: URLSearchParams): string | null {
   const p = pathname.split("/").filter(Boolean);
   if (!p.length) return "/home";
+  if (p[0] === "search") {
+    const term = search.get("q");
+    if (p[1] || !term) return null;
+    const type = search.get("type") || "all";
+    return searchApi(term, type, type === "all" ? 1 : Number(search.get("page")) || 1);
+  }
   if (p[0] === "music" && p[1]) {
     if (p[2] === "_" && p[3]) return `/track${qs({ artist: named(p[1]), track: named(p[3]) })}`;
     if (p[2] && !p[2].startsWith("+")) return `/album${qs({ artist: named(p[1]), album: named(p[2]) })}`;

@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { Suspense } from "../../suspense";
 import { imageUrl, useApi } from "../../lib";
 import { Planet } from "../../ui/brand";
 import type { Step } from "./parts";

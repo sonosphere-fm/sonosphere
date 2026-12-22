@@ -1,4 +1,5 @@
-import { Suspense, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { Suspense } from "../suspense";
 import { api, invalidateMatching, qs, useApi, userUrl } from "../lib";
 import { Link } from "react-router-dom";
 import { Spinner } from "../icons";

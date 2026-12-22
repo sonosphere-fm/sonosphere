@@ -1,4 +1,5 @@
-import { lazy, Suspense, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { lazy, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Suspense } from "../../suspense";
 import { Button, Input } from "../../kit";
 import { Markdown, MdEditor } from "../../md";
 import { ProfileLinksEditor } from "../../ui/profile-links-editor";

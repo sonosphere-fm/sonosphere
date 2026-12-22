@@ -1,6 +1,7 @@
 import { PlusIcon } from "../../icons";
 import { Credits } from "../../ui/credits";
-import { Suspense, useState } from "react";
+import { useState } from "react";
+import { Suspense } from "../../suspense";
 import { t } from "../../i18n";
 import { Select } from "../../kit";
 import { Link, useParams, useSearchParams } from "react-router-dom";

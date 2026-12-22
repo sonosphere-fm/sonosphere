@@ -1,6 +1,7 @@
 import { memo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { TITLES, useTitle } from "../lib";
+import { useSearchAhead } from "../search-ahead";
 import { Button, SearchField } from "../kit";
 import { t } from "../i18n";
 import { Mascot } from "../ui/sonia";
@@ -10,6 +11,7 @@ export const NotFound = memo(function NotFound() {
   useTitle(TITLES.notFound);
   const navigate = useNavigate();
   const [q, setQ] = useState("");
+  useSearchAhead(q);
   const search = (e: FormEvent) => {
     e.preventDefault();
     const term = q.trim();

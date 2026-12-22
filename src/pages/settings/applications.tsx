@@ -1,6 +1,5 @@
 import {
   memo,
-  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -11,6 +10,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { Suspense } from "../../suspense";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { SpotifyDiagnostics } from "./spotify-diagnostics";
 import { Button, Input, Select, useConfirm } from "../../kit";

@@ -27,6 +27,13 @@ test("names chart and leaderboard requests only for the views that make them", (
   expect(api("/leaderboards/hours")).toBeNull();
 });
 
+test("names the search request with the type and page the results use", () => {
+  expect(api("/search?q=moon+safari")).toBe("/search?q=moon+safari&type=all&page=1");
+  expect(api("/search?q=moon&page=3")).toBe("/search?q=moon&type=all&page=1");
+  expect(api("/search?q=moon&type=tracks&page=3")).toBe("/search?q=moon&type=tracks&page=3");
+  expect(api("/search")).toBeNull();
+});
+
 test("maps addresses to page modules", () => {
   expect(routeEntryFor("/")).toBe("music/home");
   expect(routeEntryFor("/music/Radiohead/+albums")).toBe("music/artist");

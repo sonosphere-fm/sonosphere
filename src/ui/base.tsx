@@ -1,7 +1,8 @@
 export { pageTitleClass } from "./page-title";
 import { Lockup, Mark } from "./brand";
 import { RightIcon, Spinner } from "../icons";
-import { memo, Suspense, useRef, useState, type ReactNode, type Ref } from "react";
+import { memo, useRef, useState, type ReactNode, type Ref } from "react";
+import { Suspense } from "../suspense";
 import { Button, Pages, RouteLink, Select } from "../kit";
 import { Link, NavLink, useSearchParams } from "react-router-dom";
 import { DatePicker } from "../datepicker";

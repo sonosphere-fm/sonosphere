@@ -3,18 +3,19 @@ import { registerPwa } from "./pwa";
 import { showDmBrowserNotification } from "./browser-notifications";
 import {
   lazy,
-  Suspense,
   useCallback,
   useEffect,
   useId,
   useRef,
   useState,
   type ComponentProps,
+  type ComponentType,
   type FocusEvent,
   type FormEvent,
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { lazyPage, loader, Suspense } from "./suspense";
 import { Theme } from "@astryxdesign/core/theme";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Button as AButton } from "@astryxdesign/core/Button";
@@ -65,6 +66,7 @@ import {
   userUrl,
   type Me,
 } from "./lib";
+import { useSearchAhead } from "./search-ahead";
 import type { MeResponse, ShellSession } from "../shared/auth";
 import { DISCORD_INVITE } from "../shared/discord";
 import { reportStart, reportType } from "../shared/listening";
@@ -82,7 +84,7 @@ import { ImpersonationBanner, OrbitBanner, SiteBanner, VerifyBanner } from "./ba
 const log = logger("main");
 let sessionRefreshFailed = false;
 function translatedPage<T>(load: () => Promise<T>, ...namespaces: FeatureNamespace[]) {
-  return () => Promise.all([load(), loadNamespaces(...namespaces)]).then(([module]) => module);
+  return loader(() => Promise.all([load(), loadNamespaces(...namespaces)]).then(([module]) => module));
 }
 const modules = {
   home: translatedPage(
@@ -125,59 +127,61 @@ const modules = {
   changelog: translatedPage(() => import("./pages/changelog"), "dev", "music"),
   recovery: translatedPage(() => import("./pages/account-recovery"), "auth", "settings"),
   verify: translatedPage(() => import("./pages/verify"), "auth", "settings"),
-  terms: () => import("./pages/terms"),
-  privacy: () => import("./pages/privacy"),
+  terms: loader(() => import("./pages/terms")),
+  privacy: loader(() => import("./pages/privacy")),
   help: translatedPage(() => import("./pages/help"), "dev"),
   developers: translatedPage(() => import("./pages/developers"), "dev"),
-  guidelines: () => import("./pages/guidelines"),
+  guidelines: loader(() => import("./pages/guidelines")),
   admin: translatedPage(() => import("./admin/index"), "music", "events", "messages", "settings"),
   orbit: translatedPage(() => import("./pages/orbit/index"), "user"),
 };
 
-const Home = lazy(() => modules.home().then((m) => ({ default: m.Home })));
-const HomeFrame = lazy(() =>
-  (location.pathname === "/recommended" ? modules.recommended : modules.home)().then((m) => ({ default: m.HomeFrame }))
+const Home = lazyPage(modules.home, (m) => m.Home);
+const HomeFrame = lazyPage<{ HomeFrame: ComponentType }, object>(
+  location.pathname === "/recommended" ? modules.recommended : modules.home,
+  (m) => m.HomeFrame
 );
-const ArtistPage = lazy(() => modules.artist().then((m) => ({ default: m.ArtistPage })));
-const AlbumPage = lazy(() => modules.album().then((m) => ({ default: m.AlbumPage })));
-const TrackPage = lazy(() => modules.track().then((m) => ({ default: m.TrackPage })));
-const Charts = lazy(() => modules.charts().then((m) => ({ default: m.Charts })));
-const LeaderboardsPage = lazy(() => modules.leaderboards().then((m) => ({ default: m.LeaderboardsPage })));
-const ChartMaker = lazy(() => modules.chartMaker().then((m) => ({ default: m.ChartMaker })));
-const SearchPage = lazy(() => modules.search().then((m) => ({ default: m.SearchPage })));
-const TagPage = lazy(() => modules.tag().then((m) => ({ default: m.TagPage })));
-const UserPage = lazy(() => modules.user().then((m) => ({ default: m.UserPage })));
-const MessagesPage = lazy(() => modules.messages().then((m) => ({ default: m.MessagesPage })));
-const EventsPage = lazy(() => modules.events().then((m) => ({ default: m.EventsPage })));
-const EventPage = lazy(() => modules.event().then((m) => ({ default: m.EventPage })));
-const EventAdd = lazy(() => modules.eventAdd().then((m) => ({ default: m.EventAdd })));
-const EventEdit = lazy(() => modules.eventEdit().then((m) => ({ default: m.EventEdit })));
-const PlaylistPage = lazy(() => modules.playlist().then((m) => ({ default: m.PlaylistPage })));
-const AuthPage = lazy(() => modules.auth().then((m) => ({ default: m.AuthPage })));
-const OAuthJoinPage = lazy(() => modules.auth().then((m) => ({ default: m.OAuthJoinPage })));
-const ForgotPage = lazy(() => modules.recovery().then((m) => ({ default: m.ForgotPage })));
-const ResetPage = lazy(() => modules.recovery().then((m) => ({ default: m.ResetPage })));
-const VerifyPage = lazy(() => modules.verify().then((m) => ({ default: m.VerifyPage })));
-const Settings = lazy(() => modules.settings().then((m) => ({ default: m.Settings })));
-const Inbox = lazy(() => modules.inbox().then((m) => ({ default: m.Inbox })));
-const Recommended = lazy(() => modules.recommended().then((m) => ({ default: m.Recommended })));
-const ImportPage = lazy(() => modules.importPage().then((m) => ({ default: m.ImportPage })));
-const ScrobblePage = lazy(() => modules.scrobble().then((m) => ({ default: m.ScrobblePage })));
-const Connect = lazy(() => modules.connect().then((m) => ({ default: m.Connect })));
-const Onboarding = lazy(() => modules.onboarding().then((m) => ({ default: m.Onboarding })));
-const Invites = lazy(() => modules.invites().then((m) => ({ default: m.Invites })));
-const InviteLanding = lazy(() => modules.invites().then((m) => ({ default: m.InviteLanding })));
-const Changelog = lazy(() => modules.changelog().then((m) => ({ default: m.Changelog })));
-const Terms = lazy(modules.terms);
-const PrivacyPolicy = lazy(modules.privacy);
-const Help = lazy(() => modules.help().then((m) => ({ default: m.Help })));
-const Developers = lazy(() => modules.developers().then((m) => ({ default: m.Developers })));
-const Guidelines = lazy(modules.guidelines);
-const FullOrbit = lazy(() => modules.orbit().then((m) => ({ default: m.FullOrbit })));
+const ArtistPage = lazyPage(modules.artist, (m) => m.ArtistPage);
+const AlbumPage = lazyPage(modules.album, (m) => m.AlbumPage);
+const TrackPage = lazyPage(modules.track, (m) => m.TrackPage);
+const Charts = lazyPage(modules.charts, (m) => m.Charts);
+const LeaderboardsPage = lazyPage(modules.leaderboards, (m) => m.LeaderboardsPage);
+const ChartMaker = lazyPage(modules.chartMaker, (m) => m.ChartMaker);
+const SearchPage = lazyPage(modules.search, (m) => m.SearchPage);
+const TagPage = lazyPage(modules.tag, (m) => m.TagPage);
+const UserPage = lazyPage(modules.user, (m) => m.UserPage);
+const MessagesPage = lazyPage(modules.messages, (m) => m.MessagesPage);
+const EventsPage = lazyPage(modules.events, (m) => m.EventsPage);
+const EventPage = lazyPage(modules.event, (m) => m.EventPage);
+const EventAdd = lazyPage(modules.eventAdd, (m) => m.EventAdd);
+const EventEdit = lazyPage(modules.eventEdit, (m) => m.EventEdit);
+const PlaylistPage = lazyPage(modules.playlist, (m) => m.PlaylistPage);
+const AuthPage = lazyPage(modules.auth, (m) => m.AuthPage);
+const OAuthJoinPage = lazyPage(modules.auth, (m) => m.OAuthJoinPage);
+const ForgotPage = lazyPage(modules.recovery, (m) => m.ForgotPage);
+const ResetPage = lazyPage(modules.recovery, (m) => m.ResetPage);
+const VerifyPage = lazyPage(modules.verify, (m) => m.VerifyPage);
+const Settings = lazyPage(modules.settings, (m) => m.Settings);
+const Inbox = lazyPage(modules.inbox, (m) => m.Inbox);
+const Recommended = lazyPage(modules.recommended, (m) => m.Recommended);
+const ImportPage = lazyPage(modules.importPage, (m) => m.ImportPage);
+const ScrobblePage = lazyPage(modules.scrobble, (m) => m.ScrobblePage);
+const Connect = lazyPage(modules.connect, (m) => m.Connect);
+const Onboarding = lazyPage(modules.onboarding, (m) => m.Onboarding);
+const Invites = lazyPage(modules.invites, (m) => m.Invites);
+const InviteLanding = lazyPage(modules.invites, (m) => m.InviteLanding);
+const Changelog = lazyPage(modules.changelog, (m) => m.Changelog);
+const Terms = lazyPage(modules.terms, (m) => m.default);
+const PrivacyPolicy = lazyPage(modules.privacy, (m) => m.default);
+const Help = lazyPage(modules.help, (m) => m.Help);
+const Developers = lazyPage(modules.developers, (m) => m.Developers);
+const Guidelines = lazyPage(modules.guidelines, (m) => m.default);
+const FullOrbit = lazyPage(modules.orbit, (m) => m.FullOrbit);
 
 const loadAccountMenu = () => import("./ui/account-menu");
 const warmAccountMenu = () => void loadAccountMenu();
-const warmSearch = () => prefetchRouteAssets("/search");
+// The page itself reports a failed import when it opens.
+const warmSearch = () => void modules.search().catch(() => {});
 const AccountMenu = lazy(loadAccountMenu);
 const AdminPage = lazy(() => modules.admin().then(async (m) => (await m.ready, m)));
 
@@ -193,6 +197,7 @@ function Header() {
   const nav = useNavigate();
   const loc = useLocation();
   const [term, setTerm] = useState("");
+  useSearchAhead(term);
   const [open, setOpen] = useState(false);
   const [menuWanted, setMenuWanted] = useState(false);
 
@@ -1074,6 +1079,7 @@ function LookAhead() {
       timer = setTimeout(() => {
         if (!canPrefetch() || !root.contains(anchor)) return;
         prefetchRouteAssets(pathname);
+        void chunkFor(pathname)?.().catch(() => {});
         const path = apiFor(pathname, new URLSearchParams(search));
         if (path) {
           pending = path;

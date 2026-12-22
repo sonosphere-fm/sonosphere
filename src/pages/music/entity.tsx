@@ -1,6 +1,7 @@
 import { ChevronIcon, MoreIcon, PlayIcon, RightIcon, ScrobbleIcon } from "../../icons";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Suspense } from "../../suspense";
 import { Link, useSearchParams } from "react-router-dom";
 import { t } from "../../i18n";
 import { artistUrl, imageUrl, num, short, trackUrl, useApi, useAuth } from "../../lib";

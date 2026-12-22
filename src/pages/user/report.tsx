@@ -1,4 +1,5 @@
-import { Suspense, useMemo } from "react";
+import { useMemo } from "react";
+import { Suspense } from "../../suspense";
 import { UpIcon, DownIcon } from "../../icons";
 import { Username } from "../../ui/username";
 import { Link } from "react-router-dom";

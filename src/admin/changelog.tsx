@@ -1,4 +1,5 @@
-import { Suspense, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { Suspense } from "../suspense";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type {
   Changelog,

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
+import { lazy, useEffect, useState, type FormEvent } from "react";
+import { Suspense } from "../suspense";
 import { useSearchParams } from "react-router-dom";
 import type { EventList as Events } from "../../shared/events";
 import { PlusIcon } from "../icons";

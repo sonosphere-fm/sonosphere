@@ -25,6 +25,7 @@ import type {
 import type { NotificationEvent } from "../shared/notifications";
 export type { Ok, Me } from "../shared/auth";
 import { locale, t } from "./i18n";
+import { useWake } from "./suspense";
 
 type ApiOptions<T> = {
   method?: string;
@@ -296,6 +297,10 @@ export const prefetch = (path: string, options?: { artwork?: boolean }) => {
   entry.prefetched = true;
   void entry.promise?.finally(() => {
     prefetching--;
+    const status = entry.error?.status;
+    // A guess that hit a limit or an outage must not greet the visitor with its old error
+    if (status !== undefined && (status === 429 || status >= 500) && !entry.subs.size && cache.get(path) === entry)
+      dropCached(path);
   });
 };
 
@@ -348,6 +353,7 @@ export function invalidateProfile(username: string) {
 export function useApi<T>(path: string | null, alongside?: string) {
   const shown = useDeferredValue(path);
   const [, bump] = useReducer((n: number) => n + 1, 0);
+  const wake = useWake();
   const entry = shown ? cache.get(shown) : undefined;
   if (entry?.retryEarlyMissing && entry.error?.status === 404) {
     entry.retryEarlyMissing = false;
@@ -359,6 +365,7 @@ export function useApi<T>(path: string | null, alongside?: string) {
       // A related endpoint can return 404 while the primary request is still importing the entity.
       load(alongside).retryEarlyMissing = true;
     }
+    void request?.then(wake);
     throw request;
   }
   useEffect(() => {

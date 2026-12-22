@@ -3,7 +3,8 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { t } from "../../i18n";
 import { Button } from "../../kit";
 import { Link, useSearchParams } from "react-router-dom";
-import { Suspense, useEffect, type MouseEvent } from "react";
+import { useEffect, type MouseEvent } from "react";
+import { Suspense } from "../../suspense";
 import { albumUrl, artistUrl, num, qs, tagUrl, TITLES, trackUrl, useApi, useParam, useTitle } from "../../lib";
 import {
   Art,

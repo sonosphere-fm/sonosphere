@@ -1,4 +1,5 @@
-import { lazy, Suspense, useLayoutEffect, useState, type ReactNode } from "react";
+import { lazy, useLayoutEffect, useState, type ReactNode } from "react";
+import { Suspense } from "../suspense";
 import { Link, useSearchParams } from "react-router-dom";
 import { t } from "../i18n";
 import { TITLES, useAuth, useTitle } from "../lib";

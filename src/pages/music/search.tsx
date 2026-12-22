@@ -1,12 +1,15 @@
 import { ChevronIcon, LeftIcon, RightIcon } from "../../icons";
-import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense } from "../../suspense";
 import { t } from "../../i18n";
 import { Button, pagerClass, SearchField } from "../../kit";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { qs, searchTitle, useApi, useParam, useTitle } from "../../lib";
+import { searchTitle, useApi, useParam, useTitle } from "../../lib";
 import { Async, Empty, Section, sectionMoreFooterClass, pageTitleClass } from "../../ui/base";
 import { ChartRowsSkeleton, Grid, GridSkeleton, TrackList, UserList, UserListSkeleton } from "../../ui/lists";
 import { TagChips, TagChipsSkeleton } from "../../ui/tags";
+import { useSearchAhead } from "../../search-ahead";
+import { searchApi } from "../../../shared/routes";
 import type { SearchResults } from "../../../shared/search";
 import { TopTabs, homeSearchColumnsClass, homeSearchMainClass, homeSearchSideClass } from "./shared";
 
@@ -25,6 +28,7 @@ function SearchForm({ term, className }: { term: string; className: string }) {
   const nav = useNavigate();
   const [draft, setDraft] = useState(term);
   useEffect(() => setDraft(term), [term]);
+  useSearchAhead(draft, term);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -121,7 +125,7 @@ export function SearchPage() {
       </>
     );
   };
-  const path = `/search${qs({ q: term, type, page })}`;
+  const path = searchApi(term, type, page);
 
   return (
     <>

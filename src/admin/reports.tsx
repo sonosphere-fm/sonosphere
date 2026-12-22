@@ -1,4 +1,5 @@
-import { type ReactNode, Suspense, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { Suspense } from "../suspense";
 import { Link } from "react-router-dom";
 import { RightIcon } from "../icons";
 import { Button, Input, Select } from "../kit";

@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense } from "../suspense";
 import { useSearchParams } from "react-router-dom";
 import { PlayIcon, ScrobbleIcon } from "../icons";
 import { t } from "../i18n";

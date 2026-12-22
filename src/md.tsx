@@ -8,7 +8,8 @@ import {
   type TokenizerAndRendererExtension,
   type Tokens,
 } from "marked";
-import { lazy, Suspense, useEffect, useMemo, useRef, type ComponentProps } from "react";
+import { lazy, useEffect, useMemo, useRef, type ComponentProps } from "react";
+import { Suspense } from "./suspense";
 import { t } from "./i18n";
 import { Spinner } from "./icons";
 import { USERNAME_FONTS } from "../shared/username-fonts";

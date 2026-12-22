@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, useMemo, useState } from "react";
+import { Suspense } from "../suspense";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ChatIcon, PlusIcon } from "../icons";
 import { t } from "../i18n";

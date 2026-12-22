@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
+import { Suspense } from "../suspense";
 import { useTitle } from "../lib";
 import { subTabsClass } from "../ui/tab-classes";
 import { TOOLBAR, useQuery } from "./common";

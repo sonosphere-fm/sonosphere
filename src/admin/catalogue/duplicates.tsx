@@ -1,4 +1,5 @@
-import { Suspense, useState } from "react";
+import { useState } from "react";
+import { Suspense } from "../../suspense";
 import { Link } from "react-router-dom";
 import type { CatalogueMerged, DuplicateArtist, DuplicateArtistSearch } from "../../../shared/admin-content";
 import { Button, SearchField } from "../../kit";

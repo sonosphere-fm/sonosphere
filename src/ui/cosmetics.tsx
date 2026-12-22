@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { Suspense } from "../suspense";
 import type { UserAppearance } from "../../shared/username-fonts";
 import { pixelCollection } from "../../shared/pixel-cosmetics";
 import { imageUrl, useApi } from "../lib";

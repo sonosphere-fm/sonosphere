@@ -1,4 +1,5 @@
-import { Suspense, useState } from "react";
+import { useState } from "react";
+import { Suspense } from "../../suspense";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Link } from "react-router-dom";
 import type { ComparisonPeriod, ReportComparison } from "../../../shared/listening";

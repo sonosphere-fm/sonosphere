@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense } from "../suspense";
 import { Link } from "react-router-dom";
 import { Button, Input } from "../kit";
 import { ago, api, qs, useApi, useTitle } from "../lib";

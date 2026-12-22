@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
+import { Suspense } from "../suspense";
 import { hasFlag } from "country-flag-icons";
 import { countryCode } from "../../shared/countries";
 

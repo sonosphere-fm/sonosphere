@@ -1,4 +1,5 @@
-import { Suspense, useState } from "react";
+import { useState } from "react";
+import { Suspense } from "../../suspense";
 import type { SpotifyDiagnostics as Snapshot } from "../../../shared/spotify";
 import { t } from "../../i18n";
 import { Button } from "../../kit";

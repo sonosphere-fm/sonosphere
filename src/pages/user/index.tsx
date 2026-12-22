@@ -2,7 +2,8 @@ import { Arrow, MoreIcon, PlusIcon, RightIcon, ScrobbleIcon } from "../../icons"
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { sidebarColumns } from "../../ui/column-classes";
 import { FeedLinks } from "../../ui/feed-links";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, useMemo, useState } from "react";
+import { Suspense } from "../../suspense";
 import { DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
 import { Button } from "../../kit";
 import { Markdown } from "../../md";

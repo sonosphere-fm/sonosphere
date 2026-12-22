@@ -1,4 +1,5 @@
-import { memo, Suspense, useMemo } from "react";
+import { memo, useMemo } from "react";
+import { Suspense } from "../../suspense";
 import { Link } from "react-router-dom";
 import { clock, artistUrl, date, num, qs, trackUrl, useApi, userUrl } from "../../lib";
 import { locale, t, tx } from "../../i18n";

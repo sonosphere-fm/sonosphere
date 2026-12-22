@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useImperativeHandle, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ComponentProps } from "react";
+import { Suspense } from "../suspense";
 import { pixelCollection } from "../../shared/pixel-cosmetics";
 import { PixelSprite } from "./pixel-sprite";
 import { USERNAME_FONTS, type UserAppearance } from "../../shared/username-fonts";

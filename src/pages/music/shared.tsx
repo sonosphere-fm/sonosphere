@@ -1,12 +1,5 @@
-import {
-  lazy,
-  Suspense,
-  useRef,
-  type ChangeEvent,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { lazy, useRef, type ChangeEvent, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { Suspense } from "../../suspense";
 import { createPortal } from "react-dom";
 import { DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
 import { t, tx } from "../../i18n";

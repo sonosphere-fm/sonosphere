@@ -1,4 +1,5 @@
-import { createContext, Suspense, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Suspense } from "../suspense";
 import type { FavoriteArtwork, GalleryKind } from "../../shared/images";
 import { useApi, useAuth } from "../lib";
 

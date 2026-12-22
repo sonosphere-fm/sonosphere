@@ -1,4 +1,5 @@
-import { type ReactNode, Suspense } from "react";
+import { type ReactNode } from "react";
+import { Suspense } from "../../suspense";
 import { Link } from "react-router-dom";
 import type { Home as HomeData } from "../../../shared/home";
 import type { TopTrack } from "../../../shared/listening";

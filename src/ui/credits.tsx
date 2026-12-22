@@ -1,4 +1,5 @@
-import { Fragment, Suspense, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Suspense } from "../suspense";
 import { Link } from "react-router-dom";
 import { artistUrl, qs, useApi } from "../lib";
 import { t } from "../i18n";

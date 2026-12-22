@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { Suspense, useId, useState } from "react";
+import { useId, useState } from "react";
+import { Suspense } from "../suspense";
 import type { DismissedRecommendation, DismissedRecommendations as DismissedData } from "../../shared/recommend";
 import { t } from "../i18n";
 import { Spinner } from "../icons";

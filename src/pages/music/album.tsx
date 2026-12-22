@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { lazy, useState, type ReactNode } from "react";
+import { Suspense } from "../../suspense";
 import { Credits } from "../../ui/credits";
 import { Link, useParams } from "react-router-dom";
 import { t } from "../../i18n";

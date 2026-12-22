@@ -1,4 +1,5 @@
-import { Suspense, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { Suspense } from "../../suspense";
 import { Button, Input, Modal, SearchField, Select } from "../../kit";
 import { api, num, qs, useApi } from "../../lib";
 import { Async } from "../../ui/base";

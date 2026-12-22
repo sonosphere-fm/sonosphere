@@ -1,7 +1,8 @@
 import { LeftIcon, RightIcon } from "../icons";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { clearSentDraft } from "../composer";
-import { Suspense, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Suspense } from "../suspense";
 import { Button, Modal, Select, Textarea } from "../kit";
 import { Link, useLocation } from "react-router-dom";
 import { t, tx } from "../i18n";

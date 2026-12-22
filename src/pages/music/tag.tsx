@@ -1,5 +1,5 @@
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { Suspense } from "react";
+import { Suspense } from "../../suspense";
 import { useParams } from "react-router-dom";
 import { sidebarColumns } from "../../ui/column-classes";
 import { t } from "../../i18n";
