@@ -39,7 +39,7 @@ function trackReason(row: RecommendedTrack) {
   const why = recommendationReasonText(row.reason);
   return (
     why && (
-      <div className="track-rec-reason muted small wrap-anywhere [&_a]:inline [&_a]:whitespace-normal [&_a]:text-site-link [&_span]:inline [&_span]:whitespace-normal">
+      <div className="track-rec-reason muted small wrap-anywhere [&_a]:text-site-link [&_:is(a,span)]:inline! [&_:is(a,span)]:whitespace-normal!">
         {why}
       </div>
     )
