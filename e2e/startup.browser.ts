@@ -77,6 +77,10 @@ test("a persistently missing lazy chunk stops at the error boundary after one re
   });
   await page.route(eventsChunk, (route) => route.fulfill({ status: 404 }));
   await page.goto("/events", { waitUntil: "commit" });
+  // The boundary also shows for a moment before the reload, so only look for it in the reloaded page.
+  await page.waitForFunction(() =>
+    performance.getEntriesByType("navigation").some((entry) => "type" in entry && entry.type === "reload")
+  );
   await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
   expect(navigations).toBe(2);
   await expect(page).toHaveURL("/events");
