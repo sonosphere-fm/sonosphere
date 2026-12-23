@@ -4,6 +4,7 @@
 FROM oven/bun:1.4.5 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
+COPY patches ./patches
 RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --production
 
 # CI pushes this stage on its own and appends the app files as one layer, so most commits skip Docker.

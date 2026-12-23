@@ -133,7 +133,7 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
         run: |
-          tag=deps-$(cat Dockerfile package.json bun.lock | sha256sum | cut -c1-16)
+          tag=deps-$(cat Dockerfile package.json bun.lock patches/* | sha256sum | cut -c1-16)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           repo=sonosphere-fm/sonosphere
           token=$(curl -sf -u "$ACTOR:$TOKEN" "https://ghcr.io/token?service=ghcr.io&scope=repository:$repo:pull" | jq -r .token)
