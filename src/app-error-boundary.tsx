@@ -3,9 +3,11 @@ import { isStaleBuild, recoverAsset } from "./asset-recovery";
 import { t } from "./i18n";
 import { captureRenderError } from "./reporting";
 
+const RECOVERY_GAP = 5_000;
+
 export class AppErrorBoundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
-  private retriedRemoval = false;
+  private recoveredAt = -Infinity;
 
   static getDerivedStateFromError() {
     return { failed: true };
@@ -16,14 +18,14 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }> {
       recoverAsset();
       return;
     }
-    // A translator can replace text nodes behind React's back. Rebuild the tree once after teardown.
+    // A translator can replace text nodes behind React's back. Rebuild the tree, unless that just failed.
     if (
-      !this.retriedRemoval &&
+      Date.now() - this.recoveredAt > RECOVERY_GAP &&
       error instanceof DOMException &&
       error.name === "NotFoundError" &&
       /removeChild|node to be removed is not a child/i.test(error.message)
     ) {
-      this.retriedRemoval = true;
+      this.recoveredAt = Date.now();
       this.setState({ failed: false });
       return;
     }

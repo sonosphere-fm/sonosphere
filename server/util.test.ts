@@ -147,7 +147,8 @@ test("inParallel handles empty and zero-width batches", async () => {
 test("isNetworkError recognizes transport failures", () => {
   expect(isNetworkError(Object.assign(new Error("refused"), { code: "ECONNREFUSED" }))).toBe(true);
   expect(isNetworkError(Object.assign(new Error("reset"), { code: "ECONNRESET" }))).toBe(true);
-  expect(isNetworkError(Object.assign(new Error("closed"), { code: "ConnectionClosed" }))).toBe(true);
+  for (const code of ["ConnectionClosed", "ConnectionRefused", "DNSResolveFailed", "ENOTFOUND"])
+    expect(isNetworkError(Object.assign(new Error("bun"), { code }))).toBe(true);
   expect(isNetworkError(Object.assign(new Error("timeout"), { name: "TimeoutError" }))).toBe(true);
   expect(isNetworkError(Object.assign(new Error("aborted"), { name: "AbortError" }))).toBe(true);
 

@@ -705,6 +705,12 @@ test("coverArt rests the archive when it is unreachable", async () => {
   expect(state.sets).toContainEqual({ key: "meta-pause:caa", value: 1, ttl: 60_000 });
 });
 
+test("coverArt tries a cover later when its host has the wrong certificate", async () => {
+  state.responses = [fail(Object.assign(new Error("certificate"), { code: "ERR_TLS_CERT_ALTNAME_INVALID" }))];
+  await expect(src.coverArt(UUID)).rejects.toBeInstanceOf(src.Busy);
+  expect(state.sets).toEqual([]);
+});
+
 test("coverArt passes an unexpected HTTP error on", async () => {
   state.responses = [new Response(null, { status: 400 })];
   await expect(src.coverArt(UUID)).rejects.toThrow("Cover Art Archive answered 400");

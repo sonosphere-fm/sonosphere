@@ -33,7 +33,18 @@ export async function inParallel(n: number, jobs: readonly (() => Promise<unknow
   if (failure) throw failure;
 }
 
-const NETWORK_ERRORS = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "EPIPE", "EAI_AGAIN", "ConnectionClosed"]);
+const NETWORK_ERRORS = new Set([
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "EPIPE",
+  "EAI_AGAIN",
+  "ENOTFOUND",
+  // Bun's own names, from fetch and its S3 client
+  "ConnectionClosed",
+  "ConnectionRefused",
+  "DNSResolveFailed",
+]);
 
 export function isNetworkError(e: unknown): boolean {
   if (!(e instanceof Error)) return false;

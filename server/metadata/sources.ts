@@ -506,6 +506,8 @@ export async function coverArt(
     const bytes = new Uint8Array(Buffer.concat(parts));
     return bytes.length ? bytes : null;
   } catch (e) {
+    // the archive redirects to many hosts, and one with a bad certificate says nothing about the others
+    if (asObject(e)?.code === "ERR_TLS_CERT_ALTNAME_INVALID") throw new Busy("caa");
     if (!isNetworkError(e)) throw e;
     await pause("caa", 60);
     throw new Busy("caa");

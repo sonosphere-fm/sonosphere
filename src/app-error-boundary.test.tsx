@@ -1,4 +1,4 @@
-import { expect, mock, test } from "bun:test";
+import { expect, mock, setSystemTime, test } from "bun:test";
 import { JSDOM } from "jsdom";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -7,7 +7,7 @@ const report = mock(() => {});
 mock.module("./reporting", () => ({ captureRenderError: report }));
 const { AppErrorBoundary } = await import("./app-error-boundary");
 
-test("a replaced text node recovers once, then falls back to manual retry", async () => {
+test("a replaced text node recovers, and falls back to manual retry when it breaks again at once", async () => {
   const { window } = new JSDOM('<div id="root"></div>');
   const globals = {
     window,
@@ -45,7 +45,12 @@ test("a replaced text node recovers once, then falls back to manual retry", asyn
     expect(report).toHaveBeenCalledTimes(1);
     await act(async () => container.querySelector("button")!.click());
     expect(container.textContent).toBe("Current");
+    setSystemTime(Date.now() + 60_000);
+    await replaceText();
+    expect(container.textContent).toBe("Current");
+    expect(report).toHaveBeenCalledTimes(1);
   } finally {
+    setSystemTime();
     await act(async () => root.unmount());
     window.close();
     for (const key of Object.keys(globals)) {

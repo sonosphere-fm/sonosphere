@@ -1,19 +1,17 @@
+import { isNetworkError } from "../util";
+
 const TRANSIENT_CODES = new Set([
   "InternalError",
   "ServiceUnavailable",
   "SlowDown",
   "RequestTimeout",
   "RequestTimeoutException",
-  "ECONNRESET",
-  "ECONNREFUSED",
-  "ETIMEDOUT",
-  "EPIPE",
-  "EAI_AGAIN",
 ]);
 
 const ATTEMPTS = 4;
 
 export function isTransientS3(e: unknown): boolean {
+  if (isNetworkError(e)) return true;
   const code = e && typeof e === "object" ? (e as { code?: unknown }).code : undefined;
   return typeof code === "string" && TRANSIENT_CODES.has(code);
 }
