@@ -70,4 +70,5 @@ export type UserAppearance = {
   profileAccent?: string | null;
   profileAccentEnd?: string | null;
   bannerBlur?: number;
+  bannerTint?: number;
 };

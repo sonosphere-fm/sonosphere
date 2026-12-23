@@ -44,6 +44,7 @@ type ProfileFields = Partial<
     | "profileAccent"
     | "profileAccentEnd"
     | "bannerBlur"
+    | "bannerTint"
   >
 >;
 

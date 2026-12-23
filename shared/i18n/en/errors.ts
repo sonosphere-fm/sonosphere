@@ -41,6 +41,7 @@ export default {
   chooseWhetherUseProfileTheme: "Choose whether to use your profile theme",
   chooseUsernameFontFromList: "Choose a username font from the list",
   invalidBannerBlur: "Choose a banner blur from 0 to 20 pixels",
+  invalidBannerTint: "Choose a banner tint from 0 to 100 percent",
   invalidProfileLinks: "Add up to 8 valid http or https links, with labels up to 60 characters",
   enterValidEmailAddress: "Enter a valid email address",
   emailAlreadyUse: "That email is already in use",

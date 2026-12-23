@@ -13,6 +13,7 @@ const baseUser = {
   profileAccent: null,
   profileAccentEnd: null,
   bannerBlur: null,
+  bannerTint: null,
   usernameNorm: "member",
   usernameChangeAfter: 0,
   email: "member@example.test",

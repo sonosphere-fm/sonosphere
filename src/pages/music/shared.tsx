@@ -27,7 +27,7 @@ type HeroProps = {
   children?: ReactNode;
   tabs?: ReactNode;
   banner?: string | null;
-  bannerBlur?: number;
+  bannerStyle?: CSSProperties;
 };
 
 const HERO_INNER = [
@@ -61,6 +61,7 @@ export const heroClass = [
   "hero relative overflow-hidden [border:0] text-site-ink [.profile-theme_&:has(.cos-avatar)]:overflow-visible",
   "[.profile-theme[data-profile-accent=custom]_&]:[border-top:3px_solid_var(--profile-accent)] [.profile-theme[data-profile-accent=custom]_&]:[background:var(--profile-surface)]",
   "[&_.muted]:text-site-muted [&_.stat-label]:text-site-muted [&_.stat-hint]:text-site-muted",
+  "[&_:is(.kicker,.hero-sub,.stats,.hero-tabs)]:[text-shadow:var(--banner-text-outline,none)]",
   "[&_.chip_b]:text-site-muted [&_.astryx-button.bare]:text-site-ink [&_.form-error]:text-site-bad",
   "[&_.astryx-button:not(.bare,.play-btn,[data-variant=primary])]:border-0",
   "[&_.astryx-button:not(.bare,.play-btn,[data-variant=primary])]:bg-site-bg",
@@ -109,13 +110,13 @@ export const homeSearchSideClass = [
   sidebarLayoutClass,
 ].join(" ");
 
-export function Hero({ art, kicker, title, sub, stats, actions, children, tabs, banner, bannerBlur }: HeroProps) {
+export function Hero({ art, kicker, title, sub, stats, actions, children, tabs, banner, bannerStyle }: HeroProps) {
   const padding = tabs ? "" : "pb-[34px] upto-600:pb-[22px]";
   const background = banner ? "border-b-0 bg-site-bg" : "bg-site-panel";
   return (
     <div
       className={`${heroClass} ${background} pt-[34px] upto-600:pt-5 ${padding}`}
-      style={banner && bannerBlur ? ({ "--banner-filter": `blur(${bannerBlur}px)` } as CSSProperties) : undefined}
+      style={banner ? bannerStyle : undefined}
     >
       {banner && <BannerImage src={imageUrl(banner)} loading="eager" />}
       <div className={HERO_INNER}>

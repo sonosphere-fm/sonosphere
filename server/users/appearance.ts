@@ -62,6 +62,7 @@ export function userAppearance(u: {
   profileAccent?: string | null;
   profileAccentEnd?: string | null;
   bannerBlur?: number | null;
+  bannerTint?: number | null;
 }): UserAppearance {
   return {
     cosmetics: u.cosmetics,
@@ -70,5 +71,6 @@ export function userAppearance(u: {
     profileAccent: u.profileAccent ?? null,
     profileAccentEnd: u.profileAccentEnd ?? null,
     ...(u.bannerBlur ? { bannerBlur: u.bannerBlur } : {}),
+    ...(u.bannerTint == null ? {} : { bannerTint: u.bannerTint }),
   };
 }

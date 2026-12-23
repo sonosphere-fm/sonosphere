@@ -13,7 +13,7 @@ import { api, imageUrl, invalidateProfile, qs, useApi, useAuth } from "../lib";
 import { Button } from "../kit";
 import { Async, Section, useAction } from "./base";
 import { CosmeticIcon } from "./cosmetic-icon";
-import { BannerImage } from "./image";
+import { BannerImage, bannerStyle } from "./image";
 import { TrackList } from "./lists";
 import { COSMETIC_COLORS, CosmeticAvatar } from "./cosmetics";
 import { ProfileCosmetics } from "./profile-cosmetics";
@@ -118,6 +118,7 @@ function Editor({ d, reload }: { d: CosmeticsState; reload: () => unknown }) {
           className="cos-preview profile-theme relative isolate flex min-h-[160px] items-center gap-[18px]
           overflow-hidden rounded-none bg-transparent p-[36px_28px] [&>.cos-avatar]:relative [&>.cos-avatar]:z-2"
           key={replay}
+          style={bannerStyle(me!)}
         >
           {me!.banner && <BannerImage src={imageUrl(me!.banner)} />}
           <CosmeticAvatar

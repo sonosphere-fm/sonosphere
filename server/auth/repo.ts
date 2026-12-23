@@ -92,6 +92,7 @@ export function meDetails(userId: number, staff: boolean) {
       .select({
         ...appearanceCols,
         bannerBlur: users.bannerBlur,
+        bannerTint: users.bannerTint,
         unread: users.unreadNotifications,
         dmUnread: sql<number>`${direct.unread} + ${unreadGroupsCount(userId)}`,
         dmRequests: direct.requests,

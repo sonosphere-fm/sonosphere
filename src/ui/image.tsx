@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 
 type ImageProps = Pick<ComponentProps<"img">, "width" | "height" | "srcSet" | "sizes"> & {
   src?: string | null;
@@ -22,10 +22,20 @@ export function ImageWithFallback(props: ImageProps) {
   return <ImageState key={props.src} {...props} />;
 }
 
+export const bannerStyle = ({ bannerBlur, bannerTint }: { bannerBlur?: number; bannerTint?: number }) =>
+  ({
+    "--banner-filter": bannerBlur ? `blur(${bannerBlur}px)` : undefined,
+    "--banner-tint": bannerTint === undefined ? undefined : bannerTint / 100,
+    "--banner-text-outline":
+      bannerTint === undefined || bannerTint === 100
+        ? undefined
+        : "0 0 2px var(--bg), 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg)",
+  }) as CSSProperties;
+
 export function BannerImage({ className = "", ...props }: Omit<ImageProps, "alt">) {
   const framing =
     "hero-banner pointer-events-none absolute inset-0 overflow-hidden bg-cover bg-center " +
-    "[&>img]:[filter:var(--banner-filter,none)] after:absolute after:inset-0 after:content-[''] " +
+    "[&>img]:[filter:var(--banner-filter,none)] after:absolute after:inset-0 after:opacity-(--banner-tint,1) after:content-[''] " +
     "after:[background:linear-gradient(0deg,var(--bg)_0%,transparent_75%),linear-gradient(90deg,color-mix(in_srgb,var(--bg)_82%,transparent),color-mix(in_srgb,var(--bg)_55%,transparent))] " +
     "[.profile-theme[data-profile-accent=custom]_&]:after:[background:var(--profile-banner-shade)]";
   return <ImageWithFallback {...props} alt="" className={`${framing} ${className}`} />;

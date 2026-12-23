@@ -50,6 +50,7 @@ export function ProfileSettings() {
     profileAccent: me!.profileAccent ?? null,
     profileAccentEnd: me!.profileAccentEnd ?? null,
     bannerBlur: me!.bannerBlur,
+    bannerTint: me!.bannerTint,
   });
   const set = (k: "realname" | "pronouns") => (e: ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 

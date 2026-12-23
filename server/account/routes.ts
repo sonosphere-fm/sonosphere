@@ -69,6 +69,12 @@ router.patch<ProfileSaved>("/api/me", async (c) => {
     (typeof bannerBlur !== "number" || !Number.isInteger(bannerBlur) || bannerBlur < 0 || bannerBlur > 20)
   )
     return bad("invalidBannerBlur");
+  const bannerTint = b.bannerTint;
+  if (
+    bannerTint !== undefined &&
+    (typeof bannerTint !== "number" || !Number.isInteger(bannerTint) || bannerTint < 0 || bannerTint > 100)
+  )
+    return bad("invalidBannerTint");
   const links = b.links === undefined ? undefined : (profileLinks(b.links) ?? bad("invalidProfileLinks"));
   const email = b.email === undefined ? undefined : clean(b.email, 200).toLowerCase();
   if (email !== undefined && !validEmail(email)) bad("enterValidEmailAddress");
@@ -82,7 +88,11 @@ router.patch<ProfileSaved>("/api/me", async (c) => {
   const country = givenCountry && givenCountry !== u.country ? countryName(givenCountry) : givenCountry;
   if (givenCountry && !country) bad("pickCountryFromList");
   const publicChanges = { realname, pronouns, about, country, usernameFont, ...colors };
-  const changes = bannerBlur === undefined ? publicChanges : { ...publicChanges, bannerBlur };
+  const changes = {
+    ...publicChanges,
+    ...(bannerBlur === undefined ? {} : { bannerBlur }),
+    ...(bannerTint === undefined ? {} : { bannerTint }),
+  };
   const publicFields = { ...changes, profileLinks: links === undefined ? undefined : JSON.stringify(links) };
 
   const dmPolicy = b.dmPolicy === undefined ? undefined : (oneOf(b.dmPolicy, POLICIES) ?? bad("pickWhoMessage"));

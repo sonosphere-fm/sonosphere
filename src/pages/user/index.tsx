@@ -42,6 +42,7 @@ import {
 } from "../../ui/base";
 import { CountryLabel } from "../../ui/country-label";
 import { EventList, EventListSkeleton } from "../../ui/events";
+import { bannerStyle } from "../../ui/image";
 import { ChartRowsSkeleton, FollowButton, Grid, GridSkeleton, TrackList, UserListSkeleton } from "../../ui/lists";
 import { Loading } from "../../ui/loading";
 import { MoreMenu } from "../../ui/more-menu";
@@ -430,7 +431,7 @@ function ProfileContent({ tab, name }: { tab: Tab; name: string }) {
             <Hero
               tabs={<Tabs items={profileTabs(u, base, locked)} />}
               banner={u.banner}
-              bannerBlur={u.bannerBlur}
+              bannerStyle={bannerStyle(u)}
               art={
                 <CosmeticAvatar name={u.username} size={180} appearance={u} nowPlaying={!!u.nowPlaying}>
                   <Art image={u.image} kind="user" />

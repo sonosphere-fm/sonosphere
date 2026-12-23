@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import type { UsernameFont } from "../../shared/username-fonts";
 import { ColorPicker } from "../colorpicker";
 import { Button } from "../kit";
@@ -6,7 +6,7 @@ import { t, type MessageKey } from "../i18n";
 import { imageUrl, useAuth } from "../lib";
 import { imageAccents } from "./image-accent";
 import { Avatar } from "./base";
-import { BannerImage } from "./image";
+import { BannerImage, bannerStyle } from "./image";
 import { UsernameFontPicker } from "./username-font-picker";
 import { profileAccentStyle } from "./profile-accent";
 import { Username } from "./username";
@@ -16,6 +16,7 @@ type StyleDraft = {
   profileAccent: string | null;
   profileAccentEnd: string | null;
   bannerBlur?: number;
+  bannerTint?: number;
 };
 type Mode = "default" | "solid" | "gradient";
 
@@ -85,6 +86,53 @@ function ColorField({
   );
 }
 
+function RangeField({
+  label,
+  value,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <label className="grid gap-[4px] text-[14px] font-semibold tabular-nums">
+      <span>{label}</span>
+      <span
+        className={
+          "relative grid h-[40px] items-center border border-[var(--control-edge)] bg-site-panel px-[12px] " +
+          "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 " +
+          "has-[input:focus-visible]:outline-site-link has-disabled:opacity-55"
+        }
+      >
+        <span className="pointer-events-none absolute inset-x-[20px] h-[6px] bg-[var(--fill)]" aria-hidden="true">
+          <span className="block h-full bg-site-link" style={{ width: `${(value / max) * 100}%` }} />
+        </span>
+        <input
+          className={
+            "relative m-0 h-full w-full cursor-pointer appearance-none bg-transparent disabled:cursor-default " +
+            "[&::-webkit-slider-thumb]:h-[20px] [&::-webkit-slider-thumb]:w-[16px] " +
+            "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-none " +
+            "[&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-solid " +
+            "[&::-webkit-slider-thumb]:border-site-ink [&::-webkit-slider-thumb]:bg-site-link " +
+            "[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:h-[20px] [&::-moz-range-thumb]:w-[16px] " +
+            "[&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border " +
+            "[&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-site-ink " +
+            "[&::-moz-range-thumb]:bg-site-link"
+          }
+          type="range"
+          min={0}
+          max={max}
+          value={value}
+          onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
+        />
+      </span>
+    </label>
+  );
+}
+
 export function ProfileStyleSettings({
   value,
   onChange,
@@ -122,12 +170,7 @@ export function ProfileStyleSettings({
           "data-[profile-accent=custom]:bg-(--profile-page)"
         }
         data-profile-accent={custom ? "custom" : undefined}
-        style={
-          {
-            ...profileAccentStyle(appearance),
-            "--banner-filter": value.bannerBlur ? `blur(${value.bannerBlur}px)` : undefined,
-          } as CSSProperties
-        }
+        style={{ ...profileAccentStyle(appearance), ...bannerStyle(value) }}
         aria-label={t("settings.profilePreview")}
       >
         {me?.banner && <BannerImage className="-z-1" src={imageUrl(me.banner)} />}
@@ -184,41 +227,20 @@ export function ProfileStyleSettings({
         </div>
       </div>
       {me?.banner && (
-        <label className="grid gap-[4px] text-[14px] font-semibold tabular-nums">
-          <span>{t("settings.bannerBlur", { amount: value.bannerBlur ?? 0 })}</span>
-          <span
-            className={
-              "relative grid h-[40px] items-center border border-[var(--control-edge)] bg-site-panel px-[12px] " +
-              "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 " +
-              "has-[input:focus-visible]:outline-site-link has-disabled:opacity-55"
-            }
-          >
-            <span className="pointer-events-none absolute inset-x-[20px] h-[6px] bg-[var(--fill)]" aria-hidden="true">
-              <span
-                className="block h-full bg-site-link"
-                style={{ width: `${((value.bannerBlur ?? 0) / 20) * 100}%` }}
-              />
-            </span>
-            <input
-              className={
-                "relative m-0 h-full w-full cursor-pointer appearance-none bg-transparent disabled:cursor-default " +
-                "[&::-webkit-slider-thumb]:h-[20px] [&::-webkit-slider-thumb]:w-[16px] " +
-                "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-none " +
-                "[&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-solid " +
-                "[&::-webkit-slider-thumb]:border-site-ink [&::-webkit-slider-thumb]:bg-site-link " +
-                "[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:h-[20px] [&::-moz-range-thumb]:w-[16px] " +
-                "[&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border " +
-                "[&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-site-ink " +
-                "[&::-moz-range-thumb]:bg-site-link"
-              }
-              type="range"
-              min={0}
-              max={20}
-              value={value.bannerBlur ?? 0}
-              onChange={(event) => onChange({ bannerBlur: event.currentTarget.valueAsNumber })}
-            />
-          </span>
-        </label>
+        <div className={STYLE_FIELDS}>
+          <RangeField
+            label={t("settings.bannerBlur", { amount: value.bannerBlur ?? 0 })}
+            value={value.bannerBlur ?? 0}
+            max={20}
+            onChange={(bannerBlur) => onChange({ bannerBlur })}
+          />
+          <RangeField
+            label={t("settings.bannerTint", { amount: value.bannerTint ?? 100 })}
+            value={value.bannerTint ?? 100}
+            max={100}
+            onChange={(bannerTint) => onChange({ bannerTint })}
+          />
+        </div>
       )}
       {mode !== "default" && (
         <div className={STYLE_FIELDS}>

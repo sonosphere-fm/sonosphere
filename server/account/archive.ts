@@ -31,6 +31,7 @@ export function accountArchive(userId: number) {
           profileAccent: users.profileAccent,
           profileAccentEnd: users.profileAccentEnd,
           bannerBlur: users.bannerBlur,
+          bannerTint: users.bannerTint,
           useProfileTheme: users.useProfileTheme,
           hideRecent: users.hideRecent,
           privateListening: users.privateListening,

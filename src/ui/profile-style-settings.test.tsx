@@ -21,7 +21,13 @@ const me = {
   banner: "banner.jpg",
 } as unknown as Me;
 
-const base: { usernameFont: UsernameFont; profileAccent: string | null; profileAccentEnd: string | null } = {
+const base: {
+  usernameFont: UsernameFont;
+  profileAccent: string | null;
+  profileAccentEnd: string | null;
+  bannerBlur?: number;
+  bannerTint?: number;
+} = {
   usernameFont: "default",
   profileAccent: null,
   profileAccentEnd: null,
@@ -87,4 +93,17 @@ test("disabled settings keep the preview but disable the whole fieldset", () => 
   expect($("fieldset.style-settings").is("[disabled]")).toBe(true);
   expect($("fieldset.style-settings button").filter((_, b) => $(b).text() === "From avatar").length).toBe(1);
   expect($(".style-preview-name").length).toBe(1);
+});
+
+test("the banner tint is full by default and can be turned off in the preview", () => {
+  const slider = ($: ReturnType<typeof render>) =>
+    $("label").filter((_, label) => $(label).text().startsWith("Banner tint"));
+
+  const full = render();
+  expect(slider(full).text()).toBe("Banner tint: 100%");
+  expect(slider(full).find("input").attr("value")).toBe("100");
+
+  const off = render({ ...base, bannerTint: 0 });
+  expect(slider(off).text()).toBe("Banner tint: 0%");
+  expect(off(".profile-theme.style-preview").attr("style")).toContain("--banner-tint:0");
 });

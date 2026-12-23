@@ -316,6 +316,9 @@ test("profile fields are validated before anything is stored", async () => {
     [{ useProfileTheme: "yes" }, "chooseWhetherUseProfileTheme"],
     [{ usernameFont: "unknown-font" }, "chooseUsernameFontFromList"],
     [{ profileAccent: "red" }, "invalidAccent"],
+    [{ bannerTint: 101 }, "invalidBannerTint"],
+    [{ bannerTint: 0.5 }, "invalidBannerTint"],
+    [{ bannerTint: null }, "invalidBannerTint"],
     [{ links: [{ label: "bad", url: "javascript:alert(1)" }] }, "invalidProfileLinks"],
     [{ email: "not-an-email" }, "enterValidEmailAddress"],
     [{ country: "Not a country" }, "pickCountryFromList"],
@@ -349,6 +352,13 @@ test("privacy-only changes are stored directly without confirmation", async () =
   expect(update.fields).toMatchObject({ hideRecent: true, theme: "dark", emailMuted: "follow" });
   expect(state.emailChanges).toEqual([]);
   expect(state.profiles).toEqual([7]);
+});
+
+test("a banner tint of zero is stored", async () => {
+  state.updatedUser = { ...member };
+  const response = await request("/api/me", "PATCH", { bannerTint: 0 });
+  expect(response.status).toBe(200);
+  expect(state.updates[0]!.fields).toMatchObject({ bannerTint: 0 });
 });
 
 test("public changes need a confirmed address", async () => {

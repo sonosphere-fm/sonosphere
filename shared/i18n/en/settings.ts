@@ -96,6 +96,7 @@ export default {
 
   profilePreview: "Profile preview",
   bannerBlur: "Banner blur: {amount} px",
+  bannerTint: "Banner tint: {amount}%",
   previewScrobbles: { one: "{count} scrobble", other: "{count} scrobbles" },
   usernameFont: "Username font",
   usernameFontCurrent: "Username font: {font}",
