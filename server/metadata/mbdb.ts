@@ -348,15 +348,19 @@ export async function matchingRecordings(
 ): Promise<{ mbid: string; trackId: number }[]> {
   if (!available() || !candidates.length) return [];
   const mb = db();
+  // the copy has no index on recording ids, so reach each recording through its artist and title
   return mb<{ mbid: string; trackId: number }[]>`
+    WITH c AS MATERIALIZED (
+      SELECT mbid, "trackId", mbkey(artist) AS artist, mbkey(title) AS title
+      FROM jsonb_to_recordset(${mb.json(candidates)}::jsonb) AS c(mbid uuid, "trackId" integer, artist text, title text)
+    ), who AS (
+      SELECT c.artist AS key, a.id FROM c JOIN artist a ON a.key = c.artist
+      UNION SELECT c.artist, aa.artist FROM c JOIN artist_alias aa ON aa.key = c.artist
+    )
     SELECT c.mbid::text AS mbid, c."trackId"
-    FROM jsonb_to_recordset(${mb.json(candidates)}::jsonb) AS c(mbid uuid, "trackId" integer, artist text, title text)
-    JOIN recording r ON r.gid = c.mbid AND r.key = mbkey(c.title)
-    JOIN artist_credit_name acn ON acn.artist_credit = r.artist_credit AND acn.position = 0
-    JOIN artist a ON a.id = acn.artist
-    WHERE a.key = mbkey(c.artist)
-      OR EXISTS (SELECT 1 FROM artist_alias aa WHERE aa.artist = a.id AND aa.key = mbkey(c.artist))
-  `;
+    FROM c JOIN who ON who.key = c.artist
+    JOIN artist_credit_name acn ON acn.artist = who.id AND acn.position = 0
+    JOIN recording r ON r.artist_credit = acn.artist_credit AND r.key = c.title AND r.gid = c.mbid`;
 }
 
 /** The most played recording MusicBrainz has with that artist and title. */
