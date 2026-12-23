@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, isNull, lte, not, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, lte, not, or, sql, type SQL } from "drizzle-orm";
 import { db } from "../db/client";
 import {
   blocks,
@@ -185,26 +185,39 @@ export async function reviewTrust(
   needed: number
 ): Promise<void> {
   if (reviews.length === 0) return;
-  const rows = reviews.map(({ userId, score }) => ({
-    userId,
-    score,
-    checkedAt: at,
-    clearedAt: score >= needed ? at : null,
-  }));
-  rows.sort((a, b) => a.userId - b.userId);
-  await db
-    .insert(userTrust)
-    .values(rows)
-    .onConflictDoUpdate({
-      target: userTrust.userId,
-      set: {
-        score: sql`excluded.score`,
-        checkedAt: sql`excluded.checked_at`,
-        clearedAt: sql`CASE WHEN ${userTrust.held} THEN ${userTrust.clearedAt}
-        ELSE COALESCE(${userTrust.clearedAt}, excluded.cleared_at) END`,
-      },
-      setWhere: or(isNull(userTrust.checkedAt), lte(userTrust.checkedAt, at)),
+  // The unconfirmed-account purge can delete an account while its review is being scored.
+  await db.transaction(async (tx) => {
+    const present = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(
+        inArray(
+          users.id,
+          reviews.map((review) => review.userId)
+        )
+      )
+      .orderBy(asc(users.id))
+      .for("key share");
+    if (present.length === 0) return;
+    const scores = new Map(reviews.map((review) => [review.userId, review.score]));
+    const rows = present.map(({ id }) => {
+      const score = scores.get(id)!;
+      return { userId: id, score, checkedAt: at, clearedAt: score >= needed ? at : null };
     });
+    await tx
+      .insert(userTrust)
+      .values(rows)
+      .onConflictDoUpdate({
+        target: userTrust.userId,
+        set: {
+          score: sql`excluded.score`,
+          checkedAt: sql`excluded.checked_at`,
+          clearedAt: sql`CASE WHEN ${userTrust.held} THEN ${userTrust.clearedAt}
+        ELSE COALESCE(${userTrust.clearedAt}, excluded.cleared_at) END`,
+        },
+        setWhere: or(isNull(userTrust.checkedAt), lte(userTrust.checkedAt, at)),
+      });
+  });
 }
 
 export const probationFor = (isAdmin: SQL, userId: SQL) => sql<boolean>`NOT ${isAdmin} AND NOT EXISTS (

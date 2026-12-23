@@ -16,6 +16,8 @@ const tx = drizzle(async (query, params) => {
   return { rows: state.rows.shift() ?? [] };
 });
 
+Object.assign(tx, { transaction: <T>(fn: (t: typeof tx) => Promise<T>) => fn(tx) });
+
 mock.module("../db/client", () => ({
   db: tx,
   retrySql: async <T>(fn: () => Promise<T>): Promise<T> => fn(),
@@ -199,6 +201,7 @@ test("saveTrust upserts the fields it was given", async () => {
 });
 
 test("reviewTrust records scores and clears accounts that reached the threshold", async () => {
+  state.rows = [[[7], [8]]];
   await repo.reviewTrust(
     [
       { userId: 8, score: 10 },
@@ -208,13 +211,30 @@ test("reviewTrust records scores and clears accounts that reached the threshold"
     40
   );
 
-  const [query] = state.queries;
+  const [locked, query] = state.queries;
+  expect(locked!.sql).toContain("for key share");
   expect(query!.sql).toContain('insert into "user_trust"');
   expect(query!.sql).toContain('on conflict ("user_id") do update set');
   expect(query!.sql).toContain('"held"');
   expect(query!.sql).toContain("COALESCE");
   expect(query!.sql.toLowerCase()).toContain('"checked_at" is null');
   expect(query!.params).toEqual([7, 50, 1_000, 1_000, 8, 10, 1_000, null, 1_000]);
+});
+
+test("reviewTrust skips accounts deleted since they were scored", async () => {
+  state.rows = [[[7]]];
+  const reviews = [
+    { userId: 7, score: 50 },
+    { userId: 8, score: 10 },
+  ];
+  await repo.reviewTrust(reviews, 1_000, 40);
+
+  expect(state.queries[1]!.params).toEqual([7, 50, 1_000, 1_000, 1_000]);
+
+  state.queries = [];
+  await repo.reviewTrust(reviews, 1_000, 40);
+
+  expect(state.queries).toHaveLength(1);
 });
 
 test("reviewTrust does nothing for an empty review", async () => {
