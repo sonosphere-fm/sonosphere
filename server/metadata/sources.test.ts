@@ -231,6 +231,18 @@ test("mbCredits reads an artist's relations and links to them", async () => {
   expect(state.fetches[0]!.url).toContain("inc=artist-rels");
 });
 
+test("a MusicBrainz lookup tries both servers again when neither can be reached", async () => {
+  const unresolved = fail(Object.assign(new TypeError("getaddrinfo EAI_AGAIN"), { code: "EAI_AGAIN" }));
+  state.responses = [unresolved, unresolved, json({ relations: [] })];
+  expect(await src.mbCredits("artist", UUID, "Artist", "")).toEqual({
+    items: [],
+    source: `https://musicbrainz.org/artist/${UUID}`,
+  });
+
+  state.responses = [unresolved, unresolved, unresolved, unresolved];
+  await expect(src.mbCredits("artist", UUID, "Artist", "")).rejects.toBeInstanceOf(src.Busy);
+}, 15_000);
+
 test("mbCredits rejects a missing or malformed MusicBrainz id without asking", async () => {
   expect(await src.mbCredits("artist", "bad", "Artist", "")).toEqual({ items: [], source: null });
   expect(state.fetches).toHaveLength(0);

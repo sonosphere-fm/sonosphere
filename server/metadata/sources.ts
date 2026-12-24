@@ -109,8 +109,7 @@ async function requestMb(path: string, query: URLSearchParams): Promise<Json | n
       }
       res = r;
     } catch (e) {
-      const timedOut = e instanceof Error && e.name === "TimeoutError";
-      if (tries >= MB.length - 1 && !timedOut) throw e;
+      if (tries >= MB.length - 1 && !isNetworkError(e)) throw e;
     }
   }
   if (!res) throw new Busy("mb");
