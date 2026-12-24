@@ -404,6 +404,16 @@ test("releaseGroupOf maps a release to its group", async () => {
   expect(await mbdb.releaseGroupOf("release")).toBeNull();
 });
 
+test("releaseArtist gives the credited artist with plain quotes, or null without a match", async () => {
+  state.responses = [[{ name: "You’ll Never Get to Heaven" }]];
+  expect(await mbdb.releaseArtist(mbid, "Images", "Guest")).toBe("You'll Never Get to Heaven");
+  expect(state.calls[0]!.params).toContain("Images");
+  expect(state.calls[0]!.params).toContain(mbid);
+
+  state.responses = [[]];
+  expect(await mbdb.releaseArtist(mbid, "Images", "Guest")).toBeNull();
+});
+
 test("releaseTypes maps ids to their primary type, empty when missing", async () => {
   state.responses = [
     [

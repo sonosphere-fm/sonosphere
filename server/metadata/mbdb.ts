@@ -293,6 +293,21 @@ export async function releaseGroupOf(releaseMbid: string): Promise<string | null
   return r?.gid ?? null;
 }
 
+/** Who a release is credited to, when that's one artist other than the track's. Clients can send another
+ * release's id, so the album title has to match too; it's also the way in, as release ids have no index. */
+export async function releaseArtist(releaseMbid: string, album: string, trackArtist: string): Promise<string | null> {
+  const [r] = await db()<{ name: string }[]>`
+    WITH hit AS MATERIALIZED (
+      SELECT r.artist_credit FROM release_group rg JOIN release r ON r.release_group = rg.id
+      WHERE rg.key = mbkey(${album}) AND mbkey(${album}) <> '' AND r.gid = ${releaseMbid}::uuid
+    )
+    SELECT min(acn.name) AS name FROM hit
+    JOIN artist_credit_name acn ON acn.artist_credit = hit.artist_credit JOIN artist a ON a.id = acn.artist
+    HAVING count(*) = 1 AND NOT bool_or(a.key = mbkey(${trackArtist}) OR mbkey(acn.name) = mbkey(${trackArtist})
+      OR EXISTS (SELECT 1 FROM artist_alias aa WHERE aa.artist = a.id AND aa.key = mbkey(${trackArtist})))`;
+  return r ? tidy(r.name) : null;
+}
+
 /** Each release group's primary type ("Album", "Single"...), empty when it has none. */
 export async function releaseTypes(mbids: string[]): Promise<Map<string, string>> {
   const rows = await db()<{ mbid: string; type: string }[]>`

@@ -127,6 +127,17 @@ async function verifiedArtistMbid(mbid: string | null, artist: string, title: st
   }
 }
 
+async function releaseArtist(mbid: string, album: string, artist: string): Promise<string | undefined> {
+  if (!mbdb.available()) return undefined;
+  try {
+    return (await mbdb.releaseArtist(mbid, album, artist)) ?? undefined;
+  } catch (e) {
+    if (mbdb.isConnectionError(e)) mbdb.pause(e);
+    else Sentry.captureException(e);
+    return undefined;
+  }
+}
+
 async function calculateNames(prepared: PreparedNames): Promise<TrackNames> {
   let { artist, track } = prepared;
   const sent = artist;
@@ -135,13 +146,18 @@ async function calculateNames(prepared: PreparedNames): Promise<TrackNames> {
   const fixed = correct(artist, track, prepared.album);
   const billed = await billing(fixed.artist, fixed.track);
   const title = withoutTitleFeature(fixed.track);
-  // the id was for the name as sent
-  const artistMbid =
-    norm(billed.artist) === norm(sent) ? await verifiedArtistMbid(prepared.artistMbid, billed.artist, title) : null;
+  const releaseMbid = submittedMbid(prepared.input.releaseMbid) ?? undefined;
+  const sentAlbumArtist = clean(prepared.input.albumArtist) || undefined;
+  const [artistMbid, albumArtist] = await Promise.all([
+    // the id was for the name as sent
+    norm(billed.artist) === norm(sent) ? verifiedArtistMbid(prepared.artistMbid, billed.artist, title) : null,
+    !sentAlbumArtist && releaseMbid && fixed.album
+      ? releaseArtist(releaseMbid, fixed.album, billed.artist)
+      : sentAlbumArtist,
+  ]);
   const sentDuration = Number(prepared.input.duration);
   const duration =
     Number.isFinite(sentDuration) && sentDuration > 0 && sentDuration <= 86_400 ? Math.round(sentDuration) : 0;
-  const releaseMbid = submittedMbid(prepared.input.releaseMbid) ?? undefined;
   return {
     ...fixed,
     ...billed,
@@ -150,7 +166,7 @@ async function calculateNames(prepared: PreparedNames): Promise<TrackNames> {
     artistMbid,
     ...(artistMbid && { preserveArtistMbid: true }),
     releaseMbid,
-    albumArtist: clean(prepared.input.albumArtist) || undefined,
+    albumArtist,
   };
 }
 

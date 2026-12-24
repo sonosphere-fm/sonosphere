@@ -221,6 +221,40 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     }
   });
 
+  test("a release id files its tracks under the release's artist when no album artist was sent", async () => {
+    const user = await listener("release-artist");
+    const mbdb = await import("../metadata/mbdb");
+    const available = spyOn(mbdb, "available").mockReturnValue(true);
+    const lookup = spyOn(mbdb, "releaseArtist").mockResolvedValue(`Compiler ${runId}`);
+    const releaseMbid = crypto.randomUUID();
+    const album = `Compilation ${runId}`;
+    const plays = ["One", "Two", "Three"].map((name, i) => ({
+      artist: `Release guest ${name} ${runId}`,
+      track: name,
+      album,
+      releaseMbid,
+      timestamp: AT + i,
+    }));
+    try {
+      const results = await service.scrobbleMany(user.id, plays.slice(0, 2), "lb:fixture");
+      expect(results.every((result) => result?.accepted)).toBe(true);
+      await service.scrobbleMany(user.id, [plays[2]!], "lb:fixture");
+      const rows = await db.select().from(scrobbles).where(eq(scrobbles.userId, user.id));
+      expect(rows).toHaveLength(3);
+      expect(new Set(rows.map((row) => row.albumId)).size).toBe(1);
+      expect(new Set(rows.map((row) => row.artistId)).size).toBe(3);
+      expect(lookup).toHaveBeenCalledWith(releaseMbid, album, plays[0]!.artist);
+
+      lookup.mockClear();
+      await service.names({ ...plays[0]!, albumArtist: "Sent artist" });
+      await service.names({ ...plays[0]!, releaseMbid: undefined });
+      expect(lookup).not.toHaveBeenCalled();
+    } finally {
+      available.mockRestore();
+      lookup.mockRestore();
+    }
+  });
+
   test("staged import bytes are charged once and an over-quota chunk is not stored", async () => {
     const user = await listener("import-byte-limit");
     const { job } = await json<ImportState>(await user.request("/api/import", "POST", { total: IMPORT_CHUNK + 1 }));
