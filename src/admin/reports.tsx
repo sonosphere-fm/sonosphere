@@ -4,9 +4,9 @@ import { Link } from "react-router-dom";
 import { RightIcon } from "../icons";
 import { Button, Input, Select } from "../kit";
 import { ago, api, dateTime, imageUrl, invalidateMatching, useApi, useAuth, useTitle } from "../lib";
-import { Async, badgeClass, Empty, Pager } from "../ui/base";
+import { Async, badgeOffClass, Empty, Pager } from "../ui/base";
 import { subTabsClass } from "../ui/tab-classes";
-import { CHECK, NOTE, PICKED_BG, TOOLBAR, TYPE_LABEL, usePermission } from "./common";
+import { CHECK, NOTE, PICKED_BG, TOOLBAR, usePermission } from "./common";
 import { REASONS, TYPES, adminUrl, outcomeLabel, reasonLabel, typeLabel, useQuery, useConfirm } from "./common";
 import type { AdminKey } from "./common";
 import { t, tx } from "./i18n";
@@ -98,10 +98,11 @@ function decisionCopy(r: StaffReport, action: Decision) {
 const PILL = "text-[12px] font-semibold text-[var(--link)]";
 const REPORT_QUOTE =
   "m-0 max-h-[220px] overflow-auto border-s-[3px] border-solid border-[var(--line)] " +
-  "py-[2px] ps-[14px] text-[16px] wrap-anywhere";
-const ITEM = "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b border-solid border-[var(--line)] px-3 py-[18px]";
-const BODY = "flex min-w-0 flex-col gap-[10px] [&_p]:m-0";
-const ACTIONS = "flex flex-wrap items-center gap-2";
+  "py-[2px] ps-[12px] text-[15px] wrap-anywhere";
+const ITEM = "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b border-solid border-[var(--line)] px-3 py-[14px]";
+const BODY = "flex min-w-0 flex-col gap-[6px] [&_p]:m-0";
+const ACTIONS = "mt-1 flex flex-wrap items-center gap-2";
+const PICK = "flex w-6 justify-center [&_.astryx-checkbox-indicator]:size-[18px]";
 const CATALOGUE = new Set(["artist", "album"]);
 const AUTHOR_LINE: Record<string, AdminKey> = {
   user: "admin.authorAccount",
@@ -109,6 +110,12 @@ const AUTHOR_LINE: Record<string, AdminKey> = {
   dm: "admin.authorSent",
   group: "admin.authorSent",
 };
+
+function reportTitle(r: StaffReport) {
+  if (r.type === "user" && r.author) return r.author;
+  if (r.type === "album" && r.text) return r.text;
+  return r.where;
+}
 
 function timelineLabel(event: ReportTimelineEvent) {
   if (event.kind === "opened") return t("admin.reportOpened", { reason: reasonLabel(event.reason) });
@@ -143,7 +150,7 @@ function ReportFooter({ id, children }: { id: number; children?: ReactNode }) {
     <>
       <div className={ACTIONS}>
         {children}
-        <Button kind="small ms-auto" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Button kind="btn ghost small" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
           {t("admin.reportTimeline")}
         </Button>
       </div>
@@ -219,7 +226,7 @@ export function Reports() {
     <>
       {modal}
       <div className={TOOLBAR}>
-        <div className={`${subTabsClass} mb-6`} role="group" aria-label={t("admin.status")}>
+        <div className={`${subTabsClass} [&_button]:min-h-10`} role="group" aria-label={t("admin.status")}>
           {(
             [
               ["open", "admin.flagsOpen"],
@@ -271,14 +278,16 @@ export function Reports() {
           return (
             <>
               {can("reports.manage") && open.length > 0 && (
-                <div className="bulk-bar flex min-h-[44px] flex-wrap border-b border-solid border-[var(--line)] px-3 py-[6px] items-center gap-[12px] [&_:is(.form-error,.form-ok)]:m-0">
+                <div className="bulk-bar flex min-h-[44px] flex-wrap border-y border-solid border-[var(--line)] px-3 py-[6px] items-center gap-[12px] [&_:is(.form-error,.form-ok)]:m-0">
                   <label className={CHECK}>
-                    <Input
-                      type="checkbox"
-                      aria-label={t("admin.selectAllOnPage")}
-                      checked={picked.size > 0 && picked.size === open.length}
-                      onChange={(e) => setPicked(new Set(e.target.checked ? open.map((r) => r.id) : []))}
-                    />{" "}
+                    <span className={PICK}>
+                      <Input
+                        type="checkbox"
+                        aria-label={t("admin.selectAllOnPage")}
+                        checked={picked.size > 0 && picked.size === open.length}
+                        onChange={(e) => setPicked(new Set(e.target.checked ? open.map((r) => r.id) : []))}
+                      />
+                    </span>
                     {t("admin.selectAll")}
                   </label>
                   {picked.size > 0 && (
@@ -307,7 +316,7 @@ export function Reports() {
                   else if (r.authorSuspended) authorState = <span className="muted"> {t("admin.suspendedParen")}</span>;
                   return (
                     <li key={r.id} className={`${ITEM} ${picked.has(r.id) ? PICKED_BG : ""}`}>
-                      <div className="pt-[2px]">
+                      <div className={PICK}>
                         {r.status === "open" && can("reports.manage") && (
                           <Input
                             type="checkbox"
@@ -318,10 +327,9 @@ export function Reports() {
                         )}
                       </div>
                       <div className={BODY}>
-                        <div className="flex flex-wrap items-baseline gap-x-[10px] gap-y-1">
-                          <span className={badgeClass}>{reasonLabel(r.reason)}</span>
-                          <span className={TYPE_LABEL}>{typeLabel(r.type)}</span>
-                          <b className="font-site-display text-[18px] wrap-anywhere">{r.where}</b>
+                        <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1">
+                          <b className="font-site-display text-[17px] leading-6 wrap-anywhere">{reportTitle(r)}</b>
+                          <span className={badgeOffClass}>{reasonLabel(r.reason)}</span>
                           {!r.exists && <span className="muted small">{t("admin.noLongerExists")}</span>}
                           {r.editedSince && <span className="muted small">{t("admin.editedSinceReported")}</span>}
                           {r.removed && <span className="muted small">{t("admin.removedFromConversation")}</span>}
@@ -329,43 +337,8 @@ export function Reports() {
                             <span className={PILL}>{t("admin.moreReports", { count: r.others })}</span>
                           )}
                         </div>
-                        {r.detail && !automatic && (
-                          <p className="text-[16px] wrap-anywhere">
-                            {tx("admin.reportersNote", {
-                              label: <b>{t("admin.reportersNoteLabel")}</b>,
-                              note: r.detail,
-                            })}
-                          </p>
-                        )}
-                        {r.type === "image" && (
-                          <img
-                            className="block max-h-[240px] max-w-[min(240px,100%)] object-contain"
-                            src={imageUrl(r.text, "small")}
-                            alt=""
-                            loading="lazy"
-                          />
-                        )}
-                        {r.duplicate && (
-                          <p>
-                            {tx("admin.duplicateOf", {
-                              artist: r.duplicate.link ? (
-                                <Link to={r.duplicate.link}>{r.duplicate.name}</Link>
-                              ) : (
-                                <b>{r.duplicate.name}</b>
-                              ),
-                            })}
-                            {!r.duplicate.link && <span className="muted"> · {t("admin.noLongerExists")}</span>}
-                          </p>
-                        )}
-                        {r.type === "album" && r.text && <p className="muted">{r.text}</p>}
-                        {r.type !== "image" && !catalogue && (
-                          <blockquote
-                            className={`${REPORT_QUOTE} ${dm ? "whitespace-pre-wrap" : "whitespace-pre-line"}`}
-                          >
-                            {(automatic ? r.detail : r.text) || <span className="muted">{t("admin.emptyParen")}</span>}
-                          </blockquote>
-                        )}
                         <p className="muted small">
+                          {r.type !== "user" && `${typeLabel(r.type)} · `}
                           {!catalogue && (
                             <>
                               {tx(AUTHOR_LINE[r.type] ?? "admin.authorWritten", {
@@ -404,6 +377,41 @@ export function Reports() {
                             </>
                           )}
                         </p>
+                        {r.detail && !automatic && (
+                          <p className="text-[15px] wrap-anywhere">
+                            {tx("admin.reportersNote", {
+                              label: <b>{t("admin.reportersNoteLabel")}</b>,
+                              note: r.detail,
+                            })}
+                          </p>
+                        )}
+                        {r.type === "image" && (
+                          <img
+                            className="block max-h-[240px] max-w-[min(240px,100%)] object-contain"
+                            src={imageUrl(r.text, "small")}
+                            alt=""
+                            loading="lazy"
+                          />
+                        )}
+                        {r.duplicate && (
+                          <p>
+                            {tx("admin.duplicateOf", {
+                              artist: r.duplicate.link ? (
+                                <Link to={r.duplicate.link}>{r.duplicate.name}</Link>
+                              ) : (
+                                <b>{r.duplicate.name}</b>
+                              ),
+                            })}
+                            {!r.duplicate.link && <span className="muted"> · {t("admin.noLongerExists")}</span>}
+                          </p>
+                        )}
+                        {r.type !== "image" && !catalogue && (
+                          <blockquote
+                            className={`${REPORT_QUOTE} ${dm ? "whitespace-pre-wrap" : "whitespace-pre-line"}`}
+                          >
+                            {(automatic ? r.detail : r.text) || <span className="muted">{t("admin.emptyParen")}</span>}
+                          </blockquote>
+                        )}
                         {automatic && <ListeningInvestigationView id={r.id} />}
                         {r.status === "closed" && (
                           <p className="muted small">
