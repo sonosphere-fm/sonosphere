@@ -819,11 +819,33 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
 
   test("old plays backfilled through a live API are not scored for suspicion", async () => {
     const user = await listener("backfill");
-    const plays = Array.from({ length: 6 }, (_, i) => ({ ...song, duration: 240, timestamp: AT + i * 5 }));
+    const lastWeek = now() - 7 * 86_400;
+    const plays = [AT, lastWeek].flatMap((start) =>
+      Array.from({ length: 6 }, (_, i) => ({ ...song, duration: 240, timestamp: start + i * 5 }))
+    );
     await service.scrobbleMany(user.id, plays, "lb:spotify-history");
+    expect(await repo.recentTotal({ userId: user.id })).toBe(12);
+    expect(await db.select().from(suspicionQueue).where(eq(suspicionQueue.userId, user.id))).toEqual([]);
+    expect(await db.select().from(listeningSuspicion).where(eq(listeningSuspicion.userId, user.id))).toEqual([]);
+  });
+
+  test("skipped plays read from Spotify are neither scored nor shown as evidence", async () => {
+    const { listeningPairs } = await import("./evidence");
+    const user = await listener("spotify-skips");
+    const recent = now() - 3600;
+    const plays = Array.from({ length: 6 }, (_, i) => ({ ...song, duration: 240, timestamp: recent + i * 10 }));
+    await service.scrobbleMany(user.id, plays, "spotify");
     expect(await repo.recentTotal({ userId: user.id })).toBe(6);
     expect(await db.select().from(suspicionQueue).where(eq(suspicionQueue.userId, user.id))).toEqual([]);
     expect(await db.select().from(listeningSuspicion).where(eq(listeningSuspicion.userId, user.id))).toEqual([]);
+    expect(await listeningPairs(user.id, recent, now())).toEqual([]);
+
+    await service.scrobbleMany(
+      user.id,
+      plays.map((play) => ({ ...play, timestamp: play.timestamp + 600 })),
+      "web"
+    );
+    expect(await listeningPairs(user.id, recent, now())).toHaveLength(5);
   });
 
   test("a superseded import worker cannot commit after a new owner takes the lease", async () => {

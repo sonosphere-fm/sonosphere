@@ -5,6 +5,10 @@ import type { ListeningPair } from "../../shared/listening-evidence";
 
 const NEIGHBOUR_MARGIN = 300;
 
+// Imports keep their old service's timing. Spotify reports when a play ended, so its start is a guess that lands
+// too early whenever the listener skipped.
+export const UNTIMED_SOURCES = ["import", "spotify"];
+
 export function addedPlayRanges(plays: { playedAt: number }[]): [number, number][] {
   const ranges: [number, number][] = [];
   for (const { playedAt } of plays.toSorted((a, b) => a.playedAt - b.playedAt)) {
@@ -43,7 +47,7 @@ export async function listeningPairs(
         ) AS play
       FROM (VALUES ${windows}) AS windows(start_at, end_at)
       JOIN ${scrobbles}
-        ON ${scrobbles.userId} = ${userId} AND ${scrobbles.source} <> 'import'
+        ON ${scrobbles.userId} = ${userId} AND ${scrobbles.source} NOT IN ${UNTIMED_SOURCES}
         AND ${scrobbles.playedAt} BETWEEN windows.start_at AND windows.end_at
       JOIN ${tracks} ON ${tracks.id} = ${scrobbles.trackId}
       JOIN ${artists} ON ${artists.id} = ${scrobbles.artistId}

@@ -12,8 +12,8 @@ const log = logger("suspicion");
 
 // A scrobble that starts before the one ahead of it could have been played (half the track, at most four minutes)
 // is a point. Points drain away over time, so an odd glitch is forgotten, and an account that piles them up is
-// flagged to the admins. Nothing is ever refused. Imports and plays submitted more
-// than two weeks late are left out: their timing is whatever the old service kept.
+// flagged to the admins. Nothing is ever refused. Imports, plays read from
+// Spotify and plays submitted more than a day late are left out: their timing says little about the listener.
 const DRAIN_PER_HOUR = 10;
 const FLAG_AT = 60;
 // Concentrated plays weigh more; this alone does not establish intent.

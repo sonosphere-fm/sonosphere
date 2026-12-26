@@ -62,6 +62,7 @@ import { clean, first, norm, now } from "../util";
 import { FOREVER, range } from "./period";
 import { CHART_PERIODS } from "../../shared/charts";
 import { SCROBBLE_CHANGE_LOCK } from "./change-lock";
+import { UNTIMED_SOURCES } from "./evidence";
 import { lifetimeRecentKey, recentTotals } from "./recent-cache";
 import { captureDeleted, finishReceipt, lockReceipts, startReceipt } from "./receipts";
 import { chartEligible } from "./ranking";
@@ -1566,7 +1567,7 @@ async function resolvePlays(
   });
 }
 
-const SCORED_FOR = 14 * 86_400;
+const SCORED_FOR = 86_400;
 
 /** One entry per play, in order: where it was filed, or null when that play was already recorded. */
 export async function recordScrobbles(
@@ -1619,8 +1620,8 @@ export async function recordScrobbles(
         ON CONFLICT DO NOTHING
         RETURNING id, track_id AS "trackId", played_at AS "playedAt"
       `);
-      // Old plays keep whatever timing their first service had, whether imported or backfilled through a live API.
-      const scored = source === "import" ? [] : rows.filter((row) => row.playedAt >= now() - SCORED_FOR);
+      // Late plays are usually a history uploaded through a live API, with whatever timing its first service kept.
+      const scored = UNTIMED_SOURCES.includes(source) ? [] : rows.filter((row) => row.playedAt >= now() - SCORED_FOR);
       if (scored.length) {
         await tx
           .insert(suspicionQueue)
