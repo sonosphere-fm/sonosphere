@@ -466,6 +466,16 @@ test("addDiscography inserts missing albums and attaches MusicBrainz ids", async
   expect(state.queries[4]!.params.slice(0, 3)).toEqual([[10], ["mbid-1"], ["2001-01-01"]]);
 });
 
+test("addDiscography inserts a huge discography in batches", async () => {
+  state.responses = [[], [], [], [], [], []];
+  const list = Array.from({ length: 1500 }, (_, i) => ({ mbid: `mbid-${i}`, title: `Album ${i}`, date: null }));
+
+  await repo.addDiscography(7, list);
+
+  const inserts = state.queries.filter((q) => q.sql.includes('insert into "albums"'));
+  expect(inserts.map((q) => q.params.filter((p) => String(p).startsWith("Album ")).length)).toEqual([1000, 500]);
+});
+
 test("addDiscography skips an album whose MusicBrainz id is known", async () => {
   state.responses = [[[10, "album", "mbid-1", null]], []];
 

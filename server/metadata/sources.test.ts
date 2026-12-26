@@ -440,6 +440,11 @@ test("mbDiscography stops on a short page and sorts oldest first", async () => {
   expect(state.fetches).toHaveLength(1);
 });
 
+test("mbDiscography never looks up a placeholder artist", async () => {
+  expect(await src.mbDiscography("89ad4ac3-39f7-470e-963a-56509c546377")).toEqual([]);
+  expect(state.fetches).toHaveLength(0);
+});
+
 test("mbDiscography follows a full page to the next offset", async () => {
   const page = (prefix: string, count: number) =>
     Array.from({ length: count }, (_, i) => ({

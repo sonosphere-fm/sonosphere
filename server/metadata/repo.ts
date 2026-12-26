@@ -28,6 +28,8 @@ const table = { artist: artists, album: albums, track: tracks } as const;
 const CLAIM_LEASE = 15 * 60;
 // an unexplained failure is tried again after this, instead of after the whole freshness window
 const FAILED_RETRY = 86_400;
+// Postgres takes at most 65,534 values in a query
+const ALBUM_BATCH = 1000;
 
 const unclaimed = (t: (typeof table)[Kind]) => or(isNull(t.metaClaimedAt), lt(t.metaClaimedAt, now() - CLAIM_LEASE));
 
@@ -372,11 +374,13 @@ export async function addDiscography(
     if (byNorm.has(titleNorm) || folded.has(titleNorm) || missing.has(titleNorm)) continue;
     missing.set(titleNorm, { title: a.title, date: a.date });
   }
-  if (missing.size) {
+  const additions = [...missing];
+  for (let start = 0; start < additions.length; start += ALBUM_BATCH) {
+    const batch = additions.slice(start, start + ALBUM_BATCH);
     await db
       .insert(albums)
       .values(
-        [...missing].map(([titleNorm, a]) => ({
+        batch.map(([titleNorm, a]) => ({
           artistId,
           title: clean(a.title),
           titleNorm,
@@ -385,10 +389,11 @@ export async function addDiscography(
         }))
       )
       .onConflictDoNothing({ target: [albums.artistId, albums.titleNorm] });
+    const titles = batch.map(([titleNorm]) => titleNorm);
     const rows = await db
       .select({ id: albums.id, titleNorm: albums.titleNorm, mbid: albums.mbid, releaseDate: albums.releaseDate })
       .from(albums)
-      .where(and(eq(albums.artistId, artistId), inArray(albums.titleNorm, [...missing.keys()])));
+      .where(and(eq(albums.artistId, artistId), inArray(albums.titleNorm, titles)));
     for (const row of rows) {
       byId.set(row.id, row);
       byNorm.set(row.titleNorm, row);

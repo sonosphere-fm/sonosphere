@@ -381,12 +381,23 @@ export const mbAlbum = (artist: string, title: string) =>
     () => mbdb.album(artist, title),
     () => apiAlbum(artist, title)
   );
-export const mbDiscography = (mbid: string) =>
-  own(
+// MusicBrainz's stand-ins, not real artists: Various Artists alone is credited with every compilation there is
+const PLACEHOLDER_ARTISTS = new Set([
+  "89ad4ac3-39f7-470e-963a-56509c546377", // Various Artists
+  "125ec42a-7229-4250-afc5-e057484327fe", // [unknown]
+  "f731ccc4-e22a-43af-a747-64213329e088", // [anonymous]
+  "9be7f096-97ec-4615-8957-8d40b5dcbc41", // [traditional]
+  "eec63d3c-3b81-4ad4-b1e4-7c147d4d2b61", // [no artist]
+  "314e1c25-dde7-4e4d-b2f4-0a7b9f7c56dc", // [dialogue]
+]);
+export async function mbDiscography(mbid: string): Promise<MbAlbum[]> {
+  if (PLACEHOLDER_ARTISTS.has(mbid)) return [];
+  return own(
     () => mbdb.discography(mbid),
     // A prolific artist can take ten rate-limited pages, so a refresh repeats that only once a day.
     () => cachedLookup("musicbrainz", "/discography", [mbid], () => apiDiscography(mbid)).then((list) => list ?? [])
   );
+}
 export const mbTrack = (artist: string, title: string) =>
   own(
     () => mbdb.track(artist, title),
