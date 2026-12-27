@@ -13,6 +13,7 @@ import {
   inArray,
   isNotNull,
   lt,
+  lte,
   min,
   not,
   or,
@@ -1385,10 +1386,13 @@ async function resolvePlayTracks(
 
 const knownAlbum = (row: { albumId: number | null }, albumId: number | null) => albumId ?? row.albumId;
 
-async function linkAlbums(tx: Tx, links: Map<string, { albumId: number; trackId: number }>): Promise<void> {
+async function linkAlbums(
+  tx: Tx,
+  links: Map<string, { albumId: number; trackId: number; loose: boolean }>
+): Promise<void> {
   if (!links.size) return;
   const all = [...links.values()];
-  for (const part of batches(all)) {
+  for (const part of batches(all.filter((link) => !link.loose))) {
     const values = sql.join(
       part.map((l) => sql`(${l.trackId}::int, ${l.albumId}::int)`),
       sql`, `
@@ -1430,11 +1434,47 @@ async function linkAlbums(tx: Tx, links: Map<string, { albumId: number; trackId:
   for (const part of batches(rows)) await tx.insert(albumTracks).values(part).onConflictDoNothing();
 }
 
+const CARRIED_FOR = 3 * 86_400;
+
+/**
+ * For each play, whether its album was first sent with another artist's song. Some scrobblers keep the last song's
+ * album when a video has none, and a soundtrack looks the same, so the album must not become the track's own.
+ */
+export async function carriedAlbums(userId: number, plays: NewScrobble[]): Promise<boolean[]> {
+  const unsure = plays.filter((play) => play.album && !play.albumArtist && !play.releaseMbid);
+  if (!unsure.length) return plays.map(() => false);
+  const times = unsure.map((play) => play.playedAt);
+  const recent = await db
+    .select({
+      artist: scrobbles.sentArtist,
+      album: scrobbles.sentAlbum,
+      playedAt: sql<number>`min(${scrobbles.playedAt})`,
+    })
+    .from(scrobbles)
+    .where(
+      and(
+        eq(scrobbles.userId, userId),
+        gte(scrobbles.playedAt, Math.min(...times) - CARRIED_FOR),
+        lte(scrobbles.playedAt, Math.max(...times)),
+        isNotNull(scrobbles.sentAlbum)
+      )
+    )
+    .groupBy(scrobbles.sentArtist, scrobbles.sentAlbum);
+  const first = new Map<string, { artist: string; playedAt: number }>();
+  for (const { artist, album, playedAt } of [...recent, ...plays]) {
+    if (!artist || !album) continue;
+    const known = first.get(norm(album));
+    if (!known || playedAt < known.playedAt) first.set(norm(album), { artist: norm(artist), playedAt });
+  }
+  return plays.map((play) => unsure.includes(play) && first.get(norm(play.album!))!.artist !== norm(play.artist));
+}
+
 async function resolvePlays(
   tx: Tx,
   plays: NewScrobble[],
   evidence: Parameters<typeof resolveTrackTx>[2],
-  newAlbums: boolean
+  newAlbums: boolean,
+  carried: boolean[]
 ): Promise<TrackRef[]> {
   const artistIds = await resolvePlayArtists(tx, plays, evidence);
   const releases = await releaseAlbumsTx(
@@ -1516,7 +1556,8 @@ async function resolvePlays(
     const artistId = albumOwner(play);
     return play.album ? (resolvedAlbums.get(albumKey(artistId, play.album)) ?? null) : null;
   };
-  for (const play of plays) {
+  for (const [i, play] of plays.entries()) {
+    if (carried[i]) continue;
     const artistId = artistIds.get(artistKey(play))!;
     const want = trackWants.get(trackKey(artistId, play.track))!;
     const albumId = albumIdOf(play);
@@ -1524,12 +1565,15 @@ async function resolvePlays(
   }
   const resolvedTracks = await resolvePlayTracks(tx, trackWants, existingTracks);
 
-  const links = new Map<string, { albumId: number; trackId: number }>();
-  for (const play of plays) {
+  const links = new Map<string, { albumId: number; trackId: number; loose: boolean }>();
+  for (const [i, play] of plays.entries()) {
     const artistId = artistIds.get(artistKey(play))!;
     const track = resolvedTracks.get(trackKey(artistId, play.track))!;
     const albumId = albumIdOf(play);
-    if (albumId !== null) links.set(`${albumId}:${track.id}`, { albumId, trackId: track.id });
+    if (albumId === null) continue;
+    const key = `${albumId}:${track.id}`;
+    const loose = !!carried[i] && links.get(key)?.loose !== false;
+    links.set(key, { albumId, trackId: track.id, loose });
   }
   await linkAlbums(tx, links);
 
@@ -1578,6 +1622,7 @@ export async function recordScrobbles(
   run: typeof transactRetry = transactRetry
 ): Promise<Filed[]> {
   if (!plays.length && !checkpoint) return [];
+  const carried = source === "import" || source === "manual" ? [] : await carriedAlbums(userId, plays);
   return withArtistEvidence((evidence) =>
     run(async (tx) => {
       if (!plays.length) {
@@ -1585,7 +1630,7 @@ export async function recordScrobbles(
         return [];
       }
       await tx.execute(sql`SELECT pg_advisory_xact_lock_shared(${SCROBBLE_CHANGE_LOCK})`);
-      const refs = await resolvePlays(tx, plays, evidence, source !== "manual");
+      const refs = await resolvePlays(tx, plays, evidence, source !== "manual", carried);
       // Stage the rows in batches, then trigger tallies once for the whole input instead of per insert statement.
       await tx.execute(sql`
         CREATE TEMP TABLE scrobble_batch (
@@ -2178,9 +2223,37 @@ const own = (userId: number, id: number) => and(eq(scrobbles.id, id), eq(scrobbl
 export const findScrobble = (userId: number, id: number): Promise<Scrobble | null> =>
   first(db.select().from(scrobbles).where(own(userId, id)).limit(1));
 
+/** Later plays sent without an album take the track's own, so a made-up one must go once its last play does. */
+async function forgetUnplayedAlbums(tx: Tx, left: SQL): Promise<void> {
+  await tx.execute(sql`
+    UPDATE ${tracks} AS track SET album_id = NULL
+    FROM (${left}) AS gone JOIN ${albums} AS album ON album.id = gone.album_id
+    WHERE track.id = gone.track_id AND track.album_id = gone.album_id
+      AND album.provenance = 'inferred' AND album.mbid IS NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM ${scrobbles} AS play WHERE play.track_id = gone.track_id AND play.album_id = gone.album_id
+      )
+  `);
+}
+
+const filedOn = (play: { trackId: number; albumId: number | null }) =>
+  sql`SELECT ${play.trackId}::int AS track_id, ${play.albumId}::int AS album_id`;
+
+const receiptAlbums = (receiptId: string) => sql`
+  SELECT DISTINCT (original->>'track_id')::int AS track_id, (original->>'album_id')::int AS album_id
+  FROM ${scrobbleReceiptRows} WHERE receipt_id = ${receiptId}
+`;
+
 export async function deleteScrobble(userId: number, id: number): Promise<boolean> {
-  const gone = await db.delete(scrobbles).where(own(userId, id)).returning({ id: scrobbles.id });
-  return gone.length > 0;
+  return transactRetry(async (tx) => {
+    const [gone] = await tx
+      .delete(scrobbles)
+      .where(own(userId, id))
+      .returning({ trackId: scrobbles.trackId, albumId: scrobbles.albumId });
+    if (!gone) return false;
+    await forgetUnplayedAlbums(tx, filedOn(gone));
+    return true;
+  });
 }
 
 async function deleteWithReceipt(userId: number, match: SQL): Promise<ScrobblesDeleted> {
@@ -2194,6 +2267,7 @@ async function deleteWithReceipt(userId: number, match: SQL): Promise<ScrobblesD
       DELETE FROM ${scrobbles} AS play WHERE play.user_id = ${userId} AND ${match}
     `
     );
+    await forgetUnplayedAlbums(tx, receiptAlbums(receiptId));
     return { deleted, receipt: await finishReceipt(tx, receiptId, deleted, deleted) };
   });
 }
@@ -2384,12 +2458,15 @@ export async function correctionScopePreview(s: Scrobble): Promise<CorrectionSco
 }
 
 /** False when the listener already has that track at the same second. */
-export async function refileScrobble(id: number, ref: TrackRef): Promise<boolean> {
+export async function refileScrobble(src: Scrobble, ref: TrackRef): Promise<boolean> {
   try {
-    await db
-      .update(scrobbles)
-      .set({ trackId: ref.trackId, artistId: ref.artistId, albumId: ref.albumId, albumCorrected: true })
-      .where(eq(scrobbles.id, id));
+    await transact(async (tx) => {
+      await tx
+        .update(scrobbles)
+        .set({ trackId: ref.trackId, artistId: ref.artistId, albumId: ref.albumId, albumCorrected: true })
+        .where(eq(scrobbles.id, src.id));
+      await forgetUnplayedAlbums(tx, filedOn(src));
+    });
     return true;
   } catch {
     return false;
@@ -2588,6 +2665,7 @@ export async function refileScrobbles(src: Scrobble, edit: BulkEdit) {
       removed += batch.removed;
       if (rows.length < REFILE_BATCH_SIZE) break;
     }
+    await forgetUnplayedAlbums(tx, receiptAlbums(receiptId));
     return { changed, receipt: await finishReceipt(tx, receiptId, changed + removed, removed) };
   });
 }

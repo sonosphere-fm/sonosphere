@@ -307,9 +307,11 @@ export async function setNowPlaying(userId: number, input: ScrobbleInput): Promi
   const { mayListen } = await import("../access/service");
   if (!(await mayListen(userId))) return null;
   await throttle(`nowplaying:${userId}`, 120, 60);
-  if (await paused(userId)) return resolve(input);
-  const ref = await resolve(input);
-  if (!ref) return null;
+  const n = await names(input);
+  if (!n) return null;
+  const [looseAlbum] = await repo.carriedAlbums(userId, [{ ...n, playedAt: now() }]);
+  const ref = await resolveTrack(n, { looseAlbum });
+  if (await paused(userId)) return ref;
   const sent = Math.round(Number(input.duration));
   const seconds = (sent > 0 && sent <= 86400 && sent) || (await findItem("track", ref.trackId))?.duration || 240;
   await repo.saveNowPlaying(userId, ref, seconds);
@@ -553,8 +555,8 @@ export async function editScrobble(src: repo.Scrobble, input: ScrobbleInput): Pr
     current && album && !albumArtist && !clean(input.releaseMbid) && norm(album) === norm(current.title);
   const normalized =
     (await names({ ...input, albumArtist: albumArtist || current?.artist })) ?? bad("artistTrackRequired");
-  const ref = await resolveTrack(normalized, keepAlbum ? src.albumId! : undefined);
-  if (!(await repo.refileScrobble(src.id, { ...ref, albumId: album ? ref.albumId : null }))) {
+  const ref = await resolveTrack(normalized, { existingAlbumId: keepAlbum ? src.albumId! : undefined });
+  if (!(await repo.refileScrobble(src, { ...ref, albumId: album ? ref.albumId : null }))) {
     bad("alreadyTrackScrobbledSameTime");
   }
 }

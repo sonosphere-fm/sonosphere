@@ -482,10 +482,12 @@ async function ensureTrackTx(
   duration: number,
   albumId: number | null,
   position?: number,
-  skipBusyDuration = false
+  skipBusyDuration = false,
+  looseAlbum = false
 ): Promise<{ id: number; albumId: number | null }> {
   const n = norm(title);
   const seconds = trackSeconds(duration);
+  const mainAlbumId = looseAlbum ? null : albumId;
   const [row] = await tx
     .select({
       id: tracks.id,
@@ -515,12 +517,19 @@ async function ensureTrackTx(
   } else {
     const [created] = await tx
       .insert(tracks)
-      .values({ artistId, title: clean(title), titleNorm: n, duration: seconds, albumId, createdAt: now() })
+      .values({
+        artistId,
+        title: clean(title),
+        titleNorm: n,
+        duration: seconds,
+        albumId: mainAlbumId,
+        createdAt: now(),
+      })
       .onConflictDoNothing({ target: [tracks.artistId, tracks.titleNorm] })
       .returning({ id: tracks.id });
     if (created) {
       id = created.id;
-      currentAlbumId = albumId;
+      currentAlbumId = mainAlbumId;
     } else {
       // a concurrent caller created it first; take that row
       const [existing] = await tx
@@ -546,7 +555,7 @@ async function ensureTrackTx(
 
   if (albumId === null) return { id, albumId: currentAlbumId };
   if (!listed && (await albumLocked(tx, albumId))) return { id, albumId: currentAlbumId };
-  if (currentAlbumId === null) {
+  if (currentAlbumId === null && !looseAlbum) {
     await tx
       .update(tracks)
       .set({ albumId })
@@ -799,7 +808,10 @@ async function creditTx(tx: Tx, trackId: number, lead: number, guests: string[],
   }
 }
 
-/** With `newAlbums` off, an album title nobody has used yet is ignored instead of creating a page. */
+/**
+ * With `newAlbums` off, an album title nobody has used yet is ignored instead of creating a page. A `looseAlbum` files
+ * this play without becoming the track's own album.
+ */
 export async function resolveTrackTx(
   tx: Tx,
   names: TrackNames,
@@ -809,7 +821,8 @@ export async function resolveTrackTx(
     newAlbums = true,
     skipBusyDuration = false,
     existingAlbumId,
-  }: { newAlbums?: boolean; skipBusyDuration?: boolean; existingAlbumId?: number } = {}
+    looseAlbum = false,
+  }: { newAlbums?: boolean; skipBusyDuration?: boolean; existingAlbumId?: number; looseAlbum?: boolean } = {}
 ): Promise<TrackRef> {
   const artistKey = `${norm(names.artist)}\n${names.artistMbid ?? ""}${names.preserveArtistMbid ? "\n" : ""}`;
   const artistId =
@@ -853,16 +866,20 @@ export async function resolveTrackTx(
     names.duration ?? 0,
     albumId,
     undefined,
-    skipBusyDuration
+    skipBusyDuration,
+    looseAlbum
   );
   await creditTx(tx, trackId, artistId, names.guests ?? [], cache);
   return { artistId, trackId, albumId: names.album ? albumId : (albumId ?? knownAlbumId) };
 }
 
-export const resolveTrack = (names: TrackNames, existingAlbumId?: number): Promise<TrackRef> =>
+export const resolveTrack = (
+  names: TrackNames,
+  options: { existingAlbumId?: number; looseAlbum?: boolean } = {}
+): Promise<TrackRef> =>
   // Playback can proceed without saving the duration; the scrobble can fill it later.
   withArtistEvidence((evidence) =>
-    transact((tx) => resolveTrackTx(tx, names, evidence, undefined, { skipBusyDuration: true, existingAlbumId }))
+    transact((tx) => resolveTrackTx(tx, names, evidence, undefined, { skipBusyDuration: true, ...options }))
   );
 
 const single = async (rows: PromiseLike<{ c: number }[]>) => (await rows)[0]?.c ?? 0;

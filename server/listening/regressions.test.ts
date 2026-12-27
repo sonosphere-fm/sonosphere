@@ -415,7 +415,7 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     expect(moved!.albumId).toBe(target.albumId);
     expect(moved!.artistId).toBe(original!.artistId);
     expect(moved!.sentReleaseMbid).toBe(releaseMbid);
-    await repo.refileScrobble(original!.id, {
+    await repo.refileScrobble(original!, {
       artistId: original!.artistId,
       trackId: original!.trackId,
       albumId: original!.albumId,
@@ -510,6 +510,56 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     });
     expect((await catalog.findItem("album", legacyTarget))?.artistId).toBe(composer.artistId);
   });
+
+  test("an album carried over from the last song never becomes another song's own album", async () => {
+    const user = await listener("carried");
+    const tag = randomBytes(6).toString("hex");
+    const album = `Carried ${tag}`;
+    const own = { artist: `Owner ${tag}`, track: "Song", album };
+    const video = { artist: `Uploader ${tag}`, track: "Video" };
+    const other = { artist: `Uploader ${tag}`, track: "Other video" };
+    const mainAlbum = async (title: string) => {
+      const [row] = await db
+        .select({ albumId: tracks.albumId })
+        .from(tracks)
+        .innerJoin(artists, eq(artists.id, tracks.artistId))
+        .where(and(eq(tracks.title, title), eq(artists.name, title === "Song" ? own.artist : video.artist)));
+      return row!.albumId;
+    };
+    const start = now() - 3000;
+    await service.scrobbleMany(user.id, [{ ...own, timestamp: start }], "api:test");
+    await service.setNowPlaying(user.id, { ...video, album });
+    expect(await mainAlbum("Video")).toBeNull();
+    await service.scrobbleMany(user.id, [{ ...video, album, timestamp: start + 300 }], "api:test");
+    await service.scrobbleMany(user.id, [{ ...other, album, timestamp: start + 600 }], "api:test");
+    await service.scrobbleMany(user.id, [{ ...video, timestamp: start + 900 }], "api:test");
+    expect(await mainAlbum("Song")).not.toBeNull();
+    expect(await mainAlbum("Video")).toBeNull();
+    expect(await mainAlbum("Other video")).toBeNull();
+    const plays = await db.select().from(scrobbles).where(eq(scrobbles.userId, user.id)).orderBy(scrobbles.playedAt);
+    expect(plays.map((play) => play.albumId === null)).toEqual([false, false, false, true]);
+  });
+
+  test.each(["edit", "bulk edit", "delete", "bulk delete"])(
+    "removing a made-up album by %s stops later plays landing on it",
+    async (how) => {
+      const user = await listener(`unstick-${how.replace(" ", "-")}`);
+      const input = { artist: `Unstick ${how} ${runId}`, track: "Song" };
+      const start = now() - 3000;
+      await service.scrobbleMany(user.id, [{ ...input, album: "Made up", timestamp: start }], "api:test");
+      const played = () => db.select().from(scrobbles).where(eq(scrobbles.userId, user.id)).orderBy(scrobbles.playedAt);
+      const [play] = await played();
+      expect(play!.albumId).not.toBeNull();
+      const path = `/api/scrobble/${play!.id}`;
+      if (how === "edit") await json(await user.request(path, "PATCH", { ...input, album: "" }));
+      else if (how === "bulk edit") {
+        await json(await user.request(path, "PATCH", { scope: "album", artist: input.artist, album: "" }));
+      } else if (how === "delete") await json(await user.request(path, "DELETE"));
+      else await repo.deleteScrobblesBy(user.id, "album", play!.albumId!);
+      await service.scrobbleMany(user.id, [{ ...input, timestamp: start + 300 }], "api:test");
+      expect((await played()).at(-1)!.albumId).toBeNull();
+    }
+  );
 
   test("inferred album cleanup keeps mapped albums and detaches tracks from unused albums", async () => {
     const catalog = await import("../catalog/repo");
