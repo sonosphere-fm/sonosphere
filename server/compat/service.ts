@@ -383,6 +383,15 @@ async function itemTags(c: Call, type: string, id: number, attrs: Record<string,
   return { tags: { tag: names.map((name) => ({ name, url: tagUrl(c, name) })), "@attr": attrs } };
 }
 
+function guestsOf(value: unknown): unknown {
+  if (typeof value !== "string") return undefined;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return undefined;
+  }
+}
+
 // One scrobble as artist/track/..., or a batch as artist[0]/track[0]/... up to 50.
 export function scrobbleInputs(p: Params): ScrobbleInput[] {
   const idx =
@@ -397,6 +406,7 @@ export function scrobbleInputs(p: Params): ScrobbleInput[] {
     releaseMbid: p["mbidRelease" + i],
     timestamp: p["timestamp" + i],
     duration: p["duration" + i],
+    guests: guestsOf(p["guests" + i]),
   }));
 }
 
@@ -476,6 +486,7 @@ const methods: Record<string, Method> = {
       albumArtist: p.albumArtist,
       releaseMbid: p.mbidRelease,
       duration: p.duration,
+      guests: guestsOf(p.guests),
     });
     if (!saved) fail(6, "Invalid parameters - artist and track are required");
     return {

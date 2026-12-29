@@ -408,6 +408,12 @@ test("scrobble inputs preserve album artists in single and batched requests", ()
   ).toBe("Composer");
 });
 
+test("scrobble inputs read the other credited artists and ignore malformed ones", () => {
+  const play = { artist: "Singer", track: "Song" };
+  expect(scrobbleInputs({ ...play, guests: '["Second","Third"]' })[0]!.guests).toEqual(["Second", "Third"]);
+  expect(scrobbleInputs({ ...play, guests: "Second" })[0]!.guests).toBeUndefined();
+});
+
 test("external scrobbling cannot bypass denied member permissions", async () => {
   deniedAccess = true;
   try {

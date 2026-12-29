@@ -41,6 +41,8 @@ export type ScrobbleInput = {
   duration?: unknown;
   /** MusicBrainz's id for the artist, which tells apart artists of one name. */
   artistMbid?: unknown;
+  /** The other credited artists, when the client lists them separately. */
+  guests?: unknown;
 };
 
 export const OLDEST = OLDEST_SCROBBLE;
@@ -85,11 +87,30 @@ type PreparedNames = {
   artistMbid: string | null;
   track: string;
   album: string;
+  guests: string[];
 };
 
 function submittedMbid(value: unknown): string | null {
   const mbid = typeof value === "string" ? value.trim().toLowerCase() : "";
   return UUID.test(mbid) ? mbid : null;
+}
+
+const MAX_GUESTS = 20;
+
+function submittedGuests(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .slice(0, MAX_GUESTS)
+    .filter((name) => typeof name === "string")
+    .map((name) => clean(name))
+    .filter(Boolean);
+}
+
+function otherArtists(lead: string, names: string[]): string[] {
+  const others = new Map(names.map((name) => [norm(name), name]));
+  others.delete(norm(lead));
+  others.delete("");
+  return [...others.values()];
 }
 
 function prepareNames(input: ScrobbleInput): PreparedNames | null {
@@ -98,6 +119,7 @@ function prepareNames(input: ScrobbleInput): PreparedNames | null {
   if (!artist || !track) return null;
   const album = clean(input.album);
   const artistMbid = submittedMbid(input.artistMbid);
+  const guests = submittedGuests(input.guests);
   return {
     key: JSON.stringify([
       artist,
@@ -107,12 +129,14 @@ function prepareNames(input: ScrobbleInput): PreparedNames | null {
       clean(input.releaseMbid),
       Number(input.duration) || 0,
       artistMbid,
+      guests,
     ]),
     input,
     artist,
     artistMbid,
     track,
     album,
+    guests,
   };
 }
 
@@ -161,6 +185,7 @@ async function calculateNames(prepared: PreparedNames): Promise<TrackNames> {
   return {
     ...fixed,
     ...billed,
+    guests: otherArtists(billed.artist, moved ? billed.guests : [...prepared.guests, ...billed.guests]),
     track: title,
     duration,
     artistMbid,

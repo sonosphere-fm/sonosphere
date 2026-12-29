@@ -293,7 +293,7 @@ export async function releaseGroupOf(releaseMbid: string): Promise<string | null
   return r?.gid ?? null;
 }
 
-/** Who a release is credited to, when that's one artist other than the track's. Clients can send another
+/** Who a release is credited to first, when that isn't the track's artist. Clients can send another
  * release's id, so the album title has to match too; it's also the way in, as release ids have no index. */
 export async function releaseArtist(releaseMbid: string, album: string, trackArtist: string): Promise<string | null> {
   const [r] = await db()<{ name: string }[]>`
@@ -301,10 +301,12 @@ export async function releaseArtist(releaseMbid: string, album: string, trackArt
       SELECT r.artist_credit FROM release_group rg JOIN release r ON r.release_group = rg.id
       WHERE rg.key = mbkey(${album}) AND mbkey(${album}) <> '' AND r.gid = ${releaseMbid}::uuid
     )
-    SELECT min(acn.name) AS name FROM hit
-    JOIN artist_credit_name acn ON acn.artist_credit = hit.artist_credit JOIN artist a ON a.id = acn.artist
-    HAVING count(*) = 1 AND NOT bool_or(a.key = mbkey(${trackArtist}) OR mbkey(acn.name) = mbkey(${trackArtist})
-      OR EXISTS (SELECT 1 FROM artist_alias aa WHERE aa.artist = a.id AND aa.key = mbkey(${trackArtist})))`;
+    SELECT acn.name FROM hit
+    JOIN artist_credit_name acn ON acn.artist_credit = hit.artist_credit AND acn.position = 0
+    JOIN artist a ON a.id = acn.artist
+    WHERE NOT (a.key = mbkey(${trackArtist}) OR mbkey(acn.name) = mbkey(${trackArtist})
+      OR EXISTS (SELECT 1 FROM artist_alias aa WHERE aa.artist = a.id AND aa.key = mbkey(${trackArtist})))
+    LIMIT 1`;
   return r ? tidy(r.name) : null;
 }
 

@@ -75,6 +75,7 @@ function submitted(l: unknown, type: SubmissionType, at: number): Submitted {
     timestamp,
     duration: ms > 0 ? Math.round(ms / 1000) : secs > 0 ? Math.round(secs) : 0,
     artistMbid,
+    ...(credited && { guests: names.slice(1).map((name) => str(name)) }),
     mbid: mbidOf(info.recording_mbid),
     client: str(info.submission_client, 16) || str(info.media_player, 16) || "ListenBrainz",
   };

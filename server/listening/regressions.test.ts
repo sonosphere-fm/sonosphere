@@ -20,6 +20,7 @@ import {
   artists,
   sessions,
   suspicionQueue,
+  trackArtists,
   tracks,
   userAlbums,
   userArtists,
@@ -253,6 +254,26 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
       available.mockRestore();
       lookup.mockRestore();
     }
+  });
+
+  test("artists listed separately by the client are credited on the track", async () => {
+    const user = await listener("listed-guests");
+    const lead = `Listed lead ${runId}`;
+    const guests = [`Listed second ${runId}`, `Listed third ${runId}`];
+    const [result] = await service.scrobbleMany(
+      user.id,
+      [{ artist: lead, track: "Shared", timestamp: AT, guests: [...guests, lead, guests[0], 7, ""] }],
+      "lb:fixture"
+    );
+    expect(result?.accepted).toBe(true);
+    const credits = await db
+      .select({ name: artists.name })
+      .from(trackArtists)
+      .innerJoin(artists, eq(artists.id, trackArtists.artistId))
+      .where(eq(trackArtists.trackId, (result as { trackId: number }).trackId))
+      .orderBy(trackArtists.position);
+    expect(credits.map((credit) => credit.name)).toEqual(guests);
+    expect((await service.names({ artist: lead, track: "Shared", guests: "Listed second" }))?.guests).toEqual([]);
   });
 
   test("staged import bytes are charged once and an over-quota chunk is not stored", async () => {
