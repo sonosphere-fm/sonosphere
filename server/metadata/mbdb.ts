@@ -2,7 +2,7 @@ import postgres from "postgres";
 import type { ListedTrack, MbAlbum, MbArtist, MbTrack } from "./sources";
 import { looseKey } from "../search/rank";
 import { digits } from "../search/numbers";
-import { isNetworkError, isObject } from "../util";
+import { isNetworkError, isObject, plainHyphens } from "../util";
 
 const url = process.env.MBDB_URL || "";
 const g = globalThis as { __spinMbdb?: postgres.Sql };
@@ -532,6 +532,6 @@ export async function events(
     ...r,
     name: tidy(r.name),
     venue: r.venue && tidy(r.venue),
-    lineup: (r.lineup ?? []).map((a) => ({ mbid: a.mbid, name: tidy(a.name) })),
+    lineup: (r.lineup ?? []).map((a) => ({ mbid: a.mbid, name: plainHyphens(tidy(a.name)) })),
   }));
 }

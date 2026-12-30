@@ -87,9 +87,9 @@ test("findArtist matches one normalized name directly", async () => {
   expect((await repo.findArtist("Radiohead"))?.id).toBe(3);
 
   const [query] = state.queries;
-  expect(query!.sql).toContain('"artists"."name_norm" =');
+  expect(query!.sql).toContain("artist_folds");
   expect(query!.sql).not.toContain("order by");
-  expect(query!.params).toEqual(["radiohead", 1]);
+  expect(query!.params).toEqual(["radiohead", "radiohead", 1]);
 });
 
 test("findArtist accepts either spelling but prefers the exact one", async () => {
@@ -98,8 +98,8 @@ test("findArtist accepts either spelling but prefers the exact one", async () =>
 
   expect(state.queries).toHaveLength(2);
   expect(state.queries[0]!.sql).not.toContain("in (");
-  expect(state.queries[0]!.params).toEqual(["beatles", 1]);
-  expect(state.queries[1]!.params).toEqual(["the beatles", 1]);
+  expect(state.queries[0]!.params).toEqual(["beatles", "beatles", 1]);
+  expect(state.queries[1]!.params).toEqual(["the beatles", "the beatles", 1]);
 
   state.queries = [];
   state.rows = [[], [[4, "The Beatles", "the beatles"]]];
@@ -134,14 +134,14 @@ test("findAlbum, findTrack and findTag normalize the lookup", async () => {
   state.rows = [[[5, 3, "Album", "album"]]];
   expect((await repo.findAlbum("Artist", "Album"))?.title).toBe("Album");
   expect(state.queries[0]!.sql).toContain('inner join "artists"');
-  expect(state.queries[0]!.params).toEqual(["artist", "album", 1]);
+  expect(state.queries[0]!.params).toEqual(["artist", "artist", "album", 1]);
 
   state.queries = [];
   state.rows = [[[9, 3, "Track", "track"]]];
   expect((await repo.findTrack("Artist", "Track"))?.title).toBe("Track");
   expect(state.queries[0]!.sql).toContain('left join "albums"');
   expect(state.queries[0]!.sql).toContain('"albums"."image_id"');
-  expect(state.queries[0]!.params).toEqual(["artist", "track", 1]);
+  expect(state.queries[0]!.params).toEqual(["artist", "artist", "track", 1]);
 
   state.queries = [];
   state.rows = [[[4, "shoegaze", "shoegaze"]]];
@@ -487,12 +487,12 @@ test("getOrCreateArtistTx returns an existing artist of the same name", async ()
 });
 
 test("getOrCreateArtistTx creates a new artist and reports the new id", async () => {
-  state.rows = [[], [[11]]];
+  state.rows = [[], [], [[11]]];
 
   expect(await repo.getOrCreateArtistTx(conn as unknown as Tx, "  New Artist  ")).toBe(11);
 
-  expect(state.queries).toHaveLength(2);
-  const insert = state.queries[1]!;
+  expect(state.queries).toHaveLength(3);
+  const insert = state.queries[2]!;
   expect(insert.sql).toContain('insert into "artists"');
   expect(insert.params[0]).toBe("New Artist");
   expect(insert.params[1]).toBe("new artist");
@@ -501,11 +501,11 @@ test("getOrCreateArtistTx creates a new artist and reports the new id", async ()
 });
 
 test("getOrCreateArtistTx reuses the artist already known by MusicBrainz id", async () => {
-  state.rows = [[], [[8]]];
+  state.rows = [[], [], [[8]]];
 
   expect(await repo.getOrCreateArtistTx(conn as unknown as Tx, "Artist", "mbid-a")).toBe(8);
-  expect(state.queries).toHaveLength(2);
-  expect(state.queries[1]!.sql).toContain('"artists"."mbid" =');
+  expect(state.queries).toHaveLength(3);
+  expect(state.queries[2]!.sql).toContain('"artists"."mbid" =');
 });
 
 test("getOrCreateArtistTx claims an id for a name it already has", async () => {
@@ -527,12 +527,12 @@ test("getOrCreateArtistTx takes the winner of an MBID update race", async () => 
 });
 
 test("getOrCreateArtistTx resolves an artist that won the insert race", async () => {
-  state.rows = [[], [], [], [[8]]];
+  state.rows = [[], [], [], [], [[8]]];
 
   expect(await repo.getOrCreateArtistTx(conn as unknown as Tx, "Artist", "mbid-a")).toBe(8);
 
-  expect(state.queries).toHaveLength(4);
-  expect(state.queries[3]!.sql).toContain('"artists"."mbid" =');
+  expect(state.queries).toHaveLength(5);
+  expect(state.queries[4]!.sql).toContain('"artists"."mbid" =');
 });
 
 test("getOrCreateArtistTx keeps the existing artist when MusicBrainz is off", async () => {
@@ -543,11 +543,11 @@ test("getOrCreateArtistTx keeps the existing artist when MusicBrainz is off", as
 });
 
 test("getOrCreateArtistTx takes an artist created by a concurrent caller", async () => {
-  state.rows = [[], [], [[8]]];
+  state.rows = [[], [], [], [[8]]];
 
   expect(await repo.getOrCreateArtistTx(conn as unknown as Tx, "Artist")).toBe(8);
-  expect(state.queries[1]!.sql).toContain("on conflict do nothing");
-  expect(state.queries[2]!.sql).toContain('from "artists"');
+  expect(state.queries[2]!.sql).toContain("on conflict do nothing");
+  expect(state.queries[3]!.sql).toContain('from "artists"');
 });
 
 test("getOrCreateArtistIdsTx resolves names in bulk and keeps their order", async () => {
@@ -563,12 +563,21 @@ test("getOrCreateArtistIdsTx resolves names in bulk and keeps their order", asyn
   expect(await repo.getOrCreateArtistIdsTx(conn as unknown as Tx, ["A", " b ", "a"])).toEqual([1, 2, 1]);
 });
 
+test("a merged artist's old name resolves to the artist it was merged into", async () => {
+  state.rows = [[], [[7, null]]];
+  expect(await repo.getOrCreateArtistTx(conn as unknown as Tx, "Old Name")).toBe(7);
+
+  state.rows = [[[1, "a"]], [["old name", 7]]];
+  expect(await repo.getOrCreateArtistIdsTx(conn as unknown as Tx, ["A", "Old Name"])).toEqual([1, 7]);
+  expect(state.queries.some((query) => query.sql.startsWith("insert"))).toBe(false);
+});
+
 test("getOrCreateArtistIdsTx creates only the missing names", async () => {
-  state.rows = [[[1, "a"]], [[2, "b"]]];
+  state.rows = [[[1, "a"]], [], [[2, "b"]]];
 
   expect(await repo.getOrCreateArtistIdsTx(conn as unknown as Tx, ["A", "B"])).toEqual([1, 2]);
 
-  const insert = state.queries[1]!;
+  const insert = state.queries[2]!;
   expect(insert.sql).toContain('insert into "artists"');
   expect(insert.params[0]).toBe("B");
   expect(insert.params[1]).toBe("b");
@@ -816,6 +825,7 @@ test("getOrCreateTrackTx reuses the next album position within a transaction", a
 test("resolveTrackTx resolves uncached guests in one bulk lookup", async () => {
   state.rows = [
     [[11, null, 200, false]],
+    [],
     [],
     [
       [8, "guest one"],

@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gt, gte, inArray, isNotNull, or, sql } from "drizzl
 import { artistIdByMbid, updateArtistMbid } from "../catalog/artist-mbid";
 import { getOrCreateArtistTx } from "../catalog/repo";
 import { db, transact, type Tx } from "../db/client";
-import { artists, eventArtists, events, shouts, userArtists } from "../db/schema";
+import { artistFolds, artists, eventArtists, events, shouts, userArtists } from "../db/schema";
 import { exclusive, getJson, setJson } from "../kv";
 import * as mbdb from "../metadata/mbdb";
 import { want } from "../metadata/wanted";
@@ -65,6 +65,11 @@ async function resolveLineups(tx: Tx, page: Found[]) {
       .select({ id: artists.id, name: artists.nameNorm, mbid: artists.mbid })
       .from(artists)
       .where(or(inArray(artists.nameNorm, [...names]), inArray(artists.mbid, mbids)));
+    const folded = await tx
+      .select()
+      .from(artistFolds)
+      .where(inArray(artistFolds.nameNorm, [...names]));
+    for (const row of folded) byName.set(row.nameNorm, row.artistId);
     for (const row of rows) {
       byName.set(row.name, row.id);
       if (row.mbid) byMbid.set(row.mbid, row.id);

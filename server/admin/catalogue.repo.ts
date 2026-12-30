@@ -23,6 +23,7 @@ import { db, transact, transactRetry, type Conn, type Tx } from "../db/client";
 import {
   albumFolds,
   albumReleases,
+  artistFolds,
   albums,
   albumTracks,
   artists,
@@ -615,6 +616,11 @@ export async function mergeArtistTx(tx: Tx, src: number, dst: number): Promise<{
     .where(eq(artists.id, dst));
   await syncMainTx(tx, "artist", dst);
   await recordMovesTx(tx, "artist", pairs);
+  await tx.update(artistFolds).set({ artistId: dst }).where(eq(artistFolds.artistId, src));
+  await tx
+    .insert(artistFolds)
+    .values({ nameNorm: s.nameNorm, artistId: dst })
+    .onConflictDoUpdate({ target: artistFolds.nameNorm, set: { artistId: dst } });
 
   const ta = alias(trackArtists, "ta");
   const dupCredit = tx
@@ -885,6 +891,7 @@ const orphanReferences = {
     eventArtists.artistId,
     trackArtists.artistId,
     albumFolds.artistId,
+    artistFolds.artistId,
     recDislikes.artistId,
   ],
 };

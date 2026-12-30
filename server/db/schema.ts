@@ -576,6 +576,18 @@ export const albumFolds = pgTable(
   (table) => [primaryKey({ columns: [table.artistId, table.titleNorm] }), index("album_folds_album").on(table.albumId)]
 );
 
+// the names of merged-away artists, so later plays sent under them reach the artist they were merged into
+export const artistFolds = pgTable(
+  "artist_folds",
+  {
+    nameNorm: text("name_norm").primaryKey(),
+    artistId: integer("artist_id")
+      .notNull()
+      .references(() => artists.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("artist_folds_artist").on(table.artistId)]
+);
+
 // where a merged-away artist, album or track went, so short links to it still resolve
 export const catalogueMoves = pgTable(
   "catalogue_moves",

@@ -12,6 +12,7 @@ import {
   now,
   rid,
   UUID,
+  plainHyphens,
 } from "./util";
 
 test("now returns whole unix seconds", () => {
@@ -157,4 +158,12 @@ test("isNetworkError recognizes transport failures", () => {
   expect(isNetworkError(Object.assign(new Error("other"), { code: 1 }))).toBe(false);
   expect(isNetworkError("ECONNREFUSED")).toBe(false);
   expect(isNetworkError(null)).toBe(false);
+});
+
+test("typographic hyphens in names become the typed one, other dashes stay", () => {
+  expect(plainHyphens("JAY\u2010Z")).toBe("JAY-Z");
+  expect(plainHyphens("Salim\u2013Sulaiman")).toBe("Salim-Sulaiman");
+  expect(plainHyphens("2024\u20132025")).toBe("2024\u20132025");
+  expect(plainHyphens("憑依中毒\u2013シャーマンホリック\u2013")).toBe("憑依中毒\u2013シャーマンホリック\u2013");
+  expect(plainHyphens("Sim\u2014OJ")).toBe("Sim\u2014OJ");
 });

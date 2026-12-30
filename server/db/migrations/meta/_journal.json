@@ -1233,6 +1233,13 @@
       "when": 1798064256577,
       "tag": "0175_groovy_venus",
       "breakpoints": true
+    },
+    {
+      "idx": 176,
+      "version": "7",
+      "when": 1798609346633,
+      "tag": "0176_stiff_sleepwalker",
+      "breakpoints": true
     }
   ]
 }

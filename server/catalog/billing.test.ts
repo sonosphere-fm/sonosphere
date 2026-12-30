@@ -166,6 +166,26 @@ test("a comma pair known as one act stays together", async () => {
   });
 });
 
+test("names listed after an explicit feature split even when MusicBrainz knows neither", async () => {
+  state.available = true;
+  state.known = new Set(["Leftoz", "Tyler, the Creator", "Simon & Garfunkel"]);
+  expect(await billing("Leftoz", "SACRIFICES (feat. oaktreehill & RXSCX)")).toEqual({
+    artist: "Leftoz",
+    guests: ["oaktreehill", "RXSCX"],
+  });
+  expect((await billing("Leftoz ft. oaktreehill, RXSCX, & Third Act", "Song")).guests).toEqual([
+    "oaktreehill",
+    "RXSCX",
+    "Third Act",
+  ]);
+  expect((await billing("Leftoz", "Song (feat. Tyler, the Creator & RXSCX)")).guests).toEqual([
+    "Tyler, the Creator",
+    "RXSCX",
+  ]);
+  expect((await billing("Leftoz", "Song (feat. Simon & Garfunkel)")).guests).toEqual(["Simon & Garfunkel"]);
+  expect((await billing("Leftoz", "Song (feat. Nobody x Unknown)")).guests).toEqual(["Nobody x Unknown"]);
+});
+
 test("a repeated list tag collapses to a single artist", async () => {
   state.available = true;
   state.known = new Set(["Kanye West"]);

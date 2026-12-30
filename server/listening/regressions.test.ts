@@ -1310,4 +1310,38 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
       }
     }
   });
+
+  test("plays sent under a merged or differently hyphenated name reach the same artist", async () => {
+    const { merge } = await import("../admin/catalogue.repo");
+    const { findArtist, findTrack } = await import("../catalog/repo");
+    const user = await listener("folds");
+    const play = (artist: string, track: string, timestamp: number) =>
+      service.scrobbleMany(user.id, [{ artist, track, timestamp }], "import");
+    await play("きくおTest", "Love Me", AT);
+    await play("KikuoTest", "Love Me", AT + 1);
+    const target = (await findArtist("きくおTest"))!;
+    const source = (await findArtist("KikuoTest"))!;
+    expect(source.id).not.toBe(target.id);
+    await merge("artist", source.id, target.id, { id: user.id, username: "folds" }, () => ({
+      action: "catalogue.merge",
+    }));
+
+    await play("KikuoTest", "Another Song", AT + 2);
+    await service.scrobbleMany(
+      user.id,
+      [{ artist: "Someone", track: "Duet (feat. KikuoTest)", timestamp: AT + 3 }],
+      "import"
+    );
+    expect((await findArtist("KikuoTest"))?.id).toBe(target.id);
+    expect((await findTrack("KikuoTest", "Another Song"))?.artistId).toBe(target.id);
+    const plays = new Map((await tallies(user.id)).artist.map((row) => [row.id, row.plays]));
+    expect(plays.get(target.id)).toBe(4);
+
+    await play("Fold-Z", "One", AT + 4);
+    await play("Fold\u2010Z", "Two", AT + 5);
+    await play("Fold\u2013Z", "Three", AT + 6);
+    const hyphenated = (await findArtist("Fold\u2010Z"))!;
+    expect(hyphenated.name).toBe("Fold-Z");
+    expect((await tallies(user.id)).artist).toContainEqual({ id: hyphenated.id, plays: 3 });
+  });
 });

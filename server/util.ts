@@ -1,6 +1,8 @@
 export const now = () => Math.floor(Date.now() / 1000);
 export const digest = (secret: string) => new Bun.CryptoHasher("sha256").update(secret).digest("hex");
 export const norm = (s: string) => s.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+/** "Jay‐Z" and "Salim–Sulaiman" as people type them. Other dashes are part of the name. */
+export const plainHyphens = (s: string) => s.replace(/[‐‑]|(?<=[A-Za-zÀ-ɏ])–(?=[A-Za-zÀ-ɏ])/g, "-");
 export const clean = (s: unknown, max = 255) =>
   String(s ?? "")
     .normalize("NFC")

@@ -34,8 +34,9 @@ export function withoutTitleFeature(title: string): string {
   return feature ? title.slice(0, feature.index) + title.slice(feature.end) : title;
 }
 // "Bladee & Ecco2K", "Cynthoni, Sewerslvt", "Skrillex x Fred again..", "A / B"; the separators are kept
-const JOINT = /(\s*[,;]\s*|\s+(?:&|\/|\+|x|×|and|with|vs\.?)\s+)/i;
+const JOINT = /(\s*[,;]\s*(?:(?:&|and)\s+)?|\s+(?:&|\/|\+|x|×|and|with|vs\.?)\s+)/i;
 const LIST = /^\s*[,;]\s*$/;
+const PLAIN_JOIN = /^\s*(?:[,;]\s*(?:&\s*)?|&\s*)$/;
 // "Willie Nelson & Family" is one act
 const COMPANY = new Set([
   "friends",
@@ -117,16 +118,22 @@ function joint(name: string) {
     if (parts.length) seps.push(bits[i - 1]!);
     parts.push(part);
   }
-  if (parts.length < 2 || parts.some((p) => COMPANY.has(norm(p)))) return { name, parts: [], pairs: [] };
+  if (parts.length < 2 || parts.some((p) => COMPANY.has(norm(p)))) return { name, parts: [], pairs: [], plain: false };
   // "Kanye West; Kanye West" is a repeated tag, "Johnson & Johnson" a name
-  if (new Set(parts.map(norm)).size === 1 && !seps.every((s) => LIST.test(s))) return { name, parts: [], pairs: [] };
+  if (new Set(parts.map(norm)).size === 1 && !seps.every((s) => LIST.test(s)))
+    return { name, parts: [], pairs: [], plain: false };
   // "Choir of King's College, Cambridge" has a comma of its own
   const pairs = seps.map((sep, i) => (LIST.test(sep) ? `${parts[i]}${sep.trim()} ${parts[i + 1]}` : null));
-  return { name, parts, pairs };
+  return { name, parts, pairs, plain: seps.every((s) => PLAIN_JOIN.test(s)) };
 }
 
-// Only split when each part is a known artist and the whole isn't.
-function apart({ name, parts, pairs }: ReturnType<typeof joint>, answers: Map<string, Answer>): string[] {
+// Only split when each part is a known artist and the whole isn't. Names listed after an explicit "feat." are separate
+// artists even when MusicBrainz has never heard of them.
+function apart(
+  { name, parts, pairs, plain }: ReturnType<typeof joint>,
+  answers: Map<string, Answer>,
+  featured = false
+): string[] {
   if (!parts.length || answers.get(norm(name)) !== false) return [name];
   const out: string[] = [];
   for (let i = 0; i < parts.length; i++) {
@@ -142,6 +149,7 @@ function apart({ name, parts, pairs }: ReturnType<typeof joint>, answers: Map<st
     }
     out.push(parts[i]!);
   }
+  if (featured && plain) return out;
   return out.every((p) => answers.get(norm(p))) ? out : [name];
 }
 
@@ -181,8 +189,8 @@ export async function billing(artist: string, track: string): Promise<Billing> {
   // Explicit features still split when a lookup fails.
   const split = lead && !answers.get(norm(artist));
   const [first, ...rest] = split ? apart(lead, answers) : whole ? apart(whole, answers) : [artist];
-  const guests = featured && split ? apart(featured, answers) : [];
-  const titleGuests = named ? apart(named, answers) : [];
+  const guests = featured && split ? apart(featured, answers, true) : [];
+  const titleGuests = named ? apart(named, answers, true) : [];
   const seen = new Set([norm(first!)]);
   const others = [...rest, ...guests, ...titleGuests].filter((g) => {
     const n = norm(g);

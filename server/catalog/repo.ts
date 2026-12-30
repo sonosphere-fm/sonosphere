@@ -25,6 +25,7 @@ import {
   albumFolds,
   albums,
   albumTracks,
+  artistFolds,
   artistMbidConflicts,
   artists,
   eventArtists,
@@ -47,7 +48,7 @@ import { artistComment, creditsAny, mbdbOn } from "../metadata/mbdb";
 import { artistIdByMbid, updateArtistMbid } from "./artist-mbid";
 import { openListener, publicCols } from "../users/repo";
 import { withCosmetics } from "../users/appearance";
-import { clean, first, norm, now } from "../util";
+import { clean, first, norm, plainHyphens, now } from "../util";
 import type {
   ArtistAlbum,
   ArtistAlbumWithPlays,
@@ -81,14 +82,21 @@ export type ItemRows = {
   journal: typeof journals.$inferSelect;
 };
 
+const artistKey = (name: string) => norm(plainHyphens(name));
+
+/** The artist filed under a name, or the one that name was merged into. */
+const artistNamed = (name: string) => {
+  const key = artistKey(name);
+  return eq(
+    artists.id,
+    sql`COALESCE((SELECT a.id FROM ${artists} a WHERE a.name_norm = ${key}), (SELECT f.artist_id FROM ${artistFolds} f WHERE f.name_norm = ${key}))`
+  );
+};
+
 export async function findArtist(name: string, correctedName = name): Promise<Artist | null> {
-  const exact = norm(name);
-  const corrected = norm(correctedName);
-  if (exact === corrected) return first(db.select().from(artists).where(eq(artists.nameNorm, exact)).limit(1));
-  const [found, fallback] = await Promise.all([
-    first(db.select().from(artists).where(eq(artists.nameNorm, exact)).limit(1)),
-    first(db.select().from(artists).where(eq(artists.nameNorm, corrected)).limit(1)),
-  ]);
+  const named = (value: string) => first(db.select().from(artists).where(artistNamed(value)).limit(1));
+  if (artistKey(name) === artistKey(correctedName)) return named(name);
+  const [found, fallback] = await Promise.all([named(name), named(correctedName)]);
   return found ?? fallback;
 }
 
@@ -110,7 +118,7 @@ export const findAlbum = (artist: string, title: string): Promise<AlbumWithArtis
       .select({ ...getTableColumns(albums), artist: artists.name, artistImage: artists.imageId })
       .from(albums)
       .innerJoin(artists, eq(artists.id, albums.artistId))
-      .where(and(eq(artists.nameNorm, norm(artist)), eq(albums.titleNorm, norm(title))))
+      .where(and(artistNamed(artist), eq(albums.titleNorm, norm(title))))
       .limit(1)
   );
 
@@ -121,7 +129,7 @@ export const findTrack = (
   title: string,
   alias?: { artist: string; title: string }
 ): Promise<TrackWithArtist | null> => {
-  const matches = (a: string, t: string) => and(eq(artists.nameNorm, norm(a)), eq(tracks.titleNorm, norm(t)))!;
+  const matches = (a: string, t: string) => and(artistNamed(a), eq(tracks.titleNorm, norm(t)))!;
   const exact = matches(artist, title);
   return first(
     db
@@ -282,6 +290,15 @@ async function usedDisambiguations(tx: Tx, name: string): Promise<Set<string>> {
   return new Set(rows.map((row) => row.nameNorm.slice(prefix.length, -1)));
 }
 
+async function foldedArtistTx(tx: Tx, key: string) {
+  const [folded] = await tx
+    .select({ id: artists.id, mbid: artists.mbid })
+    .from(artistFolds)
+    .innerJoin(artists, eq(artists.id, artistFolds.artistId))
+    .where(eq(artistFolds.nameNorm, key));
+  return folded;
+}
+
 /**
  * A known MusicBrainz id identifies the artist across spellings. For a new id that collides with a confirmed
  * artist of the same name, use MusicBrainz's comment in brackets ("ACE (Japanese heavy metal band)").
@@ -293,8 +310,9 @@ export async function getOrCreateArtistTx(
   evidence?: ArtistEvidence,
   preserveMbid = false
 ): Promise<number> {
-  const n = norm(name);
-  const [main] = await tx.select({ id: artists.id, mbid: artists.mbid }).from(artists).where(eq(artists.nameNorm, n));
+  const n = artistKey(name);
+  const [named] = await tx.select({ id: artists.id, mbid: artists.mbid }).from(artists).where(eq(artists.nameNorm, n));
+  const main = named ?? (await foldedArtistTx(tx, n));
   if (main && (!mbid || main.mbid === mbid)) return main.id;
   if (mbid) {
     const known = await artistIdByMbid(tx, mbid);
@@ -336,7 +354,7 @@ export async function getOrCreateArtistTx(
     if (comment === undefined) throw new ArtistEvidenceNeeded(main.id, main.mbid!, mbid);
     disambig = comment;
   }
-  let shown = clean(name);
+  let shown = clean(plainHyphens(name));
   if (main) {
     const used = await usedDisambiguations(tx, shown);
     if (!disambig) disambig = "2";
@@ -372,7 +390,7 @@ export async function getOrCreateArtistTx(
 export async function getOrCreateArtistIdsTx(tx: Tx, names: string[]): Promise<number[]> {
   if (!names.length) return [];
   const wanted = names.map((raw) => {
-    const name = clean(raw);
+    const name = clean(plainHyphens(raw));
     return { key: norm(name), name };
   });
   const unique = new Map<string, string>();
@@ -386,6 +404,11 @@ export async function getOrCreateArtistIdsTx(tx: Tx, names: string[]): Promise<n
     for (const row of rows) byKey.set(row.nameNorm, row.id);
   };
   await load([...unique.keys()]);
+  const unfiled = [...unique.keys()].filter((key) => !byKey.has(key));
+  if (unfiled.length) {
+    const folded = await tx.select().from(artistFolds).where(inArray(artistFolds.nameNorm, unfiled));
+    for (const row of folded) byKey.set(row.nameNorm, row.artistId);
+  }
 
   const missing = [...unique].filter(([key]) => !byKey.has(key));
   if (missing.length) {
