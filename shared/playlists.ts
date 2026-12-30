@@ -15,6 +15,7 @@ export type PlaylistTrack = {
   duration: number;
   artist: string;
   album: string | null;
+  albumArtist?: string | null;
   image: string | null;
   loved: number;
 };

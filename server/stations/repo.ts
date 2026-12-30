@@ -1,6 +1,6 @@
 import { withLoved } from "../listening/loved";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { trackImage } from "../catalog/art";
+import { albumArtist, trackImage } from "../catalog/art";
 import { db } from "../db/client";
 import { albums, artists, taggings, tracks, userTracks } from "../db/schema";
 import type { StationTrack } from "../../shared/stations";
@@ -51,6 +51,7 @@ export async function randomPlays(userId: number, viewerId: number, sample: numb
       artistId: artists.id,
       artist: artists.name,
       album: albums.title,
+      albumArtist: albumArtist(),
       image: trackImage(),
     })
     .from(picked)
@@ -65,7 +66,7 @@ type Ranked = Omit<ArtistTrack, "loved"> & { rn: number };
 export async function popularTracks(artistIds: number[], viewerId: number, pool: number): Promise<ArtistTrack[]> {
   // raw SQL: the builder cannot select from a ROW_NUMBER() subquery with these column names
   const rows = await db.execute<Ranked>(sql`SELECT * FROM (
-    SELECT ${tracks.id} id, ${tracks.title} title, ${tracks.duration} duration, ${artists.name} artist, ${albums.title} album, ${trackImage()} image,
+    SELECT ${tracks.id} id, ${tracks.title} title, ${tracks.duration} duration, ${artists.name} artist, ${albums.title} album, ${albumArtist()} "albumArtist", ${trackImage()} image,
       ${tracks.artistId} "artistId",
       ROW_NUMBER() OVER (PARTITION BY ${tracks.artistId} ORDER BY ${tracks.baseListeners} DESC, ${tracks.basePlaycount} DESC, ${tracks.id}) rn
     FROM ${tracks} JOIN ${artists} ON ${artists.id} = ${tracks.artistId} LEFT JOIN ${albums} ON ${albums.id} = ${tracks.albumId}

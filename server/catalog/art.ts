@@ -10,6 +10,10 @@ export function favoriteImageFor(userId: SQL, kind: GalleryKind, itemId: SQL) {
   )`;
 }
 
+/** For rows with `albums` joined: whoever the album is filed under, who may not be the track's artist. */
+export const albumArtist = (): SQL<string | null> =>
+  sql<string | null>`(SELECT owner.name FROM ${artists} owner WHERE owner.id = ${albums.artistId})`;
+
 /** For rows with `albums` joined on `tracks.albumId`. */
 export const trackImage = (): SQL<string | null> => sql<string | null>`COALESCE(${albums.imageId}, ${artists.imageId})`;
 

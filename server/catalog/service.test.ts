@@ -48,6 +48,10 @@ mock.module("./repo", () => ({
     state.calls.push(`album:${artist}:${title}`);
     return state.findAlbum;
   },
+  findAlbumFeaturing: async (artist: string, title: string) => {
+    state.calls.push(`featuring:${artist}:${title}`);
+    return null;
+  },
   findTrack: async (artist: string, title: string, alias?: { artist: string; title: string }) => {
     state.calls.push(`track:${artist}:${title}${alias ? `:${alias.artist}:${alias.title}` : ""}`);
     return state.findTrack;
@@ -146,7 +150,11 @@ test("a repeated album alias does not count as a full replacement", async () => 
   state.alias = ["Radiohead"];
 
   await fails(requireAlbum("radiohead", "ok computer"), 404, "albumNotFound");
-  expect(state.calls).toEqual(["album:radiohead:ok computer", "alias:album:radiohead|ok computer"]);
+  expect(state.calls).toEqual([
+    "album:radiohead:ok computer",
+    "alias:album:radiohead|ok computer",
+    "featuring:radiohead:ok computer",
+  ]);
 });
 
 test("requireTrack resolves through an alias and reports a missing track", async () => {

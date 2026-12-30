@@ -1,6 +1,6 @@
 import { withLoved } from "../listening/loved";
 import { and, asc, count, desc, eq, getTableColumns, inArray, ne, sql } from "drizzle-orm";
-import { trackImage } from "../catalog/art";
+import { albumArtist, trackImage } from "../catalog/art";
 import { db, transact, type Tx } from "../db/client";
 import { matches } from "../db/dialect";
 import { albums, artists, playlists, playlistTracks, tracks, users } from "../db/schema";
@@ -104,6 +104,7 @@ export async function tracksOn(
       duration: tracks.duration,
       artist: artists.name,
       album: albums.title,
+      albumArtist: albumArtist(),
       image: trackImage(),
     })
     .from(playlistTracks)

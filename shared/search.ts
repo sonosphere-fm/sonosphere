@@ -9,6 +9,7 @@ export type FoundTrack = {
   duration: number;
   artist: string;
   album: string | null;
+  albumArtist?: string | null;
   image: string | null;
   listeners: number;
   playcount: number;

@@ -20,7 +20,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
-import { playImage, trackImage } from "../catalog/art";
+import { albumArtist, playImage, trackImage } from "../catalog/art";
 import { union } from "drizzle-orm/pg-core";
 import { db, housekeepingDb, transact, transactRetry, type Conn, type Tx } from "../db/client";
 import { localTimestamp, pairsIn, timeBucket, type Bucket } from "../db/dialect";
@@ -193,6 +193,7 @@ const trackCols = {
   duration: tracks.duration,
   artist: artists.name,
   album: albums.title,
+  albumArtist: albumArtist(),
   image: trackImage(),
 };
 
@@ -837,6 +838,7 @@ const playColumns = {
   id: scrobbles.id,
   playedAt: scrobbles.playedAt,
   album: albums.title,
+  albumArtist: albumArtist(),
 };
 
 const playArt = { trackId: tracks.id, image: playImage() };
@@ -1102,6 +1104,7 @@ export function nowPlaying(userId: number, viewerId = 0): Promise<NowPlaying | n
         duration: tracks.duration,
         artist: artists.name,
         album: albums.title,
+        albumArtist: albumArtist(),
         image: playImage(),
         startedAt: playing.startedAt,
         loved: lovedBy(viewerId),
@@ -1613,6 +1616,43 @@ async function resolvePlays(
 
 const SCORED_FOR = 86_400;
 
+/**
+ * Without an album artist, a compilation's song is filed on a page of that title under its singer. Once a play names
+ * the real one, this listener's earlier plays of the song join it, and so does the song unless its page was sent as such.
+ */
+async function joinNamedAlbums(tx: Tx, userId: number): Promise<void> {
+  const named = sql`
+    SELECT DISTINCT ON (batch.track_id) batch.track_id, batch.album_id, album.title_norm
+    FROM scrobble_batch batch JOIN ${albums} album ON album.id = batch.album_id
+    WHERE batch.sent_album_artist IS NOT NULL AND album.artist_id <> batch.artist_id
+    ORDER BY batch.track_id, batch.played_at DESC, batch.ord DESC
+  `;
+  const guessed = sql`
+    guess.id <> named.album_id AND guess.title_norm = named.title_norm AND guess.mbid IS NULL
+    AND guess.provenance IS DISTINCT FROM 'curated' AND NOT guess.tracklist_locked
+    AND NOT EXISTS (SELECT 1 FROM ${albumFolds} fold WHERE fold.album_id = guess.id)
+  `;
+  await tx.execute(sql`
+    UPDATE ${scrobbles} play SET album_id = named.album_id
+    FROM (${named}) named, ${albums} guess
+    WHERE play.user_id = ${userId} AND play.track_id = named.track_id AND guess.id = play.album_id AND ${guessed}
+      AND play.sent_album_artist IS NULL AND play.sent_release_mbid IS NULL AND NOT play.album_corrected
+  `);
+  // The site's own player sends whatever page the song is on, which is no evidence for that page.
+  await tx.execute(sql`
+    UPDATE ${tracks} track SET album_id = named.album_id
+    FROM (${named}) named, ${albums} guess
+    WHERE track.id = named.track_id AND guess.id = track.album_id AND ${guessed}
+      AND (guess.artist_id = track.artist_id OR EXISTS (
+        SELECT 1 FROM ${trackArtists} credit WHERE credit.track_id = track.id AND credit.artist_id = guess.artist_id
+      ))
+      AND NOT EXISTS (
+        SELECT 1 FROM ${scrobbles} play
+        WHERE play.album_id = guess.id AND play.sent_album_artist IS NOT NULL AND play.source <> 'player'
+      )
+  `);
+}
+
 /** One entry per play, in order: where it was filed, or null when that play was already recorded. */
 export async function recordScrobbles(
   userId: number,
@@ -1665,6 +1705,9 @@ export async function recordScrobbles(
         ON CONFLICT DO NOTHING
         RETURNING id, track_id AS "trackId", played_at AS "playedAt"
       `);
+      if (source !== "import" && source !== "manual" && plays.some((play) => play.albumArtist)) {
+        await joinNamedAlbums(tx, userId);
+      }
       // Late plays are usually a history uploaded through a live API, with whatever timing its first service kept.
       const scored = UNTIMED_SOURCES.includes(source) ? [] : rows.filter((row) => row.playedAt >= now() - SCORED_FOR);
       if (scored.length) {

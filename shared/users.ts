@@ -81,6 +81,7 @@ export type LovedTrack = {
   duration: number;
   artist: string;
   album: string | null;
+  albumArtist?: string | null;
   image: string | null;
   lovedAt: number;
   loved: number;

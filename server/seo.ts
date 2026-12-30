@@ -286,7 +286,7 @@ async function lookup(url: URL, resolvedUser?: User | null, viewer?: Viewer): Pr
       const t = await requireTrack(name(first), name(third));
       const album = t.albumTitle;
       const links: Page["links"] = [[artistUrl(t.artist), t.artist]];
-      if (album !== null) links.push([albumUrl(t.artist, album), album]);
+      if (album !== null) links.push([albumUrl(t.albumArtist ?? t.artist, album), album]);
       return {
         title: releaseTitle(t.title, t.artist, !!fourth),
         description: `Discover “${t.title}” by ${t.artist}${album !== null ? ` from ${album}` : ""}. See listening stats, tags, and similar tracks.`,
@@ -300,7 +300,7 @@ async function lookup(url: URL, resolvedUser?: User | null, viewer?: Viewer): Pr
           name: t.title,
           byArtist: musicGroup(t.artist),
           ...(album !== null && {
-            inAlbum: { "@type": "MusicAlbum", name: album, url: absolute(albumUrl(t.artist, album)) },
+            inAlbum: { "@type": "MusicAlbum", name: album, url: absolute(albumUrl(t.albumArtist ?? t.artist, album)) },
           }),
         },
       };

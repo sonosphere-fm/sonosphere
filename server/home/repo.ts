@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/bun";
 import { withLoved } from "../listening/loved";
 import { chartEligible } from "../listening/ranking";
 import { and, count, countDistinct, desc, eq, gte, inArray, sql } from "drizzle-orm";
-import { trackImage } from "../catalog/art";
+import { albumArtist, trackImage } from "../catalog/art";
 import { db, housekeepingDb } from "../db/client";
 import { exclusive, getJson, setJson } from "../kv";
 import { HttpError } from "../http";
@@ -527,6 +527,7 @@ export async function friendLoves(userId: number, limit: number): Promise<Friend
       duration: tracks.duration,
       artist: artists.name,
       album: albums.title,
+      albumArtist: albumArtist(),
       image: trackImage(),
       lovedAt: picked.lovedAt,
       user: users.username,

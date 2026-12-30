@@ -13,6 +13,7 @@ export type TopTrack = {
   duration: number;
   artist: string;
   album: string | null;
+  albumArtist?: string | null;
   image: string | null;
   playcount: number;
   listeners: number;
@@ -28,6 +29,7 @@ export type RecentTrack = {
   duration: number;
   artist: string;
   album: string | null;
+  albumArtist?: string | null;
   image: string | null;
   user: string;
   userImage: string | null;
@@ -39,6 +41,7 @@ export type NowPlaying = {
   duration: number;
   artist: string;
   album: string | null;
+  albumArtist?: string | null;
   image: string | null;
   startedAt: number;
   loved: number;

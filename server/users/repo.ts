@@ -1,6 +1,6 @@
 import { withLoved } from "../listening/loved";
 import { and, count, countDistinct, desc, eq, inArray, min, or, sql } from "drizzle-orm";
-import { trackImage } from "../catalog/art";
+import { albumArtist, trackImage } from "../catalog/art";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "../db/client";
 import {
@@ -416,6 +416,7 @@ export async function lovedTracksOf(
       duration: tracks.duration,
       artist: artists.name,
       album: albums.title,
+      albumArtist: albumArtist(),
       image: trackImage(),
       lovedAt: l.createdAt,
     })

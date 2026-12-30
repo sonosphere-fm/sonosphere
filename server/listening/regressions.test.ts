@@ -1344,4 +1344,63 @@ describe.skipIf(!testUrl)("listening regressions with migrated PostgreSQL", () =
     expect(hyphenated.name).toBe("Fold-Z");
     expect((await tallies(user.id)).artist).toContainEqual({ id: hyphenated.id, plays: 3 });
   });
+
+  test("a play that names the album artist brings the song's earlier plays onto that album", async () => {
+    const { findAlbum, findTrack } = await import("../catalog/repo");
+    const { requireAlbum } = await import("../catalog/service");
+    const user = await listener("retagged");
+    const other = await listener("untagged");
+    const play = (id: number, timestamp: number, fields = {}) =>
+      service.scrobbleMany(
+        id,
+        [{ artist: "Retag Singer", track: "Title Song", album: "Retag Hits", timestamp, ...fields }],
+        "api:test"
+      );
+    await play(user.id, AT);
+    await play(user.id, AT + 300);
+    await play(other.id, AT);
+    const guess = (await findAlbum("Retag Singer", "Retag Hits"))!;
+    expect((await tallies(user.id)).album).toEqual([{ id: guess.id, plays: 2 }]);
+
+    await play(user.id, AT + 600, { albumArtist: "Retag Composer" });
+    const album = (await findAlbum("Retag Composer", "Retag Hits"))!;
+    expect((await tallies(user.id)).album).toEqual([{ id: album.id, plays: 3 }]);
+    expect((await tallies(other.id)).album).toEqual([{ id: guess.id, plays: 1 }]);
+    expect((await findTrack("Retag Singer", "Title Song"))?.albumId).toBe(album.id);
+    const recent = await repo.recentWithArt({ userId: user.id }, 5, 0);
+    expect(recent.items.map((row) => row.albumArtist)).toEqual(Array(3).fill("Retag Composer"));
+
+    await play(other.id, AT + 300);
+    expect((await tallies(other.id)).album).toContainEqual({ id: album.id, plays: 1 });
+
+    const own = { artist: "Retag Band", track: "Single", album: "Retag Band Album" };
+    await play(user.id, AT + 900, { ...own, albumArtist: "Retag Band" });
+    await play(user.id, AT + 1200, { ...own, albumArtist: "Various Retags" });
+    const real = (await findAlbum("Retag Band", "Retag Band Album"))!;
+    expect((await findTrack("Retag Band", "Single"))?.albumId).toBe(real.id);
+    expect((await tallies(user.id)).album).toContainEqual({ id: real.id, plays: 1 });
+
+    await play(user.id, AT + 1500, {
+      artist: "Retag Guest",
+      track: "Duet",
+      album: "Film",
+      albumArtist: "Retag Composer",
+    });
+    const film = (await findAlbum("Retag Composer", "Film"))!;
+    expect((await requireAlbum("Retag Guest", "Film")).id).toBe(film.id);
+    await expect(requireAlbum("Retag Band", "Film")).rejects.toThrow();
+
+    const { merge } = await import("../admin/catalogue.repo");
+    const joined = { artist: "Retag Lead", track: "Joined", album: "Joined Film" };
+    await play(user.id, AT + 1800, joined);
+    await play(user.id, AT + 2100, { artist: "Retag Second", track: "Other", album: "Joined Film" });
+    const kept = (await findAlbum("Retag Lead", "Joined Film"))!;
+    const split = (await findAlbum("Retag Second", "Joined Film"))!;
+    await merge("album", split.id, kept.id, { id: user.id, username: "retagged" }, () => ({
+      action: "catalogue.merge",
+    }));
+    await play(user.id, AT + 2400, { ...joined, albumArtist: "Retag Lead & Co" });
+    expect((await findTrack("Retag Lead", "Joined"))?.albumId).toBe(kept.id);
+    expect((await tallies(user.id)).album).toContainEqual({ id: kept.id, plays: 2 });
+  });
 });

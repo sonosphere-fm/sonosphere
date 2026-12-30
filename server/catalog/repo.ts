@@ -122,6 +122,42 @@ export const findAlbum = (artist: string, title: string): Promise<AlbumWithArtis
       .limit(1)
   );
 
+/** The album of this title that has the artist's songs on it, for links that name a performer instead of its owner. */
+export const findAlbumFeaturing = (artist: string, title: string): Promise<AlbumWithArtist | null> => {
+  const performer = alias(artists, "performer");
+  const named = db
+    .select({ id: performer.id })
+    .from(performer)
+    .where(eq(performer.nameNorm, norm(artist)));
+  const songs = db
+    .select({ c: count() })
+    .from(albumTracks)
+    .innerJoin(tracks, eq(tracks.id, albumTracks.trackId))
+    .where(
+      and(
+        eq(albumTracks.albumId, albums.id),
+        or(
+          inArray(tracks.artistId, named),
+          exists(
+            db
+              .select({ one: sql`1` })
+              .from(trackArtists)
+              .where(and(eq(trackArtists.trackId, tracks.id), inArray(trackArtists.artistId, named)))
+          )
+        )
+      )
+    );
+  return first(
+    db
+      .select({ ...getTableColumns(albums), artist: artists.name, artistImage: artists.imageId })
+      .from(albums)
+      .innerJoin(artists, eq(artists.id, albums.artistId))
+      .where(and(eq(albums.titleNorm, norm(title)), sql`(${songs}) > 0`))
+      .orderBy(desc(sql`(${songs})`), asc(albums.id))
+      .limit(1)
+  );
+};
+
 const trackAlbumArtist = alias(artists, "track_album_artist");
 
 export const findTrack = (

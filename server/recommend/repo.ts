@@ -1,6 +1,6 @@
 import { lovedBy } from "../listening/loved";
 import { and, asc, count, desc, eq, gte, inArray, or, sql, type SQL } from "drizzle-orm";
-import { trackImage } from "../catalog/art";
+import { albumArtist, trackImage } from "../catalog/art";
 import { db, transact } from "../db/client";
 export { databaseUrl } from "../db/client";
 import {
@@ -670,6 +670,7 @@ export async function trackCards(ids: number[], viewerId: number): Promise<TopTr
       duration: tracks.duration,
       artist: artists.name,
       album: albums.title,
+      albumArtist: albumArtist(),
       image: trackImage(),
       playcount: sql<number>`${tracks.basePlaycount} + COALESCE(${tallies.pc}, 0)`,
       listeners: sql<number>`${tracks.baseListeners} + COALESCE(${tallies.ls}, 0)`,

@@ -1,6 +1,6 @@
 import { withLoved as withTrackLove } from "../listening/loved";
 import { and, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
-import { trackImage } from "../catalog/art";
+import { albumArtist, trackImage } from "../catalog/art";
 import { db } from "../db/client";
 import { matches } from "../db/dialect";
 import { albums, artists, tags, tracks, users } from "../db/schema";
@@ -40,6 +40,7 @@ type Row = {
   title: string;
   artist: string | null;
   album: string | null;
+  albumArtist: string | null;
   image: string | null;
   listeners: number;
   duration: number | null;
@@ -49,21 +50,21 @@ type Row = {
 function catalogBranch(kind: CatalogKind, term: string, where: SQL, tail: SQL): SQL {
   if (kind === "artists")
     return sql`(SELECT 'artists' AS kind, ${artists.id} AS id, ${artists.name} AS title,
-      NULL::text AS artist, NULL::text AS album, ${artists.imageId} AS image,
+      NULL::text AS artist, NULL::text AS album, NULL::text AS "albumArtist", ${artists.imageId} AS image,
       (${artists.localListeners} + ${artists.baseListeners})::bigint AS listeners,
       NULL::integer AS duration, NULL::bigint AS playcount,
       (${artists.nameNorm} = ${term})::int AS exact, similarity(${artists.nameNorm}, ${term})::float8 AS sim
       FROM ${artists} WHERE ${where} ${tail})`;
   if (kind === "albums")
     return sql`(SELECT 'albums' AS kind, ${albums.id} AS id, ${albums.title} AS title,
-      ${artists.name} AS artist, NULL::text AS album, ${albums.imageId} AS image,
+      ${artists.name} AS artist, NULL::text AS album, NULL::text AS "albumArtist", ${albums.imageId} AS image,
       (${albums.baseListeners} + ${albums.localListeners})::bigint AS listeners,
       NULL::integer AS duration, NULL::bigint AS playcount,
       (${albums.titleNorm} = ${term})::int AS exact, 0::float8 AS sim
       FROM ${albums} JOIN ${artists} ON ${artists.id} = ${albums.artistId}
       WHERE ${where} ${tail})`;
   return sql`(SELECT 'tracks' AS kind, ${tracks.id} AS id, ${tracks.title} AS title,
-    ${artists.name} AS artist, ${albums.title} AS album, ${trackImage()} AS image,
+    ${artists.name} AS artist, ${albums.title} AS album, ${albumArtist()} AS "albumArtist", ${trackImage()} AS image,
     (${tracks.baseListeners} + ${tracks.localListeners})::bigint AS listeners,
     ${tracks.duration} AS duration, (${tracks.basePlaycount} + ${tracks.localPlaycount})::bigint AS playcount,
     (${tracks.titleNorm} = ${term})::int AS exact, 0::float8 AS sim
@@ -103,6 +104,7 @@ function toCatalog(rows: readonly Row[]): CatalogRows {
         duration: row.duration ?? 0,
         artist: row.artist ?? "",
         album: row.album,
+        albumArtist: row.albumArtist,
         image: row.image,
         listeners: row.listeners,
         playcount: row.playcount ?? 0,

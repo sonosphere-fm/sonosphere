@@ -133,7 +133,7 @@ test("playlistsOf skips the count when the first page is empty", async () => {
 });
 
 test("tracksOn keeps playlist order and pages the joined rows", async () => {
-  state.responses = [[[1, 90, "Song", 200, "Artist", "Album", null]]];
+  state.responses = [[[1, 90, "Song", 200, "Artist", "Album", "Owner", null]]];
 
   expect(await repo.tracksOn(5, undefined, 25, 50)).toEqual([
     {
@@ -143,6 +143,7 @@ test("tracksOn keeps playlist order and pages the joined rows", async () => {
       duration: 200,
       artist: "Artist",
       album: "Album",
+      albumArtist: "Owner",
       image: null,
       loved: 0,
     },

@@ -246,8 +246,8 @@ test("neighbourTracks materialises each neighbour's top tracks once", async () =
 test("trackCards reads play totals and listener counts in one grouped join", async () => {
   state.rows = [
     [
-      [11, "Title", 180, "Artist", "Album", null, 10, 2, 1],
-      [12, "Other", null, "Artist", null, "cover.jpg", 4, 1, 0],
+      [11, "Title", 180, "Artist", "Album", "Owner", null, 10, 2, 1],
+      [12, "Other", null, "Artist", null, null, "cover.jpg", 4, 1, 0],
     ],
   ];
 

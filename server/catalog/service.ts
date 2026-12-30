@@ -29,6 +29,7 @@ export async function requireAlbum(artist: string | null, title: string | null):
   return (
     (await repo.findAlbum(artist || "", title || "")) ??
     (await viaAlias("album", [artist, title], (to) => repo.findAlbum(to[0]!, to[1]!))) ??
+    (artist && title ? await repo.findAlbumFeaturing(artist, title) : null) ??
     missing("albumNotFound")
   );
 }

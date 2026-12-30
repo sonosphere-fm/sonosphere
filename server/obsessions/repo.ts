@@ -1,6 +1,6 @@
 import { withLoved } from "../listening/loved";
 import { and, desc, eq } from "drizzle-orm";
-import { trackImage } from "../catalog/art";
+import { albumArtist, trackImage } from "../catalog/art";
 import { db } from "../db/client";
 import { albums, artists, obsessions, tracks } from "../db/schema";
 import { now } from "../util";
@@ -17,6 +17,7 @@ export async function obsessionsOf(userId: number, viewerId = 0, limit = 50, off
       duration: tracks.duration,
       artist: artists.name,
       album: albums.title,
+      albumArtist: albumArtist(),
       image: trackImage(),
     })
     .from(obsessions)

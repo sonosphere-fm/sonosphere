@@ -258,7 +258,7 @@ test("followees are decorated with their equipped cosmetics", async () => {
 });
 
 test("friend loves pass through when the viewer's own loves do not matter", async () => {
-  state.friendLoveRows = [[9, "Song", 180, "Artist", "Album", "cover", 100, "friend", null]];
+  state.friendLoveRows = [[9, "Song", 180, "Artist", "Album", "Owner", "cover", 100, "friend", null]];
   state.lovedRows = [[9]];
 
   const rows = await friendLoves(7, 8);
@@ -272,6 +272,7 @@ test("friend loves pass through when the viewer's own loves do not matter", asyn
       duration: 180,
       artist: "Artist",
       album: "Album",
+      albumArtist: "Owner",
       image: "cover",
       lovedAt: 100,
       user: "friend",
