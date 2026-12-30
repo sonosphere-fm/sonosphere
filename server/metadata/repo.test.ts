@@ -379,7 +379,7 @@ test("setTrackList leaves a locked album alone", async () => {
 });
 
 test("setTrackList keeps existing tracks and files new ones at their positions", async () => {
-  state.responses = [[[false]], [[1, "Known", false, 1]], [[2, "new", 0, null]], [], [], []];
+  state.responses = [[[false]], [[1, 7, "Known", false, 1]], [[2, 7, "new", 0, null]], [], [], []];
 
   await repo.setTrackList(9, 7, [
     { title: "Known", seconds: 100 },
@@ -402,8 +402,8 @@ test("setTrackList deletes an unplayed duplicate and renumbers the rest", async 
   state.responses = [
     [[false]],
     [
-      [1, "Same", false, 2],
-      [2, "Same", false, 3],
+      [1, 7, "Same", false, 2],
+      [2, 7, "Same", false, 3],
     ],
     [],
     [],
@@ -422,7 +422,7 @@ test("setTrackList deletes an unplayed duplicate and renumbers the rest", async 
 });
 
 test("setTrackList creates a missing track with its duration and attaches it", async () => {
-  state.responses = [[[false]], [], [], [], [[8, "new", 0, null]], [], [], []];
+  state.responses = [[[false]], [], [], [], [[8, 7, "new", 0, null]], [], [], []];
 
   await repo.setTrackList(9, 7, [{ title: "New", seconds: 200 }]);
 
@@ -436,8 +436,68 @@ test("setTrackList creates a missing track with its duration and attaches it", a
   expect(state.queries[8]!.params).toEqual([9, 8, 1]);
 });
 
+test("setTrackList files a song under its performer and drops the album artist's unplayed copy", async () => {
+  state.responses = [
+    [[false]],
+    [
+      [1, 7, "Desert Chant", false, 1],
+      [2, 7, "Theme", false, 2],
+    ],
+    [[3, 40, "desert chant", 163, 9]],
+    [],
+    [],
+  ];
+
+  await repo.setTrackList(9, 7, [
+    { title: "Desert Chant", seconds: 163, performer: "Singer" },
+    { title: "Theme", seconds: 0 },
+  ]);
+
+  expect(state.created).toEqual([["Singer"]]);
+  expect(state.queries[2]!.params).toEqual([40, "desert chant"]);
+  expect(state.queries[3]!.sql).toContain('delete from "album_tracks"');
+  expect(state.queries[3]!.params).toEqual([9, 1]);
+  expect(state.queries.at(-1)!.params).toEqual([9, 3, 1]);
+});
+
+test("setTrackList matches a played song that names its soundtrack in the title", async () => {
+  state.responses = [
+    [[false]],
+    [
+      [3, 40, 'Desert Chant (from "Dune: Part Three")', true, 1],
+      [1, 7, "Desert Chant", false, 2],
+    ],
+    [],
+    [],
+  ];
+
+  await repo.setTrackList(9, 7, [{ title: "Desert Chant", seconds: 163, performer: "Singer" }]);
+
+  expect(state.queries[2]!.params).toEqual([9, 1]);
+  expect(state.queries).toHaveLength(4);
+});
+
+test("setTrackList keeps different artists' songs of one title apart", async () => {
+  state.responses = [
+    [[false]],
+    [
+      [1, 7, "Intro", false, 1],
+      [2, 40, "Intro", false, 2],
+    ],
+    [],
+  ];
+
+  await repo.setTrackList(9, 7, [
+    { title: "Intro", seconds: 60 },
+    { title: "Intro", seconds: 70, performer: "Singer" },
+  ]);
+
+  expect(state.queries).toHaveLength(3);
+  expect(state.queries.some((q) => q.sql.startsWith("delete"))).toBe(false);
+});
+
 test("setTrackList zeroes an impossible duration", async () => {
-  state.responses = [[[false]], [], [], [], [[8, "new", 0, null]], [], [], []];
+  state.responses = [[[false]], [], [], [], [[8, 7, "new", 0, null]], [], [], []];
 
   await repo.setTrackList(9, 7, [{ title: "New", seconds: 90_000 }]);
 
@@ -445,7 +505,7 @@ test("setTrackList zeroes an impossible duration", async () => {
 });
 
 test("setTrackList skips the upsert when the order is unchanged", async () => {
-  state.responses = [[[false]], [[1, "Old", true, 1]], [[1]]];
+  state.responses = [[[false]], [[1, 7, "Old", true, 1]], [[1]]];
 
   await repo.setTrackList(9, 7, []);
 

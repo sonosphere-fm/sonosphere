@@ -180,10 +180,25 @@ async function viaLastfmRelease(albumId: number, lf: src.LfAlbum | null): Promis
   return storeCover(albumId, lf.mbid, "release");
 }
 
-async function artistMbid(a: { mbid: string | null; name: string }): Promise<string | null> {
+/** The MusicBrainz release behind the plays; clients can send another release's id, so its names have to match. */
+async function playedRelease(
+  of: { artistId: number } | { albumId: number },
+  artist: string
+): Promise<src.MbRelease | null> {
+  for (const sent of await repo.sentReleases(of)) {
+    const release = await src.mbRelease(sent.mbid);
+    if (!release || !src.same(release.album.title, sent.title)) continue;
+    if (src.same(release.album.artist, artist) || src.same(release.credit, artist)) return release;
+  }
+  return null;
+}
+
+async function artistMbid(a: { id: number; mbid: string | null; name: string }): Promise<string | null> {
   if (a.mbid) return a.mbid;
   const corrected = mbidOfArtist(a.name);
   if (corrected) return corrected;
+  const release = await playedRelease({ artistId: a.id }, a.name);
+  if (release && src.same(release.album.artist, a.name)) return release.artistMbid;
   const mb = await src.mbArtist(a.name);
   if (mb?.mbid) return mb.mbid;
   const lf = await src.lfArtist(a.name).catch(() => null);
@@ -198,23 +213,41 @@ async function fillArtist(id: number): Promise<void> {
     if (mbid && mbid !== a.mbid && !(await repo.setArtist(id, { mbid }))) {
       mbid = (await repo.artistRow(id))?.mbid ?? null;
     }
-    if (!a.imageId) await artistPhoto(a, mbid);
+    if (!a.imageId) await artistPhoto(await withoutNamesake(a, mbid), mbid);
     // their covers come from the background loop
     if (mbid) await repo.addDiscography(id, await src.mbDiscography(mbid));
   });
 }
 
+/** When the name's best known artist is someone else, a picture found by name would be theirs. */
+async function withoutNamesake<T extends { name: string; spotifyId: string | null }>(a: T, mbid: string | null) {
+  if (!mbid || a.spotifyId) return { ...a, namesake: false };
+  const known = await src.mbArtist(a.name);
+  if (!known || known.mbid === mbid) return { ...a, namesake: false };
+  return { ...a, spotifyId: await src.apiSpotifyId(mbid), namesake: true };
+}
+
 /** True when the copy of Spotify's catalogue has a picture; it knows no artist newer than early 2025. */
-async function fromCatalogueCopy(a: { id: number; name: string; spotifyId: string | null }, mbid: string | null) {
+async function fromCatalogueCopy(
+  a: { id: number; name: string; spotifyId: string | null; namesake: boolean },
+  mbid: string | null
+) {
   const spotifyId = a.spotifyId || (mbid && src.mbLocal() ? await src.mbSpotifyId(mbid) : null);
-  const p = await repo.catalogueCopyPicture(spotifyId, a.name);
+  const p = await repo.catalogueCopyPicture(spotifyId, a.namesake ? null : a.name);
   if (p) await offer("artist", a.id, await showPicture(p));
   return !!p;
 }
 
 /** From the catalogue copy, else Wikidata by MusicBrainz id, else Spotify (by the Spotify id MusicBrainz links, else by name). */
 async function artistPhoto(
-  a: { id: number; name: string; disambig: string; spotifyId: string | null; spAt: number | null },
+  a: {
+    id: number;
+    name: string;
+    disambig: string;
+    spotifyId: string | null;
+    spAt: number | null;
+    namesake: boolean;
+  },
   mbid: string | null
 ) {
   // Wikidata and Spotify are independent, so both start while the catalogue copy is checked.
@@ -230,7 +263,7 @@ async function artistPhoto(
   const spotify = askSpotify("artist", a.id, a.spAt, async () => {
     const spotifyId = a.spotifyId || (mbid ? await src.mbSpotifyId(mbid) : null);
     // a search by name finds the better known artist of it
-    if (!spotifyId && a.disambig) return null;
+    if (!spotifyId && (a.disambig || a.namesake)) return null;
     return src.spArtist(a.name, spotifyId);
   });
   if (await fromCatalogueCopy(a, mbid)) return;
@@ -250,7 +283,12 @@ async function fillAlbum(id: number, artist: string, hint?: src.MbAlbum | null, 
   await lookup("album", id, async () => {
     const al = row ?? (await repo.albumRow(id));
     if (!al) return;
-    const found = hint !== undefined ? hint : al.mbid ? null : await src.mbAlbum(artist, al.title);
+    const found =
+      hint !== undefined
+        ? hint
+        : al.mbid
+          ? null
+          : ((await playedRelease({ albumId: id }, artist))?.album ?? (await src.mbAlbum(artist, al.title)));
     const mbid = al.mbid || mbidOfAlbum(artist, al.title) || found?.mbid || null;
     const date = al.releaseDate || found?.date || undefined;
     await repo.setAlbum(id, {
@@ -719,7 +757,7 @@ async function wantedArtistName(id: number, names: Map<number, string>) {
 async function fillWantedArtist(id: number, due: number) {
   if (await repo.claim("artist", id, due)) return fillArtist(id);
   const a = await repo.artistRow(id);
-  if (a && !a.imageId && !a.spAt) await artistPhoto(a, a.mbid);
+  if (a && !a.imageId && !a.spAt) await artistPhoto(await withoutNamesake(a, a.mbid), a.mbid);
 }
 
 async function fillWantedAlbum(al: AlbumRow, due: number, names: Map<number, string>) {
@@ -773,7 +811,7 @@ async function spotifyBackfill(until: number) {
     3,
     artists.map((a) => async () => {
       if (!(await going())) return;
-      await artistPhoto(a, a.mbid).catch(quiet(`artist ${a.id}`));
+      await artistPhoto(await withoutNamesake(a, a.mbid), a.mbid).catch(quiet(`artist ${a.id}`));
     })
   );
   if (!(await going())) return;
@@ -887,7 +925,7 @@ export async function catalogueCopyBackfill() {
       if (!rows.length) return;
       const jobs = rows.map((a) => async () => {
         try {
-          await fromCatalogueCopy(a, null);
+          await fromCatalogueCopy({ ...a, namesake: false }, null);
           delete retry[a.id];
         } catch (e) {
           quiet(`catalogue copy artist ${a.id}`)(e);

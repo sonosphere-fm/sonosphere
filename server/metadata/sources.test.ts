@@ -591,6 +591,55 @@ test("mbTrackList uses the recording title and length when the track omits them"
   expect(await src.mbTrackList(UUID)).toEqual([{ title: "From recording", seconds: 210 }]);
 });
 
+test("mbTrackList names the performer of a track that isn't by the album's artist", async () => {
+  const by = (id: string, name: string) => [{ name, artist: { id } }];
+  state.responses = [
+    json({
+      releases: [
+        {
+          id: "release",
+          "artist-credit": by("owner", "Composer"),
+          media: [
+            {
+              format: "CD",
+              tracks: [
+                { title: "Theme", length: 1000, recording: { "artist-credit": by("owner", "Composer's Alias") } },
+                { title: "Chant", length: 2000, recording: { "artist-credit": by("singer", "Singer") } },
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+  ];
+
+  expect(await src.mbTrackList(UUID)).toEqual([
+    { title: "Theme", seconds: 1 },
+    { title: "Chant", seconds: 2, performer: "Singer" },
+  ]);
+});
+
+test("mbRelease reads the release's own artist and release group", async () => {
+  state.responses = [
+    json({
+      title: "Song",
+      "artist-credit": [{ name: "Artist", joinphrase: " & ", artist: { id: UUID } }, { name: "Guest" }],
+      "release-group": { id: UUID, title: "Song", "first-release-date": "2026-01-02", "primary-type": "Single" },
+    }),
+  ];
+
+  expect(await src.mbRelease(UUID)).toEqual({
+    album: { mbid: UUID, title: "Song", artist: "Artist", date: "2026-01-02", type: "Single" },
+    artistMbid: UUID,
+    credit: "Artist & Guest",
+  });
+});
+
+test("mbRelease is empty for a release MusicBrainz doesn't have", async () => {
+  state.responses = [json({}, 404)];
+  expect(await src.mbRelease(UUID)).toBeNull();
+});
+
 test("mbTrackList is empty when no release carries tracks", async () => {
   state.responses = [json({ releases: [{ id: "empty", media: [] }] })];
   expect(await src.mbTrackList(UUID)).toEqual([]);

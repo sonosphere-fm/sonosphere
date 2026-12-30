@@ -20,6 +20,7 @@ const state = {
   artistRowError: null as Error | null,
   pictureless: [] as { id: number; name: string; spotifyId: string | null }[],
   copyFailing: new Set<string>(),
+  sentReleases: [] as { mbid: string; title: string }[],
   wanted: new Set<string>(),
   wantedBatch: null as { token: string; members: string[] } | null,
   albumRows: new Map<number, Record<string, unknown>>(),
@@ -46,6 +47,8 @@ const state = {
     trackList: { value: [] as unknown, error: null as unknown },
     trackCredits: { value: [] as unknown, error: null as unknown },
     spotifyId: { value: null as unknown, error: null as unknown },
+    apiSpotifyId: { value: null as unknown, error: null as unknown },
+    release: { value: null as unknown, error: null as unknown },
     spArtist: { value: null as unknown, error: null as unknown },
     spAlbum: { value: null as unknown, error: null as unknown },
     spTrackList: { value: [] as unknown, error: null as unknown },
@@ -249,6 +252,10 @@ mock.module("./repo", () => ({
     return state.albumByMbid as never;
   },
   attachTrack: async (...args: unknown[]) => record("attachTrack", ...args),
+  sentReleases: async (...args: unknown[]) => {
+    record("sentReleases", ...args);
+    return state.sentReleases;
+  },
   setTrackList: async (...args: unknown[]) => record("setTrackList", ...args),
   creditTracks: async (...args: unknown[]) => record("creditTracks", ...args),
   trackAlbumCover: async (id: number) => {
@@ -332,6 +339,10 @@ mock.module("./sources", () => ({
   mbTrackList: source("trackList", "mbTrackList"),
   mbTrackCredits: source("trackCredits", "mbTrackCredits"),
   mbSpotifyId: source("spotifyId", "mbSpotifyId"),
+  apiSpotifyId: source("apiSpotifyId"),
+  mbRelease: source("release", "mbRelease"),
+  wikiPhotos: async () => new Map(),
+  same: (a: string, b: string) => a.toLowerCase() === b.toLowerCase(),
   spArtist: source("spArtist"),
   spAlbum: source("spAlbum"),
   spTrackList: source("spTrackList"),
@@ -458,6 +469,8 @@ beforeEach(() => {
   state.src.trackCredits.value = [];
   state.src.discography.value = [];
   state.src.spTrackList.value = [];
+  state.src.release.value = null;
+  state.sentReleases = [];
   state.src.artist.value = null;
   state.src.album.value = null;
   state.src.track.value = null;
@@ -646,6 +659,42 @@ test("albumOrImport files a MusicBrainz album, its track list and a Last.fm cove
   expect(calls("saveRemoteImage")[0]!.args).toEqual(["https://images.test/cover.jpg", 600, 600]);
   expect(calls("offer")[0]!.args).toEqual(["album", 21, "remote-1"]);
   expect(calls("findAlbum")[0]!.args).toEqual(["Artist", "Album"]);
+});
+
+const taggedRelease = (title: string) => ({
+  album: { mbid: "right-album", title, artist: "Artist", date: "2026-01-01", type: "Single" },
+  artistMbid: "right-artist",
+  credit: "Artist",
+});
+
+test("an artist is identified by the release their plays named, not the best known artist of that name", async () => {
+  state.src.spArtist.value = { id: "sp-1", name: "Artist", picture: null };
+  state.src.artist.value = { mbid: "namesake", name: "Artist" };
+  state.sentReleases = [{ mbid: "release-1", title: "Album" }];
+  state.src.release.value = taggedRelease("Album");
+  state.artistRows.set(10, rows.artist({ mbid: null, imageId: null }));
+
+  await service.artistOrImport("Artist", viewer(), async () => {
+    throw missed();
+  });
+
+  expect(calls("setArtist").map((c) => c.args[1])).toContainEqual({ mbid: "right-artist" });
+  expect(calls("mbDiscography")[0]!.args).toEqual(["right-artist"]);
+  expect(calls("catalogueCopyPicture")[0]!.args).toEqual([null, null]);
+});
+
+test("a release whose title doesn't match the album is ignored", async () => {
+  state.src.spArtist.value = { id: "sp-1", name: "Artist", picture: null };
+  state.src.artist.value = { mbid: "known", name: "Artist" };
+  state.sentReleases = [{ mbid: "release-1", title: "Album" }];
+  state.src.release.value = taggedRelease("Something Else");
+  state.artistRows.set(10, rows.artist({ mbid: null }));
+
+  await service.artistOrImport("Artist", viewer(), async () => {
+    throw missed();
+  });
+
+  expect(calls("mbDiscography")[0]!.args).toEqual(["known"]);
 });
 
 test("albumOrImport stores a cover from the Cover Art Archive", async () => {

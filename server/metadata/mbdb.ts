@@ -470,12 +470,26 @@ export async function trackList(rgid: string): Promise<ListedTrack[]> {
     WHERE rg.gid = ${rgid}::uuid AND EXISTS (SELECT 1 FROM medium md JOIN track t ON t.medium = md.id WHERE md.release = rl.id)
     ORDER BY coalesce(w.date, '9999'), coalesce(w.pref, 2), rl.id LIMIT 1`;
   if (!rel) return [];
-  const rows = await db()<{ name: string; length: number | null }[]>`
-    SELECT t.name, coalesce(t.length, r.length) AS length
-    FROM medium md LEFT JOIN medium_format f ON f.id = md.format JOIN track t ON t.medium = md.id JOIN recording r ON r.id = t.recording
+  // the recording's credit, as a classical track is credited to its composer
+  const rows = await db()<{ name: string; length: number | null; performer: string | null }[]>`
+    SELECT t.name, coalesce(t.length, r.length) AS length, lead.name AS performer
+    FROM medium md JOIN release rl ON rl.id = md.release
+    LEFT JOIN medium_format f ON f.id = md.format JOIN track t ON t.medium = md.id JOIN recording r ON r.id = t.recording
+    LEFT JOIN artist_credit_name lead ON lead.artist_credit = r.artist_credit AND lead.position = 0
+      AND NOT EXISTS (SELECT 1 FROM artist_credit_name owner
+                      WHERE owner.artist_credit = rl.artist_credit AND owner.artist = lead.artist)
     WHERE md.release = ${rel.id} AND coalesce(f.name, '') !~* 'dvd|blu-ray|video'
     ORDER BY md.position, t.position LIMIT 100`;
-  return rows.map((r) => ({ title: tidy(r.name), seconds: Math.round((r.length || 0) / 1000) })).filter((t) => t.title);
+  return rows
+    .map((r) => {
+      const performer = tidy(r.performer);
+      return {
+        title: tidy(r.name),
+        seconds: Math.round((r.length || 0) / 1000),
+        ...(performer && !performer.startsWith("[") ? { performer } : {}),
+      };
+    })
+    .filter((t) => t.title);
 }
 
 export type TrackCredit = { title: string; artists: string[] };

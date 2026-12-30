@@ -108,6 +108,22 @@ export async function attachTrack(trackId: number, albumId: number): Promise<voi
   });
 }
 
+/** The releases players named when they sent this artist's or album's plays, most sent first. */
+export const sentReleases = (of: { artistId: number } | { albumId: number }) =>
+  db
+    .select({ mbid: sql<string>`${scrobbles.sentReleaseMbid}`, title: albums.title })
+    .from(albums)
+    .innerJoin(scrobbles, eq(scrobbles.albumId, albums.id))
+    .where(
+      and(
+        "albumId" in of ? eq(albums.id, of.albumId) : eq(albums.artistId, of.artistId),
+        isNotNull(scrobbles.sentReleaseMbid)
+      )
+    )
+    .groupBy(scrobbles.sentReleaseMbid, albums.title)
+    .orderBy(desc(sql`COUNT(*)`), asc(scrobbles.sentReleaseMbid))
+    .limit(3);
+
 export const artistRow = (id: number) => first(db.select().from(artists).where(eq(artists.id, id)).limit(1));
 export const albumRow = (id: number) => first(db.select().from(albums).where(eq(albums.id, id)).limit(1));
 export const albumRows = (ids: number[]) => (ids.length ? db.select().from(albums).where(inArray(albums.id, ids)) : []);
@@ -156,7 +172,11 @@ export const albumByMbid = (artistId: number, mbid: string) =>
 /** "Song (Remix)", "Song - Remix" and "Song – Remix" are one track on the same album. */
 const played = sql<boolean>`EXISTS (SELECT 1 FROM ${scrobbles} WHERE ${scrobbles.trackId} = ${tracks.id})`;
 
-const titleKey = (s: string) => norm(withoutTitleFeature(s)).replace(/[^\p{L}\p{N}]+/gu, "") || norm(s);
+const SOUNDTRACK_NOTE = /\s*[([]from\s+["“'‘][^)\]]+[)\]]\s*$/;
+const titleKey = (s: string) =>
+  norm(withoutTitleFeature(s))
+    .replace(SOUNDTRACK_NOTE, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "") || norm(s);
 const secondsOf = (duration: number) =>
   Number.isFinite(duration) && duration > 0 && duration <= 86_400 ? Math.round(duration) : 0;
 
@@ -207,7 +227,7 @@ export async function creditTracks(albumId: number, credits: { title: string; ar
 export async function setTrackList(
   albumId: number,
   artistId: number,
-  list: { title: string; seconds: number }[]
+  list: { title: string; seconds: number; performer?: string }[]
 ): Promise<void> {
   await transactRetry(async (tx) => {
     const [album] = await tx
@@ -216,9 +236,24 @@ export async function setTrackList(
       .where(eq(albums.id, albumId))
       .for("no key update");
     if (!album || album.locked) return;
+    const performers = [...new Set(list.flatMap((t) => (t.performer ? [t.performer] : [])))];
+    const performerIds = await getOrCreateArtistIdsTx(tx, performers);
+    const idOf = new Map(performers.map((name, i) => [name, performerIds[i]!]));
+    const wanted = list.map((t) => ({
+      title: withoutTitleFeature(t.title),
+      seconds: secondsOf(t.seconds),
+      key: titleKey(t.title),
+      artistId: t.performer ? idOf.get(t.performer)! : artistId,
+    }));
+    const artistsOf = new Map<string, Set<number>>();
+    for (const t of wanted) artistsOf.set(t.key, (artistsOf.get(t.key) ?? new Set()).add(t.artistId));
+    // different artists' songs of one title are told apart by artist too
+    const songKey = (key: string, by: number) => ((artistsOf.get(key)?.size ?? 0) > 1 ? `${by}\n${key}` : key);
+
     const listed = await tx
       .select({
         id: tracks.id,
+        artistId: tracks.artistId,
         title: tracks.title,
         played,
         position: albumTracks.position,
@@ -228,37 +263,48 @@ export async function setTrackList(
       .where(eq(albumTracks.albumId, albumId))
       .orderBy(desc(played), asc(albumTracks.position));
     const known = new Map<string, number>();
-    for (const t of listed) if (!known.has(titleKey(t.title))) known.set(titleKey(t.title), t.id);
-
-    const pending = new Map<string, { title: string; seconds: number }>();
-    for (const t of list) {
-      if (known.has(titleKey(t.title))) continue;
-      const title = withoutTitleFeature(t.title);
-      const titleNorm = norm(title);
-      const entry = pending.get(titleNorm);
-      if (!entry) pending.set(titleNorm, { title, seconds: secondsOf(t.seconds) });
-      else if (!entry.seconds) entry.seconds = secondsOf(t.seconds);
+    for (const t of listed) {
+      const key = titleKey(t.title);
+      const by = artistsOf.get(key);
+      const misfiled = !t.played && t.artistId === artistId && !!by && !by.has(artistId);
+      const song = songKey(key, t.artistId);
+      if (!misfiled && !known.has(song)) known.set(song, t.id);
     }
+
+    const rowKey = (t: { artistId: number; titleNorm: string }) => `${t.artistId}\n${t.titleNorm}`;
+    const pending = new Map<string, { artistId: number; title: string; titleNorm: string; seconds: number }>();
+    for (const t of wanted) {
+      if (known.has(songKey(t.key, t.artistId))) continue;
+      const row = { artistId: t.artistId, title: t.title, titleNorm: norm(t.title), seconds: t.seconds };
+      const entry = pending.get(rowKey(row));
+      if (!entry) pending.set(rowKey(row), row);
+      else if (!entry.seconds) entry.seconds = t.seconds;
+    }
+    const pendingRows = and(
+      inArray(tracks.artistId, [...new Set([...pending.values()].map((t) => t.artistId))]),
+      inArray(tracks.titleNorm, [...new Set([...pending.values()].map((t) => t.titleNorm))])
+    );
 
     const existing = pending.size
       ? await tx
           .select({
             id: tracks.id,
+            artistId: tracks.artistId,
             titleNorm: tracks.titleNorm,
             duration: tracks.duration,
             albumId: tracks.albumId,
           })
           .from(tracks)
-          .where(and(eq(tracks.artistId, artistId), inArray(tracks.titleNorm, [...pending.keys()])))
+          .where(pendingRows)
       : [];
-    const byNorm = new Map(existing.map((t) => [t.titleNorm, t]));
+    const byRow = new Map(existing.map((t) => [rowKey(t), t]));
 
     const missing = [...pending]
-      .filter(([titleNorm]) => !byNorm.has(titleNorm))
-      .map(([titleNorm, t]) => ({
-        artistId,
+      .filter(([key]) => !byRow.has(key))
+      .map(([, t]) => ({
+        artistId: t.artistId,
         title: clean(t.title),
-        titleNorm,
+        titleNorm: t.titleNorm,
         duration: t.seconds,
         albumId,
         createdAt: now(),
@@ -271,30 +317,23 @@ export async function setTrackList(
       const created = await tx
         .select({
           id: tracks.id,
+          artistId: tracks.artistId,
           titleNorm: tracks.titleNorm,
           duration: tracks.duration,
           albumId: tracks.albumId,
         })
         .from(tracks)
-        .where(
-          and(
-            eq(tracks.artistId, artistId),
-            inArray(
-              tracks.titleNorm,
-              missing.map((t) => t.titleNorm)
-            )
-          )
-        );
-      for (const t of created) byNorm.set(t.titleNorm, t);
+        .where(pendingRows);
+      for (const t of created) byRow.set(rowKey(t), t);
     }
 
     const resolved = new Map<string, number>();
     const durations: { id: number; seconds: number }[] = [];
     const attach: number[] = [];
-    for (const [titleNorm, t] of pending) {
-      const row = byNorm.get(titleNorm);
+    for (const [key, t] of pending) {
+      const row = byRow.get(key);
       if (!row) throw new Error("Track disappeared after concurrent creation");
-      resolved.set(titleNorm, row.id);
+      resolved.set(key, row.id);
       if (t.seconds > 0 && row.duration === 0) durations.push({ id: row.id, seconds: t.seconds });
       if (row.albumId === null) attach.push(row.id);
     }
@@ -315,8 +354,10 @@ export async function setTrackList(
 
     const ids: number[] = [];
     const seen = new Set<number>();
-    for (const t of list) {
-      const id = known.get(titleKey(t.title)) ?? resolved.get(norm(withoutTitleFeature(t.title)));
+    for (const t of wanted) {
+      const id =
+        known.get(songKey(t.key, t.artistId)) ??
+        resolved.get(rowKey({ artistId: t.artistId, titleNorm: norm(t.title) }));
       if (id === undefined) throw new Error("Track disappeared after concurrent creation");
       if (!seen.has(id)) {
         seen.add(id);
@@ -324,8 +365,10 @@ export async function setTrackList(
       }
     }
 
-    const keys = new Set(list.map((t) => titleKey(t.title)));
-    const dupes = listed.filter((t) => !t.played && !seen.has(t.id) && keys.has(titleKey(t.title))).map((t) => t.id);
+    const keys = new Set(wanted.map((t) => songKey(t.key, t.artistId)));
+    const dupes = listed
+      .filter((t) => !t.played && !seen.has(t.id) && keys.has(songKey(titleKey(t.title), t.artistId)))
+      .map((t) => t.id);
     if (dupes.length)
       await tx.delete(albumTracks).where(and(eq(albumTracks.albumId, albumId), inArray(albumTracks.trackId, dupes)));
     const rest = await tx
@@ -483,11 +526,11 @@ export async function wikidataAnswered(ids: number[]) {
 const pic = { url: spotifyArtistPics.url, width: spotifyArtistPics.width, height: spotifyArtistPics.height };
 
 /** By Spotify id when known, else the most followed artist of that name. */
-export async function catalogueCopyPicture(spotifyId: string | null, name: string) {
+export async function catalogueCopyPicture(spotifyId: string | null, name: string | null) {
   const byId = spotifyId
     ? await first(db.select(pic).from(spotifyArtistPics).where(eq(spotifyArtistPics.spotifyId, spotifyId)))
     : null;
-  if (byId) return byId;
+  if (byId || !name) return byId;
   return first(
     db
       .select(pic)

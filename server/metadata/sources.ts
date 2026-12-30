@@ -34,7 +34,7 @@ const loose = (s: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .replace(/^the /, "");
-const same = (a: string, b: string) => loose(a) === loose(b) && loose(a) !== "";
+export const same = (a: string, b: string) => loose(a) === loose(b) && loose(a) !== "";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Too busy right now: try again another time. */
@@ -210,7 +210,7 @@ async function apiArtist(name: string): Promise<MbArtist | null> {
   return hit ? { mbid: str(hit.id), name: tidy(hit.name) } : null;
 }
 
-async function apiSpotifyId(mbid: string): Promise<string | null> {
+export async function apiSpotifyId(mbid: string): Promise<string | null> {
   const r = await mb(`/artist/${mbid}`, { inc: "url-rels" });
   for (const rel of objs(r?.relations)) {
     const m = /open\.spotify\.com\/artist\/([A-Za-z0-9]{22})/.exec(str(asObject(rel.url)?.resource));
@@ -241,6 +241,24 @@ async function apiAlbum(artist: string, title: string): Promise<MbAlbum | null> 
   );
   const hit = hits.find(plain) ?? hits[0];
   return hit ? album(hit) : null;
+}
+
+export type MbRelease = { album: MbAlbum; artistMbid: string; credit: string };
+/** Always the API: a release someone just added so they could tag their files isn't in our copy yet. */
+export async function mbRelease(mbid: string): Promise<MbRelease | null> {
+  const r = await mb(`/release/${mbid}`, { inc: "artist-credits+release-groups" });
+  const group = asObject(r?.["release-group"]);
+  const lead = asObject(objs(r?.["artist-credit"])[0]?.artist);
+  if (!r || !group || !UUID.test(str(group.id)) || !UUID.test(str(lead?.id))) return null;
+  return {
+    album: {
+      ...album(group),
+      title: tidy(r.title),
+      artist: firstArtist(r["artist-credit"]),
+    },
+    artistMbid: str(lead?.id),
+    credit: credit(r["artist-credit"]),
+  };
 }
 
 const DISCOGRAPHY_CAP = 1000;
@@ -312,10 +330,16 @@ async function apiTrack(artist: string, title: string): Promise<MbTrack | null> 
   return { title: tidy(rec.title), artist: name, seconds: Math.round(ms / 1000), album };
 }
 
-export type ListedTrack = { title: string; seconds: number };
+/** `performer` is set only when the track is by someone other than the album's artist. */
+export type ListedTrack = { title: string; seconds: number; performer?: string };
 /** The first official release's tracks, video discs left out. */
 async function apiTrackList(rgid: string): Promise<ListedTrack[]> {
-  const r = await mb("/release", { "release-group": rgid, status: "official", inc: "recordings+media", limit: "50" });
+  const r = await mb("/release", {
+    "release-group": rgid,
+    status: "official",
+    inc: "recordings+media+artist-credits",
+    limit: "50",
+  });
   const pref = (c: string) => (c === "XW" ? 0 : c === "US" || c === "GB" ? 1 : 2);
   const byDate = (a: Json, b: Json) => (str(a.date) || "9999").localeCompare(str(b.date) || "9999");
   const releases = objs(r?.releases)
@@ -323,6 +347,7 @@ async function apiTrackList(rgid: string): Promise<ListedTrack[]> {
     .sort((a, b) => byDate(a, b) || pref(str(a.country)) - pref(str(b.country)));
   const pick = releases[0];
   if (!pick) return [];
+  const owners = new Set(objs(pick["artist-credit"]).map((c) => str(asObject(c.artist)?.id)));
   const out: ListedTrack[] = [];
   for (const m of objs(pick.media)) {
     if (/dvd|blu-ray|video/i.test(str(m.format))) continue;
@@ -330,7 +355,10 @@ async function apiTrackList(rgid: string): Promise<ListedTrack[]> {
       const recording = asObject(t.recording);
       const title = tidy(t.title) || tidy(recording?.title);
       const ms = num(t.length) || num(recording?.length);
-      if (title) out.push({ title, seconds: Math.round(ms / 1000) });
+      const lead = objs(recording?.["artist-credit"])[0];
+      const name = tidy(lead?.name);
+      const performer = name && !name.startsWith("[") && !owners.has(str(asObject(lead?.artist)?.id)) ? name : "";
+      if (title) out.push({ title, seconds: Math.round(ms / 1000), ...(performer ? { performer } : {}) });
     }
   }
   return out.slice(0, 100);

@@ -617,15 +617,17 @@ test("trackList maps the first release, skipping video discs and empty titles", 
   state.responses = [
     [{ id: 9 }],
     [
-      { name: "Don’t Stop", length: 200_000 },
-      { name: "", length: 100_000 },
-      { name: "Short", length: null },
+      { name: "Don’t Stop", length: 200_000, performer: null },
+      { name: "", length: 100_000, performer: null },
+      { name: "Short", length: null, performer: "Guest’s Band" },
+      { name: "Speech", length: null, performer: "[unknown]" },
     ],
   ];
 
   expect(await mbdb.trackList(mbid)).toEqual([
     { title: "Don't Stop", seconds: 200 },
-    { title: "Short", seconds: 0 },
+    { title: "Short", seconds: 0, performer: "Guest's Band" },
+    { title: "Speech", seconds: 0 },
   ]);
   expect(state.calls[1]!.text).toContain("dvd|blu-ray|video");
   expect(state.calls[1]!.params).toEqual([9]);
