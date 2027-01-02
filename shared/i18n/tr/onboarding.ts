@@ -45,4 +45,5 @@ export default {
   importAction: "İthalat",
   orFromFile: "Ya da bir dosyadan",
   chooseFile: "Dosya seçin",
+  importConfirmEmail: "İçe aktarmadan önce e-postanı onayla. Geçmişini daha sonra Ayarlar’dan içe aktarabilirsin.",
 } satisfies Translation<typeof en>;

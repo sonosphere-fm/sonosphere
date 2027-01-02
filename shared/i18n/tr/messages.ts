@@ -190,4 +190,6 @@ export default {
   inboxEmptyMessages: "Mesaj bildirimi yok.",
   inboxEmptyActivity: "Etkinlik bildirimi yok.",
   markAllRead: "Tümünü okundu olarak işaretle",
+  notifyNewRelease: "{artist}, {title} adlı yeni çalışmasını yayınladı.",
+  inboxAll: "Tümü",
 } satisfies Translation<typeof en>;
