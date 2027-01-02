@@ -63,4 +63,16 @@ export default {
   createCalendar: "Özel bağlantı oluştur",
   replaceCalendar: "Özel bağlantıyı değiştir",
   revokeCalendar: "Özel bağlantıyı iptal et",
+  map: "Harita",
+  list: "Liste",
+  zoomIn: "Yakınlaştır",
+  zoomOut: "Uzaklaştır",
+  eventCount: { one: "{count} etkinlik", other: "{count} etkinlik" },
+  eventsIn: { one: "{place} konumunda {count} etkinlik", other: "{place} konumunda {count} etkinlik" },
+  unplaced: {
+    one: "Konumu bilinmeyen {count} etkinlik daha var; bu yüzden yalnızca listede görünüyor.",
+    other: "Konumu bilinmeyen {count} etkinlik daha var; bu yüzden yalnızca listede görünüyor.",
+  },
+  closeSpot: "Kapat",
+  mapUnavailable: "Harita bu tarayıcıda görüntülenemiyor. Aynı etkinlikler listede yer alıyor.",
 } satisfies Translation<typeof en>;

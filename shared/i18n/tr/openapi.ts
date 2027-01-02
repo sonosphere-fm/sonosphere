@@ -55,6 +55,7 @@ export default {
   streamEvents:
     "JSON anlık görüntüsü ve keepalive yorumlarıyla birlikte “şu anda çalınan” olaylarını gönderir. Dinleme modu özel hale gelirse veya hesap kaldırılırsa, “kullanılamıyor” olayını gönderir ve bağlantıyı kapatır.",
   badName: "Kullanıcı adı eksik veya geçersiz",
-  privateListening: "Dinlemek özel bir şeydir",
+  privateListening: "Dinleme geçmişi gizli",
   userMissing: "Kullanıcı bulunamadı",
+  lbListensCursor: "Önceki sayfanın next_cursor değerini aynı min_ts ve max_ts filtreleriyle gönder.",
 } satisfies Translation<typeof en>;

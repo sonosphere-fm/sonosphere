@@ -150,4 +150,10 @@ export default {
   contents: "İçindekiler",
   referenceFailed: "Etkileşimli referans yüklenemedi. OpenAPI belgesi ve yazılı belgeler hâlâ erişilebilir durumdadır.",
   tryAgain: "Tekrar dene",
+  helpNavidromePluginIntro: "Navidrome 0.63.1 veya üzeriyle Sonosphere eklentisi, sunucunun ListenBrainz URL’sini değiştirmeden dinlemeleri doğrudan Sonosphere’e gönderir.",
+  helpNavidromePluginInstall: "{archive} dosyasını {releases} sayfasından al veya {build}. Dosyayı Navidrome sunucusundaki {folder} klasörüne kopyala ve Navidrome’u yeniden başlat.",
+  helpNavidromePluginReleases: "GitHub Sürümleri",
+  helpNavidromePluginBuild: "kaynak koddan derle",
+  helpNavidromePluginConfigure: "Navidrome’da Ayarlar, ardından Eklentiler bölümünü aç ve navidrome-sonosphere-plugin eklentisini seç. Kullanıcı jetonları alanını, sol tarafta Navidrome kullanıcı adın olacak şekilde {token} olarak ayarla. Kullanıcını ata, kaydet ve eklentiyi etkinleştir.",
+  helpNavidromeBuiltIn: "Alternatif: yerleşik ListenBrainz scrobbling",
 } satisfies Translation<typeof en>;
